@@ -3140,12 +3140,10 @@ export function lunaticAI(context) {
         const frostElement = isElementActive(agent, elementalKeys.SHATTERED)
             ? elementalKeys.SHATTERED
             : elementalKeys.FROST;
-        const lastResortList = [...survivalList, actionKeys.SACRIFICE];
-
         const frostCandidates = collectSurvivalCandidates(
             prev,
             [],
-            lastResortList,
+            survivalList,
             () => [frostElement],
             1,
         );
@@ -3224,11 +3222,16 @@ export function lunaticAI(context) {
             .sort((a, b) => b.dmg - a.dmg || a.index - b.index)
             .map((entry) => entry.action);
 
-        // Shed first only with enough Health; otherwise attack first
-        const offensiveActions =
-            getEntityTotalHealth(agent) >= 15
+        const offensiveActions = [
+            // Sacrifice first only with at least half Health
+            ...(agent[effectKeys.HEALTH] >= getEntityMaxHealth(agent) / 2
+                ? [actionKeys.SACRIFICE]
+                : []),
+            // Shed first only with enough Health; otherwise attack first
+            ...(getEntityTotalHealth(agent) >= 15
                 ? [actionKeys.LUNAR_SHED, ...damageActions]
-                : [...damageActions, actionKeys.LUNAR_SHED];
+                : [...damageActions, actionKeys.LUNAR_SHED]),
+        ];
 
         return withPurpose(offensiveActions, PURPOSE.OFFENSE);
     };

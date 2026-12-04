@@ -1281,7 +1281,7 @@ export const LUNATIC_DESCRIPTIONS = {
         name: "SELENIAN",
         type: entryTypes.STATE,
         description:
-            "Enables the ELEMENTAL CRYSTALS and MIRRORED MOON. Adds MOON PHASE to the current ROUND cycle before ROUND END. At TURN START, consume all BLOOD SACRIFICE on self, then, raises LUNACY by 2.5% per BLOOD SACRIFICE consumed. Replaces REFRACT with MIRROR. Upon exiting this state, takes LUNIC DAMAGE equal to MOONLIGHT, then sets MOONLIGHT to 0 and LUNACY to 0%, also sets MIRRORED MOON to HIDDEN, ELEMENTAL CRYSTALS to DULLED, and disables them. When MAX HEALTH falls below current HEALTH, converts excess HEALTH into SILVER BLOOD. When MAX HEALTH rises past current HEALTH, spends SILVER BLOOD to replenish missing HEALTH. When base MAX HEALTH is lowered below 0, lowers MOONLIGHT instead.",
+            "Enables the ELEMENTAL CRYSTALS and MIRRORED MOON. Adds MOON PHASE to the current ROUND cycle before ROUND END. At TURN START, converts all BLOOD SACRIFICE on self back into HEALTH, then raises LUNACY by 2.5% per BLOOD SACRIFICE converted. Replaces REFRACT with MIRROR. Upon exiting this state, takes LUNIC DAMAGE equal to MOONLIGHT, then sets MOONLIGHT to 0 and LUNACY to 0%, also sets MIRRORED MOON to HIDDEN, ELEMENTAL CRYSTALS to DULLED, and disables them. When MAX HEALTH falls below current HEALTH, converts excess HEALTH into SILVER BLOOD. When MAX HEALTH rises past current HEALTH, spends SILVER BLOOD to replenish missing HEALTH. When base MAX HEALTH is lowered below 0, lowers MOONLIGHT instead.",
     },
 
     [actionKeys.MIRROR]: {

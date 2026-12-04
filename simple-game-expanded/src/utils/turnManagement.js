@@ -6,6 +6,7 @@ import {
     consumeResources,
     deleteCondition,
     extractEntity,
+    gainHp,
     gainSin,
     getEntityColoredStars,
     getProvForVirtues,
@@ -333,21 +334,24 @@ export function processUpkeep(prev, targetKey, nonTargetKey) {
         };
     }
 
-    // Selenian: consumes all Blood Sacrifice into Lunacy
+    // Selenian: converts all Blood Sacrifice back into Health, raising Lunacy
     if (
         draftTarget.states[effectKeys.SELENIAN] &&
         draftTarget[effectKeys.BLOOD_SACRIFICE] > 0
     ) {
-        const bsConsumed = draftTarget[effectKeys.BLOOD_SACRIFICE];
+        const bsConverted = draftTarget[effectKeys.BLOOD_SACRIFICE];
 
+        // Unclogs the Health bar first, so the Health can be restored
         draftTarget = {
             ...draftTarget,
             [effectKeys.BLOOD_SACRIFICE]: 0,
         };
 
+        draftTarget = gainHp(draftTarget, bsConverted);
+
         draftTarget = raiseLunacy(
             draftTarget,
-            bsConsumed * constants.SELENIAN_BS_LUNACY_MULT,
+            bsConverted * constants.SELENIAN_BS_LUNACY_MULT,
         );
     }
 
