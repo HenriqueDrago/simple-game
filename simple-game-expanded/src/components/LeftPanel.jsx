@@ -175,6 +175,22 @@ const FREE_STACKS_CONFIG = {
             backgroundColor: "rgba(225, 245, 254, 0.2)",
         },
     },
+    [effectKeys.THIN_ICE]: {
+        label: "Thin Ice",
+        style: {
+            color: "#9fd8ff",
+            borderColor: "#9fd8ff",
+            backgroundColor: "rgba(159, 216, 255, 0.2)",
+        },
+    },
+    [effectKeys.MOONLIT_TEARS]: {
+        label: "Moonlit Tears",
+        style: {
+            color: "#e8e4f5",
+            borderColor: "#e8e4f5",
+            backgroundColor: "rgba(232, 228, 245, 0.2)",
+        },
+    },
     [effectKeys.INSPIRATION]: {
         label: "Inspiration",
         style: {

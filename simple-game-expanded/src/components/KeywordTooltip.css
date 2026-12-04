@@ -3,7 +3,9 @@
     text-decoration: underline dotted;
     text-decoration-color: rgba(255, 255, 255, 0.35);
     text-underline-offset: 3px;
-    transition: opacity 0.15s ease, text-decoration-color 0.15s ease;
+    transition:
+        opacity 0.15s ease,
+        text-decoration-color 0.15s ease;
     opacity: 0.9;
 }
 
@@ -15,51 +17,113 @@
 
 /* Generic */
 .type-default,
-.type-category { color: #9ca3af; }
-.type-mechanic { color: #86efac; }
-.type-battle-phase { color: #fbbf24; }
-.type-controller { color: #bef264; }
+.type-category {
+    color: #9ca3af;
+}
+.type-mechanic {
+    color: #86efac;
+}
+.type-battle-phase {
+    color: #fbbf24;
+}
+.type-controller {
+    color: #bef264;
+}
 
 /* Actions — warm for offense, cool for defense, violet for transformation */
-.type-action { color: #fdba74; }
-.type-offensive-action { color: #f87171; }
-.type-defensive-action { color: #60a5fa; }
-.type-transformative-action { color: #c4b5fd; }
+.type-action {
+    color: #fdba74;
+}
+.type-offensive-action {
+    color: #f87171;
+}
+.type-defensive-action {
+    color: #60a5fa;
+}
+.type-transformative-action {
+    color: #c4b5fd;
+}
 
 /* Effects */
-.type-state { color: #d8b4fe; }
-.type-field-effect { color: #5eead4; }
+.type-state {
+    color: #d8b4fe;
+}
+.type-field-effect {
+    color: #5eead4;
+}
 
 /* Damage */
-.type-damage-type { color: #fb7185; }
-.type-damage-modifiers { color: #fda4af; }
+.type-damage-type {
+    color: #fb7185;
+}
+.type-damage-modifiers {
+    color: #fda4af;
+}
 
 /* Resources — teal/cyan/blue family, each step distinct */
-.type-resource { color: #7dd3fc; }
-.type-limited-resource { color: #38bdf8; }
-.type-free-resource { color: #67e8f9; }
-.type-overflown-resource { color: #e0f2fe; }
-.type-mitigation-resource { color: #2dd4bf; }
-.type-fixed-resource { color: #fb923c; }
-.type-ranked-resource { color: #f0abfc; }
-.type-global-resource { color: #a5b4fc; }
+.type-resource {
+    color: #7dd3fc;
+}
+.type-limited-resource {
+    color: #38bdf8;
+}
+.type-free-resource {
+    color: #67e8f9;
+}
+.type-overflown-resource {
+    color: #e0f2fe;
+}
+.type-mitigation-resource {
+    color: #2dd4bf;
+}
+.type-fixed-resource {
+    color: #fb923c;
+}
+.type-ranked-resource {
+    color: #f0abfc;
+}
+.type-global-resource {
+    color: #a5b4fc;
+}
 
 /* Attributes */
-.type-stat { color: #f9a8d4; }
-.type-base-stats { color: #fbcfe8; }
-.type-alternate-stats { color: #f472b6; }
+.type-stat {
+    color: #f9a8d4;
+}
+.type-base-stats {
+    color: #fbcfe8;
+}
+.type-alternate-stats {
+    color: #f472b6;
+}
 
 /* Astral */
-.type-star { color: #fde047; }
-.type-celestial-star { color: #fef9c3; }
-.type-runes { color: #4ade80; }
+.type-star {
+    color: #fde047;
+}
+.type-celestial-star {
+    color: #fef9c3;
+}
+.type-runes {
+    color: #4ade80;
+}
 
 /* Seraph */
-.type-tarnishment-type { color: #e11d48; }
-.type-spiritual-ordinance { color: #818cf8; }
-.type-blasphemy { color: #ef4444; }
-.type-edict { color: #facc15; }
-.type-heavenly-choir { color: #e0e7ff; }
+.type-tarnishment-type {
+    color: #e11d48;
+}
+.type-spiritual-ordinance {
+    color: #818cf8;
+}
+.type-blasphemy {
+    color: #ef4444;
+}
+.type-edict {
+    color: #facc15;
+}
+.type-heavenly-choir {
+    color: #e0e7ff;
+}
 
 .keyword-text.static,
 .keyword-text.static:hover {
@@ -77,4 +141,8 @@
 .keyword-text.locked:hover {
     text-decoration: none;
     opacity: 0.9;
+}
+
+.no-color-keyword {
+    color: inherit;
 }

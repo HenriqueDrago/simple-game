@@ -42,6 +42,34 @@
     color: #ffffff;
 }
 
+/* Color Mode Select */
+.glossary-color-select {
+    margin-left: auto;
+    margin-right: 12px;
+    height: 34px;
+    padding: 0 10px;
+    background-color: #000000;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease;
+}
+
+.glossary-color-select:hover,
+.glossary-color-select:focus {
+    outline: none;
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.glossary-color-select option {
+    background-color: #000000;
+    color: #ffffff;
+}
+
 .glossary-close-button {
     width: 34px;
     height: 34px;

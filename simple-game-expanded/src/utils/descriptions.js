@@ -18,8 +18,8 @@
  * 4. Always specify the conversion rate when converting between floats and integers.
  *      Floats:   percentages (DAMAGE MODIFIERS, SPIRITUAL ORDINANCES, PROVIDENCE, fixed resources).
  *      Integers: all other RESOURCES, and ATTRIBUTES.
- *      Bad:  "Raises DYNAMO for every ENERGY BARRIER lost."
- *      Good: "Raises DYNAMO by 5% for every ENERGY BARRIER lost.", "Gains PRECOGNITION for every 10% excess."
+ *      Bad:  "Raises DYNAMO for every CHARGE BARRIER lost."
+ *      Good: "Raises DYNAMO by 5% for every CHARGE BARRIER lost.", "Gains PRECOGNITION for every 10% excess."
  *    Always write rates with "for every", never "per".
  *      Bad:  "Raises LUNACY by 2.5% per MOONSHINE spent."
  *      Good: "Raises LUNACY by 2.5% for every MOONSHINE spent."
@@ -141,7 +141,7 @@
  *          "Consumes the master's RESOURCES equal to normal ORANGE STARS converted."
  *      - Player: use "player" for general definitions outside of a MATCH or of any specific class.
  *          "During SETUP, players have 10 points to distribute freely."
- *      - PLAYER ONE / PLAYER TWO: use only when referring to that specific player.
+ *      - Player One / Player Two: use only when referring to that specific player.
  *      - Prefer the possessive form ("the opponent's X") over a prepositional one ("X on the
  *        opponent"), except with "self", which always uses "on self", even after "restores".
  *          Bad:  "PROVIDENCE on the battlefield", "BAD OMEN on the opponent", "RESOURCES to self"
@@ -186,6 +186,12 @@
  *        fractions for scaling.
  *          "Raises DYNAMO by 10%." (10% + 10% = 20%)
  *          "Raises MALEDICTION by half the missing ENLIGHTENMENT percentage." (66% / 2 = 33%)
+ *
+ * 14. Only write a word in full caps when it is the name of an entry. Other important
+ *     words (UI elements, buttons, keys, modes, outcomes, etc.) only capitalize their first letter.
+ *     Acronyms (AI, UI) and single-letter keys (P, F, Z) keep their usual form.
+ *      Bad:  "Pressing SPACE starts a MATCH.", "Opens the GLOSSARY.", "Ends in VICTORY."
+ *      Good: "Pressing Space starts a MATCH.", "Opens the Glossary.", "Ends in Victory."
  */
 
 import {
@@ -211,21 +217,21 @@ export const GENERAL_DESCRIPTIONS = {
         name: "SIMPLE GAME",
         type: entryTypes.MECHANIC,
         description:
-            "A highly complex turn-based combat game. In every ROUND of a MATCH, both players are granted a TURN on which they may choose at least one of a series of ACTIONS to execute. A MATCH ends when either player's HEALTH or MAX HEALTH reaches 0, granting victory to the surviving player, or ending in a draw. During SETUP, players may select whose TURN comes first on every ROUND, distribute BASE ATTRIBUTES points, and select each player's CONTROLLER. Pressing START ends SETUP and begins a MATCH.",
+            "A highly complex turn-based combat game. In every ROUND of a MATCH, both players are granted a TURN on which they may choose at least one of a series of ACTIONS to execute. A MATCH ends when either player's HEALTH or MAX HEALTH reaches 0, granting victory to the surviving player, or ending in a draw. During SETUP, players may select whose TURN comes first on every ROUND, distribute BASE ATTRIBUTES points, and select each player's CONTROLLER. Pressing Start ends SETUP and begins a MATCH.",
     },
 
     [effectKeys.PROGRESSION_MODE]: {
         name: "PROGRESSION MODE",
         type: entryTypes.MECHANIC,
         description:
-            "In this mode, the player faces a series of battles against SIMPLE GAME's autonomous AIs. While enabled, PLAYER ONE is forced into HUMAN (manual) control, while PLAYER TWO is blocked from utilizing a non-AI CONTROLLER. Furthermore, PLAYER TWO always starts and always has its ATTRIBUTES distribution mode set to CHALLENGE. Additionally, most base ACTIONS are locked until defeating the corresponding enemy, save for ATTACK, GUARD, HEAL, and SPECIAL ATTACK. Lastly, a new enemy AI, its GLOSSARY entry, and related tooltips can only be unlocked upon defeating the preceding enemy.",
+            "In this mode, the player faces a series of battles against SIMPLE GAME's autonomous AIs. While enabled, Player One is forced into HUMAN (manual) control, while Player Two is blocked from utilizing a non-AI CONTROLLER. Furthermore, Player Two always starts and always has its ATTRIBUTES distribution mode set to Challenge. Additionally, most base ACTIONS are locked until defeating the corresponding enemy, save for ATTACK, GUARD, HEAL, and SPECIAL ATTACK. Lastly, a new enemy AI, its Glossary entry, and related tooltips can only be unlocked upon defeating the preceding enemy.",
     },
 
     [effectKeys.SHORTCUTS]: {
         name: "SHORTCUTS",
         type: entryTypes.MECHANIC,
         description:
-            "SIMPLE GAME comes equipped with a few shortcuts for an improved game experience. Pressing P during SETUP switches WHO STARTS the MATCH. Pressing SPACE starts a MATCH. While inside a MATCH, pressing SPACE pauses or unpauses the MATCH instead, which puts automatic phases on hold. Clicking with the MOUSE WHEEL on nearly anything spawns a TOOLTIP containing its description. Hovering over any ACTIONS simulates its effects. Holding SHIFT simulates TURN END and STARFALL effects, which can be combined with hover simulations. Pressing F during a MATCH cycles through game speed settings (1x/2x/4x), increasing the speed of animations and transitions. Pressing 1/2/3/4 directly sets speed settings to 1x/2x/4x/Inf. Pressing Z/X undoes or redoes the previous action on the current TURN; with a max of 99 undoable actions or combat interactions. Pressing G/H/C opens or closes GLOSSARY / HISTORY / CODE INSERT. Pressing R while holding SHIFT restarts a MATCH. Pressing R while holding ALT resets a MATCH and returns to the SETUP screen.",
+            "SIMPLE GAME comes equipped with a few shortcuts for an improved game experience. Pressing P during SETUP switches Who Starts the MATCH. Pressing Space starts a MATCH. While inside a MATCH, pressing Space pauses or unpauses the MATCH instead, which puts automatic phases on hold. Clicking with the Mouse Wheel on nearly anything spawns a tooltip containing its description. Hovering over any ACTIONS simulates its effects. Holding Shift simulates TURN END and STARFALL effects, which can be combined with hover simulations. Pressing F during a MATCH cycles through game speed settings (1x/2x/4x), increasing the speed of animations and transitions. Pressing 1/2/3/4 directly sets speed settings to 1x/2x/4x/Inf. Pressing Z/X undoes or redoes the previous action on the current TURN; with a max of 99 undoable actions or combat interactions. Pressing G/H/C opens or closes Glossary / History / Code Insert. Pressing R while holding Shift restarts a MATCH. Pressing R while holding Alt resets a MATCH and returns to the SETUP screen.",
     },
 
     [turnStatus.SETUP]: {
@@ -253,14 +259,14 @@ export const GENERAL_DESCRIPTIONS = {
         name: "MATCH",
         type: entryTypes.MECHANIC,
         description:
-            "A complete SIMPLE GAME battle. A MATCH can end in VICTORY, DRAW, or DEFEAT for any player.",
+            "A complete SIMPLE GAME battle. A MATCH can end in Victory, Draw, or Defeat for any player.",
     },
 
     [effectKeys.ROUND]: {
         name: "ROUND",
         type: entryTypes.BATTLE_PHASE,
         description:
-            "A full MATCH cycle. A basic ROUND consists of: ROUND START, PLAYER ONE TURN, PLAYER TWO TURN, and ROUND END, but can be extended via additional phases.",
+            "A full MATCH cycle. A basic ROUND consists of: ROUND START, Player One TURN, Player Two TURN, and ROUND END, but can be extended via additional phases.",
     },
 
     [roundPhases.ROUND_START]: {
@@ -286,7 +292,7 @@ export const GENERAL_DESCRIPTIONS = {
         name: "TURN START",
         type: entryTypes.BATTLE_PHASE,
         description:
-            "A TURN subphase where certain effects are applied. In this subphase, combat effects are applied in the following order: HALLOWED ECHOES, IRRADIATION, FAULTY FIRMAMENT, FRACTURED DOME, HARMONY, ENERGY BARRIER, STARDUST, MYCELIUM, CONJECTURE, SHADOWFLAME, LINGERING EMBER, ARMORED DEPLOYMENT, REFRACTED DIVINITY, HALO, INSIGHT, SANCTUARY, MOTES OF CREATION, HEAVENLY CHOIRS, STIGMATA, and finally, GUARDING, RADIANT, DARK EMBRACE, DIMMING DARKNESS, PRISMATIC, EVENT HORIZON, IMMACULATE, CEREMONIAL, MOON DEW and GIBBOUS clearance.",
+            "A TURN subphase where certain effects are applied. In this subphase, combat effects are applied in the following order: HALLOWED ECHOES, IRRADIATION, FUNERARY URN, FAULTY FIRMAMENT, FRACTURED DOME, HARMONY, CHARGE BARRIER, STARDUST, MYCELIUM, THIN ICE, CONJECTURE, SHADOWFLAME, LINGERING EMBER, ARMORED DEPLOYMENT, REFRACTED DIVINITY, SELENIAN, HALO, INSIGHT, SANCTUARY, MOTES OF CREATION, HEAVENLY CHOIRS, STIGMATA, and finally, GUARDING, RADIANT, DARK EMBRACE, DIMMING DARKNESS, PRISMATIC, EVENT HORIZON, IMMACULATE, CEREMONIAL, MOON DEW and GIBBOUS clearance.",
     },
 
     [effectKeys.ACTIVE_PHASE]: {
@@ -300,7 +306,7 @@ export const GENERAL_DESCRIPTIONS = {
         name: "TURN END",
         type: entryTypes.BATTLE_PHASE,
         description:
-            "A TURN subphase where certain effects are applied. In this subphase, combat effects are applied in the following order: SACRED FLAMES, INSPIRATION, MARTYR, SACRILEGE, PENITENCE, MOTES OF RUIN, BAD OMEN, SHATTERED, MANA OVERFLOW, DISSONANCE, RADIANCE, MOONSHINE, GRAVITATION, ACCRETION, STARGATE, CONSTELLATION, AZURE CONSTELLATION, and CRIMSON CONSTELLATION.",
+            "A TURN subphase where certain effects are applied. In this subphase, combat effects are applied in the following order: PERMAFROST, SACRED FLAMES, INSPIRATION, MARTYR, SACRILEGE, PENITENCE, MOTES OF RUIN, BAD OMEN, SHATTERED, MANA OVERFLOW, DISSONANCE, RADIANCE, MOONSHINE, GRAVITATION, ACCRETION, STARGATE, CONSTELLATION, AZURE CONSTELLATION, and CRIMSON CONSTELLATION.",
     },
 
     [entryTypes.ACTION]: {
@@ -494,14 +500,14 @@ export const GENERAL_DESCRIPTIONS = {
         name: "FREE RESOURCES",
         type: entryTypes.CATEGORY,
         description:
-            "A subset of RESOURCES that have no upper cap. Includes SACRED FLAMES, MOTES OF CREATION, MOTES OF RUIN, INSPIRATION, PENITENCE, MARTYR, SACRILEGE, RADIANCE, MOONSHINE, STARDUST, PROPHECY OF DOOM, PRECOGNITION, DISSONANCE, CINDERS, and SHADOWFLAME. When restoring FREE RESOURCES, restores them in this order. When consuming FREE RESOURCES, consumes them in reverse order.",
+            "A subset of RESOURCES that have no upper cap. Includes SACRED FLAMES, MOTES OF CREATION, MOTES OF RUIN, INSPIRATION, PENITENCE, MARTYR, SACRILEGE, RADIANCE, THIN ICE, MOONSHINE, MOONLIT TEARS, STARDUST, PROPHECY OF DOOM, PRECOGNITION, DISSONANCE, CINDERS, and SHADOWFLAME. When restoring FREE RESOURCES, restores them in this order. When consuming FREE RESOURCES, consumes them in reverse order.",
     },
 
     [entryTypes.LIMITED_RESOURCE]: {
         name: "LIMITED RESOURCES",
         type: entryTypes.CATEGORY,
         description:
-            "A subset of RESOURCES that have a variable upper cap. Includes HEALTH, BLOOD SACRIFICE, UNRELENTING SHADOWS, MANA, and ENLIGHTENMENT. When LIMITED RESOURCES are restored, they are restored in this order. When LIMITED RESOURCES are consumed, they are consumed in reverse order. When consuming LIMITED RESOURCES, consumes their corresponding OVERFLOWN RESOURCES first. When restoring LIMITED RESOURCES above the limit, if they have an overflow rule, follows that rule; otherwise, continues to the following RESOURCES on the list. When LIMITED RESOURCES are capped at 0, does not restore them; instead, continues to the following RESOURCES on the list.",
+            "A subset of RESOURCES that have a variable upper cap. Includes HEALTH, PERMAFROST, BLOOD SACRIFICE, UNRELENTING SHADOWS, MANA, and ENLIGHTENMENT. When LIMITED RESOURCES are restored, they are restored in this order. When LIMITED RESOURCES are consumed, they are consumed in reverse order. When consuming LIMITED RESOURCES, consumes their corresponding OVERFLOWN RESOURCES first. When restoring LIMITED RESOURCES above the limit, if they have an overflow rule, follows that rule; otherwise, continues to the following RESOURCES on the list. When LIMITED RESOURCES are capped at 0, does not restore them; instead, continues to the following RESOURCES on the list.",
     },
 
     [entryTypes.OVERFLOWN_RESOURCE]: {
@@ -522,7 +528,7 @@ export const GENERAL_DESCRIPTIONS = {
         name: "MITIGATION RESOURCES",
         type: entryTypes.CATEGORY,
         description:
-            "A subset of RESOURCES that mitigate damage or tarnishment received. Includes SANCTUARY, FAULTY FIRMAMENT, FRACTURED DOME, WISDOM, HALO, REFRACTED DIVINITY, CONJECTURE, ENERGY BARRIER, FUNERARY URN, LINGERING EMBER, HARMONY and MYCELIUM. When consuming this type of resource, consumes them in this order.",
+            "A subset of RESOURCES that mitigate damage or tarnishment received. Includes SANCTUARY, FAULTY FIRMAMENT, FRACTURED DOME, WISDOM, HALO, REFRACTED DIVINITY, CONJECTURE, CHARGE BARRIER, FUNERARY URN, LINGERING EMBER, HARMONY and MYCELIUM. When consuming this type of resource, consumes them in this order.",
     },
 
     [entryTypes.RANKED_RESOURCE]: {
@@ -571,7 +577,7 @@ export const WARLOCK_DESCRIPTIONS = {
         name: "WARLOCK",
         type: entryTypes.CONTROLLER,
         description:
-            "The first challenge. Focuses on the use of SPECIAL ATTACK and on replenishing MANA for maximizing its damage, utilizing HEAL or GUARD when at low HEALTH. In PROGRESSION MODE, defeating this enemy unlocks the BLOODKNIGHT enemy, alongside the corresponding GLOSSARY entries and TOOLTIPS.",
+            "The first challenge. Focuses on the use of SPECIAL ATTACK and on replenishing MANA for maximizing its damage, utilizing HEAL or GUARD when at low HEALTH. In PROGRESSION MODE, defeating this enemy unlocks the BLOODKNIGHT enemy, alongside the corresponding Glossary entries and tooltips.",
     },
 
     [actionKeys.ATTACK]: {
@@ -613,7 +619,7 @@ export const BLOODKNIGHT_DESCRIPTIONS = {
         name: "BLOODKNIGHT",
         type: entryTypes.CONTROLLER,
         description:
-            "The second challenge. Uses SACRIFICE to increase its own STRENGTH, utilizing ATTACK and SPECIAL ATTACK to pressure the opponent or DEFENSIVE ACTIONS when at low HEALTH. In PROGRESSION MODE, defeating this enemy unlocks the SACRIFICE action and the PALADIN enemy, alongside the corresponding GLOSSARY entries and TOOLTIPS. In PROGRESSION MODE, if this enemy hasn't been defeated yet, enters TUTORIAL state at the beginning of the MATCH.",
+            "The second challenge. Uses SACRIFICE to increase its own STRENGTH, utilizing ATTACK and SPECIAL ATTACK to pressure the opponent or DEFENSIVE ACTIONS when at low HEALTH. In PROGRESSION MODE, defeating this enemy unlocks the SACRIFICE action and the PALADIN enemy, alongside the corresponding Glossary entries and tooltips. In PROGRESSION MODE, if this enemy hasn't been defeated yet, enters TUTORIAL state at the beginning of the MATCH.",
     },
 
     [effectKeys.TUTORIAL]: {
@@ -649,7 +655,7 @@ export const PALADIN_DESCRIPTIONS = {
         name: "PALADIN",
         type: entryTypes.CONTROLLER,
         description:
-            "The third challenge. Focuses on the use of AEGIS to build up DIVINE SPARK, utilizing ATTACK to deal damage and dispose of harmful RADIANCE when suitable; after building enough DIVINE SPARK, shifts focus to SPECIAL ATTACK, utilizing AEGIS to restore RESOURCES via DIVINE SPARK overflow rules. In PROGRESSION MODE, defeating this enemy unlocks the AEGIS action and the SHADOW SORCERER enemy, alongside the corresponding GLOSSARY entries and TOOLTIPS.",
+            "The third challenge. Focuses on the use of AEGIS to build up DIVINE SPARK, utilizing ATTACK to deal damage and dispose of harmful RADIANCE when suitable; after building enough DIVINE SPARK, shifts focus to SPECIAL ATTACK, utilizing AEGIS to restore RESOURCES via DIVINE SPARK overflow rules. In PROGRESSION MODE, defeating this enemy unlocks the AEGIS action and the SHADOW SORCERER enemy, alongside the corresponding Glossary entries and tooltips.",
     },
 
     [actionKeys.AEGIS]: {
@@ -693,7 +699,7 @@ export const SHADOW_SORCERER_DESCRIPTIONS = {
         name: "SHADOW SORCERER",
         type: entryTypes.CONTROLLER,
         description:
-            "The fourth challenge. Focuses on managing SHADOWFLAME, using SHADOW MANTLE to restore RESOURCES when at low amounts, and RITUAL OF ASH to convert SHADOWFLAME when at risk of losing control; uses BLACK MAYHEM to build CINDERS and pressure the opponent, eventually finishing with either BLACK MAYHEM burning or a DARK PROMISE restoration bomb. In PROGRESSION MODE, defeating this enemy unlocks the SHADOW PACT action, alongside the CYBORG enemy and the corresponding GLOSSARY entries and TOOLTIPS.",
+            "The fourth challenge. Focuses on managing SHADOWFLAME, using SHADOW MANTLE to restore RESOURCES when at low amounts, and RITUAL OF ASH to convert SHADOWFLAME when at risk of losing control; uses BLACK MAYHEM to build CINDERS and pressure the opponent, eventually finishing with either BLACK MAYHEM burning or a DARK PROMISE restoration bomb. In PROGRESSION MODE, defeating this enemy unlocks the SHADOW PACT action, alongside the CYBORG enemy and the corresponding Glossary entries and tooltips.",
     },
 
     [actionKeys.SHADOW_PACT]: {
@@ -797,7 +803,7 @@ export const CYBORG_DESCRIPTIONS = {
         name: "CYBORG",
         type: entryTypes.CONTROLLER,
         description:
-            "The fifth challenge. Focuses on the use of LASER, ending turns with DEFENSIVE ACTIONS for maximizing DYNAMO generation; avoids THERMAL OVERLOAD unless its opponent can be killed via MELTDOWN. In PROGRESSION MODE, defeating this enemy unlocks the DEPLOY action and the MAESTRO enemy, alongside the corresponding GLOSSARY entries and TOOLTIPS.",
+            "The fifth challenge. Focuses on the use of LASER, ending turns with DEFENSIVE ACTIONS for maximizing DYNAMO generation; avoids THERMAL OVERLOAD unless its opponent can be killed via MELTDOWN. In PROGRESSION MODE, defeating this enemy unlocks the DEPLOY action and the MAESTRO enemy, alongside the corresponding Glossary entries and tooltips.",
     },
 
     [actionKeys.DEPLOY]: {
@@ -837,21 +843,21 @@ export const CYBORG_DESCRIPTIONS = {
         name: "DYNAMO",
         type: entryTypes.FIXED_RESOURCE,
         description:
-            "Capped at 100%. When raising DYNAMO above 100%, gains ENERGY BARRIER for every 5% excess DYNAMO. At 100% DYNAMO, spends all DYNAMO to raise ENERGY LEVEL by 1.",
+            "Capped at 100%. Can be raised above the cap. At 100% or more DYNAMO, spends DYNAMO to raise ENERGY LEVEL by 1 for every 100% DYNAMO spent.",
     },
 
-    [effectKeys.ENERGY_BARRIER]: {
-        name: "ENERGY BARRIER",
+    [effectKeys.CHARGE_BARRIER]: {
+        name: "CHARGE BARRIER",
         type: entryTypes.MITIGATION_RESOURCE,
         description:
-            "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends ENERGY BARRIER to reduce the damage taken. At TURN START, loses all ENERGY BARRIER on self, then, raises the entity's DYNAMO by 5% for every ENERGY BARRIER lost.",
+            "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends CHARGE BARRIER to reduce the damage taken. At TURN START, loses all CHARGE BARRIER on self, then, raises the entity's DYNAMO by 5% for every CHARGE BARRIER lost.",
     },
 
     [effectKeys.OVERHEAT]: {
         name: "OVERHEAT",
         type: entryTypes.FIXED_RESOURCE,
         description:
-            "Capped at 100%. Can be raised above the cap. Lowers STRENGTH by a percentage of itself equivalent to the entity's OVERHEAT. Raises FRAGILITY by the entity's OVERHEAT. When using DEFENSIVE ACTIONS, lowers the entity's OVERHEAT by 30%, and by an additional 5% for every STRENGTH on self. Then, raises the entity's DYNAMO by the total amount lowered. At 100% or more OVERHEAT, enters THERMAL OVERLOAD.",
+            "Capped at 100%. Can be raised above the cap. Lowers STRENGTH by a percentage of itself equivalent to the entity's OVERHEAT. Raises FRAGILITY by the entity's OVERHEAT. When using DEFENSIVE ACTIONS, lowers the entity's OVERHEAT by 10% for every ENERGY LEVEL on self, then raises the entity's DYNAMO by the amount lowered. Then, lowers the entity's OVERHEAT by an additional 5% for every STRENGTH on self, and gains CHARGE BARRIER for every 5% OVERHEAT lowered this way. At 100% or more OVERHEAT, enters THERMAL OVERLOAD.",
     },
 
     [effectKeys.THERMAL_OVERLOAD]: {
@@ -864,7 +870,7 @@ export const CYBORG_DESCRIPTIONS = {
         name: "MELTDOWN",
         type: entryTypes.OFFENSIVE_ACTION,
         description:
-            "Spends all OVERHEAT and DYNAMO. Deals PHYSICAL DAMAGE equal to the user's ENERGY LEVEL. Increases base damage dealt for every 10% DYNAMO spent. Multiplies base damage dealt by the OVERHEAT spent. Then, exits WEAPONS DEPLOYED and THERMAL OVERLOAD.",
+            "Spends all OVERHEAT and DYNAMO. All entities take PHYSICAL DAMAGE equal to the user's ENERGY LEVEL. Increases base damage dealt for every 10% DYNAMO spent. Multiplies base damage dealt by the OVERHEAT spent. Then, exits WEAPONS DEPLOYED and THERMAL OVERLOAD.",
     },
 };
 
@@ -873,7 +879,7 @@ export const MAESTRO_DESCRIPTIONS = {
         name: "MAESTRO",
         type: entryTypes.CONTROLLER,
         description:
-            "The sixth challenge. Focuses on the use of LASER to shift SONORITY to its extremes; changing focus to BABEL and THE SOUND OF SILENCE when enough SONORITY has been built. In PROGRESSION MODE, defeating this enemy unlocks the ATTUNE action and the AUGUR enemy, alongside the corresponding GLOSSARY entries and TOOLTIPS.",
+            "The sixth challenge. Focuses on the use of LASER to shift SONORITY to its extremes; changing focus to BABEL and THE SOUND OF SILENCE when enough SONORITY has been built. In PROGRESSION MODE, defeating this enemy unlocks the ATTUNE action and the AUGUR enemy, alongside the corresponding Glossary entries and tooltips.",
     },
 
     [actionKeys.ATTUNE]: {
@@ -914,7 +920,7 @@ export const MAESTRO_DESCRIPTIONS = {
         name: "HARMONY",
         type: entryTypes.MITIGATION_RESOURCE,
         description:
-            "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends HARMONY to reduce the damage taken, then restores RESOURCES to all entities equal to the amount spent. At TURN START, spends HARMONY to replenish the entity's missing HEALTH and missing MANA.",
+            "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends HARMONY to reduce the damage taken, then restores RESOURCES to all entities equal to the amount spent. At TURN START, loses all HARMONY on self, then restores RESOURCES on self equal to the amount lost.",
     },
 
     [actionKeys.BABEL]: {
@@ -937,7 +943,7 @@ export const AUGUR_DESCRIPTIONS = {
         name: "AUGUR",
         type: entryTypes.CONTROLLER,
         description:
-            "The seventh challenge. Cycles through the use of GUARD to buff itself or SPECIAL ATTACK to deal direct PIERCING DAMAGE, while utilizing HEAL to maintain survivability; eventually detonating RUNES via CURSE to clear debuffs and trigger special effects. In PROGRESSION MODE, defeating this enemy unlocks the CARVE action and the VOYAGER enemy, alongside the corresponding GLOSSARY entries and TOOLTIPS.",
+            "The seventh challenge. Cycles through the use of GUARD to buff itself or SPECIAL ATTACK to deal direct PIERCING DAMAGE, while utilizing HEAL to maintain survivability; eventually detonating RUNES via CURSE to clear debuffs and trigger special effects. In PROGRESSION MODE, defeating this enemy unlocks the CARVE action and the VOYAGER enemy, alongside the corresponding Glossary entries and tooltips.",
     },
 
     [actionKeys.CARVE]: {
@@ -971,14 +977,14 @@ export const AUGUR_DESCRIPTIONS = {
         name: "RUNE OF URD",
         type: entryTypes.RUNES,
         description:
-            "Gained from GUARD. Upon acquisition: Raises RECOLLECTION by 50%. While on RUNIC ARRAY: Lowers STRENGTH by 30% of itself. Upon detonation: Replenishes HEALTH by 15% of MAX HEALTH.",
+            "Gained from GUARD. Upon acquisition: Raises RECOLLECTION by 50%. While on RUNIC ARRAY: Lowers DEFENSE by 30% of itself. Upon detonation: Replenishes 60% of missing MANA and 60% of missing HEALTH.",
     },
 
     [effectKeys.RECOLLECTION]: {
         name: "RECOLLECTION",
         type: entryTypes.FIXED_RESOURCE,
         description:
-            "Capped at 100%. Raises DAMAGE BONUS equal to the entity's RECOLLECTION. Raises STRENGTH by a percentage of the entity's DEFENSE equivalent to their RECOLLECTION. When raising RECOLLECTION above 100%, gains PRECOGNITION for every 10% excess. When using OFFENSIVE ACTIONS, sets RECOLLECTION to 0%.",
+            "Capped at 100%. Raises DAMAGE BONUS equal to the entity's RECOLLECTION. When raising RECOLLECTION above 100%, gains PRECOGNITION for every 10% excess. When using OFFENSIVE ACTIONS, sets RECOLLECTION to 0%.",
     },
 
     [effectKeys.PRECOGNITION]: {
@@ -992,7 +998,7 @@ export const AUGUR_DESCRIPTIONS = {
         name: "RUNE OF VERDANDI",
         type: entryTypes.RUNES,
         description:
-            "Gained from HEAL. Upon acquisition: Gains CONJECTURE equal to DEFENSE. While on RUNIC ARRAY: Lowers DEFENSE by 30% of itself. Upon detonation: Replenishes 60% of missing MANA and 60% of missing HEALTH.",
+            "Gained from HEAL. Upon acquisition: Gains CONJECTURE equal to STRENGTH. While on RUNIC ARRAY: Lowers STRENGTH by 30% of itself. Upon detonation: Replenishes HEALTH by 15% of MAX HEALTH.",
     },
 
     [effectKeys.CONJECTURE]: {
@@ -1006,7 +1012,7 @@ export const AUGUR_DESCRIPTIONS = {
         name: "RUNE OF SKULD",
         type: entryTypes.RUNES,
         description:
-            "Gained from SPECIAL ATTACK. Upon acquisition: Replenishes missing MANA by 30% of MAX MANA. While on RUNIC ARRAY: Raises WEAKNESS and DAMAGE REDUCTION by 30%. Upon detonation: Raises the opponent's BAD OMEN by 30%.",
+            "Gained from SPECIAL ATTACK. Upon acquisition: Gains PRECOGNITION equal to 40% of MAX MANA. While on RUNIC ARRAY: Raises WEAKNESS and DAMAGE REDUCTION by 30%. Upon detonation: Raises the opponent's BAD OMEN by 30%.",
     },
 
     [effectKeys.BAD_OMEN]: {
@@ -1036,7 +1042,7 @@ export const VOYAGER_DESCRIPTIONS = {
         name: "VOYAGER",
         type: entryTypes.CONTROLLER,
         description:
-            "The eighth challenge. Focuses on the use of CHART, alongside ORANGE STARS, INDIGO STARS, and VIOLET STARS for maximizing STARS generation and the use of GREEN STARS and BLUE STARS for defensive utility; upon acquiring enough STARS, attempts to kill the opponent using RED STARS, ORANGE STARS, YELLOW STARS, or VIOLET STARS alongside DEFENSIVE ACTIONS to mitigate the STARS effects or OFFENSIVE ACTIONS to maximize damage dealt. In PROGRESSION MODE, defeating this enemy unlocks the CHART action and the LUNATIC enemy, alongside the corresponding GLOSSARY entries and TOOLTIPS.",
+            "The eighth challenge. Focuses on the use of CHART, alongside ORANGE STARS, INDIGO STARS, and VIOLET STARS for maximizing STARS generation and the use of GREEN STARS and BLUE STARS for defensive utility; upon acquiring enough STARS, attempts to kill the opponent using RED STARS, ORANGE STARS, YELLOW STARS, or VIOLET STARS alongside DEFENSIVE ACTIONS to mitigate the STARS effects or OFFENSIVE ACTIONS to maximize damage dealt. In PROGRESSION MODE, defeating this enemy unlocks the CHART action and the LUNATIC enemy, alongside the corresponding Glossary entries and tooltips.",
     },
 
     [actionKeys.CHART]: {
@@ -1262,7 +1268,7 @@ export const LUNATIC_DESCRIPTIONS = {
         name: "LUNATIC",
         type: entryTypes.CONTROLLER,
         description:
-            "The ninth challenge. Focuses on the use of MIRROR, LUNAR SHROUD, and LUNAR SHED to build LUNACY and MOONLIGHT according to the current ATTRIBUTES, MOONLIGHT, and MIRRORED MOON phase; utilizing LUNAR TIDE or LUNAR GROWTH when in danger, and LUNAR SMITE or LUNAR STRIKE when it can finish the opponent; eventually using SHATTER to finish the fight with CHALK once enough MOONLIGHT and LUNACY have been accumulated. In PROGRESSION MODE, defeating this enemy unlocks the REFRACT action and the SERAPH enemy, alongside the corresponding GLOSSARY entries and TOOLTIPS.",
+            "The ninth challenge. Focuses on the use of MIRROR, LUNAR SHROUD, and LUNAR SHED to build LUNACY and MOONLIGHT according to the current ATTRIBUTES, MOONLIGHT, and MIRRORED MOON phase; utilizing LUNAR TIDE or LUNAR GROWTH when in danger, and LUNAR STRIKE when it can finish the opponent; eventually using SHATTER to finish the fight with CHALK once enough MOONLIGHT and LUNACY have been accumulated. In PROGRESSION MODE, defeating this enemy unlocks the REFRACT action and the SERAPH enemy, alongside the corresponding Glossary entries and tooltips.",
     },
 
     [actionKeys.REFRACT]: {
@@ -1275,7 +1281,7 @@ export const LUNATIC_DESCRIPTIONS = {
         name: "SELENIAN",
         type: entryTypes.STATE,
         description:
-            "Enables the ELEMENTAL CRYSTALS and MIRRORED MOON. Adds MOON PHASE to the current ROUND cycle before ROUND END. Replaces REFRACT with MIRROR. Upon exiting this state, takes LUNIC DAMAGE equal to MOONLIGHT, then sets MOONLIGHT to 0 and LUNACY to 0%, also sets MIRRORED MOON to HIDDEN, ELEMENTAL CRYSTALS to DULLED, and disables them. When MAX HEALTH falls below current HEALTH, converts excess HEALTH into SILVER BLOOD. When MAX HEALTH rises past current HEALTH, spends SILVER BLOOD to replenish missing HEALTH. When base MAX HEALTH is lowered below 0, lowers MOONLIGHT instead.",
+            "Enables the ELEMENTAL CRYSTALS and MIRRORED MOON. Adds MOON PHASE to the current ROUND cycle before ROUND END. At TURN START, consume all BLOOD SACRIFICE on self, then, raises LUNACY by 2.5% per BLOOD SACRIFICE consumed. Replaces REFRACT with MIRROR. Upon exiting this state, takes LUNIC DAMAGE equal to MOONLIGHT, then sets MOONLIGHT to 0 and LUNACY to 0%, also sets MIRRORED MOON to HIDDEN, ELEMENTAL CRYSTALS to DULLED, and disables them. When MAX HEALTH falls below current HEALTH, converts excess HEALTH into SILVER BLOOD. When MAX HEALTH rises past current HEALTH, spends SILVER BLOOD to replenish missing HEALTH. When base MAX HEALTH is lowered below 0, lowers MOONLIGHT instead.",
     },
 
     [actionKeys.MIRROR]: {
@@ -1300,7 +1306,7 @@ export const LUNATIC_DESCRIPTIONS = {
     [moonKeys.HIDDEN]: {
         name: "HIDDEN",
         type: entryTypes.MECHANIC,
-        description: "At MOON PHASE, raises MOONLIGHT by 4.",
+        description: "At MOON PHASE, raises MOONLIGHT by 3.",
     },
 
     [moonKeys.WAXING]: {
@@ -1351,14 +1357,28 @@ export const LUNATIC_DESCRIPTIONS = {
         name: "FROST",
         type: entryTypes.MECHANIC,
         description:
-            "While active, raises DEFENSE by MOONLIGHT. Replaces AEGIS with LUNAR SHROUD.",
+            "While active, when losing HEALTH from taking damage, converts the HEALTH lost into PERMAFROST. Replaces AEGIS and RISE with LUNAR SHROUD.",
+    },
+
+    [effectKeys.PERMAFROST]: {
+        name: "PERMAFROST",
+        type: entryTypes.LIMITED_RESOURCE,
+        description:
+            "Capped by MAX HEALTH. Clogs the HEALTH bar, preventing further healing. Cannot die. When replenishing HEALTH or gaining SILVER BLOOD, gains THIN ICE instead. At TURN END, loses all PERMAFROST.",
+    },
+
+    [effectKeys.THIN_ICE]: {
+        name: "THIN ICE",
+        type: entryTypes.FREE_RESOURCE,
+        description:
+            "At TURN START, loses all THIN ICE on self and takes TRUE DAMAGE equal to the amount lost.",
     },
 
     [actionKeys.LUNAR_SHROUD]: {
         name: "LUNAR SHROUD",
         type: entryTypes.DEFENSIVE_ACTION,
         description:
-            "Gains REFRACTED DIVINITY equal to the user's DEFENSE. Enters PRISMATIC state.",
+            "Gains REFRACTED DIVINITY equal to twice the user's MOONLIGHT. Enters PRISMATIC state.",
     },
 
     [effectKeys.PRISMATIC]: {
@@ -1379,14 +1399,14 @@ export const LUNATIC_DESCRIPTIONS = {
         name: "MOONSHINE",
         type: entryTypes.FREE_RESOURCE,
         description:
-            "When using LUNAR STRIKE, spends MOONSHINE to increase the base damage dealt. When using MIRROR, spends all MOONSHINE to raise the entity's LUNACY by 2.5% for every MOONSHINE spent. At TURN END, loses all MOONSHINE on self and takes TRUE DAMAGE equal to the amount lost.",
+            "When using MIRROR, spends all MOONSHINE to raise the entity's LUNACY by 2.5% for every MOONSHINE spent. At TURN END, loses all MOONSHINE on self and takes TRUE DAMAGE equal to the amount lost.",
     },
 
     [effectKeys.LUNACY]: {
         name: "LUNACY",
         type: entryTypes.FIXED_RESOURCE,
         description:
-            "Capped at 100%. Raises DAMAGE BONUS and FRAGILITY equal to the entity's LUNACY. At 100% LUNACY, sets ELEMENTAL CRYSTALS to SHATTERED.",
+            "Capped at 100%. Raises DAMAGE BONUS and FRAGILITY equal to the entity's LUNACY. At 100% LUNACY, sets ELEMENTAL CRYSTALS to SHATTERED. When raising LUNACY above 100%, gains MOONLIT TEARS for every 2.5% excess.",
     },
 
     [elementalKeys.NATURE]: {
@@ -1399,14 +1419,22 @@ export const LUNATIC_DESCRIPTIONS = {
     [effectKeys.SILVER_BLOOD]: {
         name: "SILVER BLOOD",
         type: entryTypes.OVERFLOWN_RESOURCE,
-        description: "When losing HEALTH, loses SILVER BLOOD on self first.",
+        description:
+            "When losing HEALTH, loses SILVER BLOOD on self first. When losing SILVER BLOOD, raises LUNACY by 2.5% for every SILVER BLOOD lost.",
+    },
+
+    [effectKeys.MOONLIT_TEARS]: {
+        name: "MOONLIT TEARS",
+        type: entryTypes.FREE_RESOURCE,
+        description:
+            "At MOON PHASE, converts MOONLIT TEARS into MOONLIGHT for every 5 MOONLIT TEARS on self.",
     },
 
     [actionKeys.LUNAR_GROWTH]: {
         name: "LUNAR GROWTH",
         type: entryTypes.DEFENSIVE_ACTION,
         description:
-            "Restores RESOURCES on self equal to the user's MOONLIGHT. Enters MOON DEW state.",
+            "Restores RESOURCES on self equal to twice the user's MOONLIGHT. Enters MOON DEW state.",
     },
 
     [effectKeys.MOON_DEW]: {
@@ -1420,13 +1448,14 @@ export const LUNATIC_DESCRIPTIONS = {
         name: "SCORCH",
         type: entryTypes.MECHANIC,
         description:
-            "While active, raises STRENGTH by MOONLIGHT. Additionally, replaces SPECIAL ATTACK with LUNAR STRIKE.",
+            "While active, raises ATTRIBUTES by MOONLIGHT. Additionally, replaces SPECIAL ATTACK with LUNAR STRIKE.",
     },
 
     [actionKeys.LUNAR_STRIKE]: {
         name: "LUNAR STRIKE",
         type: entryTypes.OFFENSIVE_ACTION,
-        description: "Deals PIERCING DAMAGE equal to half the user's STRENGTH.",
+        description:
+            "Deals TRUE DAMAGE equal to half the average of the user's STRENGTH and DEFENSE.",
     },
 
     [elementalKeys.OCEAN]: {
@@ -1447,7 +1476,7 @@ export const LUNATIC_DESCRIPTIONS = {
         name: "WITHER",
         type: entryTypes.MECHANIC,
         description:
-            "Combination of FROST and NATURE. While active, when losing HEALTH or SILVER BLOOD, raises LUNACY by 2.5% for every HEALTH or SILVER BLOOD lost. Replaces SACRIFICE with LUNAR SHED.",
+            "Combination of FROST and NATURE. While active, when losing HEALTH or SILVER BLOOD, gains MOONLIT TEARS for every HEALTH or SILVER BLOOD lost. Replaces SACRIFICE with LUNAR SHED.",
     },
 
     [actionKeys.LUNAR_SHED]: {
@@ -1475,21 +1504,21 @@ export const LUNATIC_DESCRIPTIONS = {
         name: "ASH",
         type: entryTypes.MECHANIC,
         description:
-            "Combination of NATURE and SCORCH. While active, when losing LIMITED RESOURCES, gains FUNERARY URN equal to the amount lost. Replaces ATTACK with LUNAR SMITE.",
+            "Combination of NATURE and SCORCH. While active, when dealing PHYSICAL DAMAGE or PIERCING DAMAGE, gains FUNERARY URN equal to the damage dealt. Replaces ATTACK with LUNAR SMITE.",
     },
 
     [effectKeys.FUNERARY_URN]: {
         name: "FUNERARY URN",
         type: entryTypes.MITIGATION_RESOURCE,
         description:
-            "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends FUNERARY URN to reduce the damage taken.",
+            "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends FUNERARY URN to reduce the damage taken. At TURN START, loses all FUNERARY URN.",
     },
 
     [actionKeys.LUNAR_SMITE]: {
         name: "LUNAR SMITE",
         type: entryTypes.OFFENSIVE_ACTION,
         description:
-            "Consumes the user's LIMITED RESOURCES equal to half of their sum. Deals PIERCING DAMAGE equal to the amount consumed.",
+            "Deals PHYSICAL DAMAGE equal to the user's STRENGTH, ignoring a portion of the target's DEFENSE equal to the user's MOONLIGHT.",
     },
 
     [elementalKeys.ALBEDO]: {
@@ -1647,7 +1676,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "ASCENDENCE OF SPIRIT",
         type: entryTypes.STATE,
         description:
-            "Cannot die. Replaces HEALTH and MANA with ENLIGHTENMENT. Replaces DAMAGE MODIFIERS with SPIRITUAL ORDINANCES. Converts all DAMAGE TYPES taken into their corresponding TARNISHMENT TYPES. Replaces all ACTIONS with CONDEMN, SUPPLICATE, DISCERN, and ATONE. Enables a side-menu for enabling or disabling EDICTS. Effects that replenish HEALTH or MANA directly will instead raise TARNISHED SIN by 1.25% for every HEALTH or MANA replenished. Raises DISGRACE by TARNISHED SIN. Upon exiting this state, exits the HEAVENLY CHOIRS and IMMACULATE, sets REVELATION and FORTITUDE to 0, and consumes all RESOURCES, then sets MAX HEALTH to MAX ENLIGHTENMENT and MAX ENLIGHTENMENT to 0, restores RESOURCES equal to the ENLIGHTENMENT consumed, gains SACRED FLAMES equal to the other RESOURCES consumed, raises ATTRIBUTES equal to half the sum of REVELATION and FORTITUDE lowered this way, then, finally, enters CUTOFF WINGS.",
+            "Cannot die. Replaces HEALTH and MANA with ENLIGHTENMENT. Replaces DAMAGE MODIFIERS with SPIRITUAL ORDINANCES. Converts all DAMAGE TYPES taken into their corresponding TARNISHMENT TYPES. Effects that ignore DEFENSE ignore FORTITUDE instead. Replaces all ACTIONS with CONDEMN, SUPPLICATE, DISCERN, and ATONE. Enables a side-menu for enabling or disabling EDICTS. Effects that replenish HEALTH or MANA directly will instead raise TARNISHED SIN by 1.25% for every HEALTH or MANA replenished. Raises DISGRACE by TARNISHED SIN. Upon exiting this state, exits the HEAVENLY CHOIRS and IMMACULATE, sets REVELATION and FORTITUDE to 0, and consumes all RESOURCES, then sets MAX HEALTH to MAX ENLIGHTENMENT and MAX ENLIGHTENMENT to 0, restores RESOURCES equal to the ENLIGHTENMENT consumed, gains SACRED FLAMES equal to the other RESOURCES consumed, raises ATTRIBUTES equal to half the sum of REVELATION and FORTITUDE lowered this way, then, finally, enters CUTOFF WINGS.",
     },
 
     [effectKeys.CUTOFF_WINGS]: {
@@ -1696,7 +1725,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "DEFILEMENT",
         type: entryTypes.GLOBAL_RESOURCE,
         description:
-            "When receiving PHYSICAL TARNISHMENT, ignores a portion of the entity's FORTITUDE equal to the battlefield's DEFILEMENT rank. Raises the battlefield's DEFILEMENT rank by the sum of all entities' STARGATE rank.",
+            "???",
     },
 
     [entryTypes.SPIRITUAL_ORDINANCE]: {

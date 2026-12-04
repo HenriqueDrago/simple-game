@@ -1,11 +1,11 @@
 import { keywordDictionary, sortedKeywordList } from "../utils/dictionary";
 import KeywordTooltip from "./KeywordTooltip";
-import './Parser.css';
+import "./Parser.css";
 
 // Regex to capture and list the keys found
 const keywordRegex = new RegExp(`\\b(${sortedKeywordList.join("|")})\\b`, "g");
 
-function Parser({ rawText, depth, interactive = true }) {
+function Parser({ rawText, depth, interactive = true, color = true }) {
     if (!rawText) {
         return null;
     }
@@ -16,7 +16,6 @@ function Parser({ rawText, depth, interactive = true }) {
     return (
         <span className="parsed-description-container">
             {parsedTextArray.map((textChunk, index) => {
-                
                 // For every text chunk the array returned, we check if it's in the dict
                 const dictionaryEntry = keywordDictionary[textChunk];
                 if (dictionaryEntry) {
@@ -28,6 +27,7 @@ function Parser({ rawText, depth, interactive = true }) {
                             type={dictionaryEntry.type}
                             depth={depth}
                             interactive={interactive}
+                            color={color}
                         />
                     );
                 }

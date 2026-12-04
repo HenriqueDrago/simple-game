@@ -17,6 +17,7 @@ function HpBar({ entity, simEntity }) {
     const baseHp = entity.currHp;
     const silverHp = entity.resources?.[effectKeys.SILVER_BLOOD] ?? 0;
     const baseBs = entity[effectKeys.BLOOD_SACRIFICE] ?? 0;
+    const basePf = entity[effectKeys.PERMAFROST] ?? 0;
 
     const simHp = simEntity ? simEntity.currHp : baseHp;
     const simSilver = simEntity
@@ -25,14 +26,19 @@ function HpBar({ entity, simEntity }) {
     const simBs = simEntity
         ? (simEntity[effectKeys.BLOOD_SACRIFICE] ?? 0)
         : baseBs;
+    const simPf = simEntity ? (simEntity[effectKeys.PERMAFROST] ?? 0) : basePf;
 
     const isHpSimulating =
         simEntity &&
-        (simHp !== baseHp || simSilver !== silverHp || simBs !== baseBs);
+        (simHp !== baseHp ||
+            simSilver !== silverHp ||
+            simBs !== baseBs ||
+            simPf !== basePf);
 
     const displayHp = isHpSimulating ? simHp : baseHp;
     const displaySilver = isHpSimulating ? simSilver : silverHp;
     const displayBs = isHpSimulating ? simBs : baseBs;
+    const displayPf = isHpSimulating ? simPf : basePf;
 
     const displayHasSilver = displaySilver > 0;
     const displayHasBs = displayBs > 0;
@@ -49,8 +55,22 @@ function HpBar({ entity, simEntity }) {
             ? Math.min(100, (Math.max(0, simHp - baseHp) / maxHealth) * 100)
             : 0;
 
+    // Health bar layout: HEALTH -> PERMAFROST -> BLOOD SACRIFICE
+    const clogSegment = (start, amount) => {
+        const left = maxHealth > 0 ? Math.min(100, (start / maxHealth) * 100) : 0;
+        const width =
+            maxHealth > 0
+                ? Math.min(Math.max(0, 100 - left), (amount / maxHealth) * 100)
+                : 0;
+        return { left, width };
+    };
+    const basePfSeg = clogSegment(baseHp, basePf);
+    const simPfSeg = clogSegment(simHp, simPf);
+
     const baseBsLeft =
-        maxHealth > 0 ? Math.min(100, (baseHp / maxHealth) * 100) : 0;
+        maxHealth > 0
+            ? Math.min(100, ((baseHp + basePf) / maxHealth) * 100)
+            : 0;
     const baseBsPercentage =
         maxHealth > 0
             ? Math.min(
@@ -60,17 +80,21 @@ function HpBar({ entity, simEntity }) {
             : 0;
 
     const simBsLeft =
-        maxHealth > 0 ? Math.min(100, (simHp / maxHealth) * 100) : 0;
+        maxHealth > 0
+            ? Math.min(100, ((simHp + simPf) / maxHealth) * 100)
+            : 0;
     const simBsPercentage =
         maxHealth > 0
             ? Math.min(Math.max(0, 100 - simBsLeft), (simBs / maxHealth) * 100)
             : 0;
 
-    const baseTotal = baseHp + baseBs;
-    const simTotal = simHp + simBs;
+    const baseClog = basePf + baseBs;
+    const simClog = simPf + simBs;
+    const baseTotal = baseHp + baseClog;
+    const simTotal = simHp + simClog;
 
     const lossWidth =
-        isHpSimulating && maxHealth > 0 && baseBs > 0 && simTotal < baseTotal
+        isHpSimulating && maxHealth > 0 && baseClog > 0 && simTotal < baseTotal
             ? ((baseTotal - simTotal) / maxHealth) * 100
             : 0;
     const lossLeft =
@@ -79,7 +103,7 @@ function HpBar({ entity, simEntity }) {
     const gainWidth =
         isHpSimulating &&
         maxHealth > 0 &&
-        simBs > baseBs &&
+        simClog > baseClog &&
         simTotal > baseTotal
             ? ((simTotal - baseTotal) / maxHealth) * 100
             : 0;
@@ -126,6 +150,16 @@ function HpBar({ entity, simEntity }) {
                             </span>
                         ) : (
                             <span>{displayHp}</span>
+                        )}
+                        {displayPf > 0 && (
+                            <span
+                                className="permafrost-hp"
+                                onMouseDown={(e) =>
+                                    handleSpawnTooltip(e, effectKeys.PERMAFROST)
+                                }
+                            >
+                                {` (+${displayPf})`}
+                            </span>
                         )}
                         {displayHasBs && (
                             <span
@@ -174,6 +208,29 @@ function HpBar({ entity, simEntity }) {
                         style={{
                             left: `${hpGainLeft}%`,
                             width: `${hpGainWidth}%`,
+                        }}
+                    />
+                )}
+
+                {basePfSeg.width > 0 && (
+                    <div
+                        className="pf-fill base-clog"
+                        style={{
+                            left: `${basePfSeg.left}%`,
+                            width: `${basePfSeg.width}%`,
+                        }}
+                        onMouseDown={(e) =>
+                            handleSpawnTooltip(e, effectKeys.PERMAFROST)
+                        }
+                    />
+                )}
+
+                {isHpSimulating && simPfSeg.width > 0 && (
+                    <div
+                        className="pf-fill sim-clog"
+                        style={{
+                            left: `${simPfSeg.left}%`,
+                            width: `${simPfSeg.width}%`,
                         }}
                     />
                 )}

@@ -215,6 +215,7 @@ export function createBaseEntity() {
         [effectKeys.ENLIGHTENMENT]: 0,
         [effectKeys.MAX_ENLIGHTENMENT]: 0,
         [effectKeys.BLOOD_SACRIFICE]: 0,
+        [effectKeys.PERMAFROST]: 0,
         [effectKeys.UNRELENTING_SHADOWS]: 0,
         [effectKeys.MAX_UNRELENTING_SHADOWS]: 0,
 
@@ -279,6 +280,8 @@ export function createBaseEntity() {
             [effectKeys.CINDERS]: 0,
             [effectKeys.STARDUST]: 0,
             [effectKeys.MOONSHINE]: 0,
+            [effectKeys.THIN_ICE]: 0,
+            [effectKeys.MOONLIT_TEARS]: 0,
             [effectKeys.DISSONANCE]: 0,
             [effectKeys.PRECOGNITION]: 0,
             [effectKeys.PROPHECY_OF_DOOM]: 0,
@@ -302,7 +305,7 @@ export function createBaseEntity() {
             [effectKeys.CONJECTURE]: 0,
             [effectKeys.SANCTUARY]: 0,
             [effectKeys.WISDOM]: 0,
-            [effectKeys.ENERGY_BARRIER]: 0,
+            [effectKeys.CHARGE_BARRIER]: 0,
         },
         states: {
             // standalones
@@ -441,24 +444,40 @@ export function gainHp(entity, amount) {
     }
 
     const hpGained = Math.min(getMissingHealth(draftEntity), amount);
-    const newHp = draftEntity[effectKeys.HEALTH] + hpGained;
 
     amount -= hpGained;
 
+    // If on Ocean, restore Silver Blood past the limit
+    const sbGained = isElementActive(draftEntity, elementalKeys.OCEAN)
+        ? amount
+        : 0;
+
+    // Permafrost: Health and Silver Blood gains become Thin Ice instead
+    if (draftEntity[effectKeys.PERMAFROST] > 0) {
+        return {
+            ...draftEntity,
+            resources: {
+                ...draftEntity.resources,
+                [effectKeys.THIN_ICE]:
+                    (draftEntity.resources[effectKeys.THIN_ICE] ?? 0) +
+                    hpGained +
+                    sbGained,
+            },
+        };
+    }
+
     draftEntity = {
         ...draftEntity,
-        [effectKeys.HEALTH]: newHp,
+        [effectKeys.HEALTH]: draftEntity[effectKeys.HEALTH] + hpGained,
     };
 
-    // If on Ocean, restore Silver Blood past the limit
-    if (isElementActive(draftEntity, elementalKeys.OCEAN)) {
-        const newSB = draftEntity.resources[effectKeys.SILVER_BLOOD] + amount;
-
+    if (sbGained > 0) {
         draftEntity = {
             ...draftEntity,
             resources: {
                 ...draftEntity.resources,
-                [effectKeys.SILVER_BLOOD]: newSB,
+                [effectKeys.SILVER_BLOOD]:
+                    draftEntity.resources[effectKeys.SILVER_BLOOD] + sbGained,
             },
         };
     }
@@ -466,7 +485,7 @@ export function gainHp(entity, amount) {
     return draftEntity;
 }
 
-export function loseHp(entity, amount) {
+export function loseHp(entity, amount, reason = null) {
     const initialAmount = amount;
     let draftEntity = {
         ...entity,
@@ -489,6 +508,14 @@ export function loseHp(entity, amount) {
         },
     };
 
+    // Silver Blood: raises Lunacy per Silver Blood lost
+    if (silverBloodConsumed > 0) {
+        draftEntity = raiseLunacy(
+            draftEntity,
+            silverBloodConsumed * constants.SILVER_BLOOD_LUNACY_MULT,
+        );
+    }
+
     // Health
     const hpConsumed = Math.min(entity[effectKeys.HEALTH], amount);
     draftEntity = {
@@ -501,8 +528,17 @@ export function loseHp(entity, amount) {
 
     amount -= hpConsumed;
 
+    // Frost: converts HEALTH lost from taking damage into Permafrost
+    const isDamage = Object.values(dmgTypes).includes(reason);
+    if (isDamage && isElementActive(entity, elementalKeys.FROST)) {
+        draftEntity = {
+            ...draftEntity,
+            [effectKeys.PERMAFROST]:
+                (draftEntity[effectKeys.PERMAFROST] ?? 0) + hpConsumed,
+        };
+    }
     // Ceremonial
-    if (entity.states[effectKeys.CEREMONIAL]) {
+    else if (entity.states[effectKeys.CEREMONIAL]) {
         draftEntity = {
             ...draftEntity,
             [effectKeys.BLOOD_SACRIFICE]:
@@ -510,29 +546,15 @@ export function loseHp(entity, amount) {
         };
     }
 
-    // Wither
+    // Wither: gains Moonlit Tears per Health or Silver Blood lost
     if (isElementActive(entity, elementalKeys.WITHER)) {
-        const newLunacy = Math.min(
-            draftEntity[effectKeys.LUNACY] +
-                (initialAmount - amount) * constants.WITHER_LUNACY_MULT,
-            constants.MAX_LUNACY,
-        );
-        draftEntity = {
-            ...draftEntity,
-            [effectKeys.LUNACY]: newLunacy,
-        };
-    }
-
-    // Ash Passive
-    if (isElementActive(draftEntity, elementalKeys.ASH)) {
         draftEntity = {
             ...draftEntity,
             resources: {
                 ...draftEntity.resources,
-                [effectKeys.FUNERARY_URN]:
-                    draftEntity.resources[effectKeys.FUNERARY_URN] +
-                    silverBloodConsumed +
-                    hpConsumed,
+                [effectKeys.MOONLIT_TEARS]:
+                    (draftEntity.resources[effectKeys.MOONLIT_TEARS] ?? 0) +
+                    (initialAmount - amount),
             },
         };
     }
@@ -596,20 +618,6 @@ export function loseMana(entity, amount) {
         },
     };
 
-    // Ash Passive
-    if (isElementActive(draftEntity, elementalKeys.ASH)) {
-        draftEntity = {
-            ...draftEntity,
-            resources: {
-                ...draftEntity.resources,
-                [effectKeys.FUNERARY_URN]:
-                    draftEntity.resources[effectKeys.FUNERARY_URN] +
-                    overflowConsumed +
-                    manaConsumed,
-            },
-        };
-    }
-
     return draftEntity;
 }
 
@@ -658,16 +666,17 @@ export function processExitResonant(prev, targetKey) {
 }
 
 export function processExitSelenian(prev, targetKey) {
-    const post = newDealDmg(
-        prev,
-        prev.entities[targetKey][effectKeys.MOONLIGHT],
-        targetKey,
-        dmgTypes.TRUE,
-        null,
-    );
+    const moonlight = prev.entities[targetKey][effectKeys.MOONLIGHT];
 
+    // Damage has a minimum of 1, so skip it when there is no Moonlight
+    const post =
+        moonlight > 0
+            ? newDealDmg(prev, moonlight, targetKey, dmgTypes.LUNIC, null)
+            : prev;
+
+    // Builds on the damaged entity so the exit damage is kept
     let draftEntity = {
-        ...prev.entities[targetKey],
+        ...post.entities[targetKey],
     };
 
     draftEntity = {
@@ -812,19 +821,36 @@ export function processActionTypeUsed(prev, agentKey, nonAgentKey, action) {
 
         // Overheat
         if (draftAgent[effectKeys.OVERHEAT] > 0) {
-            const overheatLost = Math.min(
-                constants.OVERHEAT_DEF_LOSS +
-                    getEntityStr(draftAgent) * constants.OVERHEAT_STR_LOSS,
+            // Base loss, converted into Dynamo
+            const baseOverheatLost = Math.min(
+                draftAgent[effectKeys.ENERGY_LEVEL] *
+                    constants.OVERHEAT_ENERGY_LOSS,
                 draftAgent[effectKeys.OVERHEAT],
+            );
+
+            // Strength -> Charge Barrier
+            const strOverheatLost = Math.min(
+                getEntityStr(draftAgent) * constants.OVERHEAT_STR_LOSS,
+                draftAgent[effectKeys.OVERHEAT] - baseOverheatLost,
             );
 
             draftAgent = {
                 ...draftAgent,
                 [effectKeys.OVERHEAT]:
-                    draftAgent[effectKeys.OVERHEAT] - overheatLost,
+                    draftAgent[effectKeys.OVERHEAT] -
+                    baseOverheatLost -
+                    strOverheatLost,
+                resources: {
+                    ...draftAgent.resources,
+                    [effectKeys.CHARGE_BARRIER]:
+                        draftAgent.resources[effectKeys.CHARGE_BARRIER] +
+                        Math.floor(
+                            strOverheatLost / constants.CHARGE_BARRIER_RATE,
+                        ),
+                },
             };
 
-            draftAgent = raiseDynamo(draftAgent, overheatLost);
+            draftAgent = raiseDynamo(draftAgent, baseOverheatLost);
         }
 
         // Waning Moon
@@ -1115,14 +1141,23 @@ export function processEntityDeathStates(prev, entityKey) {
         };
     }
 
-    // Lunacy
-    if (draftEntity[effectKeys.LUNACY] >= constants.MAX_LUNACY) {
+    // Lunacy: at 100%, sets Elemental Crystals to Shattered (logged once)
+    if (
+        draftEntity[effectKeys.LUNACY] >= constants.MAX_LUNACY &&
+        !isElementActive(draftEntity, elementalKeys.SHATTERED)
+    ) {
         draftEntity = {
             ...draftEntity,
             [effectKeys.ELEMENTAL_CRYSTALS]: translateElementIntoCrystals(
                 elementalKeys.SHATTERED,
             ),
         };
+
+        post = addToHistory(post, {
+            event: eventKeys.SET_ELEMENT,
+            player: entityKey,
+            element: elementalKeys.SHATTERED,
+        });
     }
 
     // Umbral Core
@@ -1197,7 +1232,8 @@ export function processEntityDeathStates(prev, entityKey) {
 export function isEntityDead(entity) {
     if (
         entity.states[effectKeys.ASCENDENCE_OF_SPIRIT] ||
-        entity[effectKeys.BURDEN_OF_STIGMA] > 0
+        entity[effectKeys.BURDEN_OF_STIGMA] > 0 ||
+        entity[effectKeys.PERMAFROST] > 0
     ) {
         return false;
     }
@@ -1274,12 +1310,25 @@ export function getEntityDef(entity) {
     }
 
     // === Attr Raise ===
-    if (entity[effectKeys.CONSTELLATION] > 0) {
-        draftEntity = raiseStats(entity, entity[effectKeys.CONSTELLATION]);
+    if (draftEntity[effectKeys.CONSTELLATION] > 0) {
+        draftEntity = raiseStats(
+            draftEntity,
+            draftEntity[effectKeys.CONSTELLATION],
+        );
     }
 
-    if (entity[effectKeys.BLOOD_SACRIFICE] > 0) {
-        draftEntity = raiseStats(entity, entity[effectKeys.BLOOD_SACRIFICE]);
+    if (draftEntity[effectKeys.BLOOD_SACRIFICE] > 0) {
+        draftEntity = raiseStats(
+            draftEntity,
+            draftEntity[effectKeys.BLOOD_SACRIFICE],
+        );
+    }
+
+    if (isElementActive(draftEntity, elementalKeys.SCORCH)) {
+        draftEntity = raiseStats(
+            draftEntity,
+            draftEntity[effectKeys.MOONLIGHT],
+        );
     }
 
     // === Def Bonus ===
@@ -1289,23 +1338,16 @@ export function getEntityDef(entity) {
         totalDef += draftEntity[effectKeys.AZURE_CONSTELLATION];
     }
 
-    if (isElementActive(draftEntity, elementalKeys.FROST)) {
-        totalDef += draftEntity[effectKeys.MOONLIGHT];
-    }
-
     // === Percent Decreases ===
     if (
         draftEntity.states[effectKeys.VISIONARY] &&
-        countRunes(draftEntity[effectKeys.RUNIC_ARRAY], runeKeys.VERDANDI) > 0
+        countRunes(draftEntity[effectKeys.RUNIC_ARRAY], runeKeys.URD) > 0
     ) {
         totalDef *= Math.max(
             0,
             1 -
-                countRunes(
-                    draftEntity[effectKeys.RUNIC_ARRAY],
-                    runeKeys.VERDANDI,
-                ) *
-                    constants.VERDANDI_DEF_LOSS,
+                countRunes(draftEntity[effectKeys.RUNIC_ARRAY], runeKeys.URD) *
+                    constants.URD_DEF_LOSS,
         );
     }
 
@@ -1318,20 +1360,36 @@ export function getEntityStr(entity) {
     };
 
     // === Attr Raise ===
-    if (entity[effectKeys.CONSTELLATION] > 0) {
-        draftEntity = raiseStats(entity, entity[effectKeys.CONSTELLATION]);
+    if (draftEntity[effectKeys.CONSTELLATION] > 0) {
+        draftEntity = raiseStats(
+            draftEntity,
+            draftEntity[effectKeys.CONSTELLATION],
+        );
     }
 
-    if (entity[effectKeys.BLOOD_SACRIFICE] > 0) {
-        draftEntity = raiseStats(entity, entity[effectKeys.BLOOD_SACRIFICE]);
+    if (draftEntity[effectKeys.BLOOD_SACRIFICE] > 0) {
+        draftEntity = raiseStats(
+            draftEntity,
+            draftEntity[effectKeys.BLOOD_SACRIFICE],
+        );
+    }
+
+    if (
+        isElementActive(draftEntity, elementalKeys.SCORCH) &&
+        draftEntity[effectKeys.MOONLIGHT] > 0
+    ) {
+        draftEntity = raiseStats(
+            draftEntity,
+            draftEntity[effectKeys.MOONLIGHT],
+        );
     }
 
     // === Bonus STR ===
     let totalStr = draftEntity.attributes.str.value;
 
-    if (entity[effectKeys.DIVINE_SPARK] > 0) {
+    if (draftEntity[effectKeys.DIVINE_SPARK] > 0) {
         totalStr += Math.floor(
-            entity[effectKeys.DIVINE_SPARK] /
+            draftEntity[effectKeys.DIVINE_SPARK] /
                 constants.DIVINE_SPARK_STR_CONVERSION,
         );
     }
@@ -1340,26 +1398,19 @@ export function getEntityStr(entity) {
         totalStr += draftEntity[effectKeys.CRIMSON_CONSTELLATION];
     }
 
-    if (isElementActive(draftEntity, elementalKeys.SCORCH)) {
-        totalStr += draftEntity[effectKeys.MOONLIGHT];
-    }
-
-    if (entity[effectKeys.RECOLLECTION] > 0) {
-        totalStr += Math.floor(
-            (getEntityDef(entity) * entity[effectKeys.RECOLLECTION]) / 100,
-        );
-    }
-
     // === Percent Decreases ===
     if (
         draftEntity.states[effectKeys.VISIONARY] &&
-        countRunes(draftEntity[effectKeys.RUNIC_ARRAY], runeKeys.URD) > 0
+        countRunes(draftEntity[effectKeys.RUNIC_ARRAY], runeKeys.VERDANDI) > 0
     ) {
         totalStr *= Math.max(
             0,
             1 -
-                countRunes(draftEntity[effectKeys.RUNIC_ARRAY], runeKeys.URD) *
-                    constants.URD_STR_LOSS,
+                countRunes(
+                    draftEntity[effectKeys.RUNIC_ARRAY],
+                    runeKeys.VERDANDI,
+                ) *
+                    constants.VERDANDI_STR_LOSS,
         );
     }
 
@@ -1777,77 +1828,46 @@ export function processHealth(entity) {
         ...entity,
     };
 
-    if (
-        draftEntity[effectKeys.HEALTH] +
-            draftEntity[effectKeys.BLOOD_SACRIFICE] >
-        getEntityMaxHealth(draftEntity)
-    ) {
-        // On Selenian, converts excess Health into Silver Blood
+    // Trims the HEALTH bar back to MAX HEALTH, in order:
+    // HEALTH -> PERMAFROST -> BLOOD SACRIFICE
+    const CLOG_KEYS = [effectKeys.PERMAFROST, effectKeys.BLOOD_SACRIFICE];
+    const clog = CLOG_KEYS.reduce(
+        (sum, key) => sum + (draftEntity[key] ?? 0),
+        0,
+    );
+    let overflow =
+        draftEntity[effectKeys.HEALTH] + clog - getEntityMaxHealth(draftEntity);
+
+    if (overflow > 0) {
+        // Health first. On Selenian, converts excess Health into Silver Blood
+        const hpTrimmed = Math.min(draftEntity[effectKeys.HEALTH], overflow);
+        overflow -= hpTrimmed;
+
+        draftEntity = {
+            ...draftEntity,
+            [effectKeys.HEALTH]: draftEntity[effectKeys.HEALTH] - hpTrimmed,
+        };
+
         if (draftEntity.states[effectKeys.SELENIAN]) {
-            // Blood Sacrifice first
-            const newBs = Math.max(
-                0,
-                Math.min(
-                    draftEntity[effectKeys.BLOOD_SACRIFICE],
-                    getEntityMaxHealth(draftEntity),
-                ),
-            );
-
             draftEntity = {
                 ...draftEntity,
-                [effectKeys.BLOOD_SACRIFICE]: newBs,
-            };
-
-            const excessHealth = Math.max(
-                0,
-                draftEntity[effectKeys.HEALTH] -
-                    (getEntityMaxHealth(draftEntity) -
-                        draftEntity[effectKeys.BLOOD_SACRIFICE]),
-            );
-
-            const newHp = Math.max(
-                0,
-                Math.min(
-                    draftEntity[effectKeys.HEALTH],
-                    getEntityMaxHealth(draftEntity) -
-                        draftEntity[effectKeys.BLOOD_SACRIFICE],
-                ),
-            );
-
-            const silverBlood =
-                draftEntity.resources[effectKeys.SILVER_BLOOD] + excessHealth;
-
-            draftEntity = {
-                ...draftEntity,
-                [effectKeys.HEALTH]: newHp,
                 resources: {
                     ...draftEntity.resources,
-                    [effectKeys.SILVER_BLOOD]: silverBlood,
+                    [effectKeys.SILVER_BLOOD]:
+                        draftEntity.resources[effectKeys.SILVER_BLOOD] +
+                        hpTrimmed,
                 },
             };
         }
-        // Else, removes excess Health
-        else {
+
+        // Then the clogging resources
+        for (let key of CLOG_KEYS) {
+            const trimmed = Math.min(draftEntity[key] ?? 0, overflow);
+            overflow -= trimmed;
             draftEntity = {
                 ...draftEntity,
-                [effectKeys.HEALTH]: Math.max(
-                    0,
-                    getEntityMaxHealth(entity) -
-                        draftEntity[effectKeys.BLOOD_SACRIFICE],
-                ),
+                [key]: (draftEntity[key] ?? 0) - trimmed,
             };
-
-            // If still above, remove excess Blood Sacrifice
-            if (
-                draftEntity[effectKeys.HEALTH] +
-                    draftEntity[effectKeys.BLOOD_SACRIFICE] >
-                getEntityMaxHealth(draftEntity)
-            ) {
-                draftEntity = {
-                    ...draftEntity,
-                    [effectKeys.BLOOD_SACRIFICE]: getEntityMaxHealth(entity),
-                };
-            }
         }
     }
 
@@ -1958,9 +1978,11 @@ export function raiseStats(entity, amount) {
     };
 }
 
+// Lowers base attributes one at a time, alternating starting with STR, never below 0.
+// Returns the updated entity and the total amount lowered (amount may be Infinity)
 export function lowerStats(entity, amount) {
     let attributes = {};
-    let attrConsumed = {};
+    let attrLost = 0;
 
     // Initialization
     for (let attr of ATTRIBUTE_NAMES) {
@@ -1975,19 +1997,24 @@ export function lowerStats(entity, amount) {
 
     // Distribution
     while (amount > 0) {
-        for (let attr of ATTRIBUTE_NAMES) {
+        const lowerable = ATTRIBUTE_NAMES.filter(
+            (attr) => attributes[attr].value > 0,
+        );
+        if (lowerable.length === 0) {
+            break;
+        }
+
+        for (let attr of lowerable) {
+            const lost = Math.min(1, attributes[attr].value, amount);
             attributes = {
                 ...attributes,
                 [attr]: {
-                    value: attributes[attr].value - 1,
+                    value: attributes[attr].value - lost,
                     points: attributes[attr].points,
                 },
             };
-            attrConsumed = {
-                ...attrConsumed,
-                [attr]: attrConsumed[attr] + 1,
-            };
-            amount -= 1;
+            attrLost += lost;
+            amount -= lost;
             if (amount <= 0) {
                 break;
             }
@@ -1995,8 +2022,11 @@ export function lowerStats(entity, amount) {
     }
 
     return {
-        ...entity,
-        attributes: attributes,
+        entity: {
+            ...entity,
+            attributes: attributes,
+        },
+        attrLost: attrLost,
     };
 }
 
@@ -2103,6 +2133,9 @@ export function canUseAction(prev, entityKey, action) {
         if (entity.states[effectKeys.CUTOFF_WINGS]) {
             return false;
         }
+        if (isElementActive(entity, elementalKeys.FROST)) {
+            return false;
+        }
         if (getEntityDef(entity) <= 0) {
             return !isProgLocked(aiKeys.SERAPH);
         }
@@ -2174,10 +2207,7 @@ export function canUseAction(prev, entityKey, action) {
             return isElementActive(entity, elementalKeys.WITHER);
         }
         if (action === actionKeys.LUNAR_SHROUD) {
-            return (
-                isElementActive(entity, elementalKeys.FROST) &&
-                getEntityDef(entity) > 0
-            );
+            return isElementActive(entity, elementalKeys.FROST);
         }
         if (action === actionKeys.CHALK) {
             return isElementActive(entity, elementalKeys.SHATTERED);
@@ -2348,11 +2378,11 @@ export function getActions(prev, entityKey) {
         actions.push(actionKeys.SACRIFICE);
     }
 
-    // Aegis / Lunar Shroud
-    if (getEntityDef(entity) <= 0) {
-        actions.push(actionKeys.RISE);
-    } else if (isElementActive(entity, elementalKeys.FROST)) {
+    // Aegis / Rise / Lunar Shroud
+    if (isElementActive(entity, elementalKeys.FROST)) {
         actions.push(actionKeys.LUNAR_SHROUD);
+    } else if (getEntityDef(entity) <= 0) {
+        actions.push(actionKeys.RISE);
     } else {
         actions.push(actionKeys.AEGIS);
     }
@@ -2562,7 +2592,7 @@ export function addRune(prev, targetKey, nonTargetKey, newRune) {
                     ...draftTarget.resources,
                     [effectKeys.CONJECTURE]:
                         draftTarget.resources[effectKeys.CONJECTURE] +
-                        getEntityDef(draftTarget),
+                        getEntityStr(draftTarget),
                 },
             };
 
@@ -2576,7 +2606,10 @@ export function addRune(prev, targetKey, nonTargetKey, newRune) {
                     ...draftTarget.resources,
                     [effectKeys.PRECOGNITION]:
                         draftTarget.resources[effectKeys.PRECOGNITION] +
-                        getMaxMana(draftTarget) * constants.SKULD_MANA_REGEN,
+                        Math.floor(
+                            getMaxMana(draftTarget) *
+                                constants.SKULD_MANA_REGEN,
+                        ),
                 },
             };
 
@@ -2621,9 +2654,14 @@ export function detonateUrd(prev, targetKey, nonTargetKey) {
         ...prev.entities[nonTargetKey],
     };
 
+    draftTarget = gainMana(
+        draftTarget,
+        Math.floor(getMissingMana(draftTarget) * constants.URD_MANA_RESTORE),
+    );
+
     draftTarget = gainHp(
         draftTarget,
-        getEntityMaxHealth(draftTarget) * constants.URD_HEALTH_REGEN,
+        Math.floor(getMissingHealth(draftTarget) * constants.URD_MANA_RESTORE),
     );
 
     return {
@@ -2655,18 +2693,9 @@ export function detonateVerdandi(prev, targetKey, nonTargetKey) {
         ...prev.entities[nonTargetKey],
     };
 
-    draftTarget = gainMana(
-        draftTarget,
-        Math.floor(
-            getMissingMana(draftTarget) * constants.VERDANDI_MANA_RESTORE,
-        ),
-    );
-
     draftTarget = gainHp(
         draftTarget,
-        Math.floor(
-            getMissingHealth(draftTarget) * constants.VERDANDI_MANA_RESTORE,
-        ),
+        getEntityMaxHealth(draftTarget) * constants.VERDANDI_HEALTH_REGEN,
     );
 
     return {
@@ -2741,6 +2770,7 @@ export function newDealDmg(
     dmgType,
     dealerKey = null,
     finalDmgBonus = 0,
+    initialBreach = 0,
 ) {
     let post = {
         ...prev,
@@ -2750,9 +2780,13 @@ export function newDealDmg(
     let dmgDealt = baseDmg;
 
     // Calculates Final Damage Dealt
-    let breach = 0;
+    let breach = initialBreach;
     if (dealerKey && prev?.entities?.[dealerKey]) {
-        breach = getEntityDefPen(prev, dealerKey);
+        // Stargate
+        if (prev.entities[dealerKey][effectKeys.STARGATE] > 0) {
+            breach += prev.entities[dealerKey][effectKeys.STARGATE];
+        }
+
         switch (dmgType) {
             case dmgTypes.PHYSICAL:
             case dmgTypes.PIERCING: {
@@ -2845,31 +2879,38 @@ export function newDealDmg(
         // Disgrace
         const disgraceMult = getDisgrace(prev, entityKey);
 
-        // Flat Reduction
-        let flatDR = getEntityDef(draftTaker);
-        flatDR = Math.max(0, flatDR - breach);
-
-        // Fortitude
-        const fort = Math.max(
-            0,
-            getFortitude(post, entityKey) - getDefilement(post),
-        );
+        // Frost
+        // const frostReduction = isElementActive(draftTaker, elementalKeys.FROST)
+        //     ? draftTaker[effectKeys.MOONLIGHT]
+        //     : 0;
+        const frostReduction = 0;
 
         switch (dmgTypeTaken) {
             case dmgTypes.PHYSICAL: {
-                dmgTaken -= flatDR;
+                const defReduction = Math.max(
+                    0,
+                    getEntityDef(draftTaker) - breach,
+                );
+                dmgTaken = Math.max(1, dmgTaken - defReduction);
+                dmgTaken = Math.max(1, dmgTaken - frostReduction);
 
                 dmgTaken = Math.floor(dmgTaken * drMult * frailMult);
 
                 break;
             }
             case dmgTypes.PIERCING: {
+                dmgTaken = Math.max(1, dmgTaken - frostReduction);
+                
                 dmgTaken = Math.floor(dmgTaken * drMult * frailMult);
 
                 break;
             }
             case tarnishTypes.PHYSICAL: {
-                dmgTaken -= fort;
+                const fortReduction = Math.max(
+                    0,
+                    getFortitude(post, entityKey) - breach,
+                );
+                dmgTaken = Math.max(1, dmgTaken - fortReduction);
 
                 dmgTaken = Math.floor(dmgTaken * graceMult * disgraceMult);
 
@@ -2882,6 +2923,8 @@ export function newDealDmg(
             }
             case dmgTypes.TRUE:
             case dmgTypes.LUNIC:
+            case tarnishTypes.TRUE:
+            case tarnishTypes.LUNIC:
             default: {
                 break;
             }
@@ -2934,12 +2977,12 @@ export function newDealDmg(
                     consumeResult.mitigationResourcesConsumed
                         .totalMitigationResourcesConsumption;
 
-                draftTaker = loseHp(draftTaker, remainingDmg);
+                draftTaker = loseHp(draftTaker, remainingDmg, dmgTypeTaken);
 
                 break;
             }
             case dmgTypes.TRUE: {
-                draftTaker = loseHp(draftTaker, dmgTaken);
+                draftTaker = loseHp(draftTaker, dmgTaken, dmgTypeTaken);
                 break;
             }
             case dmgTypes.LUNIC: {
@@ -3008,6 +3051,29 @@ export function newDealDmg(
 
         post = replaceEntity(post, draftTaker, entityKey);
 
+        // Ash Passive
+        if (
+            dealerKey &&
+            post?.entities?.[dealerKey] &&
+            [dmgTypes.PHYSICAL, dmgTypes.PIERCING].includes(dmgTypeTaken)
+        ) {
+            let draftDealer = extractEntity(post, dealerKey);
+
+            if (isElementActive(draftDealer, elementalKeys.ASH)) {
+                draftDealer = {
+                    ...draftDealer,
+                    resources: {
+                        ...draftDealer.resources,
+                        [effectKeys.FUNERARY_URN]:
+                            draftDealer.resources[effectKeys.FUNERARY_URN] +
+                            dmgTaken,
+                    },
+                };
+
+                post = replaceEntity(post, draftDealer, dealerKey);
+            }
+        }
+
         post = addToHistory(post, {
             event: eventKeys.TOOK_DMG,
             player: entityKey,
@@ -3063,13 +3129,6 @@ export function getEntityDR(prev, entityKey) {
         drMult *= Math.max(0, 1 + entity[effectKeys.SONORITY] / 100);
     }
 
-    if (entity[effectKeys.LUNACY] > 0 && entity.states[effectKeys.MOON_DEW]) {
-        drMult *= Math.max(
-            0,
-            1 - (entity[effectKeys.LUNACY] / 100) * constants.LUNACY_DEW_DR,
-        );
-    }
-
     if (entity.states[effectKeys.VISIONARY]) {
         drMult *=
             1 -
@@ -3078,19 +3137,6 @@ export function getEntityDR(prev, entityKey) {
     }
 
     return Math.min(1, Math.max(0, drMult));
-}
-
-export function getEntityDefPen(prev, entityKey) {
-    const entity = {
-        ...prev.entities[entityKey],
-    };
-
-    let defPen = 0;
-    if (entity[effectKeys.STARGATE] > 0) {
-        defPen += entity[effectKeys.STARGATE];
-    }
-
-    return Math.max(0, defPen);
 }
 
 export function getEntityDamageBonus(prev, entityKey) {
@@ -3405,20 +3451,6 @@ export function loseEnlit(entity, amount) {
             draftEntity[effectKeys.ENLIGHTENMENT] - enlitLost,
     };
 
-    // Ash Passive
-    if (isElementActive(draftEntity, elementalKeys.ASH)) {
-        draftEntity = {
-            ...draftEntity,
-            resources: {
-                ...draftEntity.resources,
-                [effectKeys.FUNERARY_URN]:
-                    draftEntity.resources[effectKeys.FUNERARY_URN] +
-                    insightLost +
-                    enlitLost,
-            },
-        };
-    }
-
     // Gain Martyr
     if (isEdictActive(draftEntity, edictKeys.ARCHANGELS)) {
         draftEntity = {
@@ -3701,13 +3733,8 @@ export function getRevelation(prev, entityKey) {
     return Math.max(0, rev);
 }
 
-export function getDefilement(prev) {
-    let defil = 0;
-
-    defil += getEntityDefPen(prev, entityKeys.PLAYER_ONE);
-    defil += getEntityDefPen(prev, entityKeys.PLAYER_TWO);
-
-    return defil;
+export function getDefilement() {
+    return 0;
 }
 
 export function advanceChoir(prev, entityKey) {
@@ -4209,6 +4236,7 @@ export function getMissingHealth(entity) {
         0,
         getEntityMaxHealth(entity) -
             entity[effectKeys.HEALTH] -
+            (entity[effectKeys.PERMAFROST] ?? 0) -
             entity[effectKeys.BLOOD_SACRIFICE],
     );
 }
@@ -4246,21 +4274,27 @@ export function getSpAtkCost(entity) {
         : Infinity;
 }
 
-export function raiseDynamo(entity, amount) {
-    const excessDynamo = Math.max(
-        0,
-        entity[effectKeys.DYNAMO] + amount - constants.MAX_DYNAMO,
-    );
+// Raises Lunacy up to its cap. Excess becomes Moonlit Tears
+export function raiseLunacy(entity, amount) {
+    const rawLunacy = entity[effectKeys.LUNACY] + amount;
+    const excess = Math.max(0, rawLunacy - constants.MAX_LUNACY);
+    const tearsGained = Math.floor(excess / constants.LUNACY_TEARS_RATE);
 
     return {
         ...entity,
-        [effectKeys.DYNAMO]: entity[effectKeys.DYNAMO] + amount - excessDynamo,
+        [effectKeys.LUNACY]: Math.min(rawLunacy, constants.MAX_LUNACY),
         resources: {
             ...entity.resources,
-            [effectKeys.ENERGY_BARRIER]:
-                entity.resources[effectKeys.ENERGY_BARRIER] +
-                Math.floor(excessDynamo / constants.ENERGY_BARRIER_RATE),
+            [effectKeys.MOONLIT_TEARS]:
+                (entity.resources[effectKeys.MOONLIT_TEARS] ?? 0) + tearsGained,
         },
+    };
+}
+
+export function raiseDynamo(entity, amount) {
+    return {
+        ...entity,
+        [effectKeys.DYNAMO]: entity[effectKeys.DYNAMO] + amount,
     };
 }
 

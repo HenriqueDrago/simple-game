@@ -28,7 +28,6 @@ const EFFECT_COLORS = {
     VERDANDI: "var(--color-rune-verdandi)",
     SKULD: "var(--color-rune-skuld)",
     SCORCH: "var(--scorch-color)",
-    FROST: "var(--frost-color)",
     CRIMSON_CONSTELLATION: "#dc143c",
     AZURE_CONSTELLATION: "#00bfff",
     CONSTELLATION: "#DAA520",
@@ -51,16 +50,6 @@ function getStatColors(attr, entity) {
             colors.push(EFFECT_COLORS.BLOOD_SACRIFICE);
         }
         if (
-            entity[effectKeys.RECOLLECTION] > 0 &&
-            Math.floor(
-                (getEntityDef(entity) * entity[effectKeys.RECOLLECTION]) / 100,
-            ) > 0
-        ) {
-            if (!colors.includes(EFFECT_COLORS.URD)) {
-                colors.push(EFFECT_COLORS.URD);
-            }
-        }
-        if (
             isElementActive(entity, elementalKeys.SCORCH) &&
             entity[effectKeys.MOONLIGHT] > 0
         ) {
@@ -81,17 +70,17 @@ function getStatColors(attr, entity) {
     }
 
     if (attr === "def") {
+        if (
+            isElementActive(entity, elementalKeys.SCORCH) &&
+            entity[effectKeys.MOONLIGHT] > 1
+        ) {
+            colors.push(EFFECT_COLORS.SCORCH);
+        }
         if (entity[effectKeys.BLOOD_SACRIFICE] > 0) {
             colors.push(EFFECT_COLORS.BLOOD_SACRIFICE);
         }
         if (countRunes(entity[effectKeys.RUNIC_ARRAY], runeKeys.VERDANDI) > 0) {
             colors.push(EFFECT_COLORS.VERDANDI);
-        }
-        if (
-            isElementActive(entity, elementalKeys.FROST) &&
-            entity[effectKeys.MOONLIGHT] > 0
-        ) {
-            colors.push(EFFECT_COLORS.FROST);
         }
         if (entity[effectKeys.AZURE_CONSTELLATION] > 0) {
             colors.push(EFFECT_COLORS.AZURE_CONSTELLATION);

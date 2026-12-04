@@ -6,12 +6,8 @@ import {
     consumeResources,
     deleteCondition,
     extractEntity,
-    gainHp,
-    gainMana,
     gainSin,
     getEntityColoredStars,
-    getMissingHealth,
-    getMissingMana,
     getProvForVirtues,
     isChoirActive,
     isEdictActive,
@@ -22,6 +18,7 @@ import {
     processDeathCheck,
     raiseDivineSpark,
     raiseDynamo,
+    raiseLunacy,
     raiseProvidence,
     replaceEntity,
     restoreResources,
@@ -71,6 +68,17 @@ export function processUpkeep(prev, targetKey, nonTargetKey) {
         draftTarget = {
             ...draftTarget,
             [effectKeys.IRRADIATION]: 0,
+        };
+    }
+
+    // Funerary Urn
+    if (draftTarget.resources[effectKeys.FUNERARY_URN] > 0) {
+        draftTarget = {
+            ...draftTarget,
+            resources: {
+                ...draftTarget.resources,
+                [effectKeys.FUNERARY_URN]: 0,
+            },
         };
     }
 
@@ -141,30 +149,30 @@ export function processUpkeep(prev, targetKey, nonTargetKey) {
 
     // Harmony
     if (draftTarget.resources[effectKeys.HARMONY] > 0) {
-        const hpRestored = Math.min(
+        draftTarget = restoreResources(
+            draftTarget,
             draftTarget.resources[effectKeys.HARMONY],
-            getMissingHealth(draftTarget),
         );
-        const manaRestored = Math.min(
-            draftTarget.resources[effectKeys.HARMONY] - hpRestored,
-            getMissingMana(draftTarget),
-        );
-
-        draftTarget = gainHp(draftTarget, hpRestored);
-        draftTarget = gainMana(draftTarget, manaRestored);
+        draftTarget = {
+            ...draftTarget,
+            resources: {
+                ...draftTarget.resources,
+                [effectKeys.HARMONY]: 0,
+            },
+        };
     }
 
-    // Energy Barrier
-    if (draftTarget.resources[effectKeys.ENERGY_BARRIER] > 0) {
+    // Charge Barrier
+    if (draftTarget.resources[effectKeys.CHARGE_BARRIER] > 0) {
         const dynamoGain =
-            draftTarget.resources[effectKeys.ENERGY_BARRIER] *
-            constants.ENERGY_BARRIER_RATE;
+            draftTarget.resources[effectKeys.CHARGE_BARRIER] *
+            constants.CHARGE_BARRIER_RATE;
 
         draftTarget = {
             ...draftTarget,
             resources: {
                 ...draftTarget.resources,
-                [effectKeys.ENERGY_BARRIER]: 0,
+                [effectKeys.CHARGE_BARRIER]: 0,
             },
         };
 
@@ -210,6 +218,31 @@ export function processUpkeep(prev, targetKey, nonTargetKey) {
                 [effectKeys.MYCELIUM]: 0,
             },
         };
+    }
+
+    // Thin Ice
+    if ((draftTarget.resources[effectKeys.THIN_ICE] ?? 0) > 0) {
+        const dmgTaken = draftTarget.resources[effectKeys.THIN_ICE];
+
+        draftTarget = {
+            ...draftTarget,
+            resources: {
+                ...draftTarget.resources,
+                [effectKeys.THIN_ICE]: 0,
+            },
+        };
+
+        post = {
+            ...post,
+            entities: {
+                ...post.entities,
+                [targetKey]: draftTarget,
+            },
+        };
+
+        post = newDealDmg(post, dmgTaken, targetKey, dmgTypes.TRUE, null);
+
+        draftTarget = { ...post.entities[targetKey] };
     }
 
     // Conjecture
@@ -285,21 +318,37 @@ export function processUpkeep(prev, targetKey, nonTargetKey) {
 
     // Refracted Divinity
     if (draftTarget.resources[effectKeys.REFRACTED_DIVINITY] > 0) {
-        const newLunacy = Math.min(
+        draftTarget = raiseLunacy(
+            draftTarget,
             draftTarget.resources[effectKeys.REFRACTED_DIVINITY] *
-                constants.REFRACT_LUNACY_RATE +
-                draftTarget[effectKeys.LUNACY],
-            constants.MAX_LUNACY,
+                constants.REFRACT_LUNACY_RATE,
         );
 
         draftTarget = {
             ...draftTarget,
-            [effectKeys.LUNACY]: newLunacy,
             resources: {
                 ...draftTarget.resources,
                 [effectKeys.REFRACTED_DIVINITY]: 0,
             },
         };
+    }
+
+    // Selenian: consumes all Blood Sacrifice into Lunacy
+    if (
+        draftTarget.states[effectKeys.SELENIAN] &&
+        draftTarget[effectKeys.BLOOD_SACRIFICE] > 0
+    ) {
+        const bsConsumed = draftTarget[effectKeys.BLOOD_SACRIFICE];
+
+        draftTarget = {
+            ...draftTarget,
+            [effectKeys.BLOOD_SACRIFICE]: 0,
+        };
+
+        draftTarget = raiseLunacy(
+            draftTarget,
+            bsConsumed * constants.SELENIAN_BS_LUNACY_MULT,
+        );
     }
 
     // Halo
@@ -451,6 +500,14 @@ export function commitTurn(prev, currActorKey, nextActorKey) {
     let draftNextActor = {
         ...post.entities[nextActorKey],
     };
+
+    // Permafrost
+    if (draftCurrActor[effectKeys.PERMAFROST] > 0) {
+        draftCurrActor = {
+            ...draftCurrActor,
+            [effectKeys.PERMAFROST]: 0,
+        };
+    }
 
     // Sacred Flames
     if (draftCurrActor.resources[effectKeys.SACRED_FLAMES] > 0) {
@@ -1077,10 +1134,20 @@ export function processMoonPhase(prev) {
             newMoonlight += constants.ALBEDO_ML_GAIN;
         }
 
+        // Moonlit Tears: every 5 converts into 1 Moonlight, remainder stays
+        const tears = draftEntity.resources[effectKeys.MOONLIT_TEARS] ?? 0;
+        const tearsConverted = Math.floor(tears / constants.MOONLIT_TEARS_RATE);
+        newMoonlight += tearsConverted;
+
         draftEntity = {
             ...draftEntity,
             [effectKeys.MOONLIGHT]: newMoonlight,
             [effectKeys.MIRRORED_MOON]: newMoon,
+            resources: {
+                ...draftEntity.resources,
+                [effectKeys.MOONLIT_TEARS]:
+                    tears - tearsConverted * constants.MOONLIT_TEARS_RATE,
+            },
         };
 
         newGameState = {

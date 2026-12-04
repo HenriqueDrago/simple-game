@@ -133,7 +133,7 @@ export const actionKeys = Object.freeze({
 
 export const effectKeys = Object.freeze({
     PERCEPTION: "perception",
-    ENERGY_BARRIER: "energyBarrier",
+    CHARGE_BARRIER: "chargeBarrier",
     INTUITION: "intuition",
     UNRELENTING_SHADOWS: "unrelentingShadows",
     MAX_UNRELENTING_SHADOWS: "maxUnrelentingShadows",
@@ -150,6 +150,7 @@ export const effectKeys = Object.freeze({
     CINDERS: "cinders",
     RADIANT: "radiant",
     BLOOD_SACRIFICE: "bloodSacrifice",
+    PERMAFROST: "permafrost",
     SONORITY: "sonority",
     RESONANT: "resonant",
     HALO: "halo",
@@ -203,6 +204,8 @@ export const effectKeys = Object.freeze({
     PRISMATIC: "prismatic",
     MYCELIUM: "mycelium",
     MOONSHINE: "moonshine",
+    THIN_ICE: "thinIce",
+    MOONLIT_TEARS: "moonlitTears",
     SILVER_BLOOD: "silverBlood",
     MOON_DEW: "moonDew",
     TURN: "turn",

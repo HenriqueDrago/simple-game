@@ -18,13 +18,13 @@ import {
     extractEntity,
     getBenediction,
     getEntityDef,
-    getEntityDefPen,
     getEntityDR,
     getEntityFragility,
     getEntityMaxHealth,
     getEntityStr,
     getEntityTotalHealth,
     getEntityTotalMana,
+    getMissingHealth,
     getEntityUsableStars,
     getFortitude,
     getMalediction,
@@ -405,21 +405,6 @@ function createSimulator({ agentKey, nonAgentKey, prev }) {
     };
 }
 
-function getEffectiveHealth(entity, log = false) {
-    const mit = consumeMitigationResources(entity, Infinity)
-        .mitigationResourcesConsumed.totalMitigationResourcesConsumption;
-
-    if (log) {
-        console.log(`enlit: ${getTotalEnlit(entity)}`);
-        console.log(`hp: ${getEntityTotalHealth(entity)}`);
-        console.log(`mit: ${mit}`);
-    }
-
-    return getTotalEnlit(entity) + getEntityTotalHealth(entity) > 1
-        ? getTotalEnlit(entity) + getEntityTotalHealth(entity) + mit
-        : 0;
-}
-
 function getEdictPermutations(edictNum) {
     if (EDICT_PERMUTATION_CACHE[edictNum]) {
         return EDICT_PERMUTATION_CACHE[edictNum];
@@ -651,35 +636,75 @@ const changeElement = (entity, element) => {
     });
 };
 
+// Helpers for getting Effective Health
+function getPierceHealth(sim, agentKey) {
+    let draftAgent = extractEntity(sim, agentKey);
+    // Thin Ice is TRUE DAMAGE already scheduled for the next TURN START
+    const baseHealth = draftAgent.states[effectKeys.ASCENDENCE_OF_SPIRIT]
+        ? getTotalEnlit(draftAgent)
+        : getEntityTotalHealth(draftAgent) -
+          (draftAgent.resources[effectKeys.THIN_ICE] ?? 0);
+
+    if (baseHealth <= 0) {
+        return 0;
+    }
+
+    const mit = consumeMitigationResources(draftAgent, Infinity)
+        .mitigationResourcesConsumed.totalMitigationResourcesConsumption;
+
+    // const flatMit = isElementActive(draftAgent, elementalKeys.FROST)
+    //     ? draftAgent[effectKeys.MOONLIGHT]
+    //     : 0;
+    const flatMit = 0;
+
+    return (
+        (baseHealth + mit) /
+            getEntityFragility(sim, agentKey) /
+            getEntityDR(sim, agentKey) +
+        flatMit
+    );
+}
+
+// function getTrueHealth(sim, agentKey) {
+//     let draftAgent = extractEntity(sim, agentKey);
+//     return draftAgent.states[effectKeys.ASCENDENCE_OF_SPIRIT]
+//         ? getTotalEnlit(draftAgent)
+//         : getEntityTotalHealth(draftAgent);
+// }
+
+// function getLunicHealth(sim, agentKey) {
+//     let draftAgent = extractEntity(sim, agentKey);
+//     return draftAgent.states[effectKeys.ASCENDENCE_OF_SPIRIT]
+//         ? getMaxEnlit(draftAgent)
+//         : getEntityMaxHealth(draftAgent);
+// }
+
+function getResourceHealth(sim, agentKey) {
+    let draftAgent = extractEntity(sim, agentKey);
+
+    return consumeResources(draftAgent, Infinity).resourcesConsumed
+        .totalConsumption;
+}
+
 // Helper for getting Effective Health
-function getTrueEffectiveHealth(sim, agentKey, log = false) {
+function getTrueEffectiveHealth(sim, agentKey) {
     const agent = extractEntity(sim, agentKey);
     const nonAgent = extractEntity(sim, getOtherEntity(agentKey));
-
-    if (log) {
-        console.log(`effectHp: ${getEffectiveHealth(agent, true)}`);
-        console.log(`frail: ${getEntityFragility(sim, agentKey)}`);
-        console.log(`dr: ${getEntityDR(sim, agentKey)}`);
-    }
 
     // Cyborg Override
     if (
         (nonAgent.states[effectKeys.ARMORED_DEPLOYMENT] ||
             nonAgent.states[effectKeys.WEAPONS_DEPLOYED]) &&
-        getEffectiveHealth(agent) <= 5
+        getPierceHealth(sim, agentKey) <= 5
     ) {
         return 0;
     }
 
     // Shadow Sorcerer Override
     if (nonAgent.states[effectKeys.UMBRAL_CORE]) {
-        const consumed = consumeResources(
-            agent,
-            Infinity,
-            effectKeys.BLACK_MAYHEM,
-        ).resourcesConsumed.totalConsumption;
-
-        return getEffectiveHealth(agent) > 0 ? consumed : 0;
+        return getPierceHealth(sim, agentKey) > 0
+            ? getResourceHealth(sim, agentKey)
+            : 0;
     }
 
     // Ascendent Override
@@ -689,17 +714,10 @@ function getTrueEffectiveHealth(sim, agentKey, log = false) {
         !agent.states[effectKeys.ASCENDENCE_OF_SPIRIT] &&
         !agent.states[effectKeys.ZENITH_OF_MORTALITY]
     ) {
-        return getEffectiveHealth(agent) > 0 &&
-            agent[effectKeys.TARNISHED_SIN] < constants.MAX_SIN
-            ? Infinity
-            : 0;
+        return getPierceHealth(sim, agentKey) > 0 ? Infinity : 0;
     }
 
-    return (
-        getEffectiveHealth(extractEntity(sim, agentKey)) /
-        getEntityFragility(sim, agentKey) /
-        getEntityDR(sim, agentKey)
-    );
+    return getPierceHealth(sim, agentKey);
 }
 
 function commitDeathPrevention(prev, agentKey) {
@@ -800,15 +818,15 @@ export function bloodknightAI(context) {
 
     // Use Attack or SpAtk (whichever is stronger) if it deals considerable dmg
     const spAtkDmgDealt =
-        getEffectiveHealth(nonAgent) -
-        getEffectiveHealth(extractEntity(simSpecial, nonAgentKey));
+        getPierceHealth(prev, nonAgentKey) -
+        getPierceHealth(simSpecial, nonAgentKey);
     const atkDmgDealt =
-        getEffectiveHealth(nonAgent) -
-        getEffectiveHealth(extractEntity(simAttack, nonAgentKey));
+        getPierceHealth(prev, nonAgentKey) -
+        getPierceHealth(simAttack, nonAgentKey);
 
     const dmgThreshold = nonAgent.states[effectKeys.ASCENDENCE_OF_SPIRIT]
-        ? getEffectiveHealth(nonAgent)
-        : getEffectiveHealth(nonAgent) * 0.5;
+        ? getPierceHealth(prev, nonAgentKey)
+        : getPierceHealth(prev, nonAgentKey) * 0.5;
 
     if (
         spAtkDmgDealt > atkDmgDealt &&
@@ -1239,6 +1257,7 @@ export function cyborgAI(context) {
     };
 
     const simLaser = simulate(actionKeys.LASER);
+    const laserAgent = extractEntity(simLaser, agentKey);
     const selectedDefense = selectDefenseCyborg();
 
     // Sacrifice logic (boost attr)
@@ -1257,24 +1276,21 @@ export function cyborgAI(context) {
     }
 
     // Check for Meltdown
-    if (
-        extractEntity(simLaser, agentKey)[effectKeys.OVERHEAT] >=
-        constants.MAX_OVERHEAT
-    ) {
+    if (laserAgent[effectKeys.OVERHEAT] >= constants.MAX_OVERHEAT) {
         return selectedDefense;
     }
 
     // Check for safety
-    if (isEntityDead(extractEntity(simLaser, agentKey))) {
+    if (isEntityDead(laserAgent)) {
         return selectedDefense;
     }
 
     const maxOverheat =
-        constants.OVERHEAT_DEF_LOSS +
-        constants.OVERHEAT_STR_LOSS * getEntityStr(agent);
+        constants.OVERHEAT_ENERGY_LOSS * laserAgent[effectKeys.ENERGY_LEVEL] +
+        constants.OVERHEAT_STR_LOSS * getEntityStr(laserAgent);
 
     // Check Overheat Limit
-    if (agent[effectKeys.OVERHEAT] >= maxOverheat) {
+    if (laserAgent[effectKeys.OVERHEAT] >= maxOverheat + 20) {
         return selectedDefense;
     }
 
@@ -1498,11 +1514,11 @@ export function augurAI(context) {
         });
 
         const spAtkDmg =
-            getEffectiveHealth(nonAgent) -
-            getEffectiveHealth(extractEntity(simSpAtk, nonAgentKey));
+            getPierceHealth(prev, nonAgentKey) -
+            getPierceHealth(simSpAtk, nonAgentKey);
         const curseDmg =
-            getEffectiveHealth(nonAgent) -
-            getEffectiveHealth(extractEntity(simCurseSpAtk, nonAgentKey));
+            getPierceHealth(prev, nonAgentKey) -
+            getPierceHealth(simCurseSpAtk, nonAgentKey);
 
         if (
             spAtkDmg >= curseDmg &&
@@ -1607,10 +1623,33 @@ export function augurAI(context) {
         }
 
         if (
+            getEntityDef(agent) >= 5 &&
+            canUseAction(prev, agentKey, actionKeys.ATTUNE)
+        ) {
+            return [actionKeys.ATTUNE];
+        }
+
+        if (
             agent[effectKeys.RECOLLECTION] < constants.MAX_RECOLLECTION &&
             getEntityDef(agent) >= 5
         ) {
             return [actionKeys.GUARD];
+        }
+
+        // Full Recollection -> Aegis
+        if (agent[effectKeys.RECOLLECTION] >= constants.MAX_RECOLLECTION) {
+            // Curse first to clear Urd's DEF loss
+            const canCurse = canUseAction(prev, agentKey, actionKeys.CURSE);
+            const aegisBase = canCurse ? simulate(actionKeys.CURSE) : prev;
+
+            if (
+                getEntityDef(extractEntity(aegisBase, agentKey)) >= 8 &&
+                canUseAction(aegisBase, agentKey, actionKeys.AEGIS)
+            ) {
+                return canCurse
+                    ? [actionKeys.CURSE, actionKeys.AEGIS]
+                    : [actionKeys.AEGIS];
+            }
         }
 
         if (evalSpAtk()) {
@@ -1918,7 +1957,7 @@ export async function voyagerAI(context) {
             (Math.max(
                 0,
                 getEntityDef(sim.entities[nonAgentKey]),
-                -getEntityDefPen(sim, agentKey),
+                -Math.max(0, sim.entities[agentKey][effectKeys.STARGATE]),
             ) *
                 constants.ACC_STARBLIGHT_CONVERSION) /
                 constants.GRAVITATION_GAIN,
@@ -2628,7 +2667,11 @@ export function lunaticAI(context) {
     const simWithElement = (element, actionKey, overrides = {}) => {
         const temporaryState = replaceEntity(
             overrides?.prev ?? prev,
-            changeElement(overrides?.agent ?? agent, element),
+            changeElement(
+                overrides?.agent ??
+                    extractEntity(overrides?.prev ?? prev, agentKey),
+                element,
+            ),
             agentKey,
         );
 
@@ -2667,6 +2710,98 @@ export function lunaticAI(context) {
         return true;
     };
 
+    // === Element Order ===
+
+    const PURPOSE = Object.freeze({
+        OFFENSE: "offense",
+        ENGINE: "engine",
+        DEFENSE: "defense",
+    });
+
+    // Lunar actions only work on their own element
+    const LOCKED_ELEMENTS = {
+        [actionKeys.LUNAR_SMITE]: elementalKeys.ASH,
+        [actionKeys.LUNAR_STRIKE]: elementalKeys.SCORCH,
+        [actionKeys.LUNAR_SHROUD]: elementalKeys.FROST,
+        [actionKeys.LUNAR_SHED]: elementalKeys.WITHER,
+        [actionKeys.LUNAR_TIDE]: elementalKeys.OCEAN,
+        [actionKeys.LUNAR_GROWTH]: elementalKeys.NATURE,
+        [actionKeys.SHATTER]: elementalKeys.ALBEDO,
+        [actionKeys.CHALK]: elementalKeys.SHATTERED,
+    };
+
+    const OFFENSE_PRESET = [
+        elementalKeys.ALBEDO,
+        elementalKeys.WITHER,
+        elementalKeys.FROST,
+        elementalKeys.SCORCH,
+        elementalKeys.NATURE,
+        elementalKeys.OCEAN,
+        elementalKeys.ASH,
+        elementalKeys.DULLED,
+    ];
+
+    const DEFENSE_PRESET = [
+        elementalKeys.FROST,
+        elementalKeys.SCORCH,
+        elementalKeys.NATURE,
+        elementalKeys.WITHER,
+        elementalKeys.ALBEDO,
+        elementalKeys.OCEAN,
+        elementalKeys.ASH,
+        elementalKeys.DULLED,
+    ];
+
+    // Elements to try for an action, in order, depending on the purpose
+    const getElementOrder = (sim, action, purpose) => {
+        const entity = extractEntity(sim, agentKey);
+
+        if (!entity.states[effectKeys.SELENIAN]) {
+            return [elementalKeys.DULLED];
+        }
+
+        if (isElementActive(entity, elementalKeys.SHATTERED)) {
+            return [elementalKeys.SHATTERED];
+        }
+
+        if (LOCKED_ELEMENTS[action]) {
+            return [LOCKED_ELEMENTS[action]];
+        }
+
+        let preferred = [];
+        let excluded = [];
+
+        // Damage actions: Scorch (Strength) when attacking; on defense they just
+        // follow the defensive preset
+        if (
+            (action === actionKeys.ATTACK ||
+                action === actionKeys.SPECIAL_ATTACK) &&
+            purpose !== PURPOSE.DEFENSE
+        ) {
+            preferred = [elementalKeys.SCORCH];
+        }
+
+        // Aegis: Scorch raises Defense, so more Halo
+        if (action === actionKeys.AEGIS) {
+            preferred = [elementalKeys.SCORCH];
+        }
+
+        // Heal: Nature raises max Health, only worth it if Mana covers it
+        if (action === actionKeys.HEAL) {
+            const inNature = changeElement(entity, elementalKeys.NATURE);
+            if (getEntityTotalMana(inNature) > getMissingHealth(inNature)) {
+                preferred = [elementalKeys.NATURE];
+            }
+        }
+
+        const preset =
+            purpose === PURPOSE.DEFENSE ? DEFENSE_PRESET : OFFENSE_PRESET;
+
+        return [...new Set([...preferred, ...preset])].filter(
+            (element) => !excluded.includes(element),
+        );
+    };
+
     // === Lethal Checks ===
 
     const relevantKillActions = [
@@ -2678,8 +2813,6 @@ export function lunaticAI(context) {
         actionKeys.SHATTER,
     ];
 
-    const relevantElements = Object.values(elementalKeys);
-
     const evalKill = (sim, history, depth) => {
         if (depth > 3) {
             console.log(`max depth reached: ${depth}`);
@@ -2687,7 +2820,7 @@ export function lunaticAI(context) {
         }
 
         for (let relAct of relevantKillActions) {
-            for (let element of relevantElements) {
+            for (let element of getElementOrder(sim, relAct, PURPOSE.OFFENSE)) {
                 // Skip unavailable actions
                 if (!isActionElementAvailable(sim, relAct, element)) {
                     continue;
@@ -2697,10 +2830,25 @@ export function lunaticAI(context) {
                     prev: sim,
                 });
 
+                // An immediate kill ends the match before TURN END; otherwise the
+                // agent must also survive its own TURN END (e.g. MANA OVERFLOW)
+                const killsNow = willEntityDieImmediately(
+                    extractEntity(simAction, nonAgentKey),
+                );
+                const survivesTurnEnd =
+                    killsNow ||
+                    !willEntityDieImmediately(
+                        extractEntity(
+                            commitTurn(simAction, agentKey, nonAgentKey),
+                            agentKey,
+                        ),
+                    );
+
                 if (
                     !willEntityDieImmediately(
                         extractEntity(simAction, agentKey),
                     ) &&
+                    survivesTurnEnd &&
                     willEntityEffectivelyDieByNextUpkeep(
                         simAction,
                         nonAgentKey,
@@ -2739,124 +2887,432 @@ export function lunaticAI(context) {
         return buildAction(actionKeys.REFRACT);
     }
 
+    // === Shared Conditions ===
+
+    const AEGIS_DEF_THRESHOLD = 8;
+    const GROWTH_MIN_MOONLIGHT = 8;
+    const MIRROR_MOONSHINE_THRESHOLD = 5;
+    const TIDE_HARMFUL_THRESHOLD = 10;
+
+    // Resources that deal TRUE DAMAGE to self at TURN END
+    const getHarmfulResources = (entity) =>
+        entity.resources[effectKeys.RADIANCE] +
+        entity.resources[effectKeys.DISSONANCE] +
+        entity.resources[effectKeys.MOONSHINE] +
+        entity.resources[effectKeys.MANA_OVERFLOW];
+
+    // Lunar Tide consumes shields and Moonlit Tears first, so check the result
+    const doesTideLowerHarmful = (sim) => {
+        if (
+            !isActionElementAvailable(
+                sim,
+                actionKeys.LUNAR_TIDE,
+                elementalKeys.OCEAN,
+            )
+        ) {
+            return false;
+        }
+
+        const before = getHarmfulResources(extractEntity(sim, agentKey));
+        const simTide = simWithElement(
+            elementalKeys.OCEAN,
+            actionKeys.LUNAR_TIDE,
+            { prev: sim },
+        );
+        const after = getHarmfulResources(extractEntity(simTide, agentKey));
+
+        return after < before;
+    };
+
+    const scorchDef = getEntityDef(changeElement(agent, elementalKeys.SCORCH));
+
+    // Plans an action: if Lunacy would be at 100% by our TURN END, Shatter (free)
+    // first and take the action on Shattered instead
+    const planAction = (sim, element, action, history = []) => {
+        const simAction = simWithElement(element, action, { prev: sim });
+        const simActionCommit = commitTurn(simAction, agentKey, nonAgentKey);
+
+        if (
+            action !== actionKeys.SHATTER &&
+            extractEntity(simActionCommit, agentKey)[effectKeys.LUNACY] >=
+                constants.MAX_LUNACY &&
+            isActionElementAvailable(
+                sim,
+                actionKeys.SHATTER,
+                elementalKeys.ALBEDO,
+            )
+        ) {
+            const simShatter = simWithElement(
+                elementalKeys.ALBEDO,
+                actionKeys.SHATTER,
+                { prev: sim },
+            );
+
+            if (
+                isActionElementAvailable(
+                    simShatter,
+                    action,
+                    elementalKeys.SHATTERED,
+                )
+            ) {
+                const simShattered = simWithElement(
+                    elementalKeys.SHATTERED,
+                    action,
+                    { prev: simShatter },
+                );
+
+                const simShatteredCommit = commitTurn(
+                    simShattered,
+                    agentKey,
+                    nonAgentKey,
+                );
+
+                // Shattered changes the action's outcome (e.g. Nature turns Silver
+                // Blood back into Health), so it must still reach 100% Lunacy
+                if (
+                    extractEntity(simShatteredCommit, agentKey)[
+                        effectKeys.LUNACY
+                    ] >= constants.MAX_LUNACY
+                ) {
+                    return {
+                        steps: [
+                            ...history,
+                            ...buildElementAction(
+                                elementalKeys.ALBEDO,
+                                actionKeys.SHATTER,
+                            ),
+                            ...buildElementAction(
+                                elementalKeys.SHATTERED,
+                                action,
+                            ),
+                        ],
+                        simAction: simShattered,
+                        simCommit: simShatteredCommit,
+                    };
+                }
+            }
+        }
+
+        return {
+            steps: [...history, ...buildElementAction(element, action)],
+            simAction,
+            simCommit: simActionCommit,
+        };
+    };
+
+    // Whether Lunar Growth's restore would exceed missing Health and Mana
+    const doesGrowthOverflow = () => {
+        if (
+            !isActionElementAvailable(
+                prev,
+                actionKeys.LUNAR_GROWTH,
+                elementalKeys.NATURE,
+            )
+        ) {
+            return true;
+        }
+
+        const simGrowth = simWithElement(
+            elementalKeys.NATURE,
+            actionKeys.LUNAR_GROWTH,
+        );
+
+        return (
+            extractEntity(simGrowth, agentKey).resources[
+                effectKeys.MANA_OVERFLOW
+            ] > agent.resources[effectKeys.MANA_OVERFLOW]
+        );
+    };
+
     // === Survival ===
     const simCommit = commitTurn(prev, agentKey, nonAgentKey);
 
-    const evalSurvival = (sim, history, actionList, depth) => {
-        if (depth > 3) {
-            console.log(`max depth reached: ${depth}`);
-            return null;
-        }
+    // Collects every action/element candidate with its survival result and score
+    const collectSurvivalCandidates = (
+        sim,
+        history,
+        actionList,
+        elementsFor,
+        depth,
+    ) => {
+        let candidates = [];
 
         for (let action of actionList) {
-            for (let element of relevantElements) {
+            for (let element of elementsFor(sim, action)) {
                 // Skip unavailable actions
                 if (!isActionElementAvailable(sim, action, element)) {
                     continue;
                 }
 
-                const simAction = simWithElement(element, action, {
-                    prev: sim,
+                const {
+                    steps,
+                    simAction,
+                    simCommit: simActionCommit,
+                } = planAction(sim, element, action, history);
+
+                candidates.push({
+                    steps,
+                    passes: !willEntityEffectivelyDie(
+                        extractEntity(simActionCommit, agentKey),
+                    ),
+                    score: getTrueEffectiveHealth(simActionCommit, agentKey),
                 });
-                const simCommit = commitTurn(simAction, agentKey, nonAgentKey);
 
-                if (
-                    !willEntityDieImmediately(
-                        extractEntity(simCommit, agentKey),
-                    )
-                ) {
-                    return [...history, ...buildElementAction(element, action)];
-                }
-
-                if (FREE_ACTIONS.includes(action)) {
-                    const freeResult = evalSurvival(
-                        simAction,
-                        [...history, ...buildElementAction(element, action)],
-                        actionList,
-                        depth + 1,
-                    );
-
-                    if (freeResult) {
-                        return freeResult;
-                    }
+                // Free actions: also try following up with another action
+                if (FREE_ACTIONS.includes(action) && depth < 1) {
+                    candidates = [
+                        ...candidates,
+                        ...collectSurvivalCandidates(
+                            simAction,
+                            steps,
+                            actionList,
+                            elementsFor,
+                            depth + 1,
+                        ),
+                    ];
                 }
             }
         }
 
-        return null;
+        return candidates;
     };
 
-    // If we'll die, check survival, pick first
+    // Highest score wins; ties keep the earlier candidate
+    const pickBest = (candidates) => {
+        let best = null;
+
+        for (let candidate of candidates) {
+            if (!best || candidate.score > best.score) {
+                best = candidate;
+            }
+        }
+
+        return best;
+    };
+
     if (willEntityEffectivelyDie(extractEntity(simCommit, agentKey))) {
-        const SURVIVAL_ACTION_LIST = [
-            actionKeys.LUNAR_TIDE,
-            actionKeys.ATTACK,
-            actionKeys.LUNAR_STRIKE,
-            actionKeys.LUNAR_GROWTH,
-            actionKeys.LUNAR_SHED,
-            actionKeys.LUNAR_SHROUD,
-            actionKeys.AEGIS,
-            actionKeys.GUARD,
+        const survivalList = [
+            ...new Set([
+                ...(agent.resources[effectKeys.MOONSHINE] > 0
+                    ? [actionKeys.MIRROR]
+                    : []),
+                ...(doesTideLowerHarmful(prev) ? [actionKeys.LUNAR_TIDE] : []),
+                ...(scorchDef >= AEGIS_DEF_THRESHOLD ? [actionKeys.AEGIS] : []),
+                ...(agent[effectKeys.MOONLIGHT] >= GROWTH_MIN_MOONLIGHT &&
+                !doesGrowthOverflow()
+                    ? [actionKeys.LUNAR_GROWTH]
+                    : []),
+                actionKeys.LUNAR_SHROUD,
 
-            actionKeys.HEAL,
-            actionKeys.LUNAR_SMITE,
-
-            actionKeys.SHATTER,
+                // Every viable action
+                actionKeys.LUNAR_SHROUD,
+                actionKeys.AEGIS,
+                actionKeys.LUNAR_GROWTH,
+                actionKeys.LUNAR_TIDE,
+                actionKeys.GUARD,
+                actionKeys.HEAL,
+                actionKeys.MIRROR,
+                actionKeys.LUNAR_SHED,
+                actionKeys.LUNAR_STRIKE,
+                actionKeys.LUNAR_SMITE,
+                actionKeys.ATTACK,
+                actionKeys.SPECIAL_ATTACK,
+                actionKeys.CHALK,
+                actionKeys.SHATTER,
+            ]),
         ];
 
-        const result = evalSurvival(prev, [], SURVIVAL_ACTION_LIST, 0);
-        if (result && result.length > 0) {
-            return result;
+        const candidates = collectSurvivalCandidates(
+            prev,
+            [],
+            survivalList,
+            (sim, action) => getElementOrder(sim, action, PURPOSE.DEFENSE),
+            0,
+        );
+
+        // First passing candidate in list order
+        const firstPassing = candidates.find((c) => c.passes);
+        if (firstPassing) {
+            return firstPassing.steps;
+        }
+
+        // Last resort: the best action on Frost (active on Shattered as well)
+        const frostElement = isElementActive(agent, elementalKeys.SHATTERED)
+            ? elementalKeys.SHATTERED
+            : elementalKeys.FROST;
+        const lastResortList = [...survivalList, actionKeys.SACRIFICE];
+
+        const frostCandidates = collectSurvivalCandidates(
+            prev,
+            [],
+            lastResortList,
+            () => [frostElement],
+            1,
+        );
+
+        const lastResort =
+            pickBest(frostCandidates.filter((c) => c.passes)) ??
+            pickBest(frostCandidates);
+        if (lastResort) {
+            return lastResort.steps;
         }
     }
 
     // === Engine ===
 
-    // Mirror
-    const simMirror = simWithElement(elementalKeys.WITHER, actionKeys.MIRROR);
-    if (
-        getTrueEffectiveHealth(simMirror, agentKey) >= 20 &&
-        agent.resources[effectKeys.MOONSHINE] >= 5 &&
-        isActionElementAvailable(
-            prev,
+    const baseAgent = changeElement(agent, elementalKeys.DULLED);
+
+    const isOffenseFirst = [moonKeys.WAXING, moonKeys.BLOODSTAINED].includes(
+        agent[effectKeys.MIRRORED_MOON],
+    );
+
+    // Helper for tagging actions with the purpose used for their element order
+    const withPurpose = (actions, purpose) =>
+        actions.map((action) => ({ action, purpose }));
+
+    // Helper for building the priority actions
+    const getPriorityActions = () => {
+        const useMirror =
+            agent.resources[effectKeys.MOONSHINE] >= MIRROR_MOONSHINE_THRESHOLD;
+
+        const useTide =
+            getHarmfulResources(agent) >= TIDE_HARMFUL_THRESHOLD &&
+            doesTideLowerHarmful(prev);
+
+        return withPurpose(
+            [
+                ...(useMirror ? [actionKeys.MIRROR] : []),
+                ...(useTide ? [actionKeys.LUNAR_TIDE] : []),
+            ],
+            PURPOSE.ENGINE,
+        );
+    };
+
+    // Damage our own action deals to the opponent, using its best offensive element
+    const getOwnDamage = (action) => {
+        let best = -Infinity;
+
+        for (let element of getElementOrder(prev, action, PURPOSE.OFFENSE)) {
+            if (!isActionElementAvailable(prev, action, element)) {
+                continue;
+            }
+
+            const simAction = simWithElement(element, action);
+            const dmg =
+                getPierceHealth(prev, nonAgentKey) -
+                getPierceHealth(simAction, nonAgentKey);
+
+            best = Math.max(best, dmg);
+        }
+
+        return best;
+    };
+
+    // Helper for building the offensive actions: Shed first, then by damage dealt
+    const getOffensiveActions = () => {
+        const damageActions = [
+            actionKeys.LUNAR_SMITE,
+            actionKeys.LUNAR_STRIKE,
+            actionKeys.ATTACK,
+            actionKeys.SPECIAL_ATTACK,
+        ]
+            .map((action, index) => ({
+                action,
+                index,
+                dmg: getOwnDamage(action),
+            }))
+            .sort((a, b) => b.dmg - a.dmg || a.index - b.index)
+            .map((entry) => entry.action);
+
+        // Shed first only with enough Health; otherwise attack first
+        const offensiveActions =
+            getEntityTotalHealth(agent) >= 15
+                ? [actionKeys.LUNAR_SHED, ...damageActions]
+                : [...damageActions, actionKeys.LUNAR_SHED];
+
+        return withPurpose(offensiveActions, PURPOSE.OFFENSE);
+    };
+
+    // Helper for building the defensive actions: Aegis first only at high Defense
+    const getDefensiveActions = () => {
+        const shields =
+            getEntityDef(baseAgent) >= AEGIS_DEF_THRESHOLD
+                ? [actionKeys.AEGIS, actionKeys.LUNAR_SHROUD]
+                : [actionKeys.LUNAR_SHROUD, actionKeys.AEGIS];
+
+        return withPurpose(
+            [
+                // Growth first with enough Moonlight, if its restore won't spill
+                // into Mana Overflow
+                ...(agent[effectKeys.MOONLIGHT] >= GROWTH_MIN_MOONLIGHT &&
+                !doesGrowthOverflow()
+                    ? [actionKeys.LUNAR_GROWTH]
+                    : []),
+                ...shields,
+                actionKeys.LUNAR_TIDE,
+                actionKeys.GUARD,
+            ],
+            PURPOSE.DEFENSE,
+        );
+    };
+
+    // Every other viable action
+    const REST_ACTIONS = withPurpose(
+        [
+            actionKeys.LUNAR_SHED,
+            actionKeys.LUNAR_SMITE,
+            actionKeys.LUNAR_STRIKE,
+            actionKeys.ATTACK,
+            actionKeys.SPECIAL_ATTACK,
+            actionKeys.LUNAR_SHROUD,
+            actionKeys.AEGIS,
+            actionKeys.LUNAR_GROWTH,
+            actionKeys.LUNAR_TIDE,
+            actionKeys.GUARD,
+            actionKeys.HEAL,
             actionKeys.MIRROR,
-            elementalKeys.WITHER,
-        ) &&
-        getEntityStr(changeElement(agent, elementalKeys.DULLED)) <= 5
-    ) {
-        return buildElementAction(elementalKeys.WITHER, actionKeys.MIRROR);
-    }
+            actionKeys.CHALK,
+        ],
+        PURPOSE.ENGINE,
+    );
 
-    const engineElements = [
-        elementalKeys.ALBEDO,
-        elementalKeys.WITHER,
-        elementalKeys.ASH,
-        elementalKeys.FROST,
-
-        elementalKeys.OCEAN,
-        elementalKeys.NATURE,
-        elementalKeys.SCORCH,
-        elementalKeys.DULLED,
-
-        elementalKeys.SHATTERED,
+    const orderedEntries = [
+        ...getPriorityActions(),
+        ...(isOffenseFirst
+            ? [...getOffensiveActions(), ...getDefensiveActions()]
+            : [...getDefensiveActions(), ...getOffensiveActions()]),
+        ...REST_ACTIONS,
     ];
 
+    // Removes repeats, keeping the first occurrence
+    const seenActions = new Set();
+    const engineList = orderedEntries.filter(({ action }) => {
+        if (seenActions.has(action)) {
+            return false;
+        }
+        seenActions.add(action);
+        return true;
+    });
+
     // Helper for engine evaluation
-    const evalEngine = (sim, actionList, limiar) => {
-        for (let action of actionList) {
-            for (let element of engineElements) {
+    const evalEngine = (sim, entries, limiar) => {
+        for (let { action, purpose } of entries) {
+            for (let element of getElementOrder(sim, action, purpose)) {
                 // Skip unavailable actions
                 if (!isActionElementAvailable(sim, action, element)) {
                     continue;
                 }
 
-                const simAction = simWithElement(element, action, {
-                    prev: sim,
-                });
-                const simCommit = commitTurn(simAction, agentKey, nonAgentKey);
+                const { steps, simCommit: simEngineCommit } = planAction(
+                    sim,
+                    element,
+                    action,
+                );
 
-                if (getTrueEffectiveHealth(simCommit, agentKey) >= limiar) {
-                    return buildElementAction(element, action);
+                if (
+                    getTrueEffectiveHealth(simEngineCommit, agentKey) >= limiar
+                ) {
+                    return steps;
                 }
             }
         }
@@ -2864,83 +3320,14 @@ export function lunaticAI(context) {
         return null;
     };
 
-    // Waxing
-    if (agent[effectKeys.MIRRORED_MOON] === moonKeys.WAXING) {
-        // Sacrifice
-        const simSac = simWithElement(
-            elementalKeys.ALBEDO,
-            actionKeys.SACRIFICE,
-        );
-        if (
-            getTrueEffectiveHealth(
-                commitTurn(simSac, agentKey, nonAgentKey),
-                agentKey,
-            ) >= 15 &&
-            agent[effectKeys.BLOOD_SACRIFICE] < 7 &&
-            isActionElementAvailable(
-                prev,
-                actionKeys.SACRIFICE,
-                elementalKeys.ALBEDO,
-            ) &&
-            getEntityStr(changeElement(agent, elementalKeys.DULLED)) >= 5
-        ) {
-            return buildElementAction(
-                elementalKeys.ALBEDO,
-                actionKeys.SACRIFICE,
-            );
-        }
-
-        const WAXING_LIST = [
-            actionKeys.LUNAR_SHED,
-            actionKeys.LUNAR_STRIKE,
-
-            actionKeys.LUNAR_GROWTH,
-            actionKeys.LUNAR_TIDE,
-            actionKeys.LUNAR_SHROUD,
-            actionKeys.LUNAR_SMITE,
-
-            actionKeys.AEGIS,
-            actionKeys.GUARD,
-
-            actionKeys.HEAL,
-        ];
-
-        const result15 = evalEngine(prev, WAXING_LIST, 15);
-        if (result15 && result15.length > 0) {
-            return result15;
-        }
-
-        const result1 = evalEngine(prev, WAXING_LIST, 1);
-        if (result1 && result1.length > 0) {
-            return result1;
-        }
+    const result15 = evalEngine(prev, engineList, 15);
+    if (result15 && result15.length > 0) {
+        return result15;
     }
 
-    // Waning
-    if (agent[effectKeys.MIRRORED_MOON] === moonKeys.WANING) {
-        const WANING_LIST = [
-            actionKeys.LUNAR_SHROUD,
-            actionKeys.LUNAR_GROWTH,
-            actionKeys.LUNAR_TIDE,
-            actionKeys.AEGIS,
-            actionKeys.GUARD,
-
-            actionKeys.LUNAR_SHED,
-            actionKeys.LUNAR_STRIKE,
-            actionKeys.LUNAR_SMITE,
-
-            actionKeys.HEAL,
-        ];
-
-        const result15 = evalEngine(prev, WANING_LIST, 15);
-        if (result15 && result15.length > 0) {
-            return result15;
-        }
-
-        const result1 = evalEngine(prev, WANING_LIST, 1);
-        if (result1 && result1.length > 0) {
-            return result1;
-        }
+    const result1 = evalEngine(prev, engineList, 1);
+    if (result1 && result1.length > 0) {
+        return result1;
     }
 
     console.error("lunatic fallback");

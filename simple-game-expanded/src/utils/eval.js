@@ -33,7 +33,10 @@ import {
     processUpkeep,
     startGame,
 } from "./turnManagement";
+import { fork } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
+import { fileURLToPath } from "node:url";
 
 const ATTR_DIST = [
     {
@@ -66,6 +69,18 @@ const AI_LIST = [
     aiKeys.SERAPH,
 ];
 
+// Only simulate matches where at least one player uses one of these controllers.
+// Empty = no filter (all matches)
+const FILTER_CONTROLLERS = [];
+
+function matchPassesFilter(matchConfig) {
+    return (
+        FILTER_CONTROLLERS.length === 0 ||
+        FILTER_CONTROLLERS.includes(matchConfig.p1Controller) ||
+        FILTER_CONTROLLERS.includes(matchConfig.p2Controller)
+    );
+}
+
 function generateMatchConfigs() {
     let matches = [];
 
@@ -92,9 +107,10 @@ function generateMatchConfigs() {
         }
     }
 
-    return matches;
+    return matches.filter(matchPassesFilter);
 }
 
+// Per process; scaled by the worker count in simulateMatch, since parallel processes slow each other down
 const MAX_MATCH_LENGTH_MS = 30000;
 const MAX_MATCH_LENGTH_ROUNDS = 50;
 const MAX_STALLED_TICKS = 3;
@@ -333,7 +349,7 @@ async function simulateMatch(matchInit) {
             [turnStatus.DRAW, turnStatus.DEFEAT, turnStatus.VICTORY].includes(
                 sim?.status,
             ) ||
-            t1 - t0 > MAX_MATCH_LENGTH_MS ||
+            t1 - t0 > MAX_MATCH_LENGTH_MS * WORKER_COUNT ||
             (sim?.roundCount ?? MAX_MATCH_LENGTH_ROUNDS + 1) >
                 MAX_MATCH_LENGTH_ROUNDS
         );
@@ -515,54 +531,126 @@ function saveHistories(histories, path) {
     fs.writeFileSync(path, toJsonl(histories));
 }
 
+async function runMatch(matchConfig, matchId) {
+    const matchInfo = {
+        matchId: matchId,
+        p1Controller: matchConfig.p1Controller,
+        p2Controller: matchConfig.p2Controller,
+        p1AttrDist: matchConfig.p1AttrDist.name,
+        p2AttrDist: matchConfig.p2AttrDist.name,
+    };
+
+    try {
+        const matchInit = configureMatch(matchConfig);
+        const t0 = Date.now();
+        const simMatch = await simulateMatch(matchInit);
+        const t1 = Date.now();
+        return {
+            result: extractMatchInfo(simMatch, matchConfig, matchId, t1 - t0),
+            history: { ...matchInfo, history: simMatch?.history ?? [] },
+            error: null,
+        };
+    } catch (error) {
+        return {
+            result: { ...matchInfo, status: "", rounds: "", ms: "" },
+            history: { ...matchInfo, history: [] },
+            error: error?.stack ?? String(error),
+        };
+    }
+}
+
+// Matches are independent and deterministic, so they are spread across child processes.
+// Child processes (not worker threads) are used because tsx's loader only applies to processes
+const WORKER_FLAG = "--eval-worker";
+const WORKER_COUNT = Math.max(
+    1,
+    Number(process.env.EVAL_WORKERS) || os.availableParallelism(),
+);
+
+// Controllers with the slowest AIs, dispatched first so they don't end up as the tail
+const SLOW_CONTROLLERS = [aiKeys.SERAPH, aiKeys.VOYAGER, aiKeys.SHADOW_SORCERER];
+
+function getControllerCost(controller) {
+    const index = SLOW_CONTROLLERS.indexOf(controller);
+    return index === -1 ? 0 : SLOW_CONTROLLERS.length - index;
+}
+
+function getMatchCost(matchConfig) {
+    return (
+        getControllerCost(matchConfig.p1Controller) +
+        getControllerCost(matchConfig.p2Controller)
+    );
+}
+
+function runWorker() {
+    const matchesConfig = generateMatchConfigs();
+
+    process.on("message", async (matchId) => {
+        const outcome = await runMatch(matchesConfig[matchId], matchId);
+        process.send({ matchId, ...outcome });
+    });
+}
+
 async function simAllMatches({ onProgress = () => {} } = {}) {
     const matchesConfig = generateMatchConfigs();
-    const results = [];
-    const histories = [];
+    const total = matchesConfig.length;
+    const results = new Array(total);
+    const histories = new Array(total);
     const errors = [];
 
-    for (let i = 0; i < matchesConfig.length; i++) {
-        const matchConfig = matchesConfig[i];
-        const matchId = i;
-        let history = [];
+    // Most expensive matches first
+    const queue = matchesConfig
+        .map((matchConfig, matchId) => ({ matchId, cost: getMatchCost(matchConfig) }))
+        .sort((a, b) => b.cost - a.cost)
+        .map(({ matchId }) => matchId);
 
-        try {
-            const matchInit = configureMatch(matchConfig);
-            const t0 = Date.now();
-            const simMatch = await simulateMatch(matchInit);
-            const t1 = Date.now();
-            results.push(
-                extractMatchInfo(simMatch, matchConfig, matchId, t1 - t0),
-            );
-            history = simMatch?.history ?? [];
-        } catch (error) {
-            errors.push({ matchConfig, error });
-            results.push({
-                matchId: matchId,
-                p1Controller: matchConfig.p1Controller,
-                p2Controller: matchConfig.p2Controller,
-                p1AttrDist: matchConfig.p1AttrDist.name,
-                p2AttrDist: matchConfig.p2AttrDist.name,
-                status: "",
-                rounds: "",
-                ms: "",
+    let done = 0;
+
+    await new Promise((resolve, reject) => {
+        const workers = Array.from(
+            { length: Math.min(WORKER_COUNT, total) },
+            () =>
+                fork(fileURLToPath(import.meta.url), [WORKER_FLAG], {
+                    serialization: "advanced",
+                }),
+        );
+
+        const dispatch = (worker) => {
+            if (queue.length > 0) {
+                worker.send(queue.shift());
+            } else {
+                worker.disconnect();
+            }
+        };
+
+        for (let worker of workers) {
+            worker.on("message", ({ matchId, result, history, error }) => {
+                results[matchId] = result;
+                histories[matchId] = history;
+                if (error) {
+                    errors.push({ matchConfig: matchesConfig[matchId], error });
+                }
+
+                done++;
+                onProgress(done, total);
+
+                if (done === total) {
+                    resolve();
+                }
+
+                dispatch(worker);
             });
+
+            worker.on("error", reject);
+            worker.on("exit", (code) => {
+                if (code !== 0 && done < total) {
+                    reject(new Error(`Eval worker exited with code ${code}`));
+                }
+            });
+
+            dispatch(worker);
         }
-
-        histories.push({
-            matchId: matchId,
-            p1Controller: matchConfig.p1Controller,
-            p2Controller: matchConfig.p2Controller,
-            p1AttrDist: matchConfig.p1AttrDist.name,
-            p2AttrDist: matchConfig.p2AttrDist.name,
-            history: history,
-        });
-
-        onProgress(i + 1, matchesConfig.length);
-
-        // Yield to the event loop so the bar renders
-        await new Promise((resolve) => setTimeout(resolve, 0));
-    }
+    });
 
     return { results, histories, errors };
 }
@@ -575,7 +663,7 @@ async function main() {
 
     const startedAt = Date.now();
 
-    console.log("Simulating matches...");
+    console.log(`Simulating matches on ${WORKER_COUNT} processes...`);
     renderProgress(0, generateMatchConfigs().length, startedAt);
 
     const { results, histories, errors } = await simAllMatches({
@@ -609,7 +697,11 @@ async function main() {
     }
 }
 
-main().catch((error) => {
-    console.error(error);
-    process.exit(1);
-});
+if (process.argv.includes(WORKER_FLAG)) {
+    runWorker();
+} else {
+    main().catch((error) => {
+        console.error(error);
+        process.exit(1);
+    });
+}

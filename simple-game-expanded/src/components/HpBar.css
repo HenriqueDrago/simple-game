@@ -51,6 +51,11 @@
     text-shadow: 0 0 3px rgba(255, 77, 77, 0.4);
 }
 
+.permafrost-hp {
+    color: #9fd8ff;
+    text-shadow: 0 0 3px rgba(159, 216, 255, 0.4);
+}
+
 .label-nature {
     color: var(--nature-color, #2e7d32);
 }
@@ -87,6 +92,22 @@
 }
 
 .bs-fill.sim-bs {
+    z-index: 4;
+}
+
+.pf-fill {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    transition: left 0.3s ease-in-out, width 0.3s ease-in-out;
+    background-color: #5fa8d3;
+}
+
+.pf-fill.base-clog {
+    z-index: 3;
+}
+
+.pf-fill.sim-clog {
     z-index: 4;
 }
 

@@ -59,23 +59,22 @@ export const constants = Object.freeze({
     PROMISE_MULT: 1,
 
     // Lunatic
+    SHROUD_MULT: 2,
     REFRACT_LUNACY_RATE: 1.25,
-    SHATTER_LUNACY_RATE: 10,
     RESOURCES_CINDERS_MULT: 1,
     ALBEDO_ML_GAIN: 1,
     MIRROR_ML_GAIN: 3,
     BLOOD_CORONA_ML_GAIN: 1,
-    LUNAR_GROWTH_MULT: 1,
-    HIDDEN_MOON_ML_GAIN: 4,
+    LUNAR_GROWTH_MULT: 2,
+    HIDDEN_MOON_ML_GAIN: 3,
     SMITE_MULT: 5,
-    WITHER_LUNACY_MULT: 2.5,
+    SILVER_BLOOD_LUNACY_MULT: 2.5,
+    MOONLIT_TEARS_RATE: 5,
+    LUNACY_TEARS_RATE: 2.5,
+    SELENIAN_BS_LUNACY_MULT: 2.5,
     LUNAR_TIDE_MULT: 2,
     MAX_LUNACY: 100,
-    GIBBOUS_TEARS_GAIN: 1,
     MOONSHINE_LUNACY_GAIN: 2.5,
-    ASH_CONSUME: 0.5,
-    LUNACY_DEW_DR: 0,
-    LUNACY_LUNIC: 10,
     LUNACY_CHALK: 5,
     SHED_LOSS: 0.5,
 
@@ -94,9 +93,9 @@ export const constants = Object.freeze({
     MAX_DYNAMO: 100,
     STARTING_ENERGY: 1,
 
-    OVERHEAT_DEF_LOSS: 30,
+    OVERHEAT_ENERGY_LOSS: 10,
     OVERHEAT_STR_LOSS: 5,
-    ENERGY_BARRIER_RATE: 5,
+    CHARGE_BARRIER_RATE: 5,
 
     DYNAMO_GAIN_LASER: 10,
 
@@ -159,11 +158,11 @@ export const constants = Object.freeze({
 
     // === Augur ===
     // Verdandi
-    VERDANDI_MANA_RESTORE: 0.6,
-    VERDANDI_DEF_LOSS: 0.3,
+    VERDANDI_HEALTH_REGEN: 0.15,
+    VERDANDI_STR_LOSS: 0.3,
 
     // Skuld
-    SKULD_MANA_REGEN: 0.3,
+    SKULD_MANA_REGEN: 0.4,
     SKULD_WEAK: 0.3,
     BAD_OMEN_EXCESS_CONVERT_RATE: 5,
     VERDANDI_OMEN_GAIN: 30,
@@ -173,10 +172,10 @@ export const constants = Object.freeze({
     // URD
     URD_DEF_REC: 50,
     MAX_RECOLLECTION: 100,
-    URD_HEALTH_REGEN: 0.15,
+    URD_MANA_RESTORE: 0.6,
     RECOLLECTION_EXCESS_RATE: 10,
     URD_SP_ATK_EXTRA_COST: 0,
-    URD_STR_LOSS: 0.3,
+    URD_DEF_LOSS: 0.3,
 
     CURSE_EMPTY_RUNE_DMG: 0.3,
 
@@ -184,7 +183,6 @@ export const constants = Object.freeze({
     MAX_GRAVITATION: 100,
     MAX_ACCRETION: 100,
 
-    LUNAR_VEIL_TEARS_GAIN: 1,
     INITIAL_POINTS_AVAILABLE: 10,
     SP_ATTACK_COST: 0.6,
     ARRAY_DURATION: 3,
@@ -206,7 +204,7 @@ export const MITIGATION_RESOURCES = [
     effectKeys.HALO,
     effectKeys.REFRACTED_DIVINITY,
     effectKeys.CONJECTURE,
-    effectKeys.ENERGY_BARRIER,
+    effectKeys.CHARGE_BARRIER,
     effectKeys.FUNERARY_URN,
     effectKeys.LINGERING_EMBER,
     effectKeys.HARMONY,
@@ -220,7 +218,9 @@ export const FREE_RESOURCES = [
     effectKeys.PRECOGNITION,
     effectKeys.PROPHECY_OF_DOOM,
     effectKeys.STARDUST,
+    effectKeys.MOONLIT_TEARS,
     effectKeys.MOONSHINE,
+    effectKeys.THIN_ICE,
     effectKeys.RADIANCE,
     effectKeys.SACRILEGE,
     effectKeys.MARTYR,
@@ -794,6 +794,7 @@ export const INITIAL_GLOSSARY_SPECS = {
 export const INITIAL_PERSISTENT_UI = {
     history: false,
     historyColor: false,
+    glossaryColor: false,
 };
 
 export const playerMap = Object.freeze({

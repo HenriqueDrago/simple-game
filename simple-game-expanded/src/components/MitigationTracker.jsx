@@ -73,7 +73,7 @@ const mitigators = {
         color: "#ffd54f",
         borderColor: "rgba(255, 213, 79, 0.25)",
     },
-    [effectKeys.ENERGY_BARRIER]: {
+    [effectKeys.CHARGE_BARRIER]: {
         icon: <Zap className="svg-icon" strokeWidth={2.5} />,
         color: "#00DD00",
         borderColor: "rgba(0, 220, 0, 0.25)",

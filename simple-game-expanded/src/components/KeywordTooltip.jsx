@@ -11,6 +11,7 @@ function KeywordTooltip({
     depth,
     originalKey,
     interactive = true,
+    color = true,
 }) {
     const { game } = useGame();
     const { handleSetTooltip } = useUI();
@@ -56,7 +57,9 @@ function KeywordTooltip({
         }
     };
 
-    const typeClass = getEntryTypeClass(type, originalKey);
+    const typeClass = color
+        ? getEntryTypeClass(type, originalKey)
+        : "no-color-keyword";
 
     return (
         <span

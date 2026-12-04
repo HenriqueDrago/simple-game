@@ -49,7 +49,7 @@ function loadPersistentUI() {
     try {
         const savedData = localStorage.getItem("persistentUI");
         if (!savedData) {
-            return false;
+            return { ...INITIAL_PERSISTENT_UI };
         }
 
         const parsed = JSON.parse(savedData);

@@ -33,11 +33,12 @@ import {
     gainSin,
     getMissingMana,
     processExitWeaponsDeployed,
-    consumeLimitedResources,
     getSpAtkCost,
     getEntityTotalHealth,
     processExitUmbral,
     raiseDynamo,
+    raiseLunacy,
+    addToHistory,
 } from "./entities.js";
 import {
     actionKeys,
@@ -47,6 +48,7 @@ import {
     effectKeys,
     elementalKeys,
     entryTypes,
+    eventKeys,
     runeKeys,
     tarnishTypes,
 } from "./enums.js";
@@ -755,16 +757,16 @@ function simulateMirror({ prev, agentKey }) {
 
     let draftAgent = extractEntity(post, agentKey);
 
+    draftAgent = raiseLunacy(
+        draftAgent,
+        draftAgent.resources[effectKeys.MOONSHINE] *
+            constants.MOONSHINE_LUNACY_GAIN,
+    );
+
     draftAgent = {
         ...draftAgent,
         [effectKeys.MOONLIGHT]:
             draftAgent[effectKeys.MOONLIGHT] + constants.MIRROR_ML_GAIN,
-        [effectKeys.LUNACY]: Math.min(
-            constants.MAX_LUNACY,
-            draftAgent[effectKeys.LUNACY] +
-                draftAgent.resources[effectKeys.MOONSHINE] *
-                    constants.MOONSHINE_LUNACY_GAIN,
-        ),
         resources: {
             ...draftAgent.resources,
             [effectKeys.MOONSHINE]: 0,
@@ -791,6 +793,12 @@ function simulateShatter({ prev, agentKey }) {
     };
 
     post = replaceEntity(post, draftAgent, agentKey);
+
+    post = addToHistory(post, {
+        event: eventKeys.SET_ELEMENT,
+        player: agentKey,
+        element: elementalKeys.SHATTERED,
+    });
 
     return post;
 }
@@ -850,8 +858,7 @@ function simulateLunarGrowth({ prev, agentKey }) {
 
     draftAgent = restoreResources(
         draftAgent,
-        draftAgent[effectKeys.MOONLIGHT] +
-            draftAgent.resources[effectKeys.MOONSHINE],
+        draftAgent[effectKeys.MOONLIGHT] * constants.LUNAR_GROWTH_MULT,
     );
 
     draftAgent = {
@@ -860,10 +867,6 @@ function simulateLunarGrowth({ prev, agentKey }) {
             ...draftAgent.states,
             [effectKeys.MOON_DEW]: true,
         },
-        resources: {
-            ...draftAgent.resources,
-            [effectKeys.MOONSHINE]: 0,
-        },
     };
 
     post = replaceEntity(post, draftAgent, agentKey);
@@ -871,65 +874,41 @@ function simulateLunarGrowth({ prev, agentKey }) {
     return post;
 }
 
-function simulateLunarStrike({ prev, agent, agentKey, nonAgentKey }) {
-    const post = newDealDmg(
-        prev,
-        Math.floor(getEntityStr(agent) / 2) +
-            agent.resources[effectKeys.MOONSHINE],
-        nonAgentKey,
-        dmgTypes.PIERCING,
-        agentKey,
-    );
-
-    return {
-        ...post,
-        entities: {
-            ...post.entities,
-            [agentKey]: {
-                ...post.entities[agentKey],
-                resources: {
-                    ...post.entities[agentKey].resources,
-                    [effectKeys.MOONSHINE]: 0,
-                },
-            },
-        },
-    };
-}
-
-function simulateLunarSmite({ prev, agentKey, nonAgentKey }) {
-    let post = {
-        ...prev,
-    };
-
+function simulateLunarStrike({ prev, agentKey, nonAgentKey }) {
+    let post = { ...prev };
     let draftAgent = extractEntity(post, agentKey);
 
-    const toBeConsumed = Math.floor(
-        consumeLimitedResources(draftAgent, Infinity, elementalKeys.ASH)
-            .limitedResourcesConsumed.totalLimitedResourcesConsumption *
-            constants.ASH_CONSUME,
+    // Half the average of Strength and Defense
+    const baseDmg = Math.floor(
+        (getEntityStr(draftAgent) + getEntityDef(draftAgent)) / 4,
     );
-
-    const result = consumeLimitedResources(
-        draftAgent,
-        toBeConsumed,
-        elementalKeys.ASH,
-    );
-
-    draftAgent = result.draftEntity;
 
     post = replaceEntity(post, draftAgent, agentKey);
 
+    // Damage
+    post = newDealDmg(post, baseDmg, nonAgentKey, dmgTypes.TRUE, agentKey);
+
+    return post;
+}
+
+function simulateLunarSmite({ prev, agentKey, nonAgentKey }) {
+    let post = { ...prev };
+    let draftAgent = extractEntity(post, agentKey);
+
+    post = replaceEntity(post, draftAgent, agentKey);
+
+    // Damage
     post = newDealDmg(
         post,
-        result.limitedResourcesConsumed.totalLimitedResourcesConsumption,
+        getEntityStr(draftAgent),
         nonAgentKey,
-        dmgTypes.PIERCING,
+        dmgTypes.PHYSICAL,
         agentKey,
+        0,
+        draftAgent[effectKeys.MOONLIGHT],
     );
 
-    return {
-        ...post,
-    };
+    return post;
 }
 
 function simulateLunarShroud({ prev, agent, agentKey }) {
@@ -941,7 +920,9 @@ function simulateLunarShroud({ prev, agent, agentKey }) {
         },
         resources: {
             ...agent.resources,
-            [effectKeys.REFRACTED_DIVINITY]: getEntityDef(agent),
+            [effectKeys.REFRACTED_DIVINITY]:
+                agent.resources[effectKeys.REFRACTED_DIVINITY] +
+                agent[effectKeys.MOONLIGHT] * constants.SHROUD_MULT,
         },
     };
 

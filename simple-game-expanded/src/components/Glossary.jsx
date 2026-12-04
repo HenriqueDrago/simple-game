@@ -19,8 +19,14 @@ function escapeRegExp(string) {
 
 function Glossary() {
     const { game } = useGame();
-    const { UIElements, setUIElements, glossarySpecs, setGlossarySpecs } =
-        useUI();
+    const {
+        UIElements,
+        setUIElements,
+        glossarySpecs,
+        setGlossarySpecs,
+        persistentUI,
+        setPersistentUI,
+    } = useUI();
 
     const handleClose = () => {
         setUIElements((prev) => ({
@@ -135,6 +141,23 @@ function Glossary() {
             >
                 <div className="glossary-header-container">
                     <span>Glossary</span>
+                    <select
+                        className="glossary-color-select"
+                        value={
+                            persistentUI?.glossaryColor
+                                ? "colorful"
+                                : "monochrome"
+                        }
+                        onChange={(e) =>
+                            setPersistentUI((prev) => ({
+                                ...prev,
+                                glossaryColor: e.target.value === "colorful",
+                            }))
+                        }
+                    >
+                        <option value="colorful">Colorful</option>
+                        <option value="monochrome">Monochrome</option>
+                    </select>
                     <button
                         className="glossary-close-button"
                         onClick={handleClose}
@@ -281,9 +304,7 @@ function Glossary() {
                                                 <span className="glossary-item-title">
                                                     {descData.name}
                                                 </span>
-                                                <span
-                                                    className="glossary-item-type"
-                                                >
+                                                <span className="glossary-item-type">
                                                     {
                                                         entryTypesMap[
                                                             descData.type
@@ -297,6 +318,9 @@ function Glossary() {
                                                         descData.description
                                                     }
                                                     interactive={false}
+                                                    color={
+                                                        !!persistentUI?.glossaryColor
+                                                    }
                                                 />
                                             </div>
                                         </div>
