@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { DESCRIPTIONS } from "../utils/descriptions";
 import { UIContext } from "./UIContext";
 import { turnStatus } from "../utils/enums";
+import { isSaveCompatible } from "../utils/general";
 import {
     INITIAL_GAME_STATE,
     INITIAL_GLOSSARY_SPECS,
@@ -24,7 +25,7 @@ function hasOngoingSavedGame() {
         ];
         return (
             !finishedStatuses.includes(parsed.status) &&
-            parsed?.ivn === INITIAL_GAME_STATE?.ivn
+            isSaveCompatible(parsed?.ivn, INITIAL_GAME_STATE?.ivn)
         );
     } catch {
         return false;

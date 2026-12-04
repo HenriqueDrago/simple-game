@@ -1,4 +1,5 @@
 import "./Footer.css";
+import { INITIAL_GAME_STATE } from "../utils/constants.js";
 
 export default function Footer({ githubUrl = "https://github.com/HenriqueDrago/simple-game" }) {
     return (
@@ -11,6 +12,7 @@ export default function Footer({ githubUrl = "https://github.com/HenriqueDrago/s
             >
                 GitHub
             </a>
+            <span className="footer-version">v{INITIAL_GAME_STATE.ivn}</span>
         </footer>
     );
 }

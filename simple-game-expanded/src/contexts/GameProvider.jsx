@@ -59,6 +59,7 @@ import {
 } from "../utils/turnManagement";
 import { GameContext } from "./GameContext";
 import { simulateFullStarfall } from "../utils/starfall";
+import { isSaveCompatible } from "../utils/general";
 
 // Auxiliary Functions
 function resetGameState(prev) {
@@ -234,12 +235,13 @@ export default function GameProvider({ children }) {
                 // Reset game if it's finished
                 if (
                     toBeResetStatus.includes(savedGame.status) ||
-                    parsed?.ivn !== INITIAL_GAME_STATE?.ivn
+                    !isSaveCompatible(parsed?.ivn, INITIAL_GAME_STATE?.ivn)
                 ) {
                     savedGame = resetGameState(savedGame);
                 } else {
                     savedGame = {
                         ...savedGame,
+                        ivn: INITIAL_GAME_STATE?.ivn,
                         paused: true,
                     };
                 }

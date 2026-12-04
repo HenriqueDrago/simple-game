@@ -485,7 +485,7 @@ export const INITIAL_GAME_STATE = {
     redoPile: [],
     aiQueue: [],
     newcomer: true,
-    ivn: 6,
+    ivn: "2.0.0",
     simSpecs: null,
 
     speed: speedKeys.ONE,

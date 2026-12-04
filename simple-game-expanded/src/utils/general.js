@@ -35,3 +35,29 @@ export function roundNumber(num, houses) {
 
     return divider > 0 ? Math.round(num * divider) / divider : Math.round(num);
 }
+
+// Semantic version helper
+export function parseVersion(version) {
+    if (typeof version !== "string") {
+        return null;
+    }
+    const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(version);
+    if (!match) {
+        return null;
+    }
+    return {
+        major: Number(match[1]),
+        minor: Number(match[2]),
+        patch: Number(match[3]),
+    };
+}
+
+// Saves only load if MAJOR and MINOR match
+export function isSaveCompatible(savedVersion, currentVersion) {
+    const saved = parseVersion(savedVersion);
+    const current = parseVersion(currentVersion);
+    if (!saved || !current) {
+        return false;
+    }
+    return saved.major === current.major && saved.minor === current.minor;
+}
