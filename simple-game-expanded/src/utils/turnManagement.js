@@ -13,14 +13,14 @@ import {
     isChoirActive,
     isEdictActive,
     isElementActive,
-    loseProvidence,
+    defile,
     newDealDmg,
     processActionTypeUsed,
     processDeathCheck,
     raiseDivineSpark,
     raiseDynamo,
     raiseLunacy,
-    raiseProvidence,
+    consecrate,
     replaceEntity,
     restoreResources,
 } from "./entities.js";
@@ -81,71 +81,6 @@ export function processUpkeep(prev, targetKey, nonTargetKey) {
                 [effectKeys.FUNERARY_URN]: 0,
             },
         };
-    }
-
-    // Faulty Firmament
-    if (draftTarget.resources[effectKeys.FAULTY_FIRMAMENT] > 0) {
-        const totalIrrad =
-            draftTarget[effectKeys.IRRADIATION] +
-            Math.floor(
-                draftTarget.resources[effectKeys.FAULTY_FIRMAMENT] *
-                    constants.IRRADIATION_GAIN_RATE,
-            );
-        const excessIrrad = Math.max(0, totalIrrad - constants.MAX_IRRADIATION);
-
-        draftTarget = {
-            ...draftTarget,
-            [effectKeys.IRRADIATION]: totalIrrad - excessIrrad,
-            resources: {
-                ...draftTarget.resources,
-                [effectKeys.FAULTY_FIRMAMENT]: 0,
-            },
-        };
-
-        if (excessIrrad >= constants.IRRAD_DMG_EXCESS) {
-            post = {
-                ...post,
-                entities: {
-                    ...post.entities,
-                    [targetKey]: draftTarget,
-                },
-            };
-
-            post = newDealDmg(
-                post,
-                Math.floor(excessIrrad / constants.IRRAD_DMG_EXCESS),
-                targetKey,
-                dmgTypes.TRUE,
-                null,
-            );
-
-            draftTarget = { ...post.entities[targetKey] };
-        }
-    }
-
-    // Fractured Dome
-    if (draftTarget.resources[effectKeys.FRACTURED_DOME] > 0) {
-        const dmgTaken = draftTarget.resources[effectKeys.FRACTURED_DOME];
-
-        draftTarget = {
-            ...draftTarget,
-            resources: {
-                ...draftTarget.resources,
-                [effectKeys.FRACTURED_DOME]: 0,
-            },
-        };
-
-        post = {
-            ...post,
-            entities: {
-                ...post.entities,
-                [targetKey]: draftTarget,
-            },
-        };
-
-        post = newDealDmg(post, dmgTaken, targetKey, dmgTypes.TRUE, null);
-
-        draftTarget = { ...post.entities[targetKey] };
     }
 
     // Harmony
@@ -221,6 +156,71 @@ export function processUpkeep(prev, targetKey, nonTargetKey) {
         };
     }
 
+    // Faulty Firmament
+    if (draftTarget.resources[effectKeys.FAULTY_FIRMAMENT] > 0) {
+        const totalIrrad =
+            draftTarget[effectKeys.IRRADIATION] +
+            Math.floor(
+                draftTarget.resources[effectKeys.FAULTY_FIRMAMENT] *
+                    constants.IRRADIATION_GAIN_RATE,
+            );
+        const excessIrrad = Math.max(0, totalIrrad - constants.MAX_IRRADIATION);
+
+        draftTarget = {
+            ...draftTarget,
+            [effectKeys.IRRADIATION]: totalIrrad - excessIrrad,
+            resources: {
+                ...draftTarget.resources,
+                [effectKeys.FAULTY_FIRMAMENT]: 0,
+            },
+        };
+
+        if (excessIrrad >= constants.IRRAD_DMG_EXCESS) {
+            post = {
+                ...post,
+                entities: {
+                    ...post.entities,
+                    [targetKey]: draftTarget,
+                },
+            };
+
+            post = newDealDmg(
+                post,
+                Math.floor(excessIrrad / constants.IRRAD_DMG_EXCESS),
+                targetKey,
+                dmgTypes.TRUE,
+                null,
+            );
+
+            draftTarget = { ...post.entities[targetKey] };
+        }
+    }
+
+    // Fractured Dome
+    if (draftTarget.resources[effectKeys.FRACTURED_DOME] > 0) {
+        const dmgTaken = draftTarget.resources[effectKeys.FRACTURED_DOME];
+
+        draftTarget = {
+            ...draftTarget,
+            resources: {
+                ...draftTarget.resources,
+                [effectKeys.FRACTURED_DOME]: 0,
+            },
+        };
+
+        post = {
+            ...post,
+            entities: {
+                ...post.entities,
+                [targetKey]: draftTarget,
+            },
+        };
+
+        post = newDealDmg(post, dmgTaken, targetKey, dmgTypes.TRUE, null);
+
+        draftTarget = { ...post.entities[targetKey] };
+    }
+
     // Thin Ice
     if ((draftTarget.resources[effectKeys.THIN_ICE] ?? 0) > 0) {
         const dmgTaken = draftTarget.resources[effectKeys.THIN_ICE];
@@ -290,7 +290,9 @@ export function processUpkeep(prev, targetKey, nonTargetKey) {
 
     // Lingering Embers
     if (draftTarget.resources.lingeringEmber > 0) {
-        const halvedLE = Math.ceil(draftTarget.resources.lingeringEmber / 2);
+        const halvedLE = Math.ceil(
+            draftTarget.resources.lingeringEmber * constants.EMBER_DECAY,
+        );
 
         const newLE = draftTarget.resources.lingeringEmber - halvedLE;
         const newSF = draftTarget.resources.shadowflame + halvedLE;
@@ -390,7 +392,7 @@ export function processUpkeep(prev, targetKey, nonTargetKey) {
         draftTarget = gainSin(draftTarget, sinGained);
         post = replaceEntity(post, draftTarget, targetKey);
 
-        post = raiseProvidence(post, provGained);
+        post = consecrate(post, provGained);
         draftTarget = extractEntity(post, targetKey);
     }
 
@@ -409,7 +411,7 @@ export function processUpkeep(prev, targetKey, nonTargetKey) {
         };
 
         post = replaceEntity(post, draftTarget, targetKey);
-        post = raiseProvidence(post, provGain);
+        post = consecrate(post, provGain);
         draftTarget = extractEntity(post, targetKey);
     }
 
@@ -540,7 +542,7 @@ export function commitTurn(prev, currActorKey, nextActorKey) {
         };
 
         post = replaceEntity(post, draftCurrActor, currActorKey);
-        post = raiseProvidence(post, insp);
+        post = consecrate(post, insp * constants.BASE_PROV_GAIN);
         draftCurrActor = extractEntity(post, currActorKey);
     }
 
@@ -564,7 +566,7 @@ export function commitTurn(prev, currActorKey, nextActorKey) {
         draftCurrActor = gainSin(draftCurrActor, sinGained);
         post = replaceEntity(post, draftCurrActor, currActorKey);
 
-        post = raiseProvidence(post, provGained);
+        post = consecrate(post, provGained);
         draftCurrActor = extractEntity(post, currActorKey);
     }
 
@@ -1112,6 +1114,11 @@ export function processMoonPhase(prev) {
             ...newGameState.entities[p],
         };
 
+        // Only affects Selenian entities
+        if (!draftEntity.states[effectKeys.SELENIAN]) {
+            continue;
+        }
+
         const moon = draftEntity[effectKeys.MIRRORED_MOON];
         let newMoon = moon;
 
@@ -1251,7 +1258,7 @@ export function processExtraTurn(prev, agentKey, action) {
         const provNecessary = getProvForVirtues(tempAgent);
 
         if (post.btt[effectKeys.PROVIDENCE] >= provNecessary) {
-            post = loseProvidence(post, provNecessary);
+            post = defile(post, provNecessary);
             isFreeAction = true;
 
             let draftAgent = extractEntity(post, agentKey);
@@ -1303,7 +1310,7 @@ export function processPlan(prev, agentKey, action) {
         const provNecessary = getProvForVirtues(tempAgent);
 
         if (post.btt[effectKeys.PROVIDENCE] >= provNecessary) {
-            post = loseProvidence(post, provNecessary);
+            post = defile(post, provNecessary);
             isFreeAction = true;
 
             let draftAgent = extractEntity(post, agentKey);

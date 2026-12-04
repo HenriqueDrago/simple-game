@@ -57,17 +57,16 @@ export const constants = Object.freeze({
     PACT_STR_GAIN: 1,
     MAYHEM_CINDERS: 1,
     PROMISE_MULT: 1,
+    EMBER_DECAY: 0.5,
 
     // Lunatic
     SHROUD_MULT: 2,
     REFRACT_LUNACY_RATE: 1.25,
-    RESOURCES_CINDERS_MULT: 1,
     ALBEDO_ML_GAIN: 1,
     MIRROR_ML_GAIN: 3,
     BLOOD_CORONA_ML_GAIN: 1,
     LUNAR_GROWTH_MULT: 2,
     HIDDEN_MOON_ML_GAIN: 3,
-    SMITE_MULT: 5,
     SILVER_BLOOD_LUNACY_MULT: 2.5,
     MOONLIT_TEARS_RATE: 5,
     LUNACY_TEARS_RATE: 2.5,
@@ -77,16 +76,14 @@ export const constants = Object.freeze({
     MOONSHINE_LUNACY_GAIN: 2.5,
     LUNACY_CHALK: 5,
     SHED_LOSS: 0.5,
+    LUNAR_STRIKE_MULT: 1 / 4,
 
     // Paladin
     HALO_DIVINE_RATE: 1,
-    STR_DIVINE_RATE: 1,
     HALO_GEN_MULT: 2,
-    RADIANT_DEF_EFFECT_MULTIPLIER: 0,
     MAX_DIVINE_SPARK: 100,
     DIVINE_SPARK_STR_CONVERSION: 5,
     SPARK_RESTORE_RATE: 2,
-    DIVINE_DR: 0.5,
 
     // Cyborg
     MAX_OVERHEAT: 100,
@@ -98,6 +95,9 @@ export const constants = Object.freeze({
     CHARGE_BARRIER_RATE: 5,
 
     DYNAMO_GAIN_LASER: 10,
+    LASER_OVERHEAT_GAIN: 10,
+    LASER_OVERHEAT_EXTRA: 10,
+    MELTDOWN_DYNAMO_RATE: 10,
 
     // Bloodknight
     BS_DR: 1,
@@ -130,13 +130,13 @@ export const constants = Object.freeze({
     MAX_HALLOW: 50,
     HIGH_SIN_GAIN: 2.5,
     YEST_SIN_RATE: 1 / 10,
-    TOMOR_RATE: 1 / 10,
     ANGEL_LOSE: 0.5,
     STIGMA_RATE: 1 / 20,
     MOTE_CONVERSION: 4,
     PIOUS_MULT: 0.5,
     BLAS_TARNISH: 0.2,
-    PROV_EXCESS_RATE: 0.5 / 2.5,
+    ARCHANGELS_MULT: 0.5,
+    ASCENDENCE_EXIT_ATTR_RATE: 0.5,
 
     IRRAD_DMG_EXCESS: 10,
     MAX_IRRADIATION: 100,
@@ -145,7 +145,6 @@ export const constants = Object.freeze({
     BASE_MANA: 10,
 
     ACC_STARBLIGHT_CONVERSION: 5,
-    CHALK_EXTRA_DMG: 10,
 
     // Sonority
     BABEL_RATE: 1 / 10,
@@ -174,7 +173,6 @@ export const constants = Object.freeze({
     MAX_RECOLLECTION: 100,
     URD_MANA_RESTORE: 0.6,
     RECOLLECTION_EXCESS_RATE: 10,
-    URD_SP_ATK_EXTRA_COST: 0,
     URD_DEF_LOSS: 0.3,
 
     CURSE_EMPTY_RUNE_DMG: 0.3,
@@ -185,11 +183,8 @@ export const constants = Object.freeze({
 
     INITIAL_POINTS_AVAILABLE: 10,
     SP_ATTACK_COST: 0.6,
-    ARRAY_DURATION: 3,
-    MANA_SHACKLE_TURN_GAIN: 5,
 
     STANDARD_DR_INCREASE: 0.5,
-    STANDARD_DEF_EFFECT_INCREASE: 1.5,
     GUARD_MANA_REGEN: 0.3,
 
     CHART_STAR_GAIN: 3,
@@ -528,7 +523,6 @@ export const INITIAL_GAME_STATE = {
     btt: {
         [effectKeys.EYE_OF_HEAVENS]: eyeKeys.DORMANT,
         [effectKeys.PROVIDENCE]: 0,
-        [effectKeys.DEFILEMENT]: 0,
     },
 };
 

@@ -2,8 +2,8 @@ import { useGame } from "../contexts/GameContext";
 import { constants } from "../utils/constants";
 import { extractEntity, getDefilement } from "../utils/entities";
 import { effectKeys, entityKeys, eyeKeys } from "../utils/enums";
-import { toRoman } from "../utils/general";
 import EyeOfHeavens from "./EyeOfHeavens";
+import FieldTrack from "./FieldTrack";
 import "./FieldTracker.css";
 import { useUI } from "../contexts/UIContext";
 
@@ -33,88 +33,63 @@ export default function FieldTracker() {
     const displayProv = simBtt ? simProv : realProv;
 
     const realDefil = getDefilement(game);
-    const simDefil = simGame ? getDefilement(simGame) : realDefil;
-    const isDefilChanged = simGame && simDefil !== realDefil;
-    const displayDefil = simGame ? simDefil : realDefil;
+    const displayDefil = simGame ? getDefilement(simGame) : realDefil;
 
-    const baseProvPct = Math.max(
-        0,
-        Math.min(100, (realProv / constants.MAX_PROVIDENCE) * 100),
-    );
-
-    const provLossRatio =
-        realProv > 0 ? Math.max(0, (realProv - simProv) / realProv) : 0;
-
-    const provGainLeft = baseProvPct;
-    const provGainWidth = Math.max(
-        0,
-        Math.min(
-            100 - baseProvPct,
-            (Math.max(0, simProv - realProv) / constants.MAX_PROVIDENCE) * 100,
-        ),
-    );
+    const toPct = (prov) =>
+        Math.max(0, Math.min(100, (prov / constants.MAX_PROVIDENCE) * 100));
 
     return (
         <div className="btt-tracker-container">
-            <div
-                className="btt-side btt-left"
-                onMouseDown={(e) =>
-                    handleSpawnTooltip(e, effectKeys.PROVIDENCE)
-                }
-            >
-                <span className="btt-label">Providence</span>
-                <div className="btt-bar-track">
-                    <div
-                        className="btt-bar-fill providence-bar-animated"
-                        style={{ width: `${baseProvPct}%` }}
+            <div className="btt-header">
+                <div
+                    className="btt-readout btt-readout-left"
+                    onMouseDown={(e) =>
+                        handleSpawnTooltip(e, effectKeys.PROVIDENCE)
+                    }
+                >
+                    <span className="btt-label">Providence</span>
+                    <span
+                        className={`btt-numeric-value ${
+                            isProvChanged ? "is-preview" : ""
+                        }`}
                     >
-                        {provLossRatio > 0 && (
-                            <div
-                                className="prov-preview-chunk prov-loss"
-                                style={{
-                                    width: `${provLossRatio * 100}%`,
-                                }}
-                            />
-                        )}
-                    </div>
-
-                    {provGainWidth > 0 && (
-                        <div
-                            className="prov-preview-chunk prov-gain"
-                            style={{
-                                left: `${provGainLeft}%`,
-                                width: `${provGainWidth}%`,
-                            }}
-                        />
-                    )}
+                        {displayProv}%
+                    </span>
                 </div>
-                <span
-                    className={`btt-numeric-value ${
-                        isProvChanged ? "is-preview" : ""
-                    }`}
+                <div
+                    className="btt-readout btt-readout-right"
+                    onMouseDown={(e) =>
+                        handleSpawnTooltip(e, effectKeys.DEFILEMENT)
+                    }
                 >
-                    {displayProv}%
-                </span>
+                    <span
+                        className={`btt-numeric-value ${
+                            isProvChanged ? "is-preview" : ""
+                        }`}
+                    >
+                        {displayDefil}%
+                    </span>
+                    <span className="btt-label btt-label-defilement">
+                        Defilement
+                    </span>
+                </div>
             </div>
 
-            <div className="btt-center">
-                <EyeOfHeavens />
-            </div>
+            <div className="btt-track-row">
+                <FieldTrack
+                    provPct={toPct(realProv)}
+                    simProvPct={toPct(simProv)}
+                    onProvMouseDown={(e) =>
+                        handleSpawnTooltip(e, effectKeys.PROVIDENCE)
+                    }
+                    onDefilMouseDown={(e) =>
+                        handleSpawnTooltip(e, effectKeys.DEFILEMENT)
+                    }
+                />
 
-            <div
-                className="btt-side btt-right"
-                onMouseDown={(e) =>
-                    handleSpawnTooltip(e, effectKeys.DEFILEMENT)
-                }
-            >
-                <span className="btt-label">Defilement</span>
-                <span
-                    className={`btt-roman-value ${
-                        isDefilChanged ? "is-preview" : ""
-                    }`}
-                >
-                    {toRoman(displayDefil)}
-                </span>
+                <div className="btt-center">
+                    <EyeOfHeavens />
+                </div>
             </div>
         </div>
     );

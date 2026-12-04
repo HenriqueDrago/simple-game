@@ -17,7 +17,7 @@ import {
     newDealDmg,
     gainEnlit,
     resetAttr,
-    raiseProvidence,
+    consecrate,
     deleteCondition,
     getTotalEnlit,
     loseEnlit,
@@ -635,7 +635,10 @@ function simulateLaser({ prev, agent, agentKey, nonAgentKey }) {
 
     const newOverheat =
         draftAgent[effectKeys.OVERHEAT] +
-        Math.floor(10 * (1 + draftAgent.lasersUsedThisTurn));
+        Math.floor(
+            constants.LASER_OVERHEAT_GAIN +
+                constants.LASER_OVERHEAT_EXTRA * draftAgent.lasersUsedThisTurn,
+        );
     const newlasersUsedThisTurn = draftAgent.lasersUsedThisTurn + 1;
 
     draftAgent = {
@@ -671,7 +674,9 @@ function simulateMeltdown({ prev, agent, agentKey, nonAgentKey }) {
 
     const baseDmg = Math.floor(
         (agent[effectKeys.ENERGY_LEVEL] +
-            Math.floor(agent[effectKeys.DYNAMO] / 10)) *
+            Math.floor(
+                agent[effectKeys.DYNAMO] / constants.MELTDOWN_DYNAMO_RATE,
+            )) *
             (agent[effectKeys.OVERHEAT] / constants.MAX_OVERHEAT),
     );
 
@@ -880,7 +885,8 @@ function simulateLunarStrike({ prev, agentKey, nonAgentKey }) {
 
     // Half the average of Strength and Defense
     const baseDmg = Math.floor(
-        (getEntityStr(draftAgent) + getEntityDef(draftAgent)) / 4,
+        (getEntityStr(draftAgent) + getEntityDef(draftAgent)) *
+            constants.LUNAR_STRIKE_MULT,
     );
 
     post = replaceEntity(post, draftAgent, agentKey);
@@ -1131,7 +1137,7 @@ function simulateAscend({ prev, agentKey, nonAgentKey }) {
         post = advanceChoir(post, agentKey);
     }
 
-    post = raiseProvidence(post, provGain);
+    post = consecrate(post, provGain);
 
     return post;
 }

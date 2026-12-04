@@ -1590,14 +1590,12 @@ export function consumeFreeResources(entity, amount, cause = null) {
         const currResourceKey = FREE_RESOURCES[i];
 
         // Avoid shadowflame and related actions from consuming Shadowflame
-        if (
-            !(
-                (cause === effectKeys.SHADOWFLAME ||
-                    cause === actionKeys.SHADOW_PACT ||
-                    cause === actionKeys.BLACK_MAYHEM) &&
-                currResourceKey === effectKeys.SHADOWFLAME
-            )
-        ) {
+        if (!(
+            (cause === effectKeys.SHADOWFLAME ||
+                cause === actionKeys.SHADOW_PACT ||
+                cause === actionKeys.BLACK_MAYHEM) &&
+            currResourceKey === effectKeys.SHADOWFLAME
+        )) {
             const currAmount = draftEntity.resources[currResourceKey];
             const consumption = Math.min(currAmount, amount);
 
@@ -2879,12 +2877,6 @@ export function newDealDmg(
         // Disgrace
         const disgraceMult = getDisgrace(prev, entityKey);
 
-        // Frost
-        // const frostReduction = isElementActive(draftTaker, elementalKeys.FROST)
-        //     ? draftTaker[effectKeys.MOONLIGHT]
-        //     : 0;
-        const frostReduction = 0;
-
         switch (dmgTypeTaken) {
             case dmgTypes.PHYSICAL: {
                 const defReduction = Math.max(
@@ -2892,15 +2884,12 @@ export function newDealDmg(
                     getEntityDef(draftTaker) - breach,
                 );
                 dmgTaken = Math.max(1, dmgTaken - defReduction);
-                dmgTaken = Math.max(1, dmgTaken - frostReduction);
 
                 dmgTaken = Math.floor(dmgTaken * drMult * frailMult);
 
                 break;
             }
             case dmgTypes.PIERCING: {
-                dmgTaken = Math.max(1, dmgTaken - frostReduction);
-                
                 dmgTaken = Math.floor(dmgTaken * drMult * frailMult);
 
                 break;
@@ -3559,14 +3548,10 @@ export function getBenediction(prev, entityKey) {
                 prev.btt[effectKeys.PROVIDENCE] / constants.MAX_PROVIDENCE;
             bene *= 1 - prov * constants.SERAPHIM_MULT;
         } else if (prev.btt[effectKeys.EYE_OF_HEAVENS] === eyeKeys.CLOSED) {
-            const missingProv = Math.max(
-                0,
-                constants.MAX_PROVIDENCE - prev.btt[effectKeys.PROVIDENCE],
-            );
+            const defil = getDefilement(prev);
             bene *=
                 1 -
-                (missingProv / constants.MAX_PROVIDENCE) *
-                    constants.SERAPHIM_MULT;
+                (defil / constants.MAX_PROVIDENCE) * constants.SERAPHIM_MULT;
         }
     }
 
@@ -3590,7 +3575,12 @@ export function getMalediction(prev, entityKey) {
         );
         male *=
             getMaxEnlit(entity) > 0
-                ? Math.max(0, 1 + (missingEnlit / getMaxEnlit(entity)) * 0.5)
+                ? Math.max(
+                      0,
+                      1 +
+                          (missingEnlit / getMaxEnlit(entity)) *
+                              constants.ARCHANGELS_MULT,
+                  )
                 : 1;
     }
 
@@ -3601,14 +3591,10 @@ export function getMalediction(prev, entityKey) {
                 prev.btt[effectKeys.PROVIDENCE] / constants.MAX_PROVIDENCE;
             male *= 1 + prov * constants.SERAPHIM_MULT;
         } else if (prev.btt[effectKeys.EYE_OF_HEAVENS] === eyeKeys.OPEN) {
-            const missingProv = Math.max(
-                0,
-                constants.MAX_PROVIDENCE - prev.btt[effectKeys.PROVIDENCE],
-            );
+            const defil = getDefilement(prev);
             male *=
                 1 +
-                (missingProv / constants.MAX_PROVIDENCE) *
-                    constants.SERAPHIM_MULT;
+                (defil / constants.MAX_PROVIDENCE) * constants.SERAPHIM_MULT;
         }
     }
 
@@ -3632,14 +3618,10 @@ export function getGrace(prev, entityKey) {
                 prev.btt[effectKeys.PROVIDENCE] / constants.MAX_PROVIDENCE;
             grace *= 1 - prov * constants.SERAPHIM_MULT;
         } else if (prev.btt[effectKeys.EYE_OF_HEAVENS] === eyeKeys.CLOSED) {
-            const missingProv = Math.max(
-                0,
-                constants.MAX_PROVIDENCE - prev.btt[effectKeys.PROVIDENCE],
-            );
+            const defil = getDefilement(prev);
             grace *=
                 1 -
-                (missingProv / constants.MAX_PROVIDENCE) *
-                    constants.SERAPHIM_MULT;
+                (defil / constants.MAX_PROVIDENCE) * constants.SERAPHIM_MULT;
         }
     }
 
@@ -3670,14 +3652,10 @@ export function getDisgrace(prev, entityKey) {
                 prev.btt[effectKeys.PROVIDENCE] / constants.MAX_PROVIDENCE;
             disgrace *= 1 + prov * constants.SERAPHIM_MULT;
         } else if (prev.btt[effectKeys.EYE_OF_HEAVENS] === eyeKeys.OPEN) {
-            const missingProv = Math.max(
-                0,
-                constants.MAX_PROVIDENCE - prev.btt[effectKeys.PROVIDENCE],
-            );
+            const defil = getDefilement(prev);
             disgrace *=
                 1 +
-                (missingProv / constants.MAX_PROVIDENCE) *
-                    constants.SERAPHIM_MULT;
+                (defil / constants.MAX_PROVIDENCE) * constants.SERAPHIM_MULT;
         }
     }
 
@@ -3706,12 +3684,9 @@ export function getFortitude(prev, entityKey) {
     let fort = entity[effectKeys.FORTITUDE];
 
     if (entity.states[effectKeys.IMMACULATE]) {
-        const missingProv = Math.max(
-            0,
-            constants.MAX_PROVIDENCE - prev.btt[effectKeys.PROVIDENCE],
-        );
+        const defil = getDefilement(prev);
 
-        fort -= Math.floor(fort * (missingProv / constants.MAX_PROVIDENCE));
+        fort -= Math.floor(fort * (defil / constants.MAX_PROVIDENCE));
     }
 
     return Math.max(0, fort);
@@ -3733,8 +3708,8 @@ export function getRevelation(prev, entityKey) {
     return Math.max(0, rev);
 }
 
-export function getDefilement() {
-    return 0;
+export function getDefilement(prev) {
+    return constants.MAX_PROVIDENCE - (prev?.btt?.[effectKeys.PROVIDENCE] ?? 0);
 }
 
 export function advanceChoir(prev, entityKey) {
@@ -3810,15 +3785,12 @@ export function isEdictUnlocked(entity, targetEdict) {
     return isChoirActive(entity, targetChoir);
 }
 
-export function raiseProvidence(prev, amount) {
+export function consecrate(prev, amount) {
     let post = {
         ...prev,
     };
 
-    const provGain = Math.min(
-        constants.MAX_PROVIDENCE - post.btt[effectKeys.PROVIDENCE],
-        amount,
-    );
+    const provGain = Math.min(getDefilement(post), amount);
 
     post = {
         ...post,
@@ -3827,24 +3799,6 @@ export function raiseProvidence(prev, amount) {
             [effectKeys.PROVIDENCE]: post.btt[effectKeys.PROVIDENCE] + provGain,
         },
     };
-
-    const sinGain = Math.floor(
-        (amount - provGain) * constants.PROV_EXCESS_RATE,
-    );
-
-    if (sinGain > 0) {
-        const p1 = gainSin(extractEntity(post, entityKeys.PLAYER_ONE), sinGain);
-        const p2 = gainSin(extractEntity(post, entityKeys.PLAYER_TWO), sinGain);
-
-        post = {
-            ...post,
-            entities: {
-                ...post.entities,
-                [entityKeys.PLAYER_ONE]: p1,
-                [entityKeys.PLAYER_TWO]: p2,
-            },
-        };
-    }
 
     let p1 = extractEntity(post, entityKeys.PLAYER_ONE);
     let p2 = extractEntity(post, entityKeys.PLAYER_TWO);
@@ -3896,7 +3850,7 @@ export function extractEntity(prev, entityKey) {
     return prev?.entities?.[entityKey];
 }
 
-export function loseProvidence(prev, amount) {
+export function defile(prev, amount) {
     let post = {
         ...prev,
     };
@@ -3956,7 +3910,8 @@ export function processExitAscendence(prev, entityKey) {
 
     // Raises Attributes
     const raisedStats = Math.floor(
-        (getRevelation(post, entityKey) + getFortitude(post, entityKey)) / 2,
+        (getRevelation(post, entityKey) + getFortitude(post, entityKey)) *
+            constants.ASCENDENCE_EXIT_ATTR_RATE,
     );
 
     let draftEntity = extractEntity(post, entityKey);

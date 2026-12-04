@@ -41,7 +41,7 @@
  *      STARS                                                      gains / loses
  *      Fixed resources                                            raises / lowers
  *      Ranked resources                                           raises / lowers, followed by "rank"
- *      Global resources                                           PROVIDENCE as fixed, DEFILEMENT as ranked
+ *      Global resources                                           see rule 16
  *      DAMAGE MODIFIERS, SPIRITUAL ORDINANCES                     raises / lowers
  *      ATTRIBUTES                                                 raises / lowers
  *      Good: "Restores RESOURCES.", "Replenishes ENLIGHTENMENT.", "Gains MOONSHINE.",
@@ -136,7 +136,7 @@
  *          "Restores RESOURCES to all entities.", "Burns RESOURCES on all entities."
  *      - Battlefield: use "the battlefield" for GLOBAL RESOURCES, since they belong to the
  *        battlefield rather than to any entity.
- *          "Raises the battlefield's PROVIDENCE by 2.5%."
+ *          "Consecrates 2.5% of the battlefield's DEFILEMENT."
  *      - Master: use "the master" for the owner of STARS.
  *          "Consumes the master's RESOURCES equal to normal ORANGE STARS converted."
  *      - Player: use "player" for general definitions outside of a MATCH or of any specific class.
@@ -192,6 +192,16 @@
  *     Acronyms (AI, UI) and single-letter keys (P, F, Z) keep their usual form.
  *      Bad:  "Pressing SPACE starts a MATCH.", "Opens the GLOSSARY.", "Ends in VICTORY."
  *      Good: "Pressing Space starts a MATCH.", "Opens the Glossary.", "Ends in Victory."
+ *
+ * 15. Never mention rounding. Rounding rules live only in the code.
+ *      Bad:  "Converts a percentage of the tarnishment received, rounded down, into TARNISHED SIN."
+ *      Good: "Converts a percentage of the tarnishment received into TARNISHED SIN."
+ *
+ * 16. GLOBAL RESOURCES use "consecrates" to convert DEFILEMENT into PROVIDENCE, and "defiles" to
+ *     convert PROVIDENCE into DEFILEMENT. Unlike the standard sentence order ("Raises X by Y%"),
+ *     the amount comes first ("Consecrates Y% of X").
+ *      Bad:  "Raises the battlefield's PROVIDENCE by 2.5%.", "Consecrates the battlefield's DEFILEMENT by 2.5%."
+ *      Good: "Consecrates 2.5% of the battlefield's DEFILEMENT.", "Defiles 10% of the battlefield's PROVIDENCE."
  */
 
 import {
@@ -292,7 +302,7 @@ export const GENERAL_DESCRIPTIONS = {
         name: "TURN START",
         type: entryTypes.BATTLE_PHASE,
         description:
-            "A TURN subphase where certain effects are applied. In this subphase, combat effects are applied in the following order: HALLOWED ECHOES, IRRADIATION, FUNERARY URN, FAULTY FIRMAMENT, FRACTURED DOME, HARMONY, CHARGE BARRIER, STARDUST, MYCELIUM, THIN ICE, CONJECTURE, SHADOWFLAME, LINGERING EMBER, ARMORED DEPLOYMENT, REFRACTED DIVINITY, SELENIAN, HALO, INSIGHT, SANCTUARY, MOTES OF CREATION, HEAVENLY CHOIRS, STIGMATA, and finally, GUARDING, RADIANT, DARK EMBRACE, DIMMING DARKNESS, PRISMATIC, EVENT HORIZON, IMMACULATE, CEREMONIAL, MOON DEW and GIBBOUS clearance.",
+            "A TURN subphase where certain effects are applied. In this subphase, combat effects are applied in the following order: HALLOWED ECHOES, IRRADIATION, FUNERARY URN, HARMONY, CHARGE BARRIER, STARDUST, MYCELIUM, FAULTY FIRMAMENT, FRACTURED DOME, THIN ICE, CONJECTURE, SHADOWFLAME, LINGERING EMBER, ARMORED DEPLOYMENT, REFRACTED DIVINITY, SELENIAN, HALO, INSIGHT, SANCTUARY, MOTES OF CREATION, HEAVENLY CHOIRS, STIGMATA, and finally, GUARDING, RADIANT, DARK EMBRACE, DIMMING DARKNESS, PRISMATIC, EVENT HORIZON, IMMACULATE, CEREMONIAL, MOON DEW and GIBBOUS clearance.",
     },
 
     [effectKeys.ACTIVE_PHASE]: {
@@ -1231,14 +1241,14 @@ export const VOYAGER_DESCRIPTIONS = {
         name: "FAULTY FIRMAMENT",
         type: entryTypes.MITIGATION_RESOURCE,
         description:
-            "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends FAULTY FIRMAMENT to reduce the damage taken. At TURN START, loses all FAULTY FIRMAMENT on self and raises the entity's IRRADIATION by 5% for every FAULTY FIRMAMENT lost.",
+            "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends FAULTY FIRMAMENT to reduce the damage taken. At TURN START, loses all FAULTY FIRMAMENT on self and raises the entity's IRRADIATION by 10% for every FAULTY FIRMAMENT lost.",
     },
 
     [effectKeys.IRRADIATION]: {
         name: "IRRADIATION",
         type: entryTypes.FIXED_RESOURCE,
         description:
-            "Capped at 100%. Raises WEAKNESS and FRAGILITY equal to the entity's IRRADIATION. When raising IRRADIATION above 100%, takes TRUE DAMAGE for every 5% excess. At TURN START, sets IRRADIATION to 0%.",
+            "Capped at 100%. Raises WEAKNESS and FRAGILITY equal to the entity's IRRADIATION. When raising IRRADIATION above 100%, takes TRUE DAMAGE for every 10% excess. At TURN START, sets IRRADIATION to 0%.",
     },
 
     [effectKeys.INDIGO_STAR]: {
@@ -1589,7 +1599,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "ASCEND",
         type: entryTypes.TRANSFORMATIVE_ACTION,
         description:
-            "Exits all STATES. Consumes all RESOURCES on self. Sets MAX ENLIGHTENMENT to the sum of the user's MAX MANA and MAX HEALTH. Then, sets MAX MANA and MAX HEALTH to 0. Replenishes ENLIGHTENMENT equal to the LIMITED RESOURCES consumed. Raises the battlefield's PROVIDENCE by 5% for every WISDOM or RADIANCE consumed. Raises the user's TARNISHED SIN by 2.5% for every other RESOURCES consumed. Raises REVELATION by the user's STRENGTH. Raises FORTITUDE by the user's DEFENSE. Then, sets all BASE ATTRIBUTES to 0. Spends all DIVINE SPARK. Enters ASCENDENCE OF SPIRIT and initiates the HEAVENLY CHOIRS. Advances the HEAVENLY CHOIRS for every 12.5% DIVINE SPARK spent. Raises the battlefield's PROVIDENCE by the DIVINE SPARK spent. This is a FREE ACTION.",
+            "Exits all STATES. Consumes all RESOURCES on self. Sets MAX ENLIGHTENMENT to the sum of the user's MAX MANA and MAX HEALTH. Then, sets MAX MANA and MAX HEALTH to 0. Replenishes ENLIGHTENMENT equal to the LIMITED RESOURCES consumed. Consecrates 5% of the battlefield's DEFILEMENT for every WISDOM or RADIANCE consumed. Raises the user's TARNISHED SIN by 2.5% for every other RESOURCES consumed. Raises REVELATION by the user's STRENGTH. Raises FORTITUDE by the user's DEFENSE. Then, sets all BASE ATTRIBUTES to 0. Enters ASCENDENCE OF SPIRIT and initiates the HEAVENLY CHOIRS. Spends all DIVINE SPARK on self. Advances the HEAVENLY CHOIRS for every 12.5% DIVINE SPARK spent. Then, consecrates the battlefield's DEFILEMENT equal to the DIVINE SPARK spent. This is a FREE ACTION.",
     },
 
     [effectKeys.REVELATION]: {
@@ -1608,7 +1618,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "PROVIDENCE",
         type: entryTypes.GLOBAL_RESOURCE,
         description:
-            "Capped at 100%. When raising PROVIDENCE above 100%, raises TARNISHED SIN on all entities by a fifth of the excess.",
+            "Capped at 100%. Suppressed by the battlefield's DEFILEMENT. When defiled, becomes DEFILEMENT.",
     },
 
     [effectKeys.ENLIGHTENMENT]: {
@@ -1629,7 +1639,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "INSIGHT",
         type: entryTypes.OVERFLOWN_RESOURCE,
         description:
-            "When losing ENLIGHTENMENT, loses INSIGHT on self first. When ENLIGHTENMENT falls below MAX ENLIGHTENMENT, spends INSIGHT to replenish the entity's missing ENLIGHTENMENT. At TURN START, loses all INSIGHT on self, then raises the entity's TARNISHED SIN by 0.25% for every INSIGHT lost and the battlefield's PROVIDENCE by 2.5% for every INSIGHT lost.",
+            "When losing ENLIGHTENMENT, loses INSIGHT on self first. When ENLIGHTENMENT falls below MAX ENLIGHTENMENT, spends INSIGHT to replenish the entity's missing ENLIGHTENMENT. At TURN START, loses all INSIGHT on self, then raises the entity's TARNISHED SIN by 0.25% for every INSIGHT lost and consecrates 2.5% of the battlefield's DEFILEMENT for every INSIGHT lost.",
     },
 
     [effectKeys.TARNISHED_SIN]: {
@@ -1725,7 +1735,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "DEFILEMENT",
         type: entryTypes.GLOBAL_RESOURCE,
         description:
-            "???",
+            "Capped at 100%. Suppressed by the battlefield's PROVIDENCE. When consecrated, becomes PROVIDENCE.",
     },
 
     [entryTypes.SPIRITUAL_ORDINANCE]: {
@@ -1795,7 +1805,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "IMMACULATE",
         type: entryTypes.STATE,
         description:
-            "Lowers FORTITUDE by a percentage of itself equivalent to the battlefield's missing PROVIDENCE. At TURN START, exits this state.",
+            "Lowers FORTITUDE by a percentage of itself equivalent to the battlefield's DEFILEMENT. At TURN START, exits this state.",
     },
 
     [actionKeys.DISCERN]: {
@@ -1809,7 +1819,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "INSPIRATION",
         type: entryTypes.FREE_RESOURCE,
         description:
-            "Raises REVELATION by the entity's INSPIRATION. At TURN END, loses all INSPIRATION on self, then raises the battlefield's PROVIDENCE by 2.5% for every INSPIRATION lost.",
+            "Raises REVELATION by the entity's INSPIRATION. At TURN END, loses all INSPIRATION on self, then consecrates 2.5% of the battlefield's DEFILEMENT for every INSPIRATION lost.",
     },
 
     [actionKeys.ATONE]: {
@@ -1865,7 +1875,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "MARTYR",
         type: entryTypes.FREE_RESOURCE,
         description:
-            "At TURN END, loses all MARTYR on self. Then, raises the entity's TARNISHED SIN by 0.25% for every MARTYR lost and the battlefield's PROVIDENCE by 2.5% for every MARTYR lost.",
+            "At TURN END, loses all MARTYR on self. Then, raises the entity's TARNISHED SIN by 0.25% for every MARTYR lost and consecrates 2.5% of the battlefield's DEFILEMENT for every MARTYR lost.",
     },
 
     [choirKeys.THIRD]: {
@@ -1886,7 +1896,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "SANCTUARY",
         type: entryTypes.MITIGATION_RESOURCE,
         description:
-            "When receiving PHYSICAL TARNISHMENT or PIERCING TARNISHMENT, spends SANCTUARY to reduce the tarnishment received, then gains SACRILEGE equal to the amount spent. At TURN START, loses all SANCTUARY on self and raises the battlefield's PROVIDENCE by 2.5% for every SANCTUARY lost.",
+            "When receiving PHYSICAL TARNISHMENT or PIERCING TARNISHMENT, spends SANCTUARY to reduce the tarnishment received, then gains SACRILEGE equal to the amount spent. At TURN START, loses all SANCTUARY on self and consecrates 2.5% of the battlefield's DEFILEMENT for every SANCTUARY lost.",
     },
 
     [effectKeys.SACRILEGE]: {
@@ -1928,7 +1938,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "EDICT OF VIRTUES",
         type: entryTypes.EDICT,
         description:
-            "When using ACTIONS, if not already a FREE ACTION, spends 10% of the battlefield's PROVIDENCE to become a FREE ACTION. Increases the PROVIDENCE spent by 10% for every time this effect has triggered on the current TURN. Does not activate if the battlefield does not have enough PROVIDENCE.",
+            "When using ACTIONS, if not already a FREE ACTION, defiles 10% of the battlefield's PROVIDENCE to become a FREE ACTION. Increases the PROVIDENCE defiled by 10% for every time this effect has triggered on the current TURN. Does not activate if the battlefield does not have enough PROVIDENCE.",
     },
 
     [choirKeys.SIXTH]: {
@@ -2012,7 +2022,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "EDICT OF CHERUBIM",
         type: entryTypes.EDICT,
         description:
-            "When the battlefield's PROVIDENCE is lowered, gains MOTES OF RUIN for every 2.5% lowered. When the battlefield's PROVIDENCE is raised, gains MOTES OF CREATION for every 2.5% raised.",
+            "When the battlefield's PROVIDENCE is defiled, gains MOTES OF RUIN for every 2.5% defiled. When the battlefield's DEFILEMENT is consecrated, gains MOTES OF CREATION for every 2.5% consecrated.",
     },
 
     [effectKeys.MOTES_OF_RUIN]: {
@@ -2086,7 +2096,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "EDICT OF SERAPHIM",
         type: entryTypes.EDICT,
         description:
-            "When the EYE OF HEAVENS is OPEN: Raises BENEDICTION and GRACE by half the battlefield's PROVIDENCE. Raises MALEDICTION and DISGRACE by half the battlefield's missing PROVIDENCE. When the EYE OF HEAVENS is CLOSED: Raises MALEDICTION and DISGRACE by half the battlefield's PROVIDENCE. Raises BENEDICTION and GRACE by half the battlefield's missing PROVIDENCE.",
+            "When the EYE OF HEAVENS is OPEN: Raises BENEDICTION and GRACE by half the battlefield's PROVIDENCE. Raises MALEDICTION and DISGRACE by half the battlefield's DEFILEMENT. When the EYE OF HEAVENS is CLOSED: Raises MALEDICTION and DISGRACE by half the battlefield's PROVIDENCE. Raises BENEDICTION and GRACE by half the battlefield's DEFILEMENT.",
     },
 };
 

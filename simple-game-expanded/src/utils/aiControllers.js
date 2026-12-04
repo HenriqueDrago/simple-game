@@ -17,6 +17,8 @@ import {
     expungeBlas,
     extractEntity,
     getBenediction,
+    getDefilement,
+    getDisgrace,
     getEntityDef,
     getEntityDR,
     getEntityFragility,
@@ -27,6 +29,7 @@ import {
     getMissingHealth,
     getEntityUsableStars,
     getFortitude,
+    getGrace,
     getMalediction,
     getMaxEnlit,
     getMaxMana,
@@ -656,6 +659,14 @@ function getPierceHealth(sim, agentKey) {
     //     ? draftAgent[effectKeys.MOONLIGHT]
     //     : 0;
     const flatMit = 0;
+
+    if (draftAgent.states[effectKeys.ASCENDENCE_OF_SPIRIT]) {
+        return (
+            (baseHealth + mit) /
+            getGrace(sim, agentKey) /
+            getDisgrace(sim, agentKey)
+        );
+    }
 
     return (
         (baseHealth + mit) /
@@ -3530,18 +3541,16 @@ export async function seraphAI(context) {
 
         const halvedTEProv =
             postSim.btt[effectKeys.PROVIDENCE] * constants.SERAPHIM_MULT;
-        const halvedTEMissProv =
-            (constants.MAX_PROVIDENCE - postSim.btt[effectKeys.PROVIDENCE]) *
-            constants.SERAPHIM_MULT;
+        const halvedTEDefil = getDefilement(postSim) * constants.SERAPHIM_MULT;
 
         if (isEdictActive(commitAgent, edictKeys.SERAPHIM)) {
             if (trueEye === eyeKeys.OPEN) {
                 score += halvedTEProv;
-                score -= halvedTEMissProv;
+                score -= halvedTEDefil;
             }
             if (trueEye === eyeKeys.CLOSED) {
                 score -= halvedTEProv;
-                score += halvedTEMissProv;
+                score += halvedTEDefil;
             }
         }
 
