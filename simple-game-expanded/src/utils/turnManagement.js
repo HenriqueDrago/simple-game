@@ -265,15 +265,17 @@ export function processUpkeep(prev, targetKey, nonTargetKey) {
         draftTarget.resources.shadowflame > 0 &&
         !draftTarget.states.darkEmbrace
     ) {
-        const { draftEntity, resourcesConsumed } = consumeResources(
-            draftTarget,
+        post = replaceEntity(post, draftTarget, targetKey);
+        const result = consumeResources(
+            post,
+            targetKey,
             draftTarget.resources.shadowflame,
             effectKeys.SHADOWFLAME,
         );
+        const resourcesConsumed = result.resourcesConsumed;
 
-        draftTarget = {
-            ...draftEntity,
-        };
+        post = result.post;
+        draftTarget = extractEntity(post, targetKey);
 
         const newShadowflame =
             draftTarget.resources.shadowflame +

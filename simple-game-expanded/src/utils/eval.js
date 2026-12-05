@@ -1,6 +1,11 @@
 /* global process */
 import { centralAIManagement } from "./aiControllers";
-import { ATTRIBUTE_NAMES, constants, INITIAL_GAME_STATE, playerMap } from "./constants";
+import {
+    ATTRIBUTE_NAMES,
+    constants,
+    INITIAL_GAME_STATE,
+    playerMap,
+} from "./constants";
 import {
     addToHistory,
     canUseCombatInteractions,
@@ -73,7 +78,17 @@ const AI_LIST = [
 // Empty = no filter (all matches)
 const FILTER_CONTROLLERS = [];
 
+// Skip matches where both players use the same controller
+const SKIP_MIRROR_MATCHES = false;
+
 function matchPassesFilter(matchConfig) {
+    if (
+        SKIP_MIRROR_MATCHES &&
+        matchConfig.p1Controller === matchConfig.p2Controller
+    ) {
+        return false;
+    }
+
     return (
         FILTER_CONTROLLERS.length === 0 ||
         FILTER_CONTROLLERS.includes(matchConfig.p1Controller) ||
@@ -568,7 +583,11 @@ const WORKER_COUNT = Math.max(
 );
 
 // Controllers with the slowest AIs, dispatched first so they don't end up as the tail
-const SLOW_CONTROLLERS = [aiKeys.SERAPH, aiKeys.VOYAGER, aiKeys.SHADOW_SORCERER];
+const SLOW_CONTROLLERS = [
+    aiKeys.SERAPH,
+    aiKeys.VOYAGER,
+    aiKeys.SHADOW_SORCERER,
+];
 
 function getControllerCost(controller) {
     const index = SLOW_CONTROLLERS.indexOf(controller);
@@ -600,7 +619,10 @@ async function simAllMatches({ onProgress = () => {} } = {}) {
 
     // Most expensive matches first
     const queue = matchesConfig
-        .map((matchConfig, matchId) => ({ matchId, cost: getMatchCost(matchConfig) }))
+        .map((matchConfig, matchId) => ({
+            matchId,
+            cost: getMatchCost(matchConfig),
+        }))
         .sort((a, b) => b.cost - a.cost)
         .map(({ matchId }) => matchId);
 
@@ -674,7 +696,9 @@ async function main() {
     saveHistories(histories, historyPath);
 
     const elapsed = Date.now() - startedAt;
-    const unfinished = results.filter((r) => ![turnStatus.DEFEAT, turnStatus.VICTORY].includes(r.status)).length;
+    const unfinished = results.filter(
+        (r) => ![turnStatus.DEFEAT, turnStatus.VICTORY].includes(r.status),
+    ).length;
 
     process.stdout.write("\n\n");
     console.log(

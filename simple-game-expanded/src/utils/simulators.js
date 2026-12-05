@@ -460,24 +460,27 @@ function simulateBlackMayhem({ prev, agentKey, nonAgentKey }) {
         ...prev,
     };
 
-    let draftAgent = extractEntity(post, agentKey);
-    let draftNonAgent = extractEntity(post, nonAgentKey);
-
-    const burn = draftAgent.resources[effectKeys.SHADOWFLAME];
+    const burn = extractEntity(post, agentKey).resources[
+        effectKeys.SHADOWFLAME
+    ];
 
     const resultAgent = consumeResources(
-        draftAgent,
+        post,
+        agentKey,
         burn,
         actionKeys.BLACK_MAYHEM,
     );
-    draftAgent = resultAgent.draftEntity;
+    post = resultAgent.post;
 
     const resultNonAgent = consumeResources(
-        draftNonAgent,
+        post,
+        nonAgentKey,
         burn,
         actionKeys.BLACK_MAYHEM,
     );
-    draftNonAgent = resultNonAgent.draftEntity;
+    post = resultNonAgent.post;
+
+    let draftAgent = extractEntity(post, agentKey);
 
     const cinderGain = Math.floor(
         (resultAgent.resourcesConsumed.totalConsumption +
@@ -497,7 +500,6 @@ function simulateBlackMayhem({ prev, agentKey, nonAgentKey }) {
     };
 
     post = replaceEntity(post, draftAgent, agentKey);
-    post = replaceEntity(post, draftNonAgent, nonAgentKey);
 
     return post;
 }
@@ -573,36 +575,38 @@ function simulateBabel({ prev, agent, agentKey, nonAgent, nonAgentKey }) {
     const musicalShift = Math.abs(newSonority * 2);
     const toBeConsumed = Math.floor(musicalShift * constants.BABEL_RATE);
 
-    let draftAgent = {
-        ...agent,
-        [effectKeys.SONORITY]: newSonority,
-    };
+    let post = replaceEntity(
+        prev,
+        {
+            ...agent,
+            [effectKeys.SONORITY]: newSonority,
+        },
+        agentKey,
+    );
+    post = replaceEntity(post, nonAgent, nonAgentKey);
 
-    const result = consumeResources(draftAgent, toBeConsumed, actionKeys.BABEL);
-    draftAgent = result.draftEntity;
+    const result = consumeResources(
+        post,
+        agentKey,
+        toBeConsumed,
+        actionKeys.BABEL,
+    );
+    post = result.post;
 
-    const draftNonAgent = {
-        ...nonAgent,
+    let draftNonAgent = extractEntity(post, nonAgentKey);
+    draftNonAgent = {
+        ...draftNonAgent,
         resources: {
-            ...nonAgent.resources,
+            ...draftNonAgent.resources,
             [effectKeys.DISSONANCE]:
-                agent.resources[effectKeys.DISSONANCE] +
+                draftNonAgent.resources[effectKeys.DISSONANCE] +
                 result.resourcesConsumed.totalConsumption,
         },
     };
 
-    return {
-        ...prev,
-        entities: {
-            ...prev.entities,
-            [agentKey]: {
-                ...draftAgent,
-            },
-            [nonAgentKey]: {
-                ...draftNonAgent,
-            },
-        },
-    };
+    post = replaceEntity(post, draftNonAgent, nonAgentKey);
+
+    return post;
 }
 
 function simulateDeploy({ prev, agent, agentKey }) {
@@ -833,26 +837,24 @@ function simulateChalk({ prev, agentKey, nonAgentKey }) {
 }
 
 function simulateLunarTide({ prev, agent, agentKey }) {
-    const { draftEntity, resourcesConsumed } = consumeResources(
-        agent,
+    let post = replaceEntity(prev, agent, agentKey);
+
+    const result = consumeResources(
+        post,
+        agentKey,
         agent[effectKeys.MOONLIGHT] * constants.LUNAR_TIDE_MULT,
         actionKeys.LUNAR_TIDE,
     );
+    post = result.post;
 
     const draftAgent = restoreResources(
-        draftEntity,
-        resourcesConsumed.totalConsumption,
+        extractEntity(post, agentKey),
+        result.resourcesConsumed.totalConsumption,
     );
 
-    return {
-        ...prev,
-        entities: {
-            ...prev.entities,
-            [agentKey]: {
-                ...draftAgent,
-            },
-        },
-    };
+    post = replaceEntity(post, draftAgent, agentKey);
+
+    return post;
 }
 
 function simulateLunarGrowth({ prev, agentKey }) {
@@ -1060,13 +1062,15 @@ function simulateAscend({ prev, agentKey, nonAgentKey }) {
 
     post = exitAllStates(post, agentKey, nonAgentKey);
 
-    let draftAgent = {
-        ...post.entities[agentKey],
-    };
+    const result = consumeResources(
+        post,
+        agentKey,
+        Infinity,
+        actionKeys.ASCEND,
+    );
 
-    const result = consumeResources(draftAgent, Infinity, actionKeys.ASCEND);
-
-    draftAgent = result.draftEntity;
+    post = result.post;
+    let draftAgent = extractEntity(post, agentKey);
 
     draftAgent = {
         ...draftAgent,
@@ -1158,7 +1162,9 @@ function simulateChasten({ prev, agentKey, nonAgentKey }) {
         const enlitConsumed = Math.floor(
             getTotalEnlit(draftAgent) * constants.ANGEL_LOSE,
         );
-        draftAgent = loseEnlit(draftAgent, enlitConsumed);
+        post = replaceEntity(post, draftAgent, agentKey);
+        post = loseEnlit(post, agentKey, enlitConsumed);
+        draftAgent = extractEntity(post, agentKey);
 
         extraFinalDmg += enlitConsumed;
     }

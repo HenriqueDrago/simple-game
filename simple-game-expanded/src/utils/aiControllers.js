@@ -691,9 +691,7 @@ function getPierceHealth(sim, agentKey) {
 // }
 
 function getResourceHealth(sim, agentKey) {
-    let draftAgent = extractEntity(sim, agentKey);
-
-    return consumeResources(draftAgent, Infinity).resourcesConsumed
+    return consumeResources(sim, agentKey, Infinity).resourcesConsumed
         .totalConsumption;
 }
 
@@ -1940,7 +1938,8 @@ export async function voyagerAI(context) {
             const maxConsume = Math.max(
                 0,
                 consumeResources(
-                    actionSim.entities[agentKey],
+                    actionSim,
+                    agentKey,
                     Infinity,
                     effectKeys.ORANGE_STAR,
                 ).resourcesConsumed.totalConsumption - 1,
@@ -2238,9 +2237,8 @@ export async function voyagerAI(context) {
     }
 
     // === Survival ===
-    const postCommitAgent = commitTurn(prev, agentKey, nonAgentKey).entities[
-        agentKey
-    ];
+    const postCommit = commitTurn(prev, agentKey, nonAgentKey);
+    const postCommitAgent = extractEntity(postCommit, agentKey);
     const missingHp =
         getEntityMaxHealth(postCommitAgent) -
         postCommitAgent[effectKeys.HEALTH];
@@ -2561,8 +2559,12 @@ export async function voyagerAI(context) {
 
         const maxConsume = Math.max(
             0,
-            consumeResources(postCommitAgent, Infinity, effectKeys.ORANGE_STAR)
-                .resourcesConsumed.totalConsumption - 1,
+            consumeResources(
+                postCommit,
+                agentKey,
+                Infinity,
+                effectKeys.ORANGE_STAR,
+            ).resourcesConsumed.totalConsumption - 1,
         );
 
         const maxOrangePairs = Math.min(

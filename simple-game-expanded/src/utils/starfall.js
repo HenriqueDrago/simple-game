@@ -1,6 +1,8 @@
 import { coloredStars, constants } from "./constants";
 import {
     consumeResources,
+    extractEntity,
+    replaceEntity,
     processDeathCheck,
     restoreResources,
     newDealDmg,
@@ -174,30 +176,29 @@ export function processOrangeStar(
     normalStars,
     augmentedStars,
 ) {
-    let draftMaster = {
-        ...prev.entities[masterKey],
-    };
-
-    let draftNonMaster = {
-        ...prev.entities[nonMasterKey],
+    let post = {
+        ...prev,
     };
 
     // Consume resources on self
     const resultSelf = consumeResources(
-        draftMaster,
+        post,
+        masterKey,
         normalStars + augmentedStars,
         effectKeys.ORANGE_STAR,
     );
+    post = resultSelf.post;
 
     // Consume resources on opponent
     const resultNonSelf = consumeResources(
-        draftNonMaster,
+        post,
+        nonMasterKey,
         augmentedStars,
         effectKeys.ORANGE_STAR,
     );
+    post = resultNonSelf.post;
 
-    draftMaster = resultSelf.draftEntity;
-    draftNonMaster = resultNonSelf.draftEntity;
+    let draftMaster = extractEntity(post, masterKey);
 
     // Gain Gray Star equal to the total consumed
     const consumed =
@@ -213,14 +214,9 @@ export function processOrangeStar(
         },
     };
 
-    return {
-        ...prev,
-        entities: {
-            ...prev.entities,
-            [masterKey]: draftMaster,
-            [nonMasterKey]: draftNonMaster,
-        },
-    };
+    post = replaceEntity(post, draftMaster, masterKey);
+
+    return post;
 }
 
 export function processIndigoStar(

@@ -1632,17 +1632,20 @@ export function consumeFreeResources(entity, amount, cause = null) {
     };
 }
 
-export function consumeLimitedResources(entity, amount) {
-    let draftEntity = {
-        ...entity,
+export function consumeLimitedResources(prev, entityKey, amount) {
+    let post = {
+        ...prev,
     };
 
     let limitedResourcesConsumed = {};
     let totalLimitedResourcesConsumption = 0;
 
     // Enlightenment
-    const enlitConsumed = Math.min(getTotalEnlit(draftEntity), amount);
-    draftEntity = loseEnlit(draftEntity, enlitConsumed);
+    const enlitConsumed = Math.min(
+        getTotalEnlit(extractEntity(post, entityKey)),
+        amount,
+    );
+    post = loseEnlit(post, entityKey, enlitConsumed);
     amount -= enlitConsumed;
 
     totalLimitedResourcesConsumption += enlitConsumed;
@@ -1650,6 +1653,8 @@ export function consumeLimitedResources(entity, amount) {
         ...limitedResourcesConsumed,
         [effectKeys.ENLIGHTENMENT]: enlitConsumed,
     };
+
+    let draftEntity = extractEntity(post, entityKey);
 
     // Mana
     const manaConsumed = Math.min(getEntityTotalMana(draftEntity), amount);
@@ -1712,16 +1717,20 @@ export function consumeLimitedResources(entity, amount) {
         limitedNotConsumed: amount,
     };
 
+    post = replaceEntity(post, draftEntity, entityKey);
+
     return {
-        draftEntity,
+        post,
         limitedResourcesConsumed,
     };
 }
 
-export function consumeResources(entity, amount, cause = null) {
-    let draftEntity = {
-        ...entity,
+export function consumeResources(prev, entityKey, amount, cause = null) {
+    let post = {
+        ...prev,
     };
+
+    let draftEntity = extractEntity(post, entityKey);
 
     let totalConsumption = 0;
     let resourcesConsumed = {};
@@ -1756,9 +1765,10 @@ export function consumeResources(entity, amount, cause = null) {
     amount -= freeResult.freeResourcesConsumed.totalFreeResourcesConsumption;
 
     // Limited
-    const limResult = consumeLimitedResources(draftEntity, amount, cause);
+    post = replaceEntity(post, draftEntity, entityKey);
+    const limResult = consumeLimitedResources(post, entityKey, amount);
 
-    draftEntity = limResult.draftEntity;
+    post = limResult.post;
     resourcesConsumed = {
         ...resourcesConsumed,
         ...limResult.limitedResourcesConsumed,
@@ -1777,7 +1787,7 @@ export function consumeResources(entity, amount, cause = null) {
     };
 
     return {
-        draftEntity,
+        post,
         resourcesConsumed,
     };
 }
@@ -2826,9 +2836,7 @@ export function newDealDmg(
     const keys = Array.isArray(takerKeys) ? takerKeys : [takerKeys];
 
     for (let entityKey of keys) {
-        let draftTaker = {
-            ...prev.entities[entityKey],
-        };
+        let draftTaker = extractEntity(post, entityKey);
 
         // Prismatic Override
         let dmgTypeTaken = dmgType;
@@ -3023,11 +3031,15 @@ export function newDealDmg(
                     consumeResult.mitigationResourcesConsumed
                         .totalMitigationResourcesConsumption;
 
-                draftTaker = loseEnlit(draftTaker, remainingDmg);
+                post = replaceEntity(post, draftTaker, entityKey);
+                post = loseEnlit(post, entityKey, remainingDmg);
+                draftTaker = extractEntity(post, entityKey);
                 break;
             }
             case tribulationTypes.SPIRITUAL: {
-                draftTaker = loseEnlit(draftTaker, dmgTaken);
+                post = replaceEntity(post, draftTaker, entityKey);
+                post = loseEnlit(post, entityKey, dmgTaken);
+                draftTaker = extractEntity(post, entityKey);
                 break;
             }
             case tribulationTypes.CELESTIAL: {
@@ -3409,10 +3421,12 @@ export function getMaxEnlit(entity) {
     return entity[effectKeys.MAX_ENLIGHTENMENT];
 }
 
-export function loseEnlit(entity, amount) {
-    let draftEntity = {
-        ...entity,
+export function loseEnlit(prev, entityKey, amount) {
+    let post = {
+        ...prev,
     };
+
+    let draftEntity = extractEntity(post, entityKey);
 
     // Lose Insight
     const insightLost = Math.min(
@@ -3460,7 +3474,9 @@ export function loseEnlit(entity, amount) {
         (amount - insightLost - enlitLost) * constants.TARNISH_SIN_CONVERSION;
     draftEntity = tarnish(draftEntity, sinGain);
 
-    return draftEntity;
+    post = replaceEntity(post, draftEntity, entityKey);
+
+    return post;
 }
 
 export function gainEnlit(entity, amount) {
@@ -3935,9 +3951,11 @@ export function processExitAscendence(prev, entityKey) {
 
     // Consume all Resources on self and redistributes them as Health and Sacred flames
     // Also sets Max Enlit to 0 and Max Health to previous Max Enlit
-    const result = consumeResources(draftEntity, Infinity);
+    post = replaceEntity(post, draftEntity, entityKey);
+    const result = consumeResources(post, entityKey, Infinity);
 
-    draftEntity = result.draftEntity;
+    post = result.post;
+    draftEntity = extractEntity(post, entityKey);
 
     draftEntity = {
         ...draftEntity,
