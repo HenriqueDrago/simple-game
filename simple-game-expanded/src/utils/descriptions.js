@@ -16,7 +16,7 @@
  *      Good: "Gains MOONSHINE equal to the HEALTH lost."
  *
  * 4. Always specify the conversion rate when converting between floats and integers.
- *      Floats:   percentages (DAMAGE MODIFIERS, SPIRITUAL ORDINANCES, PROVIDENCE, fixed resources).
+ *      Floats:   percentages (DAMAGE MODIFIERS, SPIRITUAL ORDINANCES, DUAL RESOURCES, FIXED RESOURCES).
  *      Integers: all other RESOURCES, and ATTRIBUTES.
  *      Bad:  "Raises DYNAMO for every CHARGE BARRIER lost."
  *      Good: "Raises DYNAMO by 5% for every CHARGE BARRIER lost.", "Gains PRECOGNITION for every 10% excess."
@@ -41,7 +41,7 @@
  *      STARS                                                      gains / loses
  *      Fixed resources                                            raises / lowers
  *      Ranked resources                                           raises / lowers, followed by "rank"
- *      Global resources                                           see rule 16
+ *      Dual resources                                             see rule 16
  *      DAMAGE MODIFIERS, SPIRITUAL ORDINANCES                     raises / lowers
  *      ATTRIBUTES                                                 raises / lowers
  *      Good: "Restores RESOURCES.", "Replenishes ENLIGHTENMENT.", "Gains MOONSHINE.",
@@ -101,11 +101,11 @@
  *          "Raises WEAKNESS and FRAGILITY equal to the entity's BAD OMEN."
  *          "Raises DEFENSE by the user's STRENGTH."
  *      - When a rate counts an amount the entity holds ("for every"), write "X on self" (or
- *        "X on the battlefield" for GLOBAL RESOURCES) instead of the possessive form.
+ *        "X on the battlefield" for DUAL RESOURCES that belong to the battlefield) instead of the possessive form.
  *          Bad:  "Raises STRENGTH for every 5% of the entity's DIVINE SPARK."
  *          Good: "Raises STRENGTH for every 5% DIVINE SPARK on self."
  *                "Gains INSPIRATION for every 10% PROVIDENCE on the battlefield."
- *      - FIXED RESOURCES, LIMITED RESOURCES, and CONDITION avoid "on self"; name their owner
+ *      - FIXED RESOURCES, DUAL RESOURCES, LIMITED RESOURCES, and CONDITION avoid "on self"; name their owner
  *        with the possessive form instead ("the user's", "the entity's", "the target's", etc.),
  *        unless the entry already assumes self. The exception is an amount counted by a rate ("for every").
  *          "Raises the user's DYNAMO and OVERHEAT by 10%." (LASER)
@@ -134,8 +134,8 @@
  *          "Raises the opponent's BAD OMEN by 30%." (elsewhere)
  *      - Multiple entities: use "all entities", with "to" after "restores" and "on" otherwise.
  *          "Restores RESOURCES to all entities.", "Burns RESOURCES on all entities."
- *      - Battlefield: use "the battlefield" for GLOBAL RESOURCES, since they belong to the
- *        battlefield rather than to any entity.
+ *      - Battlefield: use "the battlefield" for DUAL RESOURCES that belong to the battlefield
+ *        (PROVIDENCE and DEFILEMENT) rather than to any entity.
  *          "Consecrates 2.5% of the battlefield's DEFILEMENT."
  *      - Master: use "the master" for the owner of STARS.
  *          "Consumes the master's RESOURCES equal to normal ORANGE STARS converted."
@@ -148,7 +148,11 @@
  *          Good: "the battlefield's PROVIDENCE", "the opponent's BAD OMEN", "HALO on self",
  *                "Restores RESOURCES on self."
  *      - "their" / "its" may replace a repeated entity term, as long as the meaning stays clear.
- *          "When reducing the target's ENLIGHTENMENT below 0, raises their TARNISHED SIN instead."
+ *          "When reducing the target's ENLIGHTENMENT below 0, tarnishes their EMPYREAN VIRTUE instead."
+ *      - When one effect changes values on both self and another entity, also name self with
+ *        "on self", even in entries that assume self, and even for FIXED RESOURCES and DUAL RESOURCES.
+ *          Bad:  "Absolves a tenth of TARNISHED SIN, then tarnishes the opponent's EMPYREAN VIRTUE …"
+ *          Good: "Absolves a tenth of TARNISHED SIN on self, then tarnishes the opponent's EMPYREAN VIRTUE …"
  *
  * 11. When referring to amounts of a LIMITED RESOURCE:
  *      - Use "missing" for the gap between its max and its current amount.
@@ -181,7 +185,7 @@
  *        is the missing amount of a LIMITED RESOURCE (compared against its max implicitly).
  *          "Raises DAMAGE REDUCTION by the percentage of MAX HEALTH filled by BLOOD SACRIFICE."
  *          "Raises DAMAGE REDUCTION by the missing HEALTH percentage."
- *      - For values displayed as percentages (FIXED RESOURCES, PROVIDENCE, DAMAGE MODIFIERS,
+ *      - For values displayed as percentages (FIXED RESOURCES, DUAL RESOURCES, DAMAGE MODIFIERS,
  *        SPIRITUAL ORDINANCES), use percentages for direct additions and subtractions, and
  *        fractions for scaling.
  *          "Raises DYNAMO by 10%." (10% + 10% = 20%)
@@ -197,11 +201,19 @@
  *      Bad:  "Converts a percentage of the tribulation received, rounded down, into TARNISHED SIN."
  *      Good: "Converts a percentage of the tribulation received into TARNISHED SIN."
  *
- * 16. GLOBAL RESOURCES use "consecrates" to convert DEFILEMENT into PROVIDENCE, and "defiles" to
- *     convert PROVIDENCE into DEFILEMENT. Unlike the standard sentence order ("Raises X by Y%"),
- *     the amount comes first ("Consecrates Y% of X").
- *      Bad:  "Raises the battlefield's PROVIDENCE by 2.5%.", "Consecrates the battlefield's DEFILEMENT by 2.5%."
- *      Good: "Consecrates 2.5% of the battlefield's DEFILEMENT.", "Defiles 10% of the battlefield's PROVIDENCE."
+ * 16. DUAL RESOURCES come in pairs that share one fixed range, so raising one lowers the other by
+ *     the same amount. Instead of "raises" / "lowers", each pair uses its own verbs, whose object is
+ *     the side being lost:
+ *      - "consecrates" converts DEFILEMENT into PROVIDENCE, "defiles" converts PROVIDENCE into DEFILEMENT.
+ *      - "tarnishes" converts EMPYREAN VIRTUE into TARNISHED SIN, "absolves" converts TARNISHED SIN
+ *        into EMPYREAN VIRTUE.
+ *     Unlike the standard sentence order ("Raises X by Y%"), the amount comes first ("Consecrates Y%
+ *     of X"). When the amount is not a direct percentage, write it after the resource with "equal to".
+ *      Bad:  "Raises the battlefield's PROVIDENCE by 2.5%.", "Consecrates the battlefield's DEFILEMENT by 2.5%.",
+ *            "Raises the entity's TARNISHED SIN by 0.25%."
+ *      Good: "Consecrates 2.5% of the battlefield's DEFILEMENT.", "Defiles 10% of the battlefield's PROVIDENCE.",
+ *            "Tarnishes 0.25% of the entity's EMPYREAN VIRTUE.",
+ *            "Absolves TARNISHED SIN equal to a tenth of the battlefield's PROVIDENCE."
  */
 
 import {
@@ -330,7 +342,7 @@ export const GENERAL_DESCRIPTIONS = {
         name: "OFFENSIVE ACTIONS",
         type: entryTypes.CATEGORY,
         description:
-            "A subset of ACTIONS. Includes ATTACK, SPECIAL ATTACK, SACRIFICE, BLACK MAYHEM, LASER, MELTDOWN, LUNAR STRIKE, LUNAR SMITE, LUNAR SHED, CHALK, and CONDEMN.",
+            "A subset of ACTIONS. Includes ATTACK, SPECIAL ATTACK, SACRIFICE, BLACK MAYHEM, LASER, MELTDOWN, LUNAR STRIKE, LUNAR SMITE, LUNAR SHED, CHALK, and CHASTEN.",
     },
 
     [entryTypes.DEFENSIVE_ACTION]: {
@@ -503,7 +515,7 @@ export const GENERAL_DESCRIPTIONS = {
         name: "RESOURCES",
         type: entryTypes.CATEGORY,
         description:
-            "Can be subdivided into FREE RESOURCES, LIMITED RESOURCES, OVERFLOWN RESOURCES, MITIGATION RESOURCES, RANKED RESOURCES, FIXED RESOURCES, and GLOBAL RESOURCES. Abilities that restore RESOURCES restore LIMITED RESOURCES, FREE RESOURCES, and MITIGATION RESOURCES in this order. Abilities that consume RESOURCES follow the reverse order. Abilities that extinguish or burn RESOURCES follow the same rules as consumption.",
+            "Can be subdivided into FREE RESOURCES, LIMITED RESOURCES, OVERFLOWN RESOURCES, MITIGATION RESOURCES, RANKED RESOURCES, FIXED RESOURCES, and DUAL RESOURCES. Abilities that restore RESOURCES restore LIMITED RESOURCES, FREE RESOURCES, and MITIGATION RESOURCES in this order. Abilities that consume RESOURCES follow the reverse order. Abilities that extinguish or burn RESOURCES follow the same rules as consumption.",
     },
 
     [entryTypes.FREE_RESOURCE]: {
@@ -531,7 +543,7 @@ export const GENERAL_DESCRIPTIONS = {
         name: "FIXED RESOURCES",
         type: entryTypes.CATEGORY,
         description:
-            "A subset of RESOURCES that vary within a fixed range and are displayed as percentages. Includes DIVINE SPARK, OVERHEAT, DYNAMO, SONORITY, BAD OMEN, RECOLLECTION, GRAVITATION, ACCRETION, IRRADIATION, LUNACY, HALLOWED ECHOES, and TARNISHED SIN.",
+            "A subset of RESOURCES that vary within a fixed range and are displayed as percentages. Includes DIVINE SPARK, OVERHEAT, DYNAMO, SONORITY, BAD OMEN, RECOLLECTION, GRAVITATION, ACCRETION, IRRADIATION, LUNACY, and HALLOWED ECHOES.",
     },
 
     [entryTypes.MITIGATION_RESOURCE]: {
@@ -548,11 +560,11 @@ export const GENERAL_DESCRIPTIONS = {
             "A subset of RESOURCES that are rank-based and displayed as Roman numerals. Includes STARGATE, CONSTELLATION, AZURE CONSTELLATION, CRIMSON CONSTELLATION, and STIGMATA.",
     },
 
-    [entryTypes.GLOBAL_RESOURCE]: {
-        name: "GLOBAL RESOURCES",
+    [entryTypes.DUAL_RESOURCE]: {
+        name: "DUAL RESOURCES",
         type: entryTypes.CATEGORY,
         description:
-            "A subset of RESOURCES that are shared between players. Includes PROVIDENCE and DEFILEMENT.",
+            "A subset of RESOURCES that vary within a fixed range shared with another of the DUAL RESOURCES, and are displayed as percentages. Includes PROVIDENCE paired with DEFILEMENT, and TARNISHED SIN paired with EMPYREAN VIRTUE.",
     },
 
     [entryTypes.MECHANIC]: {
@@ -1599,7 +1611,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "ASCEND",
         type: entryTypes.TRANSFORMATIVE_ACTION,
         description:
-            "Exits all STATES. Consumes all RESOURCES on self. Sets MAX ENLIGHTENMENT to the sum of the user's MAX MANA and MAX HEALTH. Then, sets MAX MANA and MAX HEALTH to 0. Replenishes ENLIGHTENMENT equal to the LIMITED RESOURCES consumed. Consecrates 5% of the battlefield's DEFILEMENT for every WISDOM or RADIANCE consumed. Raises the user's TARNISHED SIN by 2.5% for every other RESOURCES consumed. Raises REVELATION by the user's STRENGTH. Raises FORTITUDE by the user's DEFENSE. Then, sets all BASE ATTRIBUTES to 0. Enters ASCENDENCE OF SPIRIT and initiates the HEAVENLY CHOIRS. Spends all DIVINE SPARK on self. Advances the HEAVENLY CHOIRS for every 12.5% DIVINE SPARK spent. Then, consecrates the battlefield's DEFILEMENT equal to the DIVINE SPARK spent. This is a FREE ACTION.",
+            "Exits all STATES. Consumes all RESOURCES on self. Sets MAX ENLIGHTENMENT to the sum of the user's MAX MANA and MAX HEALTH. Then, sets MAX MANA and MAX HEALTH to 0. Replenishes ENLIGHTENMENT equal to the LIMITED RESOURCES consumed. Consecrates 2.5% of the battlefield's DEFILEMENT for every WISDOM consumed. Consecrates 5% of the battlefield's DEFILEMENT for every RADIANCE consumed. Tarnishes 2.5% of the user's EMPYREAN VIRTUE for every other RESOURCES consumed. Raises REVELATION by the user's STRENGTH. Raises FORTITUDE by the user's DEFENSE. Then, sets all BASE ATTRIBUTES to 0. Enters ASCENDENCE OF SPIRIT and initiates the HEAVENLY CHOIRS. Spends all DIVINE SPARK on self. Advances the HEAVENLY CHOIRS for every 12.5% DIVINE SPARK spent. Then, consecrates the battlefield's DEFILEMENT equal to the DIVINE SPARK spent. This is a FREE ACTION.",
     },
 
     [effectKeys.REVELATION]: {
@@ -1616,9 +1628,9 @@ export const SERAPH_DESCRIPTIONS = {
 
     [effectKeys.PROVIDENCE]: {
         name: "PROVIDENCE",
-        type: entryTypes.GLOBAL_RESOURCE,
+        type: entryTypes.DUAL_RESOURCE,
         description:
-            "Capped at 100%. Suppressed by the battlefield's DEFILEMENT. When defiled, becomes DEFILEMENT.",
+            "Belongs to the battlefield rather than to a player. Capped at 100%. Suppressed by the battlefield's DEFILEMENT. When defiled, becomes DEFILEMENT.",
     },
 
     [effectKeys.ENLIGHTENMENT]: {
@@ -1639,13 +1651,21 @@ export const SERAPH_DESCRIPTIONS = {
         name: "INSIGHT",
         type: entryTypes.OVERFLOWN_RESOURCE,
         description:
-            "When losing ENLIGHTENMENT, loses INSIGHT on self first. When ENLIGHTENMENT falls below MAX ENLIGHTENMENT, spends INSIGHT to replenish the entity's missing ENLIGHTENMENT. At TURN START, loses all INSIGHT on self, then raises the entity's TARNISHED SIN by 0.25% for every INSIGHT lost and consecrates 2.5% of the battlefield's DEFILEMENT for every INSIGHT lost.",
+            "When losing ENLIGHTENMENT, loses INSIGHT on self first. When ENLIGHTENMENT falls below MAX ENLIGHTENMENT, spends INSIGHT to replenish the entity's missing ENLIGHTENMENT. At TURN START, loses all INSIGHT on self, then tarnishes 0.25% of the entity's EMPYREAN VIRTUE for every INSIGHT lost and consecrates 2.5% of the battlefield's DEFILEMENT for every INSIGHT lost.",
     },
 
     [effectKeys.TARNISHED_SIN]: {
         name: "TARNISHED SIN",
-        type: entryTypes.FIXED_RESOURCE,
-        description: "Capped at 100%. At 100%, enters ABANDONED BY GRACE.",
+        type: entryTypes.DUAL_RESOURCE,
+        description:
+            "Capped at 100%. Suppressed by the entity's EMPYREAN VIRTUE. When absolved, becomes EMPYREAN VIRTUE. At 100%, enters ABANDONED BY GRACE.",
+    },
+
+    [effectKeys.EMPYREAN_VIRTUE]: {
+        name: "EMPYREAN VIRTUE",
+        type: entryTypes.DUAL_RESOURCE,
+        description:
+            "Capped at 100%. Suppressed by the entity's TARNISHED SIN. When tarnished, becomes TARNISHED SIN.",
     },
 
     [effectKeys.ABANDONED_BY_GRACE]: {
@@ -1686,7 +1706,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "ASCENDENCE OF SPIRIT",
         type: entryTypes.STATE,
         description:
-            "Cannot die. Replaces HEALTH and MANA with ENLIGHTENMENT. Replaces DAMAGE MODIFIERS with SPIRITUAL ORDINANCES. Converts PHYSICAL DAMAGE, PIERCING DAMAGE, TRUE DAMAGE, and LUNIC DAMAGE taken into PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION, respectively. Effects that ignore DEFENSE ignore FORTITUDE instead. Replaces all ACTIONS with CONDEMN, SUPPLICATE, DISCERN, and ATONE. Enables a side-menu for enabling or disabling EDICTS. Effects that replenish HEALTH or MANA directly will instead raise TARNISHED SIN by 1.25% for every HEALTH or MANA replenished. Raises DISGRACE by TARNISHED SIN. Upon exiting this state, exits the HEAVENLY CHOIRS and IMMACULATE, sets REVELATION and FORTITUDE to 0, and consumes all RESOURCES, then sets MAX HEALTH to MAX ENLIGHTENMENT and MAX ENLIGHTENMENT to 0, restores RESOURCES equal to the ENLIGHTENMENT consumed, gains SACRED FLAMES equal to the other RESOURCES consumed, raises ATTRIBUTES equal to half the sum of REVELATION and FORTITUDE lowered this way, then, finally, enters CUTOFF WINGS.",
+            "Cannot die. Replaces HEALTH and MANA with ENLIGHTENMENT. Replaces DAMAGE MODIFIERS with SPIRITUAL ORDINANCES. Converts PHYSICAL DAMAGE, PIERCING DAMAGE, TRUE DAMAGE, and LUNIC DAMAGE taken into PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION, respectively. Effects that ignore DEFENSE ignore FORTITUDE instead. Replaces all ACTIONS with CHASTEN, SUPPLICATE, DISCERN, and ATONE. Enables a side-menu for enabling or disabling EDICTS. Effects that replenish HEALTH or MANA directly will instead tarnish 1.25% of EMPYREAN VIRTUE for every HEALTH or MANA replenished. Raises DISGRACE by TARNISHED SIN. Upon exiting this state, exits the HEAVENLY CHOIRS and IMMACULATE, sets REVELATION and FORTITUDE to 0, and consumes all RESOURCES, then sets MAX HEALTH to MAX ENLIGHTENMENT and MAX ENLIGHTENMENT to 0, restores RESOURCES equal to the ENLIGHTENMENT consumed, gains SACRED FLAMES equal to the other RESOURCES consumed, raises ATTRIBUTES equal to half the sum of REVELATION and FORTITUDE lowered this way, then, finally, enters CUTOFF WINGS.",
     },
 
     [effectKeys.CUTOFF_WINGS]: {
@@ -1700,7 +1720,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "TRIBULATION TYPES",
         type: entryTypes.CATEGORY,
         description:
-            "Includes PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION. All tribulation received has a minimum of 1. When tribulation would bring a target's ENLIGHTENMENT or MAX ENLIGHTENMENT below 0, raises their TARNISHED SIN by a hundredth of the battlefield's DEFILEMENT and lowers their opponent's TARNISHED SIN by a hundredth of the battlefield's PROVIDENCE for every point of tribulation received.",
+            "Includes PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION. All tribulation received has a minimum of 1. When tribulation would bring a target's ENLIGHTENMENT or MAX ENLIGHTENMENT below 0, tarnishes 0.5% of their EMPYREAN VIRTUE for every point of tribulation received instead.",
     },
 
     [tribulationTypes.PHYSICAL]: {
@@ -1733,9 +1753,9 @@ export const SERAPH_DESCRIPTIONS = {
 
     [effectKeys.DEFILEMENT]: {
         name: "DEFILEMENT",
-        type: entryTypes.GLOBAL_RESOURCE,
+        type: entryTypes.DUAL_RESOURCE,
         description:
-            "Capped at 100%. Suppressed by the battlefield's PROVIDENCE. When consecrated, becomes PROVIDENCE.",
+            "Belongs to the battlefield rather than to a player. Capped at 100%. Suppressed by the battlefield's PROVIDENCE. When consecrated, becomes PROVIDENCE.",
     },
 
     [entryTypes.SPIRITUAL_ORDINANCE]: {
@@ -1780,8 +1800,8 @@ export const SERAPH_DESCRIPTIONS = {
             "Includes HEAVENLY CHOIR: THE FIRST, HEAVENLY CHOIR: THE SECOND, HEAVENLY CHOIR: THE THIRD, HEAVENLY CHOIR: THE FOURTH, HEAVENLY CHOIR: THE FIFTH, HEAVENLY CHOIR: THE SIXTH, HEAVENLY CHOIR: THE SEVENTH, HEAVENLY CHOIR: THE EIGHTH, and HEAVENLY CHOIR: THE NINTH. Each of the HEAVENLY CHOIRS inherits the effects of all previous HEAVENLY CHOIRS. Upon initiating the HEAVENLY CHOIRS, enters HEAVENLY CHOIR: THE FIRST. Upon exiting the HEAVENLY CHOIRS, disables all EDICTS. Effects that trigger upon exiting the HEAVENLY CHOIRS are resolved in HEAVENLY CHOIRS order.",
     },
 
-    [actionKeys.CONDEMN]: {
-        name: "CONDEMN",
+    [actionKeys.CHASTEN]: {
+        name: "CHASTEN",
         type: entryTypes.OFFENSIVE_ACTION,
         description:
             "Inflicts PHYSICAL TRIBULATION equal to the user's REVELATION. Then, gains PENITENCE equal to half the user's REVELATION.",
@@ -1791,7 +1811,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "PENITENCE",
         type: entryTypes.FREE_RESOURCE,
         description:
-            "Lowers REVELATION by the entity's PENITENCE. At TURN END, loses all PENITENCE on self and raises the entity's TARNISHED SIN by 0.25% for every PENITENCE lost.",
+            "Lowers REVELATION by the entity's PENITENCE. At TURN END, loses all PENITENCE on self and tarnishes 0.25% of the entity's EMPYREAN VIRTUE for every PENITENCE lost.",
     },
 
     [actionKeys.SUPPLICATE]: {
@@ -1826,7 +1846,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "ATONE",
         type: entryTypes.TRANSFORMATIVE_ACTION,
         description:
-            "Exits ASCENDENCE OF SPIRIT. Spends all TARNISHED SIN. Raises STIGMATA rank on self for every 20% TARNISHED SIN spent.",
+            "Exits ASCENDENCE OF SPIRIT. Absolves all TARNISHED SIN. Raises STIGMATA rank on self for every 20% TARNISHED SIN absolved.",
     },
 
     [effectKeys.BURDEN_OF_STIGMA]: {
@@ -1854,7 +1874,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "EDICT OF ANGELS",
         type: entryTypes.EDICT,
         description:
-            "When using CONDEMN, halves the entity's total ENLIGHTENMENT. Then, increases the final tribulation inflicted by the ENLIGHTENMENT lost.",
+            "When using CHASTEN, halves the entity's total ENLIGHTENMENT. Then, increases the final tribulation inflicted by the ENLIGHTENMENT lost.",
     },
 
     [choirKeys.SECOND]: {
@@ -1875,7 +1895,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "MARTYR",
         type: entryTypes.FREE_RESOURCE,
         description:
-            "At TURN END, loses all MARTYR on self. Then, raises the entity's TARNISHED SIN by 0.25% for every MARTYR lost and consecrates 2.5% of the battlefield's DEFILEMENT for every MARTYR lost.",
+            "At TURN END, loses all MARTYR on self. Then, tarnishes 0.25% of the entity's EMPYREAN VIRTUE for every MARTYR lost and consecrates 2.5% of the battlefield's DEFILEMENT for every MARTYR lost.",
     },
 
     [choirKeys.THIRD]: {
@@ -1903,7 +1923,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "SACRILEGE",
         type: entryTypes.FREE_RESOURCE,
         description:
-            "When using CONDEMN, spends all SACRILEGE to increase the base tribulation inflicted by the amount spent. At TURN END, loses all SACRILEGE on self and raises the entity's TARNISHED SIN by 2.5% for every SACRILEGE lost.",
+            "When using CHASTEN, spends all SACRILEGE to increase the base tribulation inflicted by the amount spent. At TURN END, loses all SACRILEGE on self and tarnishes 2.5% of the entity's EMPYREAN VIRTUE for every SACRILEGE lost.",
     },
 
     [choirKeys.FOURTH]: {
@@ -1924,7 +1944,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "SACRED FLAMES",
         type: entryTypes.FREE_RESOURCE,
         description:
-            "At TURN END, raises the entity's TARNISHED SIN by 0.25% and restores RESOURCES on self for every SACRED FLAMES on self.",
+            "At TURN END, tarnishes 0.25% of the entity's EMPYREAN VIRTUE and restores RESOURCES on self for every SACRED FLAMES on self.",
     },
 
     [choirKeys.FIFTH]: {
@@ -1952,7 +1972,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "EDICT OF DOMINIONS",
         type: entryTypes.EDICT,
         description:
-            "When using CONDEMN, lowers HALLOWED ECHOES by 10%. When using SUPPLICATE, raises HALLOWED ECHOES by 10%. When using DISCERN, inverts HALLOWED ECHOES.",
+            "When using CHASTEN, lowers HALLOWED ECHOES by 10%. When using SUPPLICATE, raises HALLOWED ECHOES by 10%. When using DISCERN, inverts HALLOWED ECHOES.",
     },
 
     [effectKeys.HALLOWED_ECHOES]: {
@@ -1973,7 +1993,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "EDICT OF THRONES",
         type: entryTypes.EDICT,
         description:
-            "When using CONDEMN, SUPPLICATE, or DISCERN, adds BLASPHEMY OF YESTERDAY, BLASPHEMY OF TODAY, or BLASPHEMY OF TOMORROW to the CODEX OF BLASPHEMY, respectively.",
+            "When using CHASTEN, SUPPLICATE, or DISCERN, adds BLASPHEMY OF YESTERDAY, BLASPHEMY OF TODAY, or BLASPHEMY OF TOMORROW to the CODEX OF BLASPHEMY, respectively.",
     },
 
     [effectKeys.CODEX_OF_BLASPHEMY]: {
@@ -1994,21 +2014,21 @@ export const SERAPH_DESCRIPTIONS = {
         name: "BLASPHEMY OF YESTERDAY",
         type: entryTypes.BLASPHEMY,
         description:
-            "When expunged, lowers TARNISHED SIN by a tenth of the missing ENLIGHTENMENT percentage.",
+            "When expunged, absolves TARNISHED SIN equal to a tenth of the missing ENLIGHTENMENT percentage.",
     },
 
     [blasphemyKeys.TODAY]: {
         name: "BLASPHEMY OF TODAY",
         type: entryTypes.BLASPHEMY,
         description:
-            "When expunged, lowers TARNISHED SIN by a tenth of the battlefield's PROVIDENCE.",
+            "When expunged, absolves TARNISHED SIN equal to a tenth of the battlefield's PROVIDENCE.",
     },
 
     [blasphemyKeys.TOMORROW]: {
         name: "BLASPHEMY OF TOMORROW",
         type: entryTypes.BLASPHEMY,
         description:
-            "When expunged, transfers a tenth of TARNISHED SIN to the opponent.",
+            "When expunged, absolves a tenth of TARNISHED SIN on self, then tarnishes the opponent's EMPYREAN VIRTUE equal to the TARNISHED SIN absolved.",
     },
 
     [choirKeys.EIGHTH]: {

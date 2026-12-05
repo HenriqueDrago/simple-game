@@ -69,6 +69,40 @@
     justify-content: center;
 }
 
+.btt-track-row .btt-field-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    --dual-left-edge: rgba(229, 193, 88, 0.6);
+    --dual-right-edge: rgba(255, 59, 86, 0.6);
+}
+
+.btt-fill-providence {
+    background-image: linear-gradient(
+        90deg,
+        #ffe87c 0%,
+        #ffd93b 25%,
+        #ffffff 50%,
+        #ffd93b 75%,
+        #ffe87c 100%
+    );
+    animation: dualFlow 8s linear infinite;
+}
+
+.btt-fill-defilement {
+    background-image: linear-gradient(
+        90deg,
+        #800010 0%,
+        #d6001c 25%,
+        #ff2e4c 50%,
+        #d6001c 75%,
+        #800010 100%
+    );
+    animation: dualFlow 8s linear infinite reverse;
+}
+
 .btt-center {
     position: relative;
     display: flex;

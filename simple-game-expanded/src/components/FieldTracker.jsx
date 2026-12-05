@@ -3,7 +3,7 @@ import { constants } from "../utils/constants";
 import { extractEntity, getDefilement } from "../utils/entities";
 import { effectKeys, entityKeys, eyeKeys } from "../utils/enums";
 import EyeOfHeavens from "./EyeOfHeavens";
-import FieldTrack from "./FieldTrack";
+import DualTrack from "./DualTrack";
 import "./FieldTracker.css";
 import { useUI } from "../contexts/UIContext";
 
@@ -76,13 +76,16 @@ export default function FieldTracker() {
             </div>
 
             <div className="btt-track-row">
-                <FieldTrack
-                    provPct={toPct(realProv)}
-                    simProvPct={toPct(simProv)}
-                    onProvMouseDown={(e) =>
+                <DualTrack
+                    className="btt-field-track"
+                    leftPct={toPct(realProv)}
+                    simLeftPct={toPct(simProv)}
+                    leftFillClass="btt-fill-providence"
+                    rightFillClass="btt-fill-defilement"
+                    onLeftMouseDown={(e) =>
                         handleSpawnTooltip(e, effectKeys.PROVIDENCE)
                     }
-                    onDefilMouseDown={(e) =>
+                    onRightMouseDown={(e) =>
                         handleSpawnTooltip(e, effectKeys.DEFILEMENT)
                     }
                 />

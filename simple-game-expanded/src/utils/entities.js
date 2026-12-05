@@ -439,7 +439,7 @@ export function gainHp(entity, amount) {
     };
 
     if (draftEntity.states[effectKeys.ASCENDENCE_OF_SPIRIT]) {
-        draftEntity = gainSin(draftEntity, amount * constants.MEDIUM_SIN_GAIN);
+        draftEntity = tarnish(draftEntity, amount * constants.MEDIUM_SIN_GAIN);
         amount = 0;
     }
 
@@ -570,7 +570,7 @@ export function gainMana(entity, amount) {
     };
 
     if (draftEntity.states[effectKeys.ASCENDENCE_OF_SPIRIT]) {
-        draftEntity = gainSin(draftEntity, amount * constants.MEDIUM_SIN_GAIN);
+        draftEntity = tarnish(draftEntity, amount * constants.MEDIUM_SIN_GAIN);
         amount = 0;
     }
 
@@ -926,7 +926,7 @@ export function processActionTypeUsed(prev, agentKey, nonAgentKey, action) {
     // Blasphemies
     if (isEdictActive(extractEntity(post, agentKey), edictKeys.THRONES)) {
         switch (action) {
-            case actionKeys.CONDEMN: {
+            case actionKeys.CHASTEN: {
                 post = addBlasphemy(
                     post,
                     agentKey,
@@ -965,12 +965,12 @@ export function processActionTypeUsed(prev, agentKey, nonAgentKey, action) {
     // Hallowed Echoes
     if (isEdictActive(draftAgent, edictKeys.DOMINIONS)) {
         switch (action) {
-            case actionKeys.CONDEMN: {
+            case actionKeys.CHASTEN: {
                 draftAgent = {
                     ...draftAgent,
                     [effectKeys.HALLOWED_ECHOES]: Math.max(
                         draftAgent[effectKeys.HALLOWED_ECHOES] +
-                            constants.HALLOW_CONDEMN,
+                            constants.HALLOW_CHASTEN,
                         constants.MIN_HALLOW,
                     ),
                 };
@@ -2089,7 +2089,7 @@ export function canUseAction(prev, entityKey, action) {
 
     // Ascendence Actions
     const ascendedActions = [
-        actionKeys.CONDEMN,
+        actionKeys.CHASTEN,
         actionKeys.SUPPLICATE,
         actionKeys.DISCERN,
         actionKeys.ATONE,
@@ -2332,7 +2332,7 @@ export function getActions(prev, entityKey) {
     // Ascended Actions
     if (states[effectKeys.ASCENDENCE_OF_SPIRIT]) {
         return [
-            actionKeys.CONDEMN,
+            actionKeys.CHASTEN,
             actionKeys.SUPPLICATE,
             actionKeys.DISCERN,
             actionKeys.ATONE,
@@ -2922,8 +2922,6 @@ export function newDealDmg(
 
         dmgTaken = Math.max(1, dmgTaken); // All damage has a minimum of 1
 
-        let tribulationOverflow = 0;
-
         switch (dmgTypeTaken) {
             case dmgTypes.PHYSICAL:
             case dmgTypes.PIERCING: {
@@ -3025,39 +3023,15 @@ export function newDealDmg(
                     consumeResult.mitigationResourcesConsumed
                         .totalMitigationResourcesConsumption;
 
-                tribulationOverflow = Math.max(
-                    0,
-                    remainingDmg - getTotalEnlit(draftTaker),
-                );
-                draftTaker = loseEnlit(
-                    draftTaker,
-                    remainingDmg,
-                    getDefilement(post),
-                );
+                draftTaker = loseEnlit(draftTaker, remainingDmg);
                 break;
             }
             case tribulationTypes.SPIRITUAL: {
-                tribulationOverflow = Math.max(
-                    0,
-                    dmgTaken - getTotalEnlit(draftTaker),
-                );
-                draftTaker = loseEnlit(
-                    draftTaker,
-                    dmgTaken,
-                    getDefilement(post),
-                );
+                draftTaker = loseEnlit(draftTaker, dmgTaken);
                 break;
             }
             case tribulationTypes.CELESTIAL: {
-                tribulationOverflow = Math.max(
-                    0,
-                    dmgTaken - getMaxEnlit(draftTaker),
-                );
-                draftTaker = loseMaxEnlit(
-                    draftTaker,
-                    dmgTaken,
-                    getDefilement(post),
-                );
+                draftTaker = loseMaxEnlit(draftTaker, dmgTaken);
                 break;
             }
             default: {
@@ -3066,19 +3040,6 @@ export function newDealDmg(
         }
 
         post = replaceEntity(post, draftTaker, entityKey);
-
-        // Tribulation Overflow
-        if (tribulationOverflow > 0) {
-            const opponentKey = getOtherEntity(entityKey);
-            const opponent = loseSin(
-                extractEntity(post, opponentKey),
-                (tribulationOverflow *
-                    constants.TARNISH_SIN_CONVERSION *
-                    post.btt[effectKeys.PROVIDENCE]) /
-                    constants.MAX_PROVIDENCE,
-            );
-            post = replaceEntity(post, opponent, opponentKey);
-        }
 
         // Ash Passive
         if (
@@ -3448,7 +3409,7 @@ export function getMaxEnlit(entity) {
     return entity[effectKeys.MAX_ENLIGHTENMENT];
 }
 
-export function loseEnlit(entity, amount, defilement = 0) {
+export function loseEnlit(entity, amount) {
     let draftEntity = {
         ...entity,
     };
@@ -3496,8 +3457,8 @@ export function loseEnlit(entity, amount, defilement = 0) {
 
     // Gain Sin
     const sinGain =
-        (amount - insightLost - enlitLost) * getTarnishSinRate(defilement);
-    draftEntity = gainSin(draftEntity, sinGain);
+        (amount - insightLost - enlitLost) * constants.TARNISH_SIN_CONVERSION;
+    draftEntity = tarnish(draftEntity, sinGain);
 
     return draftEntity;
 }
@@ -3527,7 +3488,7 @@ export function gainEnlit(entity, amount) {
     return draftEntity;
 }
 
-export function loseMaxEnlit(entity, amount, defilement = 0) {
+export function loseMaxEnlit(entity, amount) {
     let draftEntity = {
         ...entity,
     };
@@ -3543,28 +3504,18 @@ export function loseMaxEnlit(entity, amount, defilement = 0) {
             draftEntity[effectKeys.MAX_ENLIGHTENMENT] - maxEnlitLost,
     };
 
-    const sinGain = (amount - maxEnlitLost) * getTarnishSinRate(defilement);
-    draftEntity = gainSin(draftEntity, sinGain);
+    const sinGain = (amount - maxEnlitLost) * constants.TARNISH_SIN_CONVERSION;
+    draftEntity = tarnish(draftEntity, sinGain);
 
     return draftEntity;
 }
 
-export function getTarnishSinRate(defilement) {
-    return (
-        (constants.TARNISH_SIN_CONVERSION * defilement) /
-        constants.MAX_PROVIDENCE
-    );
-}
-
-export function gainSin(entity, amount) {
+export function tarnish(entity, amount) {
     let draftEntity = {
         ...entity,
     };
 
-    const sinGain = Math.min(
-        constants.MAX_SIN - draftEntity[effectKeys.TARNISHED_SIN],
-        amount,
-    );
+    const sinGain = Math.min(getVirtue(draftEntity), amount);
 
     draftEntity = {
         ...draftEntity,
@@ -3575,7 +3526,7 @@ export function gainSin(entity, amount) {
     return draftEntity;
 }
 
-export function loseSin(entity, amount) {
+export function absolve(entity, amount) {
     return {
         ...entity,
         [effectKeys.TARNISHED_SIN]: Math.max(
@@ -3766,6 +3717,10 @@ export function getRevelation(prev, entityKey) {
 
 export function getDefilement(prev) {
     return constants.MAX_PROVIDENCE - (prev?.btt?.[effectKeys.PROVIDENCE] ?? 0);
+}
+
+export function getVirtue(entity) {
+    return constants.MAX_SIN - (entity?.[effectKeys.TARNISHED_SIN] ?? 0);
 }
 
 export function advanceChoir(prev, entityKey) {
@@ -4175,11 +4130,7 @@ export function expungeBlas(prev, targetKey, nonTargetKey, blasphemy) {
                 2,
             );
 
-            draftTarget = {
-                ...draftTarget,
-                [effectKeys.TARNISHED_SIN]:
-                    draftTarget[effectKeys.TARNISHED_SIN] - sinTransfer,
-            };
+            draftTarget = absolve(draftTarget, sinTransfer);
 
             break;
         }
@@ -4190,11 +4141,7 @@ export function expungeBlas(prev, targetKey, nonTargetKey, blasphemy) {
                 2,
             );
 
-            draftTarget = {
-                ...draftTarget,
-                [effectKeys.TARNISHED_SIN]:
-                    draftTarget[effectKeys.TARNISHED_SIN] - sinTransfer,
-            };
+            draftTarget = absolve(draftTarget, sinTransfer);
             break;
         }
 
@@ -4204,19 +4151,8 @@ export function expungeBlas(prev, targetKey, nonTargetKey, blasphemy) {
                 2,
             );
 
-            draftTarget = {
-                ...draftTarget,
-                [effectKeys.TARNISHED_SIN]:
-                    draftTarget[effectKeys.TARNISHED_SIN] - sinTransfer,
-            };
-
-            draftNonTarget = {
-                ...draftNonTarget,
-                [effectKeys.TARNISHED_SIN]: Math.min(
-                    constants.MAX_SIN,
-                    draftNonTarget[effectKeys.TARNISHED_SIN] + sinTransfer,
-                ),
-            };
+            draftTarget = absolve(draftTarget, sinTransfer);
+            draftNonTarget = tarnish(draftNonTarget, sinTransfer);
             break;
         }
     }

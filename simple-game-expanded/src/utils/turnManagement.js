@@ -7,7 +7,7 @@ import {
     deleteCondition,
     extractEntity,
     gainHp,
-    gainSin,
+    tarnish,
     getEntityColoredStars,
     getProvForVirtues,
     isChoirActive,
@@ -389,7 +389,7 @@ export function processUpkeep(prev, targetKey, nonTargetKey) {
             },
         };
 
-        draftTarget = gainSin(draftTarget, sinGained);
+        draftTarget = tarnish(draftTarget, sinGained);
         post = replaceEntity(post, draftTarget, targetKey);
 
         post = consecrate(post, provGained);
@@ -517,7 +517,7 @@ export function commitTurn(prev, currActorKey, nextActorKey) {
 
     // Sacred Flames
     if (draftCurrActor.resources[effectKeys.SACRED_FLAMES] > 0) {
-        draftCurrActor = gainSin(
+        draftCurrActor = tarnish(
             draftCurrActor,
             draftCurrActor.resources[effectKeys.SACRED_FLAMES] *
                 constants.BASE_SIN_GAIN,
@@ -563,7 +563,7 @@ export function commitTurn(prev, currActorKey, nextActorKey) {
             },
         };
 
-        draftCurrActor = gainSin(draftCurrActor, sinGained);
+        draftCurrActor = tarnish(draftCurrActor, sinGained);
         post = replaceEntity(post, draftCurrActor, currActorKey);
 
         post = consecrate(post, provGained);
@@ -584,7 +584,7 @@ export function commitTurn(prev, currActorKey, nextActorKey) {
             },
         };
 
-        draftCurrActor = gainSin(draftCurrActor, sinGained);
+        draftCurrActor = tarnish(draftCurrActor, sinGained);
         post = replaceEntity(post, draftCurrActor, currActorKey);
     }
 
@@ -602,7 +602,7 @@ export function commitTurn(prev, currActorKey, nextActorKey) {
             },
         };
 
-        draftCurrActor = gainSin(draftCurrActor, sinGained);
+        draftCurrActor = tarnish(draftCurrActor, sinGained);
         post = replaceEntity(post, draftCurrActor, currActorKey);
     }
 

@@ -124,7 +124,7 @@ export const actionKeys = Object.freeze({
     // Seraph
     ASCEND: "ascend",
     RISE: "rise",
-    CONDEMN: "condemn",
+    CHASTEN: "chasten",
     SUPPLICATE: "supplicate",
     DISCERN: "discern",
     ATONE: "atone",
@@ -274,6 +274,7 @@ export const effectKeys = Object.freeze({
 
     INSIGHT: "insight",
     TARNISHED_SIN: "tarnishedSin",
+    EMPYREAN_VIRTUE: "empyreanVirtue",
     ABANDONED_BY_GRACE: "abandonedByGrace",
     EYE_OF_HEAVENS: "eyeOfHeavens",
     ANOINTED_PROXY: "anointedProxy",
@@ -355,7 +356,7 @@ export const entryTypes = Object.freeze({
     SPIRITUAL_ORDINANCE: "spiritualOrdinance",
     BLASPHEMY: "blasphemy",
     CELESTIAL_STAR: "celestialStar",
-    GLOBAL_RESOURCE: "globalResource",
+    DUAL_RESOURCE: "dualResource",
     EDICT: "edict",
     HEAVENLY_CHOIR: "heavenlyChoir",
     RESOURCE: "resource",

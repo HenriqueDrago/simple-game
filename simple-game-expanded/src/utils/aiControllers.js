@@ -3579,12 +3579,12 @@ export async function seraphAI(context) {
         const prov = sim?.btt?.[effectKeys.PROVIDENCE] ?? 0;
         let draftAgent = extractEntity(sim, agentKey);
 
-        // === Condemn ===
+        // === Chasten ===
 
         // Skip at low Revelation
         if (
             edicts[edictKeys.VIRTUES] &&
-            command.field === actionKeys.CONDEMN &&
+            command.field === actionKeys.CHASTEN &&
             getRevelation(sim, agentKey) <= 5
         ) {
             return false;
@@ -3636,19 +3636,19 @@ export async function seraphAI(context) {
 
         // === Angels ===
 
-        // Always on with Condemn if Virtues is unlocked, unless at low health
+        // Always on with Chasten if Virtues is unlocked, unless at low health
         if (
             !edicts[edictKeys.ANGELS] &&
             isEdictUnlocked(draftAgent, edictKeys.ANGELS) &&
             isEdictUnlocked(draftAgent, edictKeys.VIRTUES) &&
-            command.field === actionKeys.CONDEMN &&
+            command.field === actionKeys.CHASTEN &&
             getTotalEnlit(draftAgent) > 1
         ) {
             return false;
         }
 
-        // Always off if not Condemn
-        if (edicts[edictKeys.ANGELS] && command.field !== actionKeys.CONDEMN) {
+        // Always off if not Chasten
+        if (edicts[edictKeys.ANGELS] && command.field !== actionKeys.CHASTEN) {
             return false;
         }
 
@@ -3712,10 +3712,7 @@ export async function seraphAI(context) {
         // === Virtues ===
 
         // Must be disabled if at less than enough providence
-        if (
-            edicts[edictKeys.VIRTUES] &&
-            getProvForVirtues(sim, agentKey) > prov
-        ) {
+        if (edicts[edictKeys.VIRTUES] && getProvForVirtues(draftAgent) > prov) {
             return false;
         }
 
@@ -3733,8 +3730,8 @@ export async function seraphAI(context) {
 
         // If Dominions is enabled...
         if (edicts[edictKeys.DOMINIONS]) {
-            // Does not use Condemn on positive echoes
-            if (command?.field === actionKeys.CONDEMN && echoes > 0) {
+            // Does not use Chasten on positive echoes
+            if (command?.field === actionKeys.CHASTEN && echoes > 0) {
                 return false;
             }
 
@@ -3795,11 +3792,11 @@ export async function seraphAI(context) {
 
         // === Seraphim ===
 
-        // Must disable Seraphim if not using condemn and not the last action
+        // Must disable Seraphim if not using chasten and not the last action
         if (
             edicts[edictKeys.VIRTUES] &&
             edicts[edictKeys.SERAPHIM] &&
-            command.field !== actionKeys.CONDEMN
+            command.field !== actionKeys.CHASTEN
         ) {
             return false;
         }
@@ -3807,7 +3804,7 @@ export async function seraphAI(context) {
         // If Seraphim is unlocked, check which one deals more dmg and blocks the other
         if (
             isEdictUnlocked(draftAgent, edictKeys.SERAPHIM) &&
-            command.field === actionKeys.CONDEMN
+            command.field === actionKeys.CHASTEN
         ) {
             draftAgent = {
                 ...draftAgent,
@@ -3877,7 +3874,7 @@ export async function seraphAI(context) {
         },
         {
             type: commandKeys.USE_ACTION,
-            field: actionKeys.CONDEMN,
+            field: actionKeys.CHASTEN,
         },
     ];
 

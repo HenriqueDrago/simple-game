@@ -7,7 +7,7 @@ import RightPanel from "./RightPanel";
 import StarsPanel from "./StarsPanel";
 
 import "./PlayerPanel.css";
-import TarnishedSinBar from "./TarnishedSinBar";
+import VirtueSinBar from "./VirtueSinBar";
 import AngelPanel from "./AngelPanel";
 import EdictTracker from "./EdictTracker";
 
@@ -49,8 +49,7 @@ export default function PlayerPanel({ entityKey, reversed = false }) {
 
     const statesClass = activeStates.join(" ");
 
-    const showAngel =
-        entity.states[effectKeys.ASCENDENCE_OF_SPIRIT]
+    const showAngel = entity.states[effectKeys.ASCENDENCE_OF_SPIRIT];
 
     return (
         <div className="player-panel-super-container">
@@ -77,7 +76,7 @@ export default function PlayerPanel({ entityKey, reversed = false }) {
                     )}
                 </div>
 
-                <TarnishedSinBar entityKey={entityKey} />
+                <VirtueSinBar entityKey={entityKey} />
             </div>
         </div>
     );

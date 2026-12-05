@@ -108,9 +108,10 @@ export const constants = Object.freeze({
     MEDIUM_SIN_GAIN: 1.25,
     RISE_DEF_RATE: 1,
     TARNISH_DISGRACE: 1,
-    WISDOM_PROV: 5,
+    WISDOM_PROV: 2.5,
+    RADIANCE_PROV: 5,
     WISDOM_STR_RATE: 2,
-    TARNISH_SIN_CONVERSION: 1,
+    TARNISH_SIN_CONVERSION: 0.5,
     MAX_SIN: 100,
     MAX_PROVIDENCE: 100,
     DISCERN_RATE: 1 / 10,
@@ -124,7 +125,7 @@ export const constants = Object.freeze({
     GENE_BENE: 2.5,
     SERAPHIM_MULT: 0.5,
     ASCEND_SKIP_RATE: 12.5,
-    HALLOW_CONDEMN: -10,
+    HALLOW_CHASTEN: -10,
     HALLOW_SUPPLICATE: 10,
     MIN_HALLOW: -50,
     MAX_HALLOW: 50,
@@ -343,7 +344,7 @@ const offensiveActions = [
     actionKeys.LUNAR_SHED,
     actionKeys.CHALK,
 
-    actionKeys.CONDEMN,
+    actionKeys.CHASTEN,
 ];
 
 const defensiveActions = [
@@ -643,7 +644,7 @@ export const entryTypesMap = {
     [entryTypes.SPIRITUAL_ORDINANCE]: "SPIRITUAL ORDINANCE",
     [entryTypes.BLASPHEMY]: "BLASPHEMY",
     [entryTypes.CELESTIAL_STAR]: "CELESTIAL STAR",
-    [entryTypes.GLOBAL_RESOURCE]: "GLOBAL RESOURCE",
+    [entryTypes.DUAL_RESOURCE]: "DUAL RESOURCE",
     [entryTypes.EDICT]: "EDICT",
     [entryTypes.HEAVENLY_CHOIR]: "HEAVENLY CHOIR",
 };
@@ -697,7 +698,7 @@ export const actionMap = {
         name: "Judgement",
         specialClass: "action-judgement",
     },
-    [actionKeys.CONDEMN]: { name: "Condemn", specialClass: "" },
+    [actionKeys.CHASTEN]: { name: "Chasten", specialClass: "" },
     [actionKeys.SUPPLICATE]: { name: "Supplicate", specialClass: "" },
     [actionKeys.DISCERN]: { name: "Discern", specialClass: "" },
     [actionKeys.ATONE]: { name: "Atone", specialClass: "" },
@@ -732,7 +733,7 @@ export const entryTypeClassMap = {
     [entryTypes.SPIRITUAL_ORDINANCE]: "type-spiritual-ordinance",
     [entryTypes.BLASPHEMY]: "type-blasphemy",
     [entryTypes.CELESTIAL_STAR]: "type-celestial-star",
-    [entryTypes.GLOBAL_RESOURCE]: "type-global-resource",
+    [entryTypes.DUAL_RESOURCE]: "type-dual-resource",
     [entryTypes.EDICT]: "type-edict",
     [entryTypes.HEAVENLY_CHOIR]: "type-heavenly-choir",
 };
@@ -757,7 +758,6 @@ export const FIXED_RESOURCES = [
     effectKeys.IRRADIATION,
     effectKeys.LUNACY,
     effectKeys.HALLOWED_ECHOES,
-    effectKeys.TARNISHED_SIN,
 ];
 
 export const RANKED_RESOURCES = [

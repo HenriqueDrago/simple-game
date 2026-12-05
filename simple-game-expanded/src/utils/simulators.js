@@ -30,7 +30,8 @@ import {
     getRevelation,
     getMaxMana,
     getMissingHealth,
-    gainSin,
+    tarnish,
+    absolve,
     getMissingMana,
     processExitWeaponsDeployed,
     getSpAtkCost,
@@ -101,7 +102,7 @@ export const simulators = {
     // Seraph
     [actionKeys.ASCEND]: simulateAscend,
     [actionKeys.RISE]: simulateRise,
-    [actionKeys.CONDEMN]: simulateCondemn,
+    [actionKeys.CHASTEN]: simulateChasten,
     [actionKeys.SUPPLICATE]: simulateSupplicate,
     [actionKeys.DISCERN]: simulateDiscern,
     [actionKeys.ATONE]: simulateAtone,
@@ -1080,7 +1081,7 @@ function simulateAscend({ prev, agentKey, nonAgentKey }) {
         result.resourcesConsumed.totalLimitedResourcesConsumption,
     );
 
-    draftAgent = gainSin(
+    draftAgent = tarnish(
         draftAgent,
         (result.resourcesConsumed.totalConsumption -
             result.resourcesConsumed.totalLimitedResourcesConsumption -
@@ -1104,7 +1105,7 @@ function simulateAscend({ prev, agentKey, nonAgentKey }) {
         (result.resourcesConsumed?.[effectKeys.WISDOM] ?? 0) *
             constants.WISDOM_PROV +
         (result.resourcesConsumed?.[effectKeys.RADIANCE] ?? 0) *
-            constants.WISDOM_PROV +
+            constants.RADIANCE_PROV +
         draftAgent[effectKeys.DIVINE_SPARK];
 
     post = {
@@ -1142,7 +1143,7 @@ function simulateAscend({ prev, agentKey, nonAgentKey }) {
     return post;
 }
 
-function simulateCondemn({ prev, agentKey, nonAgentKey }) {
+function simulateChasten({ prev, agentKey, nonAgentKey }) {
     let post = {
         ...prev,
     };
@@ -1290,12 +1291,14 @@ function simulateAtone({ prev, agentKey }) {
 
     let draftAgent = extractEntity(post, agentKey);
 
+    const sinAbsolved = draftAgent[effectKeys.TARNISHED_SIN];
+
+    draftAgent = absolve(draftAgent, sinAbsolved);
     draftAgent = {
         ...draftAgent,
         [effectKeys.BURDEN_OF_STIGMA]: Math.floor(
-            draftAgent[effectKeys.TARNISHED_SIN] * constants.STIGMA_RATE,
+            sinAbsolved * constants.STIGMA_RATE,
         ),
-        [effectKeys.TARNISHED_SIN]: 0,
     };
 
     post = replaceEntity(post, draftAgent, agentKey);
