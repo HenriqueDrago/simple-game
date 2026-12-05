@@ -351,7 +351,7 @@ export const entryTypes = Object.freeze({
     RUNES: "runes",
     CONTROLLER: "controller",
 
-    TARNISHMENT_TYPE: "tarnishmentType",
+    TRIBULATION_TYPE: "tribulationType",
     SPIRITUAL_ORDINANCE: "spiritualOrdinance",
     BLASPHEMY: "blasphemy",
     CELESTIAL_STAR: "celestialStar",
@@ -436,11 +436,11 @@ export const eyeKeys = Object.freeze({
     OPEN: "open",
 });
 
-export const tarnishTypes = Object.freeze({
+export const tribulationTypes = Object.freeze({
     PHYSICAL: "physicalTarnishment",
-    PIERCING: "piercingTarnishment",
-    TRUE: "trueTarnishment",
-    LUNIC: "lunicTarnishment",
+    MENTAL: "piercingTarnishment",
+    SPIRITUAL: "trueTarnishment",
+    CELESTIAL: "lunicTarnishment",
 });
 
 export const choirKeys = Object.freeze({

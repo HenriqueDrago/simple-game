@@ -27,7 +27,7 @@ import {
     choirKeys,
     blasphemyKeys,
     edictKeys,
-    tarnishTypes,
+    tribulationTypes,
     eyeKeys,
 } from "./enums.js";
 import { roundNumber } from "./general.js";
@@ -1477,7 +1477,8 @@ export function consumeMitigationResources(entity, amount, cause = null) {
     const isCauseDamage =
         cause === dmgTypes.PHYSICAL || cause === dmgTypes.PIERCING;
     const isCauseTarnish =
-        cause === tarnishTypes.PHYSICAL || cause === tarnishTypes.PIERCING;
+        cause === tribulationTypes.PHYSICAL ||
+        cause === tribulationTypes.MENTAL;
 
     while (amount > 0 && i < MITIGATION_RESOURCES.length) {
         const currResourceKey = MITIGATION_RESOURCES[i];
@@ -2798,8 +2799,8 @@ export function newDealDmg(
 
                 break;
             }
-            case tarnishTypes.PHYSICAL:
-            case tarnishTypes.PIERCING: {
+            case tribulationTypes.PHYSICAL:
+            case tribulationTypes.MENTAL: {
                 // Benediction
                 const beneMult = getBenediction(prev, dealerKey);
 
@@ -2810,8 +2811,8 @@ export function newDealDmg(
 
                 break;
             }
-            case tarnishTypes.TRUE:
-            case tarnishTypes.LUNIC:
+            case tribulationTypes.SPIRITUAL:
+            case tribulationTypes.CELESTIAL:
             case dmgTypes.TRUE:
             case dmgTypes.LUNIC:
             default: {
@@ -2842,19 +2843,19 @@ export function newDealDmg(
         if (draftTaker.states[effectKeys.ASCENDENCE_OF_SPIRIT]) {
             switch (dmgTypeTaken) {
                 case dmgTypes.PHYSICAL: {
-                    dmgTypeTaken = tarnishTypes.PHYSICAL;
+                    dmgTypeTaken = tribulationTypes.PHYSICAL;
                     break;
                 }
                 case dmgTypes.PIERCING: {
-                    dmgTypeTaken = tarnishTypes.PIERCING;
+                    dmgTypeTaken = tribulationTypes.MENTAL;
                     break;
                 }
                 case dmgTypes.TRUE: {
-                    dmgTypeTaken = tarnishTypes.TRUE;
+                    dmgTypeTaken = tribulationTypes.SPIRITUAL;
                     break;
                 }
                 case dmgTypes.LUNIC: {
-                    dmgTypeTaken = tarnishTypes.LUNIC;
+                    dmgTypeTaken = tribulationTypes.CELESTIAL;
                     break;
                 }
                 default: {
@@ -2894,7 +2895,7 @@ export function newDealDmg(
 
                 break;
             }
-            case tarnishTypes.PHYSICAL: {
+            case tribulationTypes.PHYSICAL: {
                 const fortReduction = Math.max(
                     0,
                     getFortitude(post, entityKey) - breach,
@@ -2905,21 +2906,23 @@ export function newDealDmg(
 
                 break;
             }
-            case tarnishTypes.PIERCING: {
+            case tribulationTypes.MENTAL: {
                 dmgTaken = Math.floor(dmgTaken * graceMult * disgraceMult);
 
                 break;
             }
             case dmgTypes.TRUE:
             case dmgTypes.LUNIC:
-            case tarnishTypes.TRUE:
-            case tarnishTypes.LUNIC:
+            case tribulationTypes.SPIRITUAL:
+            case tribulationTypes.CELESTIAL:
             default: {
                 break;
             }
         }
 
         dmgTaken = Math.max(1, dmgTaken); // All damage has a minimum of 1
+
+        let tribulationOverflow = 0;
 
         switch (dmgTypeTaken) {
             case dmgTypes.PHYSICAL:
@@ -2978,8 +2981,8 @@ export function newDealDmg(
                 draftTaker = loseMaxHealth(draftTaker, dmgTaken);
                 break;
             }
-            case tarnishTypes.PHYSICAL:
-            case tarnishTypes.PIERCING: {
+            case tribulationTypes.PHYSICAL:
+            case tribulationTypes.MENTAL: {
                 const consumeResult = consumeMitigationResources(
                     draftTaker,
                     dmgTaken,
@@ -3022,15 +3025,39 @@ export function newDealDmg(
                     consumeResult.mitigationResourcesConsumed
                         .totalMitigationResourcesConsumption;
 
-                draftTaker = loseEnlit(draftTaker, remainingDmg);
+                tribulationOverflow = Math.max(
+                    0,
+                    remainingDmg - getTotalEnlit(draftTaker),
+                );
+                draftTaker = loseEnlit(
+                    draftTaker,
+                    remainingDmg,
+                    getDefilement(post),
+                );
                 break;
             }
-            case tarnishTypes.TRUE: {
-                draftTaker = loseEnlit(draftTaker, dmgTaken);
+            case tribulationTypes.SPIRITUAL: {
+                tribulationOverflow = Math.max(
+                    0,
+                    dmgTaken - getTotalEnlit(draftTaker),
+                );
+                draftTaker = loseEnlit(
+                    draftTaker,
+                    dmgTaken,
+                    getDefilement(post),
+                );
                 break;
             }
-            case tarnishTypes.LUNIC: {
-                draftTaker = loseMaxEnlit(draftTaker, dmgTaken);
+            case tribulationTypes.CELESTIAL: {
+                tribulationOverflow = Math.max(
+                    0,
+                    dmgTaken - getMaxEnlit(draftTaker),
+                );
+                draftTaker = loseMaxEnlit(
+                    draftTaker,
+                    dmgTaken,
+                    getDefilement(post),
+                );
                 break;
             }
             default: {
@@ -3039,6 +3066,19 @@ export function newDealDmg(
         }
 
         post = replaceEntity(post, draftTaker, entityKey);
+
+        // Tribulation Overflow
+        if (tribulationOverflow > 0) {
+            const opponentKey = getOtherEntity(entityKey);
+            const opponent = loseSin(
+                extractEntity(post, opponentKey),
+                (tribulationOverflow *
+                    constants.TARNISH_SIN_CONVERSION *
+                    post.btt[effectKeys.PROVIDENCE]) /
+                    constants.MAX_PROVIDENCE,
+            );
+            post = replaceEntity(post, opponent, opponentKey);
+        }
 
         // Ash Passive
         if (
@@ -3408,7 +3448,7 @@ export function getMaxEnlit(entity) {
     return entity[effectKeys.MAX_ENLIGHTENMENT];
 }
 
-export function loseEnlit(entity, amount) {
+export function loseEnlit(entity, amount, defilement = 0) {
     let draftEntity = {
         ...entity,
     };
@@ -3455,9 +3495,9 @@ export function loseEnlit(entity, amount) {
     }
 
     // Gain Sin
-    const tarnishGain =
-        (amount - insightLost - enlitLost) * constants.TARNISH_SIN_CONVERSION;
-    draftEntity = gainSin(draftEntity, tarnishGain);
+    const sinGain =
+        (amount - insightLost - enlitLost) * getTarnishSinRate(defilement);
+    draftEntity = gainSin(draftEntity, sinGain);
 
     return draftEntity;
 }
@@ -3487,7 +3527,7 @@ export function gainEnlit(entity, amount) {
     return draftEntity;
 }
 
-export function loseMaxEnlit(entity, amount) {
+export function loseMaxEnlit(entity, amount, defilement = 0) {
     let draftEntity = {
         ...entity,
     };
@@ -3503,11 +3543,17 @@ export function loseMaxEnlit(entity, amount) {
             draftEntity[effectKeys.MAX_ENLIGHTENMENT] - maxEnlitLost,
     };
 
-    const tarnishGain =
-        (amount - maxEnlitLost) * constants.TARNISH_SIN_CONVERSION;
-    draftEntity = gainSin(draftEntity, tarnishGain);
+    const sinGain = (amount - maxEnlitLost) * getTarnishSinRate(defilement);
+    draftEntity = gainSin(draftEntity, sinGain);
 
     return draftEntity;
+}
+
+export function getTarnishSinRate(defilement) {
+    return (
+        (constants.TARNISH_SIN_CONVERSION * defilement) /
+        constants.MAX_PROVIDENCE
+    );
 }
 
 export function gainSin(entity, amount) {
@@ -3527,6 +3573,16 @@ export function gainSin(entity, amount) {
     };
 
     return draftEntity;
+}
+
+export function loseSin(entity, amount) {
+    return {
+        ...entity,
+        [effectKeys.TARNISHED_SIN]: Math.max(
+            0,
+            entity[effectKeys.TARNISHED_SIN] - amount,
+        ),
+    };
 }
 
 export function getBenediction(prev, entityKey) {
@@ -4096,7 +4152,7 @@ export function expungeBlas(prev, targetKey, nonTargetKey, blasphemy) {
             getMaxEnlit(extractEntity(post, targetKey)) *
                 constants.BLAS_TARNISH,
             [targetKey],
-            tarnishTypes.TRUE,
+            tribulationTypes.SPIRITUAL,
         );
     } else {
         return post;
@@ -4331,7 +4387,7 @@ export function enactCelestialStars(prev, amount, starKey, entityKey) {
                 post,
                 starsUsed,
                 [entityKeys.PLAYER_ONE, entityKeys.PLAYER_TWO],
-                tarnishTypes.TRUE,
+                tribulationTypes.SPIRITUAL,
             );
             break;
         case effectKeys.STARS_OF_GENESIS: {

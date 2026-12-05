@@ -50,7 +50,7 @@ import {
     entryTypes,
     eventKeys,
     runeKeys,
-    tarnishTypes,
+    tribulationTypes,
 } from "./enums.js";
 
 export const simulators = {
@@ -1180,7 +1180,7 @@ function simulateCondemn({ prev, agentKey, nonAgentKey }) {
         post,
         getRevelation(post, agentKey) + extraBaseDmg,
         [nonAgentKey],
-        tarnishTypes.PHYSICAL,
+        tribulationTypes.PHYSICAL,
         agentKey,
         extraFinalDmg,
     );

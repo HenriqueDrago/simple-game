@@ -11,7 +11,7 @@ import {
     entityKeys,
     eventKeys,
     runeKeys,
-    tarnishTypes,
+    tribulationTypes,
     turnStatus,
 } from "../utils/enums";
 import { actionMap, actionsClass, coloredStars } from "../utils/constants";
@@ -22,10 +22,10 @@ const dmgMap = {
     [dmgTypes.PIERCING]: "Piercing Damage",
     [dmgTypes.TRUE]: "True Damage",
     [dmgTypes.LUNIC]: "Lunic Damage",
-    [tarnishTypes.PHYSICAL]: "Physical Tarnishment",
-    [tarnishTypes.PIERCING]: "Piercing Tarnishment",
-    [tarnishTypes.TRUE]: "True Tarnishment",
-    [tarnishTypes.LUNIC]: "Lunic Tarnishment",
+    [tribulationTypes.PHYSICAL]: "Physical Tribulation",
+    [tribulationTypes.MENTAL]: "Mental Tribulation",
+    [tribulationTypes.SPIRITUAL]: "Spiritual Tribulation",
+    [tribulationTypes.CELESTIAL]: "Celestial Tribulation",
 };
 
 const starMap = {

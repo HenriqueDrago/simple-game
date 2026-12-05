@@ -69,7 +69,7 @@
  *        effect on a named entity rather than simply happening to self.
  *          "Spends PROPHECY OF DOOM to deplete the entity's PRECOGNITION, then MANA."
  *      - Use "reduces" / "increases" when the verbs above do not fit grammatically, such as in
- *        DAMAGE TYPES and TARNISHMENT TYPES entries, where the damage itself is the subject.
+ *        DAMAGE TYPES and TRIBULATION TYPES entries, where the damage itself is the subject.
  *          "Reduces the target's HEALTH.", "Reduces the target's MAX ENLIGHTENMENT."
  *
  * 7. When an effect replenishes a LIMITED RESOURCE but cannot make it overflow, write
@@ -77,11 +77,11 @@
  *      Bad:  "Replenishes ENLIGHTENMENT." (when capped at MAX ENLIGHTENMENT)
  *      Good: "Replenishes missing ENLIGHTENMENT."
  *
- * 8. When damage or tarnishment is mentioned explicitly, use "deals" / "takes" for damage and
- *    "inflicts" / "receives" for tarnishment.
- *      Bad:  "Inflicts PHYSICAL DAMAGE.", "Takes TRUE TARNISHMENT."
- *      Good: "Deals PHYSICAL DAMAGE.", "Takes TRUE DAMAGE.", "Inflicts PHYSICAL TARNISHMENT.",
- *            "Receives TRUE TARNISHMENT."
+ * 8. When damage or tribulation is mentioned explicitly, use "deals" / "takes" for damage and
+ *    "inflicts" / "receives" for tribulation.
+ *      Bad:  "Inflicts PHYSICAL DAMAGE.", "Takes SPIRITUAL TRIBULATION."
+ *      Good: "Deals PHYSICAL DAMAGE.", "Takes TRUE DAMAGE.", "Inflicts PHYSICAL TRIBULATION.",
+ *            "Receives SPIRITUAL TRIBULATION."
  *
  * 9. Use "enters" / "exits" for STATES. Use "grants" when an entity other than self enters a state.
  *      Bad:  "Removes this state.", "Gains GUARDING.", "The opponent enters ANOINTED PROXY."
@@ -127,7 +127,7 @@
  *        that an effect scales on or converts from, but that are not changed by it.
  *          "Deals PHYSICAL DAMAGE equal to the user's STRENGTH."
  *          "Raises REVELATION by the entity's INSPIRATION."
- *      - Opponent: in OFFENSIVE ACTIONS and in DAMAGE TYPES / TARNISHMENT TYPES entries, use
+ *      - Opponent: in OFFENSIVE ACTIONS and in DAMAGE TYPES / TRIBULATION TYPES entries, use
  *        "target", since they carry offensive intent (even when they can affect self).
  *        Everywhere else, including class AI entries, use "opponent".
  *          "Reduces the target's HEALTH." (DAMAGE TYPES)
@@ -194,8 +194,8 @@
  *      Good: "Pressing Space starts a MATCH.", "Opens the Glossary.", "Ends in Victory."
  *
  * 15. Never mention rounding. Rounding rules live only in the code.
- *      Bad:  "Converts a percentage of the tarnishment received, rounded down, into TARNISHED SIN."
- *      Good: "Converts a percentage of the tarnishment received into TARNISHED SIN."
+ *      Bad:  "Converts a percentage of the tribulation received, rounded down, into TARNISHED SIN."
+ *      Good: "Converts a percentage of the tribulation received into TARNISHED SIN."
  *
  * 16. GLOBAL RESOURCES use "consecrates" to convert DEFILEMENT into PROVIDENCE, and "defiles" to
  *     convert PROVIDENCE into DEFILEMENT. Unlike the standard sentence order ("Raises X by Y%"),
@@ -217,7 +217,7 @@ import {
     moonKeys,
     roundPhases,
     runeKeys,
-    tarnishTypes,
+    tribulationTypes,
     turnStatus,
     blasphemyKeys,
 } from "./enums";
@@ -538,7 +538,7 @@ export const GENERAL_DESCRIPTIONS = {
         name: "MITIGATION RESOURCES",
         type: entryTypes.CATEGORY,
         description:
-            "A subset of RESOURCES that mitigate damage or tarnishment received. Includes SANCTUARY, FAULTY FIRMAMENT, FRACTURED DOME, WISDOM, HALO, REFRACTED DIVINITY, CONJECTURE, CHARGE BARRIER, FUNERARY URN, LINGERING EMBER, HARMONY and MYCELIUM. When consuming this type of resource, consumes them in this order.",
+            "A subset of RESOURCES that mitigate damage or tribulation received. Includes SANCTUARY, FAULTY FIRMAMENT, FRACTURED DOME, WISDOM, HALO, REFRACTED DIVINITY, CONJECTURE, CHARGE BARRIER, FUNERARY URN, LINGERING EMBER, HARMONY and MYCELIUM. When consuming this type of resource, consumes them in this order.",
     },
 
     [entryTypes.RANKED_RESOURCE]: {
@@ -1586,7 +1586,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "WISDOM",
         type: entryTypes.MITIGATION_RESOURCE,
         description:
-            "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends WISDOM to reduce the damage taken. When receiving PHYSICAL TARNISHMENT or PIERCING TARNISHMENT, spends WISDOM to reduce the tarnishment received.",
+            "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends WISDOM to reduce the damage taken. When receiving PHYSICAL TRIBULATION or MENTAL TRIBULATION, spends WISDOM to reduce the tribulation received.",
     },
 
     [effectKeys.ZENITH_OF_MORTALITY]: {
@@ -1611,7 +1611,7 @@ export const SERAPH_DESCRIPTIONS = {
     [effectKeys.FORTITUDE]: {
         name: "FORTITUDE",
         type: entryTypes.SPECIAL_ATTRIBUTES,
-        description: "Reduces PHYSICAL TARNISHMENT received.",
+        description: "Reduces PHYSICAL TRIBULATION received.",
     },
 
     [effectKeys.PROVIDENCE]: {
@@ -1686,7 +1686,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "ASCENDENCE OF SPIRIT",
         type: entryTypes.STATE,
         description:
-            "Cannot die. Replaces HEALTH and MANA with ENLIGHTENMENT. Replaces DAMAGE MODIFIERS with SPIRITUAL ORDINANCES. Converts all DAMAGE TYPES taken into their corresponding TARNISHMENT TYPES. Effects that ignore DEFENSE ignore FORTITUDE instead. Replaces all ACTIONS with CONDEMN, SUPPLICATE, DISCERN, and ATONE. Enables a side-menu for enabling or disabling EDICTS. Effects that replenish HEALTH or MANA directly will instead raise TARNISHED SIN by 1.25% for every HEALTH or MANA replenished. Raises DISGRACE by TARNISHED SIN. Upon exiting this state, exits the HEAVENLY CHOIRS and IMMACULATE, sets REVELATION and FORTITUDE to 0, and consumes all RESOURCES, then sets MAX HEALTH to MAX ENLIGHTENMENT and MAX ENLIGHTENMENT to 0, restores RESOURCES equal to the ENLIGHTENMENT consumed, gains SACRED FLAMES equal to the other RESOURCES consumed, raises ATTRIBUTES equal to half the sum of REVELATION and FORTITUDE lowered this way, then, finally, enters CUTOFF WINGS.",
+            "Cannot die. Replaces HEALTH and MANA with ENLIGHTENMENT. Replaces DAMAGE MODIFIERS with SPIRITUAL ORDINANCES. Converts PHYSICAL DAMAGE, PIERCING DAMAGE, TRUE DAMAGE, and LUNIC DAMAGE taken into PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION, respectively. Effects that ignore DEFENSE ignore FORTITUDE instead. Replaces all ACTIONS with CONDEMN, SUPPLICATE, DISCERN, and ATONE. Enables a side-menu for enabling or disabling EDICTS. Effects that replenish HEALTH or MANA directly will instead raise TARNISHED SIN by 1.25% for every HEALTH or MANA replenished. Raises DISGRACE by TARNISHED SIN. Upon exiting this state, exits the HEAVENLY CHOIRS and IMMACULATE, sets REVELATION and FORTITUDE to 0, and consumes all RESOURCES, then sets MAX HEALTH to MAX ENLIGHTENMENT and MAX ENLIGHTENMENT to 0, restores RESOURCES equal to the ENLIGHTENMENT consumed, gains SACRED FLAMES equal to the other RESOURCES consumed, raises ATTRIBUTES equal to half the sum of REVELATION and FORTITUDE lowered this way, then, finally, enters CUTOFF WINGS.",
     },
 
     [effectKeys.CUTOFF_WINGS]: {
@@ -1696,39 +1696,39 @@ export const SERAPH_DESCRIPTIONS = {
             "Cannot use AEGIS, RISE, or ASCEND. Cannot exit this state.",
     },
 
-    [entryTypes.TARNISHMENT_TYPE]: {
-        name: "TARNISHMENT TYPES",
+    [entryTypes.TRIBULATION_TYPE]: {
+        name: "TRIBULATION TYPES",
         type: entryTypes.CATEGORY,
         description:
-            "Includes PHYSICAL TARNISHMENT, PIERCING TARNISHMENT, TRUE TARNISHMENT, and LUNIC TARNISHMENT. All tarnishment received has a minimum of 1. When tarnishment would bring a target's ENLIGHTENMENT or MAX ENLIGHTENMENT below 0, raises their TARNISHED SIN by 0.5% for every point of tarnishment received instead.",
+            "Includes PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION. All tribulation received has a minimum of 1. When tribulation would bring a target's ENLIGHTENMENT or MAX ENLIGHTENMENT below 0, raises their TARNISHED SIN by a hundredth of the battlefield's DEFILEMENT and lowers their opponent's TARNISHED SIN by a hundredth of the battlefield's PROVIDENCE for every point of tribulation received.",
     },
 
-    [tarnishTypes.PHYSICAL]: {
-        name: "PHYSICAL TARNISHMENT",
-        type: entryTypes.TARNISHMENT_TYPE,
+    [tribulationTypes.PHYSICAL]: {
+        name: "PHYSICAL TRIBULATION",
+        type: entryTypes.TRIBULATION_TYPE,
         description:
-            "Reduces the target's ENLIGHTENMENT. Can be blocked by FORTITUDE, affected by SPIRITUAL ORDINANCES, and mitigated by certain MITIGATION RESOURCES.",
+            "Converted from PHYSICAL DAMAGE. Reduces the target's ENLIGHTENMENT. Can be blocked by FORTITUDE, affected by SPIRITUAL ORDINANCES, and mitigated by certain MITIGATION RESOURCES.",
     },
 
-    [tarnishTypes.PIERCING]: {
-        name: "PIERCING TARNISHMENT",
-        type: entryTypes.TARNISHMENT_TYPE,
+    [tribulationTypes.MENTAL]: {
+        name: "MENTAL TRIBULATION",
+        type: entryTypes.TRIBULATION_TYPE,
         description:
-            "Reduces the target's ENLIGHTENMENT. Ignores FORTITUDE, but can be affected by SPIRITUAL ORDINANCES and mitigated by certain MITIGATION RESOURCES.",
+            "Converted from PIERCING DAMAGE. Reduces the target's ENLIGHTENMENT. Ignores FORTITUDE, but can be affected by SPIRITUAL ORDINANCES and mitigated by certain MITIGATION RESOURCES.",
     },
 
-    [tarnishTypes.TRUE]: {
-        name: "TRUE TARNISHMENT",
-        type: entryTypes.TARNISHMENT_TYPE,
+    [tribulationTypes.SPIRITUAL]: {
+        name: "SPIRITUAL TRIBULATION",
+        type: entryTypes.TRIBULATION_TYPE,
         description:
-            "Reduces the target's ENLIGHTENMENT. Cannot be blocked by FORTITUDE, affected by SPIRITUAL ORDINANCES, or mitigated by MITIGATION RESOURCES.",
+            "Converted from TRUE DAMAGE. Reduces the target's ENLIGHTENMENT. Cannot be blocked by FORTITUDE, affected by SPIRITUAL ORDINANCES, or mitigated by MITIGATION RESOURCES.",
     },
 
-    [tarnishTypes.LUNIC]: {
-        name: "LUNIC TARNISHMENT",
-        type: entryTypes.TARNISHMENT_TYPE,
+    [tribulationTypes.CELESTIAL]: {
+        name: "CELESTIAL TRIBULATION",
+        type: entryTypes.TRIBULATION_TYPE,
         description:
-            "Reduces the target's MAX ENLIGHTENMENT. Cannot be blocked by FORTITUDE, affected by SPIRITUAL ORDINANCES, or mitigated by MITIGATION RESOURCES.",
+            "Converted from LUNIC DAMAGE. Reduces the target's MAX ENLIGHTENMENT. Cannot be blocked by FORTITUDE, affected by SPIRITUAL ORDINANCES, or mitigated by MITIGATION RESOURCES.",
     },
 
     [effectKeys.DEFILEMENT]: {
@@ -1749,28 +1749,28 @@ export const SERAPH_DESCRIPTIONS = {
         name: "MALEDICTION",
         type: entryTypes.SPIRITUAL_ORDINANCE,
         description:
-            "Defaults to 0%. Increases PHYSICAL TARNISHMENT and PIERCING TARNISHMENT inflicted by the percentage.",
+            "Defaults to 0%. Increases PHYSICAL TRIBULATION and MENTAL TRIBULATION inflicted by the percentage.",
     },
 
     [effectKeys.BENEDICTION]: {
         name: "BENEDICTION",
         type: entryTypes.SPIRITUAL_ORDINANCE,
         description:
-            "Defaults to 0%. Decreases PHYSICAL TARNISHMENT and PIERCING TARNISHMENT inflicted by the percentage.",
+            "Defaults to 0%. Decreases PHYSICAL TRIBULATION and MENTAL TRIBULATION inflicted by the percentage.",
     },
 
     [effectKeys.GRACE]: {
         name: "GRACE",
         type: entryTypes.SPIRITUAL_ORDINANCE,
         description:
-            "Defaults to 0%. Decreases PHYSICAL TARNISHMENT and PIERCING TARNISHMENT received by the percentage.",
+            "Defaults to 0%. Decreases PHYSICAL TRIBULATION and MENTAL TRIBULATION received by the percentage.",
     },
 
     [effectKeys.DISGRACE]: {
         name: "DISGRACE",
         type: entryTypes.SPIRITUAL_ORDINANCE,
         description:
-            "Defaults to 0%. Increases PHYSICAL TARNISHMENT and PIERCING TARNISHMENT received by the percentage.",
+            "Defaults to 0%. Increases PHYSICAL TRIBULATION and MENTAL TRIBULATION received by the percentage.",
     },
 
     [entryTypes.HEAVENLY_CHOIR]: {
@@ -1784,7 +1784,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "CONDEMN",
         type: entryTypes.OFFENSIVE_ACTION,
         description:
-            "Inflicts PHYSICAL TARNISHMENT equal to the user's REVELATION. Then, gains PENITENCE equal to half the user's REVELATION.",
+            "Inflicts PHYSICAL TRIBULATION equal to the user's REVELATION. Then, gains PENITENCE equal to half the user's REVELATION.",
     },
 
     [effectKeys.PENITENCE]: {
@@ -1854,7 +1854,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "EDICT OF ANGELS",
         type: entryTypes.EDICT,
         description:
-            "When using CONDEMN, halves the entity's total ENLIGHTENMENT. Then, increases the final tarnishment inflicted by the ENLIGHTENMENT lost.",
+            "When using CONDEMN, halves the entity's total ENLIGHTENMENT. Then, increases the final tribulation inflicted by the ENLIGHTENMENT lost.",
     },
 
     [choirKeys.SECOND]: {
@@ -1896,14 +1896,14 @@ export const SERAPH_DESCRIPTIONS = {
         name: "SANCTUARY",
         type: entryTypes.MITIGATION_RESOURCE,
         description:
-            "When receiving PHYSICAL TARNISHMENT or PIERCING TARNISHMENT, spends SANCTUARY to reduce the tarnishment received, then gains SACRILEGE equal to the amount spent. At TURN START, loses all SANCTUARY on self and consecrates 2.5% of the battlefield's DEFILEMENT for every SANCTUARY lost.",
+            "When receiving PHYSICAL TRIBULATION or MENTAL TRIBULATION, spends SANCTUARY to reduce the tribulation received, then gains SACRILEGE equal to the amount spent. At TURN START, loses all SANCTUARY on self and consecrates 2.5% of the battlefield's DEFILEMENT for every SANCTUARY lost.",
     },
 
     [effectKeys.SACRILEGE]: {
         name: "SACRILEGE",
         type: entryTypes.FREE_RESOURCE,
         description:
-            "When using CONDEMN, spends all SACRILEGE to increase the base tarnishment inflicted by the amount spent. At TURN END, loses all SACRILEGE on self and raises the entity's TARNISHED SIN by 2.5% for every SACRILEGE lost.",
+            "When using CONDEMN, spends all SACRILEGE to increase the base tribulation inflicted by the amount spent. At TURN END, loses all SACRILEGE on self and raises the entity's TARNISHED SIN by 2.5% for every SACRILEGE lost.",
     },
 
     [choirKeys.FOURTH]: {
@@ -1987,7 +1987,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "BLASPHEMIES",
         type: entryTypes.CATEGORY,
         description:
-            "Includes BLASPHEMY OF YESTERDAY, BLASPHEMY OF TODAY, and BLASPHEMY OF TOMORROW. When BLASPHEMIES are expunged, receives TRUE TARNISHMENT equal to 20% of MAX ENLIGHTENMENT and removes them from the CODEX OF BLASPHEMY.",
+            "Includes BLASPHEMY OF YESTERDAY, BLASPHEMY OF TODAY, and BLASPHEMY OF TOMORROW. When BLASPHEMIES are expunged, receives SPIRITUAL TRIBULATION equal to 20% of MAX ENLIGHTENMENT and removes them from the CODEX OF BLASPHEMY.",
     },
 
     [blasphemyKeys.YESTERDAY]: {
@@ -2050,7 +2050,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "STARS OF APOCALYPSE",
         type: entryTypes.CELESTIAL_STAR,
         description:
-            "Raises DISGRACE by 2.5% for every STARS OF APOCALYPSE on self. Clicking enacts a star, inflicting TRUE TARNISHMENT on all entities. Right-clicking enacts in batches of 10.",
+            "Raises DISGRACE by 2.5% for every STARS OF APOCALYPSE on self. Clicking enacts a star, inflicting SPIRITUAL TRIBULATION on all entities. Right-clicking enacts in batches of 10.",
     },
 
     [effectKeys.STARS_OF_GENESIS]: {
