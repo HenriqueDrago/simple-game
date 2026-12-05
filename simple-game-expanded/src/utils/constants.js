@@ -107,7 +107,6 @@ export const constants = Object.freeze({
     // Seraph
     MEDIUM_SIN_GAIN: 1.25,
     RISE_DEF_RATE: 1,
-    TARNISH_DISGRACE: 1,
     WISDOM_PROV: 2.5,
     RADIANCE_PROV: 5,
     WISDOM_STR_RATE: 2,
@@ -523,7 +522,7 @@ export const INITIAL_GAME_STATE = {
     },
     btt: {
         [effectKeys.EYE_OF_HEAVENS]: eyeKeys.DORMANT,
-        [effectKeys.PROVIDENCE]: 0,
+        [effectKeys.PROVIDENCE]: 50,
     },
 };
 

@@ -1611,7 +1611,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "ASCEND",
         type: entryTypes.TRANSFORMATIVE_ACTION,
         description:
-            "Exits all STATES. Consumes all RESOURCES on self. Sets MAX ENLIGHTENMENT to the sum of the user's MAX MANA and MAX HEALTH. Then, sets MAX MANA and MAX HEALTH to 0. Replenishes ENLIGHTENMENT equal to the LIMITED RESOURCES consumed. Consecrates 2.5% of the battlefield's DEFILEMENT for every WISDOM consumed. Consecrates 5% of the battlefield's DEFILEMENT for every RADIANCE consumed. Tarnishes 2.5% of the user's EMPYREAN VIRTUE for every other RESOURCES consumed. Raises REVELATION by the user's STRENGTH. Raises FORTITUDE by the user's DEFENSE. Then, sets all BASE ATTRIBUTES to 0. Enters ASCENDENCE OF SPIRIT and initiates the HEAVENLY CHOIRS. Spends all DIVINE SPARK on self. Advances the HEAVENLY CHOIRS for every 12.5% DIVINE SPARK spent. Then, consecrates the battlefield's DEFILEMENT equal to the DIVINE SPARK spent. This is a FREE ACTION.",
+            "Exits all STATES. Consumes all RESOURCES on self. Sets MAX ENLIGHTENMENT to the sum of the user's MAX MANA and MAX HEALTH. Then, sets MAX MANA and MAX HEALTH to 0. Replenishes ENLIGHTENMENT equal to the LIMITED RESOURCES consumed. Consecrates 2.5% of the battlefield's DEFILEMENT for every WISDOM consumed. Consecrates 5% of the battlefield's DEFILEMENT for every RADIANCE consumed. Tarnishes 2.5% of the user's EMPYREAN VIRTUE for every other RESOURCES consumed. Raises REVELATION by the user's STRENGTH. Raises FORTITUDE by the user's DEFENSE. Then, sets all BASE ATTRIBUTES to 0. Enters ASCENDENCE OF SPIRIT and initiates the HEAVENLY CHOIRS. Spends all DIVINE SPARK on self, using every 12.5% to advance the HEAVENLY CHOIRS and the remainder to consecrate an equal amount of the battlefield's DEFILEMENT. This is a FREE ACTION.",
     },
 
     [effectKeys.REVELATION]: {
@@ -1630,7 +1630,14 @@ export const SERAPH_DESCRIPTIONS = {
         name: "PROVIDENCE",
         type: entryTypes.DUAL_RESOURCE,
         description:
-            "Belongs to the battlefield rather than to a player. Capped at 100%. Suppressed by the battlefield's DEFILEMENT. When defiled, becomes DEFILEMENT.",
+            "Starts at 50%. Belongs to the battlefield rather than to a player. Capped at 100%. Suppressed by the battlefield's DEFILEMENT. When defiled, becomes DEFILEMENT.",
+    },
+
+    [effectKeys.DEFILEMENT]: {
+        name: "DEFILEMENT",
+        type: entryTypes.DUAL_RESOURCE,
+        description:
+            "Starts at 50%. Belongs to the battlefield rather than to a player. Capped at 100%. Suppressed by the battlefield's PROVIDENCE. When consecrated, becomes PROVIDENCE.",
     },
 
     [effectKeys.ENLIGHTENMENT]: {
@@ -1706,7 +1713,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "ASCENDENCE OF SPIRIT",
         type: entryTypes.STATE,
         description:
-            "Cannot die. Replaces HEALTH and MANA with ENLIGHTENMENT. Replaces DAMAGE MODIFIERS with SPIRITUAL ORDINANCES. Converts PHYSICAL DAMAGE, PIERCING DAMAGE, TRUE DAMAGE, and LUNIC DAMAGE taken into PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION, respectively. Effects that ignore DEFENSE ignore FORTITUDE instead. Replaces all ACTIONS with CHASTEN, SUPPLICATE, DISCERN, and ATONE. Enables a side-menu for enabling or disabling EDICTS. Effects that replenish HEALTH or MANA directly will instead tarnish 1.25% of EMPYREAN VIRTUE for every HEALTH or MANA replenished. Raises DISGRACE by TARNISHED SIN. Upon exiting this state, exits the HEAVENLY CHOIRS and IMMACULATE, sets REVELATION and FORTITUDE to 0, and consumes all RESOURCES, then sets MAX HEALTH to MAX ENLIGHTENMENT and MAX ENLIGHTENMENT to 0, restores RESOURCES equal to the ENLIGHTENMENT consumed, gains SACRED FLAMES equal to the other RESOURCES consumed, raises ATTRIBUTES equal to half the sum of REVELATION and FORTITUDE lowered this way, then, finally, enters CUTOFF WINGS.",
+            "Cannot die. Replaces HEALTH and MANA with ENLIGHTENMENT. Replaces DAMAGE MODIFIERS with SPIRITUAL ORDINANCES. Converts PHYSICAL DAMAGE, PIERCING DAMAGE, TRUE DAMAGE, and LUNIC DAMAGE taken into PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION, respectively. Effects that ignore DEFENSE ignore FORTITUDE instead. Replaces all ACTIONS with CHASTEN, SUPPLICATE, DISCERN, and ATONE. Enables a side-menu for enabling or disabling EDICTS. Effects that replenish HEALTH or MANA directly will instead tarnish 1.25% of EMPYREAN VIRTUE for every HEALTH or MANA replenished. Upon exiting this state, exits the HEAVENLY CHOIRS and IMMACULATE, sets REVELATION and FORTITUDE to 0, and consumes all RESOURCES, then sets MAX HEALTH to MAX ENLIGHTENMENT and MAX ENLIGHTENMENT to 0, restores RESOURCES equal to the ENLIGHTENMENT consumed, gains SACRED FLAMES equal to the other RESOURCES consumed, raises ATTRIBUTES equal to half the sum of REVELATION and FORTITUDE lowered this way, then, finally, enters CUTOFF WINGS.",
     },
 
     [effectKeys.CUTOFF_WINGS]: {
@@ -1749,13 +1756,6 @@ export const SERAPH_DESCRIPTIONS = {
         type: entryTypes.TRIBULATION_TYPE,
         description:
             "Converted from LUNIC DAMAGE. Reduces the target's MAX ENLIGHTENMENT. Cannot be blocked by FORTITUDE, affected by SPIRITUAL ORDINANCES, or mitigated by MITIGATION RESOURCES.",
-    },
-
-    [effectKeys.DEFILEMENT]: {
-        name: "DEFILEMENT",
-        type: entryTypes.DUAL_RESOURCE,
-        description:
-            "Belongs to the battlefield rather than to a player. Capped at 100%. Suppressed by the battlefield's PROVIDENCE. When consecrated, becomes PROVIDENCE.",
     },
 
     [entryTypes.SPIRITUAL_ORDINANCE]: {

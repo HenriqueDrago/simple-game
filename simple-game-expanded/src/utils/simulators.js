@@ -1106,7 +1106,8 @@ function simulateAscend({ prev, agentKey, nonAgentKey }) {
             constants.WISDOM_PROV +
         (result.resourcesConsumed?.[effectKeys.RADIANCE] ?? 0) *
             constants.RADIANCE_PROV +
-        draftAgent[effectKeys.DIVINE_SPARK];
+        draftAgent[effectKeys.DIVINE_SPARK] -
+        choirsSkipped * constants.ASCEND_SKIP_RATE;
 
     post = {
         ...post,

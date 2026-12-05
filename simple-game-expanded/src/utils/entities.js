@@ -3666,17 +3666,6 @@ export function getDisgrace(prev, entityKey) {
         }
     }
 
-    // Ascendence + Tarnished Sin
-    if (
-        entity[effectKeys.TARNISHED_SIN] > 0 &&
-        entity.states[effectKeys.ASCENDENCE_OF_SPIRIT]
-    ) {
-        disgrace *=
-            1 +
-            (entity[effectKeys.TARNISHED_SIN] * constants.TARNISH_DISGRACE) /
-                100;
-    }
-
     // Hallowed Echoes
     if (entity[effectKeys.HALLOWED_ECHOES] < 0) {
         disgrace *= 1 - entity[effectKeys.HALLOWED_ECHOES] / 100;
