@@ -11,6 +11,7 @@ import {
     shiftSin,
     getEntityColoredStars,
     getProvForVirtues,
+    getVirtue,
     isChoirActive,
     isEdictActive,
     isElementActive,
@@ -1244,10 +1245,8 @@ export function processExtraTurn(prev, agentKey, action) {
     let isFreeAction = FREE_ACTIONS.includes(action);
 
     const isAbandoned =
-        extractEntity(prev, entityKeys.PLAYER_ONE)[effectKeys.TARNISHED_SIN] >=
-            constants.MAX_SIN ||
-        extractEntity(prev, entityKeys.PLAYER_TWO)[effectKeys.TARNISHED_SIN] >=
-            constants.MAX_SIN;
+        getVirtue(extractEntity(prev, entityKeys.PLAYER_ONE)) <= 0 ||
+        getVirtue(extractEntity(prev, entityKeys.PLAYER_TWO)) <= 0;
 
     const tempAgent = extractEntity(post, agentKey);
     if (
@@ -1296,10 +1295,8 @@ export function processPlan(prev, agentKey, action) {
     let isFreeAction = FREE_ACTIONS.includes(action);
 
     const isAbandoned =
-        extractEntity(prev, entityKeys.PLAYER_ONE)[effectKeys.TARNISHED_SIN] >=
-            constants.MAX_SIN ||
-        extractEntity(prev, entityKeys.PLAYER_TWO)[effectKeys.TARNISHED_SIN] >=
-            constants.MAX_SIN;
+        getVirtue(extractEntity(prev, entityKeys.PLAYER_ONE)) <= 0 ||
+        getVirtue(extractEntity(prev, entityKeys.PLAYER_TWO)) <= 0;
 
     const tempAgent = extractEntity(post, agentKey);
     if (

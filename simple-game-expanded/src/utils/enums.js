@@ -274,6 +274,7 @@ export const effectKeys = Object.freeze({
 
     INSIGHT: "insight",
     TARNISHED_SIN: "tarnishedSin",
+    TAINTED_SOUL: "taintedSoul",
     EMPYREAN_VIRTUE: "empyreanVirtue",
     ABANDONED_BY_GRACE: "abandonedByGrace",
     EYE_OF_HEAVENS: "eyeOfHeavens",
@@ -356,7 +357,7 @@ export const entryTypes = Object.freeze({
     SPIRITUAL_ORDINANCE: "spiritualOrdinance",
     BLASPHEMY: "blasphemy",
     CELESTIAL_STAR: "celestialStar",
-    DUAL_RESOURCE: "dualResource",
+    JOINT_RESOURCE: "jointResource",
     EDICT: "edict",
     HEAVENLY_CHOIR: "heavenlyChoir",
     RESOURCE: "resource",

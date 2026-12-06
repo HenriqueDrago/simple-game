@@ -458,7 +458,7 @@ function willEntityDieImmediately(entity) {
 }
 
 function willEntityEffectivelyDie(entity) {
-    if (entity[effectKeys.TARNISHED_SIN] >= constants.MAX_SIN) {
+    if (getVirtue(entity) <= 0) {
         return true;
     }
 
@@ -3565,9 +3565,12 @@ export async function seraphAI(context) {
         const commitAgent = extractEntity(simPostCommit, agentKey);
         const upkeepAgent = extractEntity(postSim, agentKey);
 
+        // Tainted Soul counts as sin
         return Math.max(
-            commitAgent[effectKeys.TARNISHED_SIN],
-            upkeepAgent[effectKeys.TARNISHED_SIN],
+            commitAgent[effectKeys.TARNISHED_SIN] +
+                commitAgent[effectKeys.TAINTED_SOUL],
+            upkeepAgent[effectKeys.TARNISHED_SIN] +
+                upkeepAgent[effectKeys.TAINTED_SOUL],
         );
     };
 

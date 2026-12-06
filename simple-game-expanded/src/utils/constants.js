@@ -114,6 +114,7 @@ export const constants = Object.freeze({
     RADIANCE_PROV: 5,
     WISDOM_STR_RATE: 2,
     TARNISH_SIN_CONVERSION: 0.5,
+    MAX_ENLIT_TAINT: 2.5,
     MAX_SIN: 100,
     MAX_PROVIDENCE: 100,
     DISCERN_RATE: 1 / 10,
@@ -481,7 +482,7 @@ export const INITIAL_GAME_STATE = {
     redoPile: [],
     aiQueue: [],
     newcomer: true,
-    ivn: "2.0.0",
+    ivn: "2.1.0",
     simSpecs: null,
 
     speed: speedKeys.ONE,
@@ -644,7 +645,7 @@ export const entryTypesMap = {
     [entryTypes.SPIRITUAL_ORDINANCE]: "SPIRITUAL ORDINANCE",
     [entryTypes.BLASPHEMY]: "BLASPHEMY",
     [entryTypes.CELESTIAL_STAR]: "CELESTIAL STAR",
-    [entryTypes.DUAL_RESOURCE]: "DUAL RESOURCE",
+    [entryTypes.JOINT_RESOURCE]: "JOINT RESOURCE",
     [entryTypes.EDICT]: "EDICT",
     [entryTypes.HEAVENLY_CHOIR]: "HEAVENLY CHOIR",
 };
@@ -733,7 +734,7 @@ export const entryTypeClassMap = {
     [entryTypes.SPIRITUAL_ORDINANCE]: "type-spiritual-ordinance",
     [entryTypes.BLASPHEMY]: "type-blasphemy",
     [entryTypes.CELESTIAL_STAR]: "type-celestial-star",
-    [entryTypes.DUAL_RESOURCE]: "type-dual-resource",
+    [entryTypes.JOINT_RESOURCE]: "type-joint-resource",
     [entryTypes.EDICT]: "type-edict",
     [entryTypes.HEAVENLY_CHOIR]: "type-heavenly-choir",
 };

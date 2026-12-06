@@ -232,6 +232,7 @@ export function createBaseEntity() {
         [effectKeys.IRRADIATION]: 0,
         [effectKeys.HALLOWED_ECHOES]: 0,
         [effectKeys.TARNISHED_SIN]: 0,
+        [effectKeys.TAINTED_SOUL]: 0,
 
         // ranked resources
         [effectKeys.CONSTELLATION]: 0,
@@ -1195,17 +1196,8 @@ export function processEntityDeathStates(prev, entityKey) {
         };
     }
 
-    // Ascendence
-    if (draftEntity.states[effectKeys.ASCENDENCE_OF_SPIRIT]) {
-        if (getMaxEnlit(draftEntity) <= 0) {
-            post = replaceEntity(post, draftEntity, entityKey);
-            post = processExitAscendence(post, entityKey);
-            draftEntity = extractEntity(post, entityKey);
-        }
-    }
-
     // Tarnish
-    if (draftEntity[effectKeys.TARNISHED_SIN] >= constants.MAX_SIN) {
+    if (getVirtue(draftEntity) <= 0) {
         draftEntity = {
             ...draftEntity,
             states: {
@@ -2219,7 +2211,10 @@ export function canUseAction(prev, entityKey, action) {
             return isElementActive(entity, elementalKeys.FROST);
         }
         if (action === actionKeys.CHALK) {
-            return isElementActive(entity, elementalKeys.SHATTERED);
+            return (
+                isElementActive(entity, elementalKeys.SHATTERED) &&
+                entity[effectKeys.LUNACY] >= constants.LUNACY_CHALK
+            );
         }
         if (action === actionKeys.SHATTER) {
             return (
@@ -3544,6 +3539,8 @@ export function loseMaxEnlit(entity, amount) {
             draftEntity[effectKeys.MAX_ENLIGHTENMENT] - maxEnlitLost,
     };
 
+    draftEntity = taint(draftEntity, maxEnlitLost * constants.MAX_ENLIT_TAINT);
+
     const sinGain = (amount - maxEnlitLost) * constants.TARNISH_SIN_CONVERSION;
     draftEntity = tarnish(draftEntity, sinGain);
 
@@ -3744,7 +3741,26 @@ export function getDefilement(prev) {
 }
 
 export function getVirtue(entity) {
-    return constants.MAX_SIN - (entity?.[effectKeys.TARNISHED_SIN] ?? 0);
+    return (
+        constants.MAX_SIN -
+        (entity?.[effectKeys.TARNISHED_SIN] ?? 0) -
+        (entity?.[effectKeys.TAINTED_SOUL] ?? 0)
+    );
+}
+
+export function taint(entity, amount) {
+    const sin = entity[effectKeys.TARNISHED_SIN];
+    const virtue = getVirtue(entity);
+    const taintGain = Math.min(amount, sin + virtue);
+
+    // Split in proportion to current sin and virtue
+    const sinTainted = taintGain > 0 ? (taintGain * sin) / (sin + virtue) : 0;
+
+    return {
+        ...entity,
+        [effectKeys.TARNISHED_SIN]: sin - sinTainted,
+        [effectKeys.TAINTED_SOUL]: entity[effectKeys.TAINTED_SOUL] + taintGain,
+    };
 }
 
 export function advanceChoir(prev, entityKey) {

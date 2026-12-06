@@ -75,8 +75,6 @@
     right: 0;
     top: 50%;
     transform: translateY(-50%);
-    --dual-left-edge: rgba(229, 193, 88, 0.6);
-    --dual-right-edge: rgba(255, 59, 86, 0.6);
 }
 
 .btt-fill-providence {

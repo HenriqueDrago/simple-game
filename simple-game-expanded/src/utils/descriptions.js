@@ -16,7 +16,7 @@
  *      Good: "Gains MOONSHINE equal to the HEALTH lost."
  *
  * 4. Always specify the conversion rate when converting between floats and integers.
- *      Floats:   percentages (DAMAGE MODIFIERS, SPIRITUAL ORDINANCES, DUAL RESOURCES, FIXED RESOURCES).
+ *      Floats:   percentages (DAMAGE MODIFIERS, SPIRITUAL ORDINANCES, JOINT RESOURCES, FIXED RESOURCES).
  *      Integers: all other RESOURCES, and ATTRIBUTES.
  *      Bad:  "Raises DYNAMO for every CHARGE BARRIER lost."
  *      Good: "Raises DYNAMO by 5% for every CHARGE BARRIER lost.", "Gains PRECOGNITION for every 10% excess."
@@ -101,11 +101,11 @@
  *          "Raises WEAKNESS and FRAGILITY equal to the entity's BAD OMEN."
  *          "Raises DEFENSE by the user's STRENGTH."
  *      - When a rate counts an amount the entity holds ("for every"), write "X on self" (or
- *        "X on the battlefield" for DUAL RESOURCES that belong to the battlefield) instead of the possessive form.
+ *        "X on the battlefield" for JOINT RESOURCES that belong to the battlefield) instead of the possessive form.
  *          Bad:  "Raises STRENGTH for every 5% of the entity's DIVINE SPARK."
  *          Good: "Raises STRENGTH for every 5% DIVINE SPARK on self."
  *                "Gains INSPIRATION for every 10% PROVIDENCE on the battlefield."
- *      - FIXED RESOURCES, DUAL RESOURCES, LIMITED RESOURCES, and CONDITION avoid "on self"; name their owner
+ *      - FIXED RESOURCES, JOINT RESOURCES, LIMITED RESOURCES, and CONDITION avoid "on self"; name their owner
  *        with the possessive form instead ("the user's", "the entity's", "the target's", etc.),
  *        unless the entry already assumes self. The exception is an amount counted by a rate ("for every").
  *          "Raises the user's DYNAMO and OVERHEAT by 10%." (LASER)
@@ -134,7 +134,7 @@
  *          "Raises the opponent's BAD OMEN by 30%." (elsewhere)
  *      - Multiple entities: use "all entities", with "to" after "restores" and "on" otherwise.
  *          "Restores RESOURCES to all entities.", "Burns RESOURCES on all entities."
- *      - Battlefield: use "the battlefield" for DUAL RESOURCES that belong to the battlefield
+ *      - Battlefield: use "the battlefield" for JOINT RESOURCES that belong to the battlefield
  *        (PROVIDENCE and DEFILEMENT) rather than to any entity.
  *          "Consecrates 2.5% of the battlefield's DEFILEMENT."
  *      - Master: use "the master" for the owner of STARS.
@@ -150,7 +150,7 @@
  *      - "their" / "its" may replace a repeated entity term, as long as the meaning stays clear.
  *          "When reducing the target's ENLIGHTENMENT below 0, tarnishes their EMPYREAN VIRTUE instead."
  *      - When one effect changes values on both self and another entity, also name self with
- *        "on self", even in entries that assume self, and even for FIXED RESOURCES and DUAL RESOURCES.
+ *        "on self", even in entries that assume self, and even for FIXED RESOURCES and JOINT RESOURCES.
  *          Bad:  "Absolves a tenth of TARNISHED SIN, then tarnishes the opponent's EMPYREAN VIRTUE …"
  *          Good: "Absolves a tenth of TARNISHED SIN on self, then tarnishes the opponent's EMPYREAN VIRTUE …"
  *
@@ -185,7 +185,7 @@
  *        is the missing amount of a LIMITED RESOURCE (compared against its max implicitly).
  *          "Raises DAMAGE REDUCTION by the percentage of MAX HEALTH filled by BLOOD SACRIFICE."
  *          "Raises DAMAGE REDUCTION by the missing HEALTH percentage."
- *      - For values displayed as percentages (FIXED RESOURCES, DUAL RESOURCES, DAMAGE MODIFIERS,
+ *      - For values displayed as percentages (FIXED RESOURCES, JOINT RESOURCES, DAMAGE MODIFIERS,
  *        SPIRITUAL ORDINANCES), use percentages for direct additions and subtractions, and
  *        fractions for scaling.
  *          "Raises DYNAMO by 10%." (10% + 10% = 20%)
@@ -201,12 +201,13 @@
  *      Bad:  "Converts a percentage of the tribulation received, rounded down, into TARNISHED SIN."
  *      Good: "Converts a percentage of the tribulation received into TARNISHED SIN."
  *
- * 16. DUAL RESOURCES come in pairs that share one fixed range, so raising one lowers the other by
- *     the same amount. Instead of "raises" / "lowers", each pair uses its own verbs, whose object is
+ * 16. JOINT RESOURCES come in groups that share one fixed range, so raising one lowers the others by
+ *     the same amount. Instead of "raises" / "lowers", each group uses its own verbs, whose object is
  *     the side being lost:
  *      - "consecrates" converts DEFILEMENT into PROVIDENCE, "defiles" converts PROVIDENCE into DEFILEMENT.
  *      - "tarnishes" converts EMPYREAN VIRTUE into TARNISHED SIN, "absolves" converts TARNISHED SIN
  *        into EMPYREAN VIRTUE.
+ *      - "taints" converts TARNISHED SIN and EMPYREAN VIRTUE into TAINTED SOUL.
  *     Unlike the standard sentence order ("Raises X by Y%"), the amount comes first ("Consecrates Y%
  *     of X"). When the amount is not a direct percentage, write it after the resource with "equal to".
  *      Bad:  "Raises the battlefield's PROVIDENCE by 2.5%.", "Consecrates the battlefield's DEFILEMENT by 2.5%.",
@@ -515,7 +516,7 @@ export const GENERAL_DESCRIPTIONS = {
         name: "RESOURCES",
         type: entryTypes.CATEGORY,
         description:
-            "Can be subdivided into FREE RESOURCES, LIMITED RESOURCES, OVERFLOWN RESOURCES, MITIGATION RESOURCES, RANKED RESOURCES, FIXED RESOURCES, and DUAL RESOURCES. Abilities that restore RESOURCES restore LIMITED RESOURCES, FREE RESOURCES, and MITIGATION RESOURCES in this order. Abilities that consume RESOURCES follow the reverse order. Abilities that extinguish or burn RESOURCES follow the same rules as consumption.",
+            "Can be subdivided into FREE RESOURCES, LIMITED RESOURCES, OVERFLOWN RESOURCES, MITIGATION RESOURCES, RANKED RESOURCES, FIXED RESOURCES, and JOINT RESOURCES. Abilities that restore RESOURCES restore LIMITED RESOURCES, FREE RESOURCES, and MITIGATION RESOURCES in this order. Abilities that consume RESOURCES follow the reverse order. Abilities that extinguish or burn RESOURCES follow the same rules as consumption.",
     },
 
     [entryTypes.FREE_RESOURCE]: {
@@ -560,11 +561,11 @@ export const GENERAL_DESCRIPTIONS = {
             "A subset of RESOURCES that are rank-based and displayed as Roman numerals. Includes STARGATE, CONSTELLATION, AZURE CONSTELLATION, CRIMSON CONSTELLATION, and STIGMATA.",
     },
 
-    [entryTypes.DUAL_RESOURCE]: {
-        name: "DUAL RESOURCES",
+    [entryTypes.JOINT_RESOURCE]: {
+        name: "JOINT RESOURCES",
         type: entryTypes.CATEGORY,
         description:
-            "A subset of RESOURCES that vary within a fixed range shared with another of the DUAL RESOURCES, and are displayed as percentages. Includes PROVIDENCE paired with DEFILEMENT, and TARNISHED SIN paired with EMPYREAN VIRTUE.",
+            "A subset of RESOURCES that vary within a fixed range shared with other JOINT RESOURCES, and are displayed as percentages. Includes PROVIDENCE paired with DEFILEMENT, and TARNISHED SIN grouped with EMPYREAN VIRTUE and TAINTED SOUL.",
     },
 
     [entryTypes.MECHANIC]: {
@@ -1568,7 +1569,7 @@ export const LUNATIC_DESCRIPTIONS = {
         name: "CHALK",
         type: entryTypes.OFFENSIVE_ACTION,
         description:
-            "Spends all LUNACY. Deals LUNIC DAMAGE for every 5% LUNACY spent.",
+            "Spends all LUNACY. Deals LUNIC DAMAGE for every 5% LUNACY spent. Cannot be used at less than 5% LUNACY.",
     },
 
     [dmgTypes.LUNIC]: {
@@ -1628,14 +1629,14 @@ export const SERAPH_DESCRIPTIONS = {
 
     [effectKeys.PROVIDENCE]: {
         name: "PROVIDENCE",
-        type: entryTypes.DUAL_RESOURCE,
+        type: entryTypes.JOINT_RESOURCE,
         description:
             "Starts at 50%. Belongs to the battlefield rather than to a player. Capped at 100%. Suppressed by the battlefield's DEFILEMENT. When defiled, becomes DEFILEMENT.",
     },
 
     [effectKeys.DEFILEMENT]: {
         name: "DEFILEMENT",
-        type: entryTypes.DUAL_RESOURCE,
+        type: entryTypes.JOINT_RESOURCE,
         description:
             "Starts at 50%. Belongs to the battlefield rather than to a player. Capped at 100%. Suppressed by the battlefield's PROVIDENCE. When consecrated, becomes PROVIDENCE.",
     },
@@ -1651,7 +1652,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "MAX ENLIGHTENMENT",
         type: entryTypes.MECHANIC,
         description:
-            "Starts at 0. While on ASCENDENCE OF SPIRIT, at 0 or less MAX ENLIGHTENMENT, exits ASCENDENCE OF SPIRIT.",
+            "Starts at 0. When losing MAX ENLIGHTENMENT, taints 2.5% for every MAX ENLIGHTENMENT lost, distributed between the entity's TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values.",
     },
 
     [effectKeys.INSIGHT]: {
@@ -1663,16 +1664,23 @@ export const SERAPH_DESCRIPTIONS = {
 
     [effectKeys.TARNISHED_SIN]: {
         name: "TARNISHED SIN",
-        type: entryTypes.DUAL_RESOURCE,
+        type: entryTypes.JOINT_RESOURCE,
         description:
-            "Capped at 100%. Suppressed by the entity's EMPYREAN VIRTUE. When absolved, becomes EMPYREAN VIRTUE. At 100%, enters ABANDONED BY GRACE.",
+            "Capped at 100%. Suppressed by the entity's EMPYREAN VIRTUE and TAINTED SOUL. When absolved, becomes EMPYREAN VIRTUE. When tainted, becomes TAINTED SOUL.",
     },
 
     [effectKeys.EMPYREAN_VIRTUE]: {
         name: "EMPYREAN VIRTUE",
-        type: entryTypes.DUAL_RESOURCE,
+        type: entryTypes.JOINT_RESOURCE,
         description:
-            "Capped at 100%. Suppressed by the entity's TARNISHED SIN. When tarnished, becomes TARNISHED SIN.",
+            "Capped at 100%. Suppressed by the entity's TARNISHED SIN and TAINTED SOUL. When tarnished, becomes TARNISHED SIN. When tainted, becomes TAINTED SOUL. At 0%, enters ABANDONED BY GRACE.",
+    },
+
+    [effectKeys.TAINTED_SOUL]: {
+        name: "TAINTED SOUL",
+        type: entryTypes.JOINT_RESOURCE,
+        description:
+            "Capped at 100%. Cannot be lowered. Suppresses the entity's TARNISHED SIN and EMPYREAN VIRTUE. Taints TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values.",
     },
 
     [effectKeys.ABANDONED_BY_GRACE]: {
