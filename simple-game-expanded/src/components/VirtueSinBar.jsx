@@ -14,14 +14,10 @@ export default function VirtueSinBar({ entityKey }) {
     const p1 = extractEntity(game, entityKeys.PLAYER_ONE);
     const p2 = extractEntity(game, entityKeys.PLAYER_TWO);
 
-    const isP1Enabling =
-        p1?.states?.[effectKeys.ASCENDENCE_OF_SPIRIT] ||
-        p1?.[effectKeys.TARNISHED_SIN] > 0;
-    const isP2Enabling =
-        p2?.states?.[effectKeys.ASCENDENCE_OF_SPIRIT] ||
-        p2?.[effectKeys.TARNISHED_SIN] > 0;
-
-    if (!isP1Enabling && !isP2Enabling) {
+    if (
+        !p1?.states?.[effectKeys.ASCENDENCE_OF_SPIRIT] &&
+        !p2?.states?.[effectKeys.ASCENDENCE_OF_SPIRIT]
+    ) {
         return null;
     }
 

@@ -38,6 +38,7 @@ import {
     getRevelation,
     getSpAtkCost,
     getTotalEnlit,
+    getVirtue,
     isEdictActive,
     isEdictUnlocked,
     isElementActive,
@@ -3515,28 +3516,22 @@ export async function seraphAI(context) {
 
         let score = 0;
 
-        score += -upkeepAgent[effectKeys.TARNISHED_SIN]; // Lose score by sin on self at turn start
+        // Lose score for sin above virtue at turn end (disgrace)
+        score -= Math.max(
+            0,
+            commitAgent[effectKeys.TARNISHED_SIN] - getVirtue(commitAgent),
+        );
+        // Lose score for virtue above sin at turn start (benediction)
+        score -= Math.max(
+            0,
+            getVirtue(upkeepAgent) - upkeepAgent[effectKeys.TARNISHED_SIN],
+        );
         score += commitNonAgent[effectKeys.TARNISHED_SIN] * 2; // Gain score for sin on the opponent at turn end
         score += postSim.btt[effectKeys.PROVIDENCE]; // Gain score for prov in the battlefield at turn start
-
-        const missingEnlitPercent =
-            getMaxEnlit(commitAgent) > 0
-                ? Math.max(
-                      0,
-                      getMaxEnlit(commitAgent) - getTotalEnlit(commitAgent),
-                  ) / getMaxEnlit(commitAgent)
-                : 0;
-        score -= missingEnlitPercent * 100; // lose score for missing enlit on self at turn end
-        score += commitAgent[effectKeys.ENLIGHTENMENT];
-        score += commitAgent.resources[effectKeys.INSIGHT];
-        score += commitAgent.resources[effectKeys.SANCTUARY];
 
         score -=
             commitAgent[effectKeys.STARS_OF_APOCALYPSE] *
             constants.APOC_DISGRACE; // lose score for having stars of apoc on self at turn end
-        score -=
-            Math.max(0, commitAgent.resources[effectKeys.SACRED_FLAMES] - 10) *
-            2.5; // lose points for having high flames on self at turn end
 
         // lose/gain score based on hallowed echoes at turn end (negative = disgrace = lose score, positive = grace = gain score)
         score += commitAgent[effectKeys.HALLOWED_ECHOES];
@@ -3558,6 +3553,10 @@ export async function seraphAI(context) {
 
         return score;
     };
+
+    // Absolute difference between sin and virtue
+    const getSinGap = (entity) =>
+        Math.abs(entity[effectKeys.TARNISHED_SIN] - getVirtue(entity));
 
     const getTrueSin = (sim) => {
         let simPostCommit = commitTurn(sim, agentKey, nonAgentKey);
@@ -3638,24 +3637,13 @@ export async function seraphAI(context) {
 
         // === Angels ===
 
-        // Always on with Chasten if Virtues is unlocked, unless at low health
-        if (
-            !edicts[edictKeys.ANGELS] &&
-            isEdictUnlocked(draftAgent, edictKeys.ANGELS) &&
-            isEdictUnlocked(draftAgent, edictKeys.VIRTUES) &&
-            command.field === actionKeys.CHASTEN &&
-            getTotalEnlit(draftAgent) > 1
-        ) {
-            return false;
-        }
-
         // Always off if not Chasten
         if (edicts[edictKeys.ANGELS] && command.field !== actionKeys.CHASTEN) {
             return false;
         }
 
-        // Always off at low health
-        if (edicts[edictKeys.ANGELS] && getTotalEnlit(draftAgent) <= 1) {
+        // Always off at 0 providence
+        if (edicts[edictKeys.ANGELS] && prov <= 0) {
             return false;
         }
 
@@ -3699,15 +3687,6 @@ export async function seraphAI(context) {
 
         // Must be disabled at low Providence
         if (edicts[edictKeys.POWERS] && prov < constants.POWERS_RATE) {
-            return false;
-        }
-
-        // Must be disabled at high flames
-        if (
-            edicts[edictKeys.POWERS] &&
-            draftAgent.resources[effectKeys.SACRED_FLAMES] >=
-                getMaxEnlit(draftAgent) * 0.5
-        ) {
             return false;
         }
 
@@ -3952,128 +3931,120 @@ export async function seraphAI(context) {
                 continue;
             }
 
-            // Blasphemies
+            // Yesterday if it narrows the sin/virtue gap
             if (
-                getTotalEnlit(currentAgent) >
-                getMaxEnlit(currentAgent) * constants.BLAS_TARNISH
+                countBlasphemies(
+                    currentAgent?.[effectKeys.CODEX_OF_BLASPHEMY],
+                    blasphemyKeys.YESTERDAY,
+                ) > 0
             ) {
-                // Yesterday
+                const index = currentAgent?.[
+                    effectKeys.CODEX_OF_BLASPHEMY
+                ].indexOf(blasphemyKeys.YESTERDAY);
+                const expungeSim = await centralAIManagement(
+                    sim,
+                    agentKey,
+                    nonAgentKey,
+                    {
+                        type: commandKeys.EXPUNGE_BLAS,
+                        field: index,
+                    },
+                );
+
                 if (
-                    countBlasphemies(
-                        currentAgent?.[effectKeys.CODEX_OF_BLASPHEMY],
-                        blasphemyKeys.YESTERDAY,
-                    ) > 0
+                    getSinGap(extractEntity(expungeSim, agentKey)) <
+                    getSinGap(currentAgent)
                 ) {
-                    // Use if Enlightenment after use <= 60%
-                    if (
-                        getTotalEnlit(currentAgent) -
-                            getMaxEnlit(currentAgent) *
-                                constants.BLAS_TARNISH <=
-                        getMaxEnlit(currentAgent) * 0.6
-                    ) {
-                        const index = currentAgent?.[
-                            effectKeys.CODEX_OF_BLASPHEMY
-                        ].indexOf(blasphemyKeys.YESTERDAY);
+                    sim = expungeSim;
 
-                        if (index !== -1) {
-                            sim = await centralAIManagement(
-                                sim,
-                                agentKey,
-                                nonAgentKey,
-                                {
-                                    type: commandKeys.EXPUNGE_BLAS,
-                                    field: index,
-                                },
-                            );
+                    commandArray = [
+                        ...commandArray,
+                        {
+                            type: commandKeys.EXPUNGE_BLAS,
+                            field: index,
+                        },
+                    ];
 
-                            commandArray = [
-                                ...commandArray,
-                                {
-                                    type: commandKeys.EXPUNGE_BLAS,
-                                    field: index,
-                                },
-                            ];
-
-                            loop += 1;
-                            continue;
-                        }
-                    }
+                    loop += 1;
+                    continue;
                 }
+            }
 
-                // Today
+            // Today if it narrows the sin/virtue gap
+            if (
+                countBlasphemies(
+                    currentAgent?.[effectKeys.CODEX_OF_BLASPHEMY],
+                    blasphemyKeys.TODAY,
+                ) > 0
+            ) {
+                const index = currentAgent?.[
+                    effectKeys.CODEX_OF_BLASPHEMY
+                ].indexOf(blasphemyKeys.TODAY);
+                const expungeSim = await centralAIManagement(
+                    sim,
+                    agentKey,
+                    nonAgentKey,
+                    {
+                        type: commandKeys.EXPUNGE_BLAS,
+                        field: index,
+                    },
+                );
+
                 if (
-                    countBlasphemies(
-                        currentAgent?.[effectKeys.CODEX_OF_BLASPHEMY],
-                        blasphemyKeys.TODAY,
-                    ) > 0
+                    getSinGap(extractEntity(expungeSim, agentKey)) <
+                    getSinGap(currentAgent)
                 ) {
-                    // Use if Providence >= 40%
-                    if (sim.btt[effectKeys.PROVIDENCE] >= 40) {
-                        const index = currentAgent?.[
-                            effectKeys.CODEX_OF_BLASPHEMY
-                        ].indexOf(blasphemyKeys.TODAY);
+                    sim = expungeSim;
 
-                        if (index !== -1) {
-                            sim = await centralAIManagement(
-                                sim,
-                                agentKey,
-                                nonAgentKey,
-                                {
-                                    type: commandKeys.EXPUNGE_BLAS,
-                                    field: index,
-                                },
-                            );
+                    commandArray = [
+                        ...commandArray,
+                        {
+                            type: commandKeys.EXPUNGE_BLAS,
+                            field: index,
+                        },
+                    ];
 
-                            commandArray = [
-                                ...commandArray,
-                                {
-                                    type: commandKeys.EXPUNGE_BLAS,
-                                    field: index,
-                                },
-                            ];
-
-                            loop += 1;
-                            continue;
-                        }
-                    }
+                    loop += 1;
+                    continue;
                 }
+            }
 
-                // Tomorrow
+            // Tomorrow if it narrows the sin/virtue gap
+            if (
+                countBlasphemies(
+                    currentAgent?.[effectKeys.CODEX_OF_BLASPHEMY],
+                    blasphemyKeys.TOMORROW,
+                ) > 0
+            ) {
+                const index = currentAgent?.[
+                    effectKeys.CODEX_OF_BLASPHEMY
+                ].indexOf(blasphemyKeys.TOMORROW);
+                const expungeSim = await centralAIManagement(
+                    sim,
+                    agentKey,
+                    nonAgentKey,
+                    {
+                        type: commandKeys.EXPUNGE_BLAS,
+                        field: index,
+                    },
+                );
+
                 if (
-                    countBlasphemies(
-                        currentAgent?.[effectKeys.CODEX_OF_BLASPHEMY],
-                        blasphemyKeys.TOMORROW,
-                    ) > 0
+                    getSinGap(extractEntity(expungeSim, agentKey)) <
+                    getSinGap(currentAgent)
                 ) {
-                    // Use if Sin >= 40%
-                    if (currentAgent?.[effectKeys.TARNISHED_SIN] >= 40) {
-                        const index = currentAgent?.[
-                            effectKeys.CODEX_OF_BLASPHEMY
-                        ].indexOf(blasphemyKeys.TOMORROW);
+                    sim = expungeSim;
 
-                        if (index !== -1) {
-                            sim = await centralAIManagement(
-                                sim,
-                                agentKey,
-                                nonAgentKey,
-                                {
-                                    type: commandKeys.EXPUNGE_BLAS,
-                                    field: index,
-                                },
-                            );
+                    commandArray = [
+                        ...commandArray,
+                        {
+                            type: commandKeys.EXPUNGE_BLAS,
+                            field: index,
+                        },
+                    ];
 
-                            commandArray = [
-                                ...commandArray,
-                                {
-                                    type: commandKeys.EXPUNGE_BLAS,
-                                    field: index,
-                                },
-                            ];
-
-                            loop += 1;
-                            continue;
-                        }
-                    }
+                    loop += 1;
+                    continue;
                 }
             }
 

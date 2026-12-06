@@ -8,6 +8,7 @@ import {
     extractEntity,
     gainHp,
     tarnish,
+    shiftSin,
     getEntityColoredStars,
     getProvForVirtues,
     isChoirActive,
@@ -375,29 +376,6 @@ export function processUpkeep(prev, targetKey, nonTargetKey) {
         draftTarget = raiseDivineSpark(draftTarget, sparkGain);
     }
 
-    // Insight
-    if (draftTarget.resources[effectKeys.INSIGHT] > 0) {
-        const sinGained =
-            draftTarget.resources[effectKeys.INSIGHT] * constants.BASE_SIN_GAIN;
-        const provGained =
-            draftTarget.resources[effectKeys.INSIGHT] *
-            constants.BASE_PROV_GAIN;
-
-        draftTarget = {
-            ...draftTarget,
-            resources: {
-                ...draftTarget.resources,
-                [effectKeys.INSIGHT]: 0,
-            },
-        };
-
-        draftTarget = tarnish(draftTarget, sinGained);
-        post = replaceEntity(post, draftTarget, targetKey);
-
-        post = consecrate(post, provGained);
-        draftTarget = extractEntity(post, targetKey);
-    }
-
     // Sanctuary
     if (draftTarget.resources[effectKeys.SANCTUARY] > 0) {
         const provGain =
@@ -414,6 +392,26 @@ export function processUpkeep(prev, targetKey, nonTargetKey) {
 
         post = replaceEntity(post, draftTarget, targetKey);
         post = consecrate(post, provGain);
+        draftTarget = extractEntity(post, targetKey);
+    }
+
+    // Insight
+    if (draftTarget.resources[effectKeys.INSIGHT] > 0) {
+        const insightLost = draftTarget.resources[effectKeys.INSIGHT];
+        const provGained = insightLost * constants.BASE_PROV_GAIN;
+
+        draftTarget = {
+            ...draftTarget,
+            resources: {
+                ...draftTarget.resources,
+                [effectKeys.INSIGHT]: 0,
+            },
+        };
+
+        post = replaceEntity(post, draftTarget, targetKey);
+        post = shiftSin(post, targetKey, insightLost);
+
+        post = consecrate(post, provGained);
         draftTarget = extractEntity(post, targetKey);
     }
 

@@ -1197,7 +1197,7 @@ export function processEntityDeathStates(prev, entityKey) {
 
     // Ascendence
     if (draftEntity.states[effectKeys.ASCENDENCE_OF_SPIRIT]) {
-        if (getTotalEnlit(draftEntity) <= 0 || getMaxEnlit(draftEntity) <= 0) {
+        if (getMaxEnlit(draftEntity) <= 0) {
             post = replaceEntity(post, draftEntity, entityKey);
             post = processExitAscendence(post, entityKey);
             draftEntity = extractEntity(post, entityKey);
@@ -3476,6 +3476,30 @@ export function loseEnlit(prev, entityKey, amount) {
 
     post = replaceEntity(post, draftEntity, entityKey);
 
+    // Tarnish self, absolve opponent
+    post = shiftSin(post, entityKey, insightLost + enlitLost);
+
+    return post;
+}
+
+export function shiftSin(prev, entityKey, amount) {
+    const opponentKey =
+        entityKey === entityKeys.PLAYER_ONE
+            ? entityKeys.PLAYER_TWO
+            : entityKeys.PLAYER_ONE;
+    const shift = amount * constants.BASE_SIN_GAIN;
+
+    let post = replaceEntity(
+        prev,
+        tarnish(extractEntity(prev, entityKey), shift),
+        entityKey,
+    );
+    post = replaceEntity(
+        post,
+        absolve(extractEntity(post, opponentKey), shift),
+        opponentKey,
+    );
+
     return post;
 }
 
@@ -3578,6 +3602,12 @@ export function getBenediction(prev, entityKey) {
         }
     }
 
+    // Ascendence + Empyrean Virtue above Tarnished Sin
+    const virtueExcess = getVirtue(entity) - entity[effectKeys.TARNISHED_SIN];
+    if (entity.states[effectKeys.ASCENDENCE_OF_SPIRIT] && virtueExcess > 0) {
+        bene *= 1 - (virtueExcess * constants.VIRTUE_BENE) / 100;
+    }
+
     // Hallowed Echoes
     if (entity[effectKeys.HALLOWED_ECHOES] > 0) {
         bene *= 1 - entity[effectKeys.HALLOWED_ECHOES] / 100;
@@ -3589,23 +3619,6 @@ export function getBenediction(prev, entityKey) {
 export function getMalediction(prev, entityKey) {
     const entity = extractEntity(prev, entityKey);
     let male = 1.0;
-
-    // Archangels
-    if (isEdictActive(entity, edictKeys.ARCHANGELS)) {
-        const missingEnlit = Math.max(
-            0,
-            getMaxEnlit(entity) - getTotalEnlit(entity),
-        );
-        male *=
-            getMaxEnlit(entity) > 0
-                ? Math.max(
-                      0,
-                      1 +
-                          (missingEnlit / getMaxEnlit(entity)) *
-                              constants.ARCHANGELS_MULT,
-                  )
-                : 1;
-    }
 
     // Seraphim
     if (isEdictActive(entity, edictKeys.SERAPHIM)) {
@@ -3680,6 +3693,12 @@ export function getDisgrace(prev, entityKey) {
                 1 +
                 (defil / constants.MAX_PROVIDENCE) * constants.SERAPHIM_MULT;
         }
+    }
+
+    // Ascendence + Tarnished Sin above Empyrean Virtue
+    const sinExcess = entity[effectKeys.TARNISHED_SIN] - getVirtue(entity);
+    if (entity.states[effectKeys.ASCENDENCE_OF_SPIRIT] && sinExcess > 0) {
+        disgrace *= 1 + (sinExcess * constants.SIN_DISGRACE) / 100;
     }
 
     // Hallowed Echoes
@@ -4095,7 +4114,7 @@ export function expungeBlas(prev, targetKey, nonTargetKey, blasphemy) {
         ...prev,
     };
 
-    // If it's a valid blapshemy, take true tarnish
+    // Only valid blasphemies are expunged
     if (
         [
             blasphemyKeys.YESTERDAY,
@@ -4108,14 +4127,6 @@ export function expungeBlas(prev, targetKey, nonTargetKey, blasphemy) {
             player: targetKey,
             blasphemy: blasphemy,
         });
-
-        post = newDealDmg(
-            post,
-            getMaxEnlit(extractEntity(post, targetKey)) *
-                constants.BLAS_TARNISH,
-            [targetKey],
-            tribulationTypes.SPIRITUAL,
-        );
     } else {
         return post;
     }
@@ -4126,40 +4137,77 @@ export function expungeBlas(prev, targetKey, nonTargetKey, blasphemy) {
     switch (blasphemy) {
         case blasphemyKeys.YESTERDAY: {
             const missingEnlitPercent =
-                Math.max(
-                    0,
-                    (getMaxEnlit(draftTarget) - getTotalEnlit(draftTarget)) /
-                        getMaxEnlit(draftTarget),
+                Math.min(
+                    1,
+                    Math.max(
+                        0,
+                        (getMaxEnlit(draftTarget) -
+                            getTotalEnlit(draftTarget)) /
+                            getMaxEnlit(draftTarget),
+                    ),
                 ) * 100;
+            const filledEnlitPercent = 100 - missingEnlitPercent;
 
-            const sinTransfer = roundNumber(
-                missingEnlitPercent * constants.YEST_SIN_RATE,
-                2,
-            );
-
-            draftTarget = absolve(draftTarget, sinTransfer);
-
+            // More missing absolves, more filled tarnishes
+            if (missingEnlitPercent > filledEnlitPercent) {
+                draftTarget = absolve(
+                    draftTarget,
+                    roundNumber(
+                        missingEnlitPercent * constants.YEST_SIN_RATE,
+                        2,
+                    ),
+                );
+            } else if (filledEnlitPercent > missingEnlitPercent) {
+                draftTarget = tarnish(
+                    draftTarget,
+                    roundNumber(
+                        filledEnlitPercent * constants.YEST_SIN_RATE,
+                        2,
+                    ),
+                );
+            }
             break;
         }
 
         case blasphemyKeys.TODAY: {
-            const sinTransfer = roundNumber(
-                post.btt[effectKeys.PROVIDENCE] * constants.YEST_SIN_RATE,
-                2,
-            );
+            const prov = post.btt[effectKeys.PROVIDENCE];
+            const defil = getDefilement(post);
 
-            draftTarget = absolve(draftTarget, sinTransfer);
+            // Higher providence absolves, higher defilement tarnishes
+            if (prov > defil) {
+                draftTarget = absolve(
+                    draftTarget,
+                    roundNumber(prov * constants.YEST_SIN_RATE, 2),
+                );
+            } else if (defil > prov) {
+                draftTarget = tarnish(
+                    draftTarget,
+                    roundNumber(defil * constants.YEST_SIN_RATE, 2),
+                );
+            }
             break;
         }
 
         case blasphemyKeys.TOMORROW: {
-            const sinTransfer = roundNumber(
-                draftTarget[effectKeys.TARNISHED_SIN] * constants.YEST_SIN_RATE,
-                2,
-            );
+            const sin = draftTarget[effectKeys.TARNISHED_SIN];
+            const virtue = getVirtue(draftTarget);
 
-            draftTarget = absolve(draftTarget, sinTransfer);
-            draftNonTarget = tarnish(draftNonTarget, sinTransfer);
+            // Higher sin absolves self, higher virtue tarnishes self
+            if (sin > virtue) {
+                const sinTransfer = roundNumber(
+                    sin * constants.YEST_SIN_RATE,
+                    2,
+                );
+                draftTarget = absolve(draftTarget, sinTransfer);
+                draftNonTarget = tarnish(draftNonTarget, sinTransfer);
+            } else if (virtue > sin) {
+                const sinTransfer = roundNumber(
+                    virtue * constants.YEST_SIN_RATE,
+                    2,
+                );
+                draftTarget = tarnish(draftTarget, sinTransfer);
+                draftNonTarget = absolve(draftNonTarget, sinTransfer);
+            }
             break;
         }
     }

@@ -20,7 +20,6 @@ export default function FieldTracker() {
 
     if (
         btt[effectKeys.EYE_OF_HEAVENS] === eyeKeys.DORMANT &&
-        btt[effectKeys.PROVIDENCE] <= 0 &&
         !p1.states[effectKeys.ASCENDENCE_OF_SPIRIT] &&
         !p2.states[effectKeys.ASCENDENCE_OF_SPIRIT]
     ) {

@@ -314,7 +314,7 @@ export const GENERAL_DESCRIPTIONS = {
         name: "TURN START",
         type: entryTypes.BATTLE_PHASE,
         description:
-            "A TURN subphase where certain effects are applied. In this subphase, combat effects are applied in the following order: HALLOWED ECHOES, IRRADIATION, FUNERARY URN, HARMONY, CHARGE BARRIER, STARDUST, MYCELIUM, FAULTY FIRMAMENT, FRACTURED DOME, THIN ICE, CONJECTURE, SHADOWFLAME, LINGERING EMBER, ARMORED DEPLOYMENT, REFRACTED DIVINITY, SELENIAN, HALO, INSIGHT, SANCTUARY, MOTES OF CREATION, HEAVENLY CHOIRS, STIGMATA, and finally, GUARDING, RADIANT, DARK EMBRACE, DIMMING DARKNESS, PRISMATIC, EVENT HORIZON, IMMACULATE, CEREMONIAL, MOON DEW and GIBBOUS clearance.",
+            "A TURN subphase where certain effects are applied. In this subphase, combat effects are applied in the following order: HALLOWED ECHOES, IRRADIATION, FUNERARY URN, HARMONY, CHARGE BARRIER, STARDUST, MYCELIUM, FAULTY FIRMAMENT, FRACTURED DOME, THIN ICE, CONJECTURE, SHADOWFLAME, LINGERING EMBER, ARMORED DEPLOYMENT, REFRACTED DIVINITY, SELENIAN, HALO, SANCTUARY, INSIGHT, MOTES OF CREATION, HEAVENLY CHOIRS, STIGMATA, and finally, GUARDING, RADIANT, DARK EMBRACE, DIMMING DARKNESS, PRISMATIC, EVENT HORIZON, IMMACULATE, CEREMONIAL, MOON DEW and GIBBOUS clearance.",
     },
 
     [effectKeys.ACTIVE_PHASE]: {
@@ -1611,7 +1611,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "ASCEND",
         type: entryTypes.TRANSFORMATIVE_ACTION,
         description:
-            "Exits all STATES. Consumes all RESOURCES on self. Sets MAX ENLIGHTENMENT to the sum of the user's MAX MANA and MAX HEALTH. Then, sets MAX MANA and MAX HEALTH to 0. Replenishes ENLIGHTENMENT equal to the LIMITED RESOURCES consumed. Consecrates 2.5% of the battlefield's DEFILEMENT for every WISDOM consumed. Consecrates 5% of the battlefield's DEFILEMENT for every RADIANCE consumed. Tarnishes 2.5% of the user's EMPYREAN VIRTUE for every other RESOURCES consumed. Raises REVELATION by the user's STRENGTH. Raises FORTITUDE by the user's DEFENSE. Then, sets all BASE ATTRIBUTES to 0. Enters ASCENDENCE OF SPIRIT and initiates the HEAVENLY CHOIRS. Spends all DIVINE SPARK on self, using every 12.5% to advance the HEAVENLY CHOIRS and the remainder to consecrate an equal amount of the battlefield's DEFILEMENT. This is a FREE ACTION.",
+            "Exits all STATES. Consumes all RESOURCES on self. Sets MAX ENLIGHTENMENT to the sum of the user's MAX MANA and MAX HEALTH. Then, sets MAX MANA and MAX HEALTH to 0. Replenishes ENLIGHTENMENT equal to the LIMITED RESOURCES consumed. Consecrates 2.5% of the battlefield's DEFILEMENT for every WISDOM consumed. Consecrates 5% of the battlefield's DEFILEMENT for every RADIANCE consumed. Tarnishes 50% of the user's EMPYREAN VIRTUE. Tarnishes 2.5% of the user's EMPYREAN VIRTUE for every other RESOURCES consumed. Raises REVELATION by the user's STRENGTH. Raises FORTITUDE by the user's DEFENSE. Then, sets all BASE ATTRIBUTES to 0. Enters ASCENDENCE OF SPIRIT and initiates the HEAVENLY CHOIRS. Spends all DIVINE SPARK on self, using every 12.5% to advance the HEAVENLY CHOIRS and the remainder to consecrate an equal amount of the battlefield's DEFILEMENT. This is a FREE ACTION.",
     },
 
     [effectKeys.REVELATION]: {
@@ -1644,7 +1644,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "ENLIGHTENMENT",
         type: entryTypes.LIMITED_RESOURCE,
         description:
-            "Capped by MAX ENLIGHTENMENT. When replenishing ENLIGHTENMENT above the limit, gains INSIGHT instead. While on ASCENDENCE OF SPIRIT, at 0 or less ENLIGHTENMENT, exits ASCENDENCE OF SPIRIT.",
+            "Capped by MAX ENLIGHTENMENT. When replenishing ENLIGHTENMENT above the limit, gains INSIGHT instead. When losing ENLIGHTENMENT, tarnishes 0.25% of EMPYREAN VIRTUE on self and absolves 0.25% of the opponent's TARNISHED SIN for every ENLIGHTENMENT or INSIGHT lost.",
     },
 
     [effectKeys.MAX_ENLIGHTENMENT]: {
@@ -1658,7 +1658,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "INSIGHT",
         type: entryTypes.OVERFLOWN_RESOURCE,
         description:
-            "When losing ENLIGHTENMENT, loses INSIGHT on self first. When ENLIGHTENMENT falls below MAX ENLIGHTENMENT, spends INSIGHT to replenish the entity's missing ENLIGHTENMENT. At TURN START, loses all INSIGHT on self, then tarnishes 0.25% of the entity's EMPYREAN VIRTUE for every INSIGHT lost and consecrates 2.5% of the battlefield's DEFILEMENT for every INSIGHT lost.",
+            "When losing ENLIGHTENMENT, loses INSIGHT on self first. When ENLIGHTENMENT falls below MAX ENLIGHTENMENT, spends INSIGHT to replenish the entity's missing ENLIGHTENMENT. At TURN START, loses all INSIGHT on self, then tarnishes 0.25% of EMPYREAN VIRTUE on self and absolves 0.25% of the opponent's TARNISHED SIN for every INSIGHT lost, and consecrates 2.5% of the battlefield's DEFILEMENT for every INSIGHT lost.",
     },
 
     [effectKeys.TARNISHED_SIN]: {
@@ -1713,7 +1713,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "ASCENDENCE OF SPIRIT",
         type: entryTypes.STATE,
         description:
-            "Cannot die. Replaces HEALTH and MANA with ENLIGHTENMENT. Replaces DAMAGE MODIFIERS with SPIRITUAL ORDINANCES. Converts PHYSICAL DAMAGE, PIERCING DAMAGE, TRUE DAMAGE, and LUNIC DAMAGE taken into PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION, respectively. Effects that ignore DEFENSE ignore FORTITUDE instead. Replaces all ACTIONS with CHASTEN, SUPPLICATE, DISCERN, and ATONE. Enables a side-menu for enabling or disabling EDICTS. Effects that replenish HEALTH or MANA directly will instead tarnish 1.25% of EMPYREAN VIRTUE for every HEALTH or MANA replenished. Upon exiting this state, exits the HEAVENLY CHOIRS and IMMACULATE, sets REVELATION and FORTITUDE to 0, and consumes all RESOURCES, then sets MAX HEALTH to MAX ENLIGHTENMENT and MAX ENLIGHTENMENT to 0, restores RESOURCES equal to the ENLIGHTENMENT consumed, gains SACRED FLAMES equal to the other RESOURCES consumed, raises ATTRIBUTES equal to half the sum of REVELATION and FORTITUDE lowered this way, then, finally, enters CUTOFF WINGS.",
+            "Cannot die. Replaces HEALTH and MANA with ENLIGHTENMENT. Replaces DAMAGE MODIFIERS with SPIRITUAL ORDINANCES. Converts PHYSICAL DAMAGE, PIERCING DAMAGE, TRUE DAMAGE, and LUNIC DAMAGE taken into PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION, respectively. Effects that ignore DEFENSE ignore FORTITUDE instead. Replaces all ACTIONS with CHASTEN, SUPPLICATE, DISCERN, and ATONE. Enables a side-menu for enabling or disabling EDICTS. Effects that replenish HEALTH or MANA directly will instead tarnish 1.25% of EMPYREAN VIRTUE for every HEALTH or MANA replenished. When TARNISHED SIN is higher than EMPYREAN VIRTUE, raises DISGRACE by half the difference. When EMPYREAN VIRTUE is higher than TARNISHED SIN, raises BENEDICTION by half the difference. Upon exiting this state, exits the HEAVENLY CHOIRS and IMMACULATE, sets REVELATION and FORTITUDE to 0, and consumes all RESOURCES, then sets MAX HEALTH to MAX ENLIGHTENMENT and MAX ENLIGHTENMENT to 0, restores RESOURCES equal to the ENLIGHTENMENT consumed, gains SACRED FLAMES equal to the other RESOURCES consumed, raises ATTRIBUTES equal to half the sum of REVELATION and FORTITUDE lowered this way, then, finally, enters CUTOFF WINGS.",
     },
 
     [effectKeys.CUTOFF_WINGS]: {
@@ -1874,7 +1874,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "EDICT OF ANGELS",
         type: entryTypes.EDICT,
         description:
-            "When using CHASTEN, halves the entity's total ENLIGHTENMENT. Then, increases the final tribulation inflicted by the ENLIGHTENMENT lost.",
+            "When using CHASTEN, defiles a tenth of the battlefield's PROVIDENCE, then tarnishes EMPYREAN VIRTUE on all entities equal to half the PROVIDENCE defiled.",
     },
 
     [choirKeys.SECOND]: {
@@ -1888,7 +1888,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "EDICT OF ARCHANGELS",
         type: entryTypes.EDICT,
         description:
-            "Raises MALEDICTION by half the missing ENLIGHTENMENT percentage. When losing ENLIGHTENMENT or INSIGHT, gains MARTYR equal to the amount lost.",
+            "When losing ENLIGHTENMENT or INSIGHT, gains MARTYR equal to the amount lost.",
     },
 
     [effectKeys.MARTYR]: {
@@ -2007,28 +2007,28 @@ export const SERAPH_DESCRIPTIONS = {
         name: "BLASPHEMIES",
         type: entryTypes.CATEGORY,
         description:
-            "Includes BLASPHEMY OF YESTERDAY, BLASPHEMY OF TODAY, and BLASPHEMY OF TOMORROW. When BLASPHEMIES are expunged, receives SPIRITUAL TRIBULATION equal to 20% of MAX ENLIGHTENMENT and removes them from the CODEX OF BLASPHEMY.",
+            "Includes BLASPHEMY OF YESTERDAY, BLASPHEMY OF TODAY, and BLASPHEMY OF TOMORROW. When BLASPHEMIES are expunged, removes them from the CODEX OF BLASPHEMY.",
     },
 
     [blasphemyKeys.YESTERDAY]: {
         name: "BLASPHEMY OF YESTERDAY",
         type: entryTypes.BLASPHEMY,
         description:
-            "When expunged, absolves TARNISHED SIN equal to a tenth of the missing ENLIGHTENMENT percentage.",
+            "When expunged, if missing ENLIGHTENMENT is higher than current ENLIGHTENMENT, absolves TARNISHED SIN equal to a tenth of the missing ENLIGHTENMENT percentage. When expunged, if current ENLIGHTENMENT is higher than missing ENLIGHTENMENT, tarnishes EMPYREAN VIRTUE equal to a tenth of the percentage of MAX ENLIGHTENMENT filled by current ENLIGHTENMENT.",
     },
 
     [blasphemyKeys.TODAY]: {
         name: "BLASPHEMY OF TODAY",
         type: entryTypes.BLASPHEMY,
         description:
-            "When expunged, absolves TARNISHED SIN equal to a tenth of the battlefield's PROVIDENCE.",
+            "When expunged, if the battlefield's PROVIDENCE is higher than its DEFILEMENT, absolves TARNISHED SIN equal to a tenth of the battlefield's PROVIDENCE. When expunged, if the battlefield's DEFILEMENT is higher than its PROVIDENCE, tarnishes EMPYREAN VIRTUE equal to a tenth of the battlefield's DEFILEMENT.",
     },
 
     [blasphemyKeys.TOMORROW]: {
         name: "BLASPHEMY OF TOMORROW",
         type: entryTypes.BLASPHEMY,
         description:
-            "When expunged, absolves a tenth of TARNISHED SIN on self, then tarnishes the opponent's EMPYREAN VIRTUE equal to the TARNISHED SIN absolved.",
+            "When expunged, if TARNISHED SIN is higher than EMPYREAN VIRTUE, absolves a tenth of TARNISHED SIN on self, then tarnishes the opponent's EMPYREAN VIRTUE equal to the TARNISHED SIN absolved. When expunged, if EMPYREAN VIRTUE is higher than TARNISHED SIN, tarnishes a tenth of EMPYREAN VIRTUE on self, then absolves the opponent's TARNISHED SIN equal to the EMPYREAN VIRTUE tarnished.",
     },
 
     [choirKeys.EIGHTH]: {

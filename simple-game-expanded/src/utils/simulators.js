@@ -18,9 +18,8 @@ import {
     gainEnlit,
     resetAttr,
     consecrate,
+    defile,
     deleteCondition,
-    getTotalEnlit,
-    loseEnlit,
     replaceEntity,
     extractEntity,
     getFortitude,
@@ -1085,6 +1084,8 @@ function simulateAscend({ prev, agentKey, nonAgentKey }) {
         result.resourcesConsumed.totalLimitedResourcesConsumption,
     );
 
+    draftAgent = tarnish(draftAgent, constants.ASCEND_TARNISH);
+
     draftAgent = tarnish(
         draftAgent,
         (result.resourcesConsumed.totalConsumption -
@@ -1154,19 +1155,27 @@ function simulateChasten({ prev, agentKey, nonAgentKey }) {
     };
 
     let draftAgent = extractEntity(post, agentKey);
-    let extraFinalDmg = 0;
     let extraBaseDmg = 0;
 
     // Edict of Angels
     if (isEdictActive(draftAgent, edictKeys.ANGELS)) {
-        const enlitConsumed = Math.floor(
-            getTotalEnlit(draftAgent) * constants.ANGEL_LOSE,
-        );
+        const provDefiled =
+            post.btt[effectKeys.PROVIDENCE] * constants.ANGEL_DEFILE;
         post = replaceEntity(post, draftAgent, agentKey);
-        post = loseEnlit(post, agentKey, enlitConsumed);
-        draftAgent = extractEntity(post, agentKey);
+        post = defile(post, provDefiled);
 
-        extraFinalDmg += enlitConsumed;
+        // Defiled providence is split between both entities as sin
+        post = replaceEntity(
+            post,
+            tarnish(extractEntity(post, agentKey), provDefiled / 2),
+            agentKey,
+        );
+        post = replaceEntity(
+            post,
+            tarnish(extractEntity(post, nonAgentKey), provDefiled / 2),
+            nonAgentKey,
+        );
+        draftAgent = extractEntity(post, agentKey);
     }
 
     // Sacrilege
@@ -1190,7 +1199,6 @@ function simulateChasten({ prev, agentKey, nonAgentKey }) {
         [nonAgentKey],
         tribulationTypes.PHYSICAL,
         agentKey,
-        extraFinalDmg,
     );
 
     draftAgent = extractEntity(post, agentKey);

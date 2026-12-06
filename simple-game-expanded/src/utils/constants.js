@@ -106,7 +106,10 @@ export const constants = Object.freeze({
 
     // Seraph
     MEDIUM_SIN_GAIN: 1.25,
+    ASCEND_TARNISH: 50,
     RISE_DEF_RATE: 1,
+    SIN_DISGRACE: 0.5,
+    VIRTUE_BENE: 0.5,
     WISDOM_PROV: 2.5,
     RADIANCE_PROV: 5,
     WISDOM_STR_RATE: 2,
@@ -130,12 +133,10 @@ export const constants = Object.freeze({
     MAX_HALLOW: 50,
     HIGH_SIN_GAIN: 2.5,
     YEST_SIN_RATE: 1 / 10,
-    ANGEL_LOSE: 0.5,
+    ANGEL_DEFILE: 1 / 10,
     STIGMA_RATE: 1 / 20,
     MOTE_CONVERSION: 4,
     PIOUS_MULT: 0.5,
-    BLAS_TARNISH: 0.2,
-    ARCHANGELS_MULT: 0.5,
     ASCENDENCE_EXIT_ATTR_RATE: 0.5,
 
     IRRAD_DMG_EXCESS: 10,
