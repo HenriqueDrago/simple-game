@@ -1,8 +1,13 @@
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import { constants } from "../utils/constants";
-import { canUseAction, canUseCombatInteractions } from "../utils/entities";
+import {
+    canUseAction,
+    canUseCombatInteractions,
+    extractEntity,
+} from "../utils/entities";
 import { actionKeys, effectKeys, entityKeys } from "../utils/enums";
+import { processActionUse } from "../utils/turnManagement";
 import "./DivineBar.css";
 import GradientBar from "./GradientBar";
 
@@ -21,6 +26,19 @@ export default function DivineBar({ entityKey }) {
     }
 
     const canUseAscend = canUseAction(game, entityKey, actionKeys.ASCEND);
+
+    // Ascending would leave the user abandoned by grace
+    const isAscendTarnished =
+        canUseAscend &&
+        extractEntity(
+            processActionUse(
+                game,
+                entityKey,
+                otherEntityKey,
+                actionKeys.ASCEND,
+            ),
+            entityKey,
+        ).states[effectKeys.ABANDONED_BY_GRACE];
 
     return (
         <div className="divine-bar">
@@ -49,7 +67,7 @@ export default function DivineBar({ entityKey }) {
                 />
             </div>
             <button
-                className={`${canUseAscend ? "ascend-enabled" : ""}`}
+                className={`${canUseAscend ? "ascend-enabled" : ""} ${isAscendTarnished ? "ascend-tarnished" : ""}`}
                 onClick={() => {
                     handleClearTooltip();
                     handleAction(actionKeys.ASCEND, entityKey, otherEntityKey);
