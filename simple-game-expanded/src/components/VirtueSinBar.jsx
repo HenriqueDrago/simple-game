@@ -11,20 +11,18 @@ export default function VirtueSinBar({ entityKey }) {
     const { game } = useGame();
     const { handleSpawnTooltip } = useUI();
 
-    const p1 = extractEntity(game, entityKeys.PLAYER_ONE);
-    const p2 = extractEntity(game, entityKeys.PLAYER_TWO);
-
-    if (
-        !p1?.states?.[effectKeys.ASCENDENCE_OF_SPIRIT] &&
-        !p2?.states?.[effectKeys.ASCENDENCE_OF_SPIRIT]
-    ) {
-        return null;
-    }
-
     const entity = game?.entities?.[entityKey];
     const simEntity = game?.simGame?.entities?.[entityKey];
 
     const realVirtue = getVirtue(entity);
+    const p1 = extractEntity(game, entityKeys.PLAYER_ONE);
+    const p2 = extractEntity(game, entityKeys.PLAYER_TWO);
+    const isAnyAscended =
+        p1?.states?.[effectKeys.ASCENDENCE_OF_SPIRIT] ||
+        p2?.states?.[effectKeys.ASCENDENCE_OF_SPIRIT];
+
+    if (!isAnyAscended && realVirtue >= constants.MAX_SIN) return null;
+
     const simVirtue = simEntity ? getVirtue(simEntity) : realVirtue;
     const isChanged = simEntity && simVirtue !== realVirtue;
 

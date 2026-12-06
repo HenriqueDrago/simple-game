@@ -4,6 +4,7 @@ import { constants } from "../utils/constants";
 import { isChoirActive } from "../utils/entities";
 import { choirKeys, effectKeys } from "../utils/enums";
 import "./HallowedEchoesBar.css";
+import { roundNumber } from "../utils/general";
 
 export default function HallowedEchoesBar({ entityKey }) {
     const { game } = useGame();
@@ -51,8 +52,8 @@ export default function HallowedEchoesBar({ entityKey }) {
                     }`}
                 >
                     {displayEchoes > 0
-                        ? `+${displayEchoes}%`
-                        : `${displayEchoes}%`}
+                        ? `+${roundNumber(displayEchoes, 2)}%`
+                        : `${roundNumber(displayEchoes, 2)}%`}
                 </span>
             </div>
 

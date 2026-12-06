@@ -3,6 +3,7 @@ import { useUI } from "../contexts/UIContext";
 import { constants } from "../utils/constants";
 import { effectKeys } from "../utils/enums";
 import "./SonorityCounter.css";
+import { roundNumber } from "../utils/general";
 
 function SonorityCounter({ entityKey }) {
     const { game } = useGame();
@@ -45,7 +46,7 @@ function SonorityCounter({ entityKey }) {
         >
             <div className="sonority-counter-upper-labels">
                 <span className={`${isNumberChanged ? "is-preview" : ""}`}>
-                    {`Sonority: ${displaySonority}%`}
+                    {`Sonority: ${roundNumber(displaySonority, 2)}%`}
                 </span>
             </div>
             <div className="sonority-bar-container">

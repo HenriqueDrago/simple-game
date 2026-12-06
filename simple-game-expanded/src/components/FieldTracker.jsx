@@ -6,6 +6,7 @@ import EyeOfHeavens from "./EyeOfHeavens";
 import DualTrack from "./DualTrack";
 import "./FieldTracker.css";
 import { useUI } from "../contexts/UIContext";
+import { roundNumber } from "../utils/general";
 
 export default function FieldTracker() {
     const { game } = useGame();
@@ -52,7 +53,7 @@ export default function FieldTracker() {
                             isProvChanged ? "is-preview" : ""
                         }`}
                     >
-                        {displayProv}%
+                        {roundNumber(displayProv, 2)}%
                     </span>
                 </div>
                 <div
@@ -66,7 +67,7 @@ export default function FieldTracker() {
                             isProvChanged ? "is-preview" : ""
                         }`}
                     >
-                        {displayDefil}%
+                        {roundNumber(displayDefil, 2)}%
                     </span>
                     <span className="btt-label btt-label-defilement">
                         Defilement
