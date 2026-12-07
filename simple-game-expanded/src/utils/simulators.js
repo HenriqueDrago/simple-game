@@ -30,6 +30,7 @@ import {
     getMaxMana,
     getMissingHealth,
     tarnish,
+    taint,
     absolve,
     getMissingMana,
     processExitWeaponsDeployed,
@@ -1086,7 +1087,7 @@ function simulateAscend({ prev, agentKey, nonAgentKey }) {
 
     draftAgent = tarnish(draftAgent, constants.ASCEND_TARNISH);
 
-    draftAgent = tarnish(
+    draftAgent = taint(
         draftAgent,
         (result.resourcesConsumed.totalConsumption -
             result.resourcesConsumed.totalLimitedResourcesConsumption -

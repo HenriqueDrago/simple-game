@@ -215,6 +215,14 @@
  *      Good: "Consecrates 2.5% of the battlefield's DEFILEMENT.", "Defiles 10% of the battlefield's PROVIDENCE.",
  *            "Tarnishes 0.25% of the entity's EMPYREAN VIRTUE.",
  *            "Absolves TARNISHED SIN equal to a tenth of the battlefield's PROVIDENCE."
+ *
+ * 17. When one effect converts several resources at once, split in proportion to their current
+ *     values, name the resources and the split first, then the total amount and what it becomes,
+ *     so the amount does not read as applying to each resource.
+ *      Bad:  "Taints 2.5% of TARNISHED SIN and EMPYREAN VIRTUE.",
+ *            "Taints 2.5% of TARNISHED SIN and EMPYREAN VIRTUE into TAINTED SOUL for every ENLIGHTENMENT lost, in proportion to their current values.",
+ *            "Taints 1.25% of TARNISHED SIN and 1.25% of EMPYREAN VIRTUE."
+ *      Good: "Taints TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 2.5% into TAINTED SOUL."
  */
 
 import {
@@ -1612,7 +1620,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "ASCEND",
         type: entryTypes.TRANSFORMATIVE_ACTION,
         description:
-            "Exits all STATES. Consumes all RESOURCES on self. Sets MAX ENLIGHTENMENT to the sum of the user's MAX MANA and MAX HEALTH. Then, sets MAX MANA and MAX HEALTH to 0. Replenishes ENLIGHTENMENT equal to the LIMITED RESOURCES consumed. Consecrates 2.5% of the battlefield's DEFILEMENT for every WISDOM consumed. Consecrates 5% of the battlefield's DEFILEMENT for every RADIANCE consumed. Tarnishes 50% of the user's EMPYREAN VIRTUE. Tarnishes 2.5% of the user's EMPYREAN VIRTUE for every other RESOURCES consumed. Raises REVELATION by the user's STRENGTH. Raises FORTITUDE by the user's DEFENSE. Then, sets all BASE ATTRIBUTES to 0. Enters ASCENDENCE OF SPIRIT and initiates the HEAVENLY CHOIRS. Spends all DIVINE SPARK on self, using every 12.5% to advance the HEAVENLY CHOIRS and the remainder to consecrate an equal amount of the battlefield's DEFILEMENT. This is a FREE ACTION.",
+            "Exits all STATES. Consumes all RESOURCES on self. Sets MAX ENLIGHTENMENT to the sum of the user's MAX MANA and MAX HEALTH. Then, sets MAX MANA and MAX HEALTH to 0. Replenishes ENLIGHTENMENT equal to the LIMITED RESOURCES consumed. Consecrates 2.5% of the battlefield's DEFILEMENT for every WISDOM consumed. Consecrates 5% of the battlefield's DEFILEMENT for every RADIANCE consumed. Tarnishes 50% of the user's EMPYREAN VIRTUE. Taints the user's TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 2.5% into TAINTED SOUL for every other RESOURCES consumed. Raises REVELATION by the user's STRENGTH. Raises FORTITUDE by the user's DEFENSE. Then, sets all BASE ATTRIBUTES to 0. Enters ASCENDENCE OF SPIRIT and initiates the HEAVENLY CHOIRS. Spends all DIVINE SPARK on self, using every 12.5% to advance the HEAVENLY CHOIRS and the remainder to consecrate an equal amount of the battlefield's DEFILEMENT. This is a FREE ACTION.",
     },
 
     [effectKeys.REVELATION]: {
@@ -1645,14 +1653,14 @@ export const SERAPH_DESCRIPTIONS = {
         name: "ENLIGHTENMENT",
         type: entryTypes.LIMITED_RESOURCE,
         description:
-            "Capped by MAX ENLIGHTENMENT. When replenishing ENLIGHTENMENT above the limit, gains INSIGHT instead. When losing ENLIGHTENMENT, tarnishes 0.25% of EMPYREAN VIRTUE on self and absolves 0.25% of the opponent's TARNISHED SIN for every ENLIGHTENMENT or INSIGHT lost.",
+            "Capped by MAX ENLIGHTENMENT. When replenishing ENLIGHTENMENT above the limit, gains INSIGHT instead. When losing ENLIGHTENMENT, tarnishes 0.25% of EMPYREAN VIRTUE on self and absolves 0.25% of the opponent's TARNISHED SIN for every ENLIGHTENMENT or INSIGHT lost. When ENLIGHTENMENT reaches 0, replenishes missing ENLIGHTENMENT, then taints TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 0.5% into TAINTED SOUL for every ENLIGHTENMENT replenished.",
     },
 
     [effectKeys.MAX_ENLIGHTENMENT]: {
         name: "MAX ENLIGHTENMENT",
         type: entryTypes.MECHANIC,
         description:
-            "Starts at 0. When losing MAX ENLIGHTENMENT, taints 2.5% for every MAX ENLIGHTENMENT lost, distributed between the entity's TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values.",
+            "Starts at 0. When losing MAX ENLIGHTENMENT, taints TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 2.5% into TAINTED SOUL for every MAX ENLIGHTENMENT lost.",
     },
 
     [effectKeys.INSIGHT]: {
@@ -1721,7 +1729,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "ASCENDENCE OF SPIRIT",
         type: entryTypes.STATE,
         description:
-            "Cannot die. Replaces HEALTH and MANA with ENLIGHTENMENT. Replaces DAMAGE MODIFIERS with SPIRITUAL ORDINANCES. Converts PHYSICAL DAMAGE, PIERCING DAMAGE, TRUE DAMAGE, and LUNIC DAMAGE taken into PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION, respectively. Effects that ignore DEFENSE ignore FORTITUDE instead. Replaces all ACTIONS with CHASTEN, SUPPLICATE, DISCERN, and ATONE. Enables a side-menu for enabling or disabling EDICTS. Effects that replenish HEALTH or MANA directly will instead tarnish 1.25% of EMPYREAN VIRTUE for every HEALTH or MANA replenished. When TARNISHED SIN is higher than EMPYREAN VIRTUE, raises DISGRACE by half the difference. When EMPYREAN VIRTUE is higher than TARNISHED SIN, raises BENEDICTION by half the difference. Upon exiting this state, exits the HEAVENLY CHOIRS and IMMACULATE, sets REVELATION and FORTITUDE to 0, and consumes all RESOURCES, then sets MAX HEALTH to MAX ENLIGHTENMENT and MAX ENLIGHTENMENT to 0, restores RESOURCES equal to the ENLIGHTENMENT consumed, gains SACRED FLAMES equal to the other RESOURCES consumed, raises ATTRIBUTES equal to half the sum of REVELATION and FORTITUDE lowered this way, then, finally, enters CUTOFF WINGS.",
+            "Cannot die. Replaces HEALTH and MANA with ENLIGHTENMENT. Replaces DAMAGE MODIFIERS with SPIRITUAL ORDINANCES. Converts PHYSICAL DAMAGE, PIERCING DAMAGE, TRUE DAMAGE, and LUNIC DAMAGE taken into PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION, respectively. Effects that ignore DEFENSE ignore FORTITUDE instead. Replaces all ACTIONS with CHASTEN, SUPPLICATE, DISCERN, and ATONE. Enables a side-menu for enabling or disabling EDICTS. Effects that replenish HEALTH or MANA directly will instead tarnish 1.25% of EMPYREAN VIRTUE for every HEALTH or MANA replenished. When TARNISHED SIN is higher than EMPYREAN VIRTUE, raises DISGRACE by half the difference. When EMPYREAN VIRTUE is higher than TARNISHED SIN, raises BENEDICTION by half the difference. Raises BENEDICTION and DISGRACE by half the entity's TAINTED SOUL. Upon exiting this state, exits the HEAVENLY CHOIRS and IMMACULATE, sets REVELATION and FORTITUDE to 0, and consumes all RESOURCES, then sets MAX HEALTH to MAX ENLIGHTENMENT and MAX ENLIGHTENMENT to 0, restores RESOURCES equal to the ENLIGHTENMENT consumed, gains SACRED FLAMES equal to the other RESOURCES consumed, raises ATTRIBUTES equal to half the sum of REVELATION and FORTITUDE lowered this way, then, finally, enters CUTOFF WINGS.",
     },
 
     [effectKeys.CUTOFF_WINGS]: {
@@ -1735,7 +1743,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "TRIBULATION TYPES",
         type: entryTypes.CATEGORY,
         description:
-            "Includes PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION. All tribulation received has a minimum of 1. When tribulation would bring a target's ENLIGHTENMENT or MAX ENLIGHTENMENT below 0, tarnishes 0.5% of their EMPYREAN VIRTUE for every point of tribulation received instead.",
+            "Includes PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION. All tribulation received has a minimum of 1. When tribulation would bring a target's ENLIGHTENMENT below 0, tarnishes 0.5% of their EMPYREAN VIRTUE for every point of tribulation received instead. When tribulation would bring a target's MAX ENLIGHTENMENT below 0, taints their TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values instead, converting a total of 2.5% into TAINTED SOUL for every point of tribulation received.",
     },
 
     [tribulationTypes.PHYSICAL]: {

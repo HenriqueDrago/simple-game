@@ -1634,7 +1634,8 @@ export function consumeLimitedResources(prev, entityKey, amount) {
 
     // Enlightenment
     const enlitConsumed = Math.min(
-        getTotalEnlit(extractEntity(post, entityKey)),
+        getTotalEnlit(extractEntity(post, entityKey)) +
+            getEnlitRefillRoom(extractEntity(post, entityKey)),
         amount,
     );
     post = loseEnlit(post, entityKey, enlitConsumed);
@@ -3416,6 +3417,21 @@ export function getMaxEnlit(entity) {
     return entity[effectKeys.MAX_ENLIGHTENMENT];
 }
 
+// Enlightenment that tainting can still refill
+export function getEnlitRefillRoom(entity) {
+    if (
+        !entity.states[effectKeys.ASCENDENCE_OF_SPIRIT] ||
+        getMaxEnlit(entity) <= 0
+    ) {
+        return 0;
+    }
+
+    return Math.floor(
+        (entity[effectKeys.TARNISHED_SIN] + getVirtue(entity)) /
+            constants.ENLIT_REFILL_TAINT,
+    );
+}
+
 export function loseEnlit(prev, entityKey, amount) {
     let post = {
         ...prev,
@@ -3439,7 +3455,7 @@ export function loseEnlit(prev, entityKey, amount) {
     };
 
     // Lose Enligtenment
-    const enlitLost = Math.min(
+    let enlitLost = Math.min(
         amount - insightLost,
         draftEntity[effectKeys.ENLIGHTENMENT],
     );
@@ -3449,6 +3465,28 @@ export function loseEnlit(prev, entityKey, amount) {
         [effectKeys.ENLIGHTENMENT]:
             draftEntity[effectKeys.ENLIGHTENMENT] - enlitLost,
     };
+
+    // Refill Enlightenment at 0 by tainting, then keep losing it
+    while (draftEntity[effectKeys.ENLIGHTENMENT] <= 0) {
+        const refill = Math.min(
+            getMaxEnlit(draftEntity),
+            getEnlitRefillRoom(draftEntity),
+        );
+
+        if (refill <= 0) {
+            break;
+        }
+
+        draftEntity = taint(draftEntity, refill * constants.ENLIT_REFILL_TAINT);
+
+        const refillLost = Math.min(amount - insightLost - enlitLost, refill);
+        enlitLost += refillLost;
+
+        draftEntity = {
+            ...draftEntity,
+            [effectKeys.ENLIGHTENMENT]: refill - refillLost,
+        };
+    }
 
     // Gain Martyr
     if (isEdictActive(draftEntity, edictKeys.ARCHANGELS)) {
@@ -3539,10 +3577,8 @@ export function loseMaxEnlit(entity, amount) {
             draftEntity[effectKeys.MAX_ENLIGHTENMENT] - maxEnlitLost,
     };
 
-    draftEntity = taint(draftEntity, maxEnlitLost * constants.MAX_ENLIT_TAINT);
-
-    const sinGain = (amount - maxEnlitLost) * constants.TARNISH_SIN_CONVERSION;
-    draftEntity = tarnish(draftEntity, sinGain);
+    // Tribulation below 0 also taints
+    draftEntity = taint(draftEntity, amount * constants.MAX_ENLIT_TAINT);
 
     return draftEntity;
 }
@@ -3603,6 +3639,16 @@ export function getBenediction(prev, entityKey) {
     const virtueExcess = getVirtue(entity) - entity[effectKeys.TARNISHED_SIN];
     if (entity.states[effectKeys.ASCENDENCE_OF_SPIRIT] && virtueExcess > 0) {
         bene *= 1 - (virtueExcess * constants.VIRTUE_BENE) / 100;
+    }
+
+    // Ascendence + Tainted Soul
+    if (
+        entity.states[effectKeys.ASCENDENCE_OF_SPIRIT] &&
+        entity[effectKeys.TAINTED_SOUL] > 0
+    ) {
+        bene *=
+            1 -
+            (entity[effectKeys.TAINTED_SOUL] * constants.TAINT_ORDINANCE) / 100;
     }
 
     // Hallowed Echoes
@@ -3696,6 +3742,16 @@ export function getDisgrace(prev, entityKey) {
     const sinExcess = entity[effectKeys.TARNISHED_SIN] - getVirtue(entity);
     if (entity.states[effectKeys.ASCENDENCE_OF_SPIRIT] && sinExcess > 0) {
         disgrace *= 1 + (sinExcess * constants.SIN_DISGRACE) / 100;
+    }
+
+    // Ascendence + Tainted Soul
+    if (
+        entity.states[effectKeys.ASCENDENCE_OF_SPIRIT] &&
+        entity[effectKeys.TAINTED_SOUL] > 0
+    ) {
+        disgrace *=
+            1 +
+            (entity[effectKeys.TAINTED_SOUL] * constants.TAINT_ORDINANCE) / 100;
     }
 
     // Hallowed Echoes
