@@ -1620,7 +1620,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "ASCEND",
         type: entryTypes.TRANSFORMATIVE_ACTION,
         description:
-            "Exits all STATES. Consumes all RESOURCES on self. Sets MAX ENLIGHTENMENT to the sum of the user's MAX MANA and MAX HEALTH. Then, sets MAX MANA and MAX HEALTH to 0. Replenishes ENLIGHTENMENT equal to the LIMITED RESOURCES consumed. Consecrates 2.5% of the battlefield's DEFILEMENT for every WISDOM consumed. Consecrates 5% of the battlefield's DEFILEMENT for every RADIANCE consumed. Tarnishes 50% of the user's EMPYREAN VIRTUE. Taints the user's TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 2.5% into TAINTED SOUL for every other RESOURCES consumed. Raises REVELATION by the user's STRENGTH. Raises FORTITUDE by the user's DEFENSE. Then, sets all BASE ATTRIBUTES to 0. Enters ASCENDENCE OF SPIRIT and initiates the HEAVENLY CHOIRS. Spends all DIVINE SPARK on self, using every 12.5% to advance the HEAVENLY CHOIRS and the remainder to consecrate an equal amount of the battlefield's DEFILEMENT. This is a FREE ACTION.",
+            "Exits all STATES. Consumes all RESOURCES on self. Sets MAX ENLIGHTENMENT to the sum of the user's MAX MANA and MAX HEALTH. Then, sets MAX MANA and MAX HEALTH to 0. Replenishes ENLIGHTENMENT equal to the LIMITED RESOURCES consumed. Consecrates 2.5% of the battlefield's DEFILEMENT for every WISDOM consumed. Consecrates 5% of the battlefield's DEFILEMENT for every RADIANCE consumed. Tarnishes 50% of the user's EMPYREAN VIRTUE. Taints the user's TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 2.5% into TAINTED SOUL for every other RESOURCES consumed. Raises REVELATION by the user's STRENGTH. Raises FORTITUDE by the user's DEFENSE. Then, sets all BASE ATTRIBUTES to 0. Enters ASCENDENCE OF SPIRIT and initiates the HEAVENLY CHOIRS. Spends all DIVINE SPARK on self, using every 12.5% to advance the HEAVENLY CHOIRS and the remainder to consecrate an equal amount of the battlefield's DEFILEMENT, then taints the user's TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 2.5% into TAINTED SOUL for every time the HEAVENLY CHOIRS were advanced this way. This is a FREE ACTION.",
     },
 
     [effectKeys.REVELATION]: {
@@ -1653,7 +1653,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "ENLIGHTENMENT",
         type: entryTypes.LIMITED_RESOURCE,
         description:
-            "Capped by MAX ENLIGHTENMENT. When replenishing ENLIGHTENMENT above the limit, gains INSIGHT instead. When losing ENLIGHTENMENT, tarnishes 0.25% of EMPYREAN VIRTUE on self and absolves 0.25% of the opponent's TARNISHED SIN for every ENLIGHTENMENT or INSIGHT lost. When ENLIGHTENMENT reaches 0, replenishes missing ENLIGHTENMENT, then taints TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 0.5% into TAINTED SOUL for every ENLIGHTENMENT replenished.",
+            "Capped by MAX ENLIGHTENMENT. When replenishing ENLIGHTENMENT above the limit, gains INSIGHT instead. When losing ENLIGHTENMENT, tarnishes 0.25% of EMPYREAN VIRTUE on self and absolves 0.25% of the opponent's TARNISHED SIN for every ENLIGHTENMENT lost; if the ENLIGHTENMENT is lost due to the entity's own combat interactions, absolves 0.25% of TARNISHED SIN on self and tarnishes 0.25% of the opponent's EMPYREAN VIRTUE instead. When ENLIGHTENMENT reaches 0, replenishes missing ENLIGHTENMENT, then taints TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 0.5% into TAINTED SOUL for every ENLIGHTENMENT replenished.",
     },
 
     [effectKeys.MAX_ENLIGHTENMENT]: {
@@ -1667,7 +1667,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "INSIGHT",
         type: entryTypes.OVERFLOWN_RESOURCE,
         description:
-            "When losing ENLIGHTENMENT, loses INSIGHT on self first. When ENLIGHTENMENT falls below MAX ENLIGHTENMENT, spends INSIGHT to replenish the entity's missing ENLIGHTENMENT. At TURN START, loses all INSIGHT on self, then tarnishes 0.25% of EMPYREAN VIRTUE on self and absolves 0.25% of the opponent's TARNISHED SIN for every INSIGHT lost, and consecrates 2.5% of the battlefield's DEFILEMENT for every INSIGHT lost.",
+            "When losing ENLIGHTENMENT, loses INSIGHT on self first, then tarnishes 0.25% of EMPYREAN VIRTUE on self and absolves 0.25% of the opponent's TARNISHED SIN for every INSIGHT lost; if the INSIGHT is lost due to the entity's own combat interactions, absolves 0.25% of TARNISHED SIN on self and tarnishes 0.25% of the opponent's EMPYREAN VIRTUE instead. When ENLIGHTENMENT falls below MAX ENLIGHTENMENT, spends INSIGHT to replenish the entity's missing ENLIGHTENMENT. At TURN START, loses all INSIGHT on self, then tarnishes 0.25% of EMPYREAN VIRTUE on self and absolves 0.25% of the opponent's TARNISHED SIN for every INSIGHT lost, and consecrates 2.5% of the battlefield's DEFILEMENT for every INSIGHT lost.",
     },
 
     [effectKeys.TARNISHED_SIN]: {

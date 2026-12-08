@@ -469,6 +469,7 @@ function simulateBlackMayhem({ prev, agentKey, nonAgentKey }) {
         agentKey,
         burn,
         actionKeys.BLACK_MAYHEM,
+        agentKey,
     );
     post = resultAgent.post;
 
@@ -477,6 +478,7 @@ function simulateBlackMayhem({ prev, agentKey, nonAgentKey }) {
         nonAgentKey,
         burn,
         actionKeys.BLACK_MAYHEM,
+        agentKey,
     );
     post = resultNonAgent.post;
 
@@ -590,6 +592,7 @@ function simulateBabel({ prev, agent, agentKey, nonAgent, nonAgentKey }) {
         agentKey,
         toBeConsumed,
         actionKeys.BABEL,
+        agentKey,
     );
     post = result.post;
 
@@ -698,7 +701,7 @@ function simulateMeltdown({ prev, agent, agentKey, nonAgentKey }) {
         baseDmg,
         [agentKey, nonAgentKey],
         dmgTypes.PHYSICAL,
-        [agentKey],
+        agentKey,
     );
 
     draftAgent = extractEntity(post, agentKey);
@@ -844,6 +847,7 @@ function simulateLunarTide({ prev, agent, agentKey }) {
         agentKey,
         agent[effectKeys.MOONLIGHT] * constants.LUNAR_TIDE_MULT,
         actionKeys.LUNAR_TIDE,
+        agentKey,
     );
     post = result.post;
 
@@ -1015,7 +1019,7 @@ function simulateCurse({ prev, agent, agentKey, nonAgentKey }) {
                     getEntityMaxHealth(post.entities[agentKey]),
                 agentKey,
                 dmgTypes.TRUE,
-                null,
+                agentKey,
             );
         }
 
@@ -1067,6 +1071,7 @@ function simulateAscend({ prev, agentKey, nonAgentKey }) {
         agentKey,
         Infinity,
         actionKeys.ASCEND,
+        agentKey,
     );
 
     post = result.post;
@@ -1114,6 +1119,9 @@ function simulateAscend({ prev, agentKey, nonAgentKey }) {
             constants.RADIANCE_PROV +
         draftAgent[effectKeys.DIVINE_SPARK] -
         choirsSkipped * constants.ASCEND_SKIP_RATE;
+
+    // Taints for every choir advanced with Divine Spark
+    draftAgent = taint(draftAgent, choirsSkipped * constants.HIGH_SIN_GAIN);
 
     post = {
         ...post,

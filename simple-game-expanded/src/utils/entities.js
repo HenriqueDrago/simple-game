@@ -1624,7 +1624,12 @@ export function consumeFreeResources(entity, amount, cause = null) {
     };
 }
 
-export function consumeLimitedResources(prev, entityKey, amount) {
+export function consumeLimitedResources(
+    prev,
+    entityKey,
+    amount,
+    sourceKey = null,
+) {
     let post = {
         ...prev,
     };
@@ -1638,7 +1643,7 @@ export function consumeLimitedResources(prev, entityKey, amount) {
             getEnlitRefillRoom(extractEntity(post, entityKey)),
         amount,
     );
-    post = loseEnlit(post, entityKey, enlitConsumed);
+    post = loseEnlit(post, entityKey, enlitConsumed, sourceKey);
     amount -= enlitConsumed;
 
     totalLimitedResourcesConsumption += enlitConsumed;
@@ -1718,7 +1723,13 @@ export function consumeLimitedResources(prev, entityKey, amount) {
     };
 }
 
-export function consumeResources(prev, entityKey, amount, cause = null) {
+export function consumeResources(
+    prev,
+    entityKey,
+    amount,
+    cause = null,
+    sourceKey = null,
+) {
     let post = {
         ...prev,
     };
@@ -1759,7 +1770,12 @@ export function consumeResources(prev, entityKey, amount, cause = null) {
 
     // Limited
     post = replaceEntity(post, draftEntity, entityKey);
-    const limResult = consumeLimitedResources(post, entityKey, amount);
+    const limResult = consumeLimitedResources(
+        post,
+        entityKey,
+        amount,
+        sourceKey,
+    );
 
     post = limResult.post;
     resourcesConsumed = {
@@ -3028,13 +3044,13 @@ export function newDealDmg(
                         .totalMitigationResourcesConsumption;
 
                 post = replaceEntity(post, draftTaker, entityKey);
-                post = loseEnlit(post, entityKey, remainingDmg);
+                post = loseEnlit(post, entityKey, remainingDmg, dealerKey);
                 draftTaker = extractEntity(post, entityKey);
                 break;
             }
             case tribulationTypes.SPIRITUAL: {
                 post = replaceEntity(post, draftTaker, entityKey);
-                post = loseEnlit(post, entityKey, dmgTaken);
+                post = loseEnlit(post, entityKey, dmgTaken, dealerKey);
                 draftTaker = extractEntity(post, entityKey);
                 break;
             }
@@ -3432,7 +3448,7 @@ export function getEnlitRefillRoom(entity) {
     );
 }
 
-export function loseEnlit(prev, entityKey, amount) {
+export function loseEnlit(prev, entityKey, amount, sourceKey = null) {
     let post = {
         ...prev,
     };
@@ -3509,28 +3525,35 @@ export function loseEnlit(prev, entityKey, amount) {
 
     post = replaceEntity(post, draftEntity, entityKey);
 
-    // Tarnish self, absolve opponent
-    post = shiftSin(post, entityKey, insightLost + enlitLost);
+    // Tarnish self, absolve opponent (reversed when self-inflicted)
+    post = shiftSin(
+        post,
+        entityKey,
+        insightLost + enlitLost,
+        sourceKey === entityKey,
+    );
 
     return post;
 }
 
-export function shiftSin(prev, entityKey, amount) {
+export function shiftSin(prev, entityKey, amount, reverse = false) {
     const opponentKey =
         entityKey === entityKeys.PLAYER_ONE
             ? entityKeys.PLAYER_TWO
             : entityKeys.PLAYER_ONE;
     const shift = amount * constants.BASE_SIN_GAIN;
+    const tarnishedKey = reverse ? opponentKey : entityKey;
+    const absolvedKey = reverse ? entityKey : opponentKey;
 
     let post = replaceEntity(
         prev,
-        tarnish(extractEntity(prev, entityKey), shift),
-        entityKey,
+        tarnish(extractEntity(prev, tarnishedKey), shift),
+        tarnishedKey,
     );
     post = replaceEntity(
         post,
-        absolve(extractEntity(post, opponentKey), shift),
-        opponentKey,
+        absolve(extractEntity(post, absolvedKey), shift),
+        absolvedKey,
     );
 
     return post;
@@ -4043,7 +4066,7 @@ export function processExitAscendence(prev, entityKey) {
     // Consume all Resources on self and redistributes them as Health and Sacred flames
     // Also sets Max Enlit to 0 and Max Health to previous Max Enlit
     post = replaceEntity(post, draftEntity, entityKey);
-    const result = consumeResources(post, entityKey, Infinity);
+    const result = consumeResources(post, entityKey, Infinity, null, entityKey);
 
     post = result.post;
     draftEntity = extractEntity(post, entityKey);
@@ -4451,6 +4474,7 @@ export function enactCelestialStars(prev, amount, starKey, entityKey) {
                 starsUsed,
                 [entityKeys.PLAYER_ONE, entityKeys.PLAYER_TWO],
                 tribulationTypes.SPIRITUAL,
+                entityKey,
             );
             break;
         case effectKeys.STARS_OF_GENESIS: {
