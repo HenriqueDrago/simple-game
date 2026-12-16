@@ -54,6 +54,9 @@
  *          "Converts all RED STARS into WHITE STARS."
  *      - Use "spends" when a value is used up to trigger an effect and "converts" does not apply.
  *          "Spends MOONSHINE to increase the base damage dealt."
+ *        When spending a value does not trigger effects that trigger when losing it, state so in
+ *        that value's entry.
+ *          "When SILVER BLOOD is spent, does not trigger effects that trigger when losing SILVER BLOOD."
  *      - Use "halves" when a value is reduced to half of its current amount.
  *          "Halves current HEALTH."
  *      - In SHADOW SORCERER entries, use "burns" for removing resources, unless the resource cannot
@@ -854,14 +857,14 @@ export const CYBORG_DESCRIPTIONS = {
         name: "WEAPONS DEPLOYED",
         type: entryTypes.STATE,
         description:
-            "Enables ENERGY LEVEL, OVERHEAT, and DYNAMO. Replaces DEPLOY with LASER. Upon exiting this state, sets ENERGY LEVEL to 1 and OVERHEAT and DYNAMO to 0%.",
+            "Enables ENERGY LEVEL, OVERHEAT, and DYNAMO. Replaces DEPLOY with LASER. Upon exiting this state, sets ENERGY LEVEL to 1, OVERHEAT and DYNAMO to 0%, and CHARGE BARRIER to 0.",
     },
 
     [actionKeys.LASER]: {
         name: "LASER",
         type: entryTypes.OFFENSIVE_ACTION,
         description:
-            "Deals PIERCING DAMAGE equal to the user's ENERGY LEVEL. Raises the user's DYNAMO and OVERHEAT by 10%. Raises OVERHEAT by an additional 10% for every LASER used this TURN. This is a FREE ACTION.",
+            "Deals PIERCING DAMAGE equal to the user's ENERGY LEVEL. Raises the user's DYNAMO and OVERHEAT by 10%. Raises OVERHEAT by an additional 10% for every previous LASER used this TURN. This is a FREE ACTION.",
     },
 
     [effectKeys.ENERGY_LEVEL]: {
@@ -901,7 +904,7 @@ export const CYBORG_DESCRIPTIONS = {
         name: "MELTDOWN",
         type: entryTypes.OFFENSIVE_ACTION,
         description:
-            "Spends all OVERHEAT and DYNAMO. All entities take PHYSICAL DAMAGE equal to the user's ENERGY LEVEL. Increases base damage dealt for every 10% DYNAMO spent. Multiplies base damage dealt by the OVERHEAT spent. Then, exits WEAPONS DEPLOYED and THERMAL OVERLOAD.",
+            "Spends all OVERHEAT, DYNAMO, and CHARGE BARRIER. All entities take TRUE DAMAGE equal to the user's ENERGY LEVEL. Increases base damage dealt for every 10% OVERHEAT spent above 100%. Then, increases damage dealt by the DYNAMO spent, and by 5% for every CHARGE BARRIER spent. Then, exits WEAPONS DEPLOYED and THERMAL OVERLOAD.",
     },
 };
 
@@ -1312,7 +1315,7 @@ export const LUNATIC_DESCRIPTIONS = {
         name: "SELENIAN",
         type: entryTypes.STATE,
         description:
-            "Enables the ELEMENTAL CRYSTALS and MIRRORED MOON. Adds MOON PHASE to the current ROUND cycle before ROUND END. At TURN START, converts all BLOOD SACRIFICE on self back into HEALTH, then raises LUNACY by 2.5% per BLOOD SACRIFICE converted. Replaces REFRACT with MIRROR. Upon exiting this state, takes LUNIC DAMAGE equal to MOONLIGHT, then sets MOONLIGHT to 0 and LUNACY to 0%, also sets MIRRORED MOON to HIDDEN, ELEMENTAL CRYSTALS to DULLED, and disables them. When MAX HEALTH falls below current HEALTH, converts excess HEALTH into SILVER BLOOD. When MAX HEALTH rises past current HEALTH, spends SILVER BLOOD to replenish missing HEALTH. When base MAX HEALTH is lowered below 0, lowers MOONLIGHT instead.",
+            "Enables the ELEMENTAL CRYSTALS and MIRRORED MOON. Adds MOON PHASE to the current ROUND cycle before ROUND END. At TURN START, converts all BLOOD SACRIFICE on self back into HEALTH, then raises LUNACY by 2.5% for every BLOOD SACRIFICE converted. Replaces REFRACT with MIRROR. Upon exiting this state, takes LUNIC DAMAGE equal to MOONLIGHT, then sets MOONLIGHT to 0 and LUNACY to 0%, also sets MIRRORED MOON to HIDDEN, ELEMENTAL CRYSTALS to DULLED, and disables them. When MAX HEALTH falls below current HEALTH, converts excess HEALTH into SILVER BLOOD. When MAX HEALTH rises past current HEALTH, spends SILVER BLOOD to replenish missing HEALTH. When base MAX HEALTH is lowered below 0, lowers MOONLIGHT instead.",
     },
 
     [actionKeys.MIRROR]: {
@@ -1451,7 +1454,7 @@ export const LUNATIC_DESCRIPTIONS = {
         name: "SILVER BLOOD",
         type: entryTypes.OVERFLOWN_RESOURCE,
         description:
-            "When losing HEALTH, loses SILVER BLOOD on self first. When losing SILVER BLOOD, raises LUNACY by 2.5% for every SILVER BLOOD lost.",
+            "When losing HEALTH, loses SILVER BLOOD on self first. When losing SILVER BLOOD, raises LUNACY by 2.5% for every SILVER BLOOD lost. When SILVER BLOOD is spent, does not trigger effects that trigger when losing SILVER BLOOD.",
     },
 
     [effectKeys.MOONLIT_TEARS]: {
@@ -1667,28 +1670,28 @@ export const SERAPH_DESCRIPTIONS = {
         name: "INSIGHT",
         type: entryTypes.OVERFLOWN_RESOURCE,
         description:
-            "When losing ENLIGHTENMENT, loses INSIGHT on self first, then tarnishes 0.25% of EMPYREAN VIRTUE on self and absolves 0.25% of the opponent's TARNISHED SIN for every INSIGHT lost; if the INSIGHT is lost due to the entity's own combat interactions, absolves 0.25% of TARNISHED SIN on self and tarnishes 0.25% of the opponent's EMPYREAN VIRTUE instead. When ENLIGHTENMENT falls below MAX ENLIGHTENMENT, spends INSIGHT to replenish the entity's missing ENLIGHTENMENT. At TURN START, loses all INSIGHT on self, then tarnishes 0.25% of EMPYREAN VIRTUE on self and absolves 0.25% of the opponent's TARNISHED SIN for every INSIGHT lost, and consecrates 2.5% of the battlefield's DEFILEMENT for every INSIGHT lost.",
+            "When losing ENLIGHTENMENT, loses INSIGHT on self first, then tarnishes 0.25% of EMPYREAN VIRTUE on self and absolves 0.25% of the opponent's TARNISHED SIN for every INSIGHT lost; if the INSIGHT is lost due to the entity's own combat interactions, absolves 0.25% of TARNISHED SIN on self and tarnishes 0.25% of the opponent's EMPYREAN VIRTUE instead. When ENLIGHTENMENT falls below MAX ENLIGHTENMENT, spends INSIGHT to replenish the entity's missing ENLIGHTENMENT. At TURN START, spends all INSIGHT, then tarnishes 0.25% of EMPYREAN VIRTUE on self and absolves 0.25% of the opponent's TARNISHED SIN for every INSIGHT spent, and consecrates 2.5% of the battlefield's DEFILEMENT for every INSIGHT spent. When INSIGHT is spent, does not trigger effects that trigger when losing INSIGHT.",
     },
 
     [effectKeys.TARNISHED_SIN]: {
         name: "TARNISHED SIN",
         type: entryTypes.JOINT_RESOURCE,
         description:
-            "Capped at 100%. Suppressed by the entity's EMPYREAN VIRTUE and TAINTED SOUL. When absolved, becomes EMPYREAN VIRTUE. When tainted, becomes TAINTED SOUL.",
+            "Starts at 0%. Capped at 100%. Suppressed by the entity's EMPYREAN VIRTUE and TAINTED SOUL. When absolved, becomes EMPYREAN VIRTUE. When tainted, becomes TAINTED SOUL.",
     },
 
     [effectKeys.EMPYREAN_VIRTUE]: {
         name: "EMPYREAN VIRTUE",
         type: entryTypes.JOINT_RESOURCE,
         description:
-            "Capped at 100%. Suppressed by the entity's TARNISHED SIN and TAINTED SOUL. When tarnished, becomes TARNISHED SIN. When tainted, becomes TAINTED SOUL. At 0%, enters ABANDONED BY GRACE.",
+            "Starts at 100%. Capped at 100%. Suppressed by the entity's TARNISHED SIN and TAINTED SOUL. When tarnished, becomes TARNISHED SIN. When tainted, becomes TAINTED SOUL. At 0%, enters ABANDONED BY GRACE.",
     },
 
     [effectKeys.TAINTED_SOUL]: {
         name: "TAINTED SOUL",
         type: entryTypes.JOINT_RESOURCE,
         description:
-            "Capped at 100%. Cannot be lowered. Suppresses the entity's TARNISHED SIN and EMPYREAN VIRTUE. Taints TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values.",
+            "Starts at 0%. Capped at 100%. Cannot be lowered. Suppresses the entity's TARNISHED SIN and EMPYREAN VIRTUE. Taints TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values.",
     },
 
     [effectKeys.ABANDONED_BY_GRACE]: {

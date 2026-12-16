@@ -4354,6 +4354,10 @@ export function processExitWeaponsDeployed(prev, targetKey) {
         [effectKeys.ENERGY_LEVEL]: 1,
         [effectKeys.DYNAMO]: 0,
         [effectKeys.OVERHEAT]: 0,
+        resources: {
+            ...draftTarget.resources,
+            [effectKeys.CHARGE_BARRIER]: 0,
+        },
         states: {
             ...draftTarget.states,
             [effectKeys.WEAPONS_DEPLOYED]: false,

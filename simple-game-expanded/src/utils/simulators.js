@@ -680,18 +680,28 @@ function simulateMeltdown({ prev, agent, agentKey, nonAgentKey }) {
 
     let draftAgent = extractEntity(post, agentKey);
 
+    const excessOverheat = Math.max(
+        0,
+        agent[effectKeys.OVERHEAT] - constants.MAX_OVERHEAT,
+    );
+    const dmgIncrease =
+        agent[effectKeys.DYNAMO] +
+        agent.resources[effectKeys.CHARGE_BARRIER] *
+            constants.CHARGE_BARRIER_RATE;
     const baseDmg = Math.floor(
         (agent[effectKeys.ENERGY_LEVEL] +
-            Math.floor(
-                agent[effectKeys.DYNAMO] / constants.MELTDOWN_DYNAMO_RATE,
-            )) *
-            (agent[effectKeys.OVERHEAT] / constants.MAX_OVERHEAT),
+            Math.floor(excessOverheat / constants.MELTDOWN_OVERHEAT_RATE)) *
+            (1 + dmgIncrease / 100),
     );
 
     draftAgent = {
         ...draftAgent,
         [effectKeys.DYNAMO]: 0,
         [effectKeys.OVERHEAT]: 0,
+        resources: {
+            ...draftAgent.resources,
+            [effectKeys.CHARGE_BARRIER]: 0,
+        },
     };
 
     post = replaceEntity(post, draftAgent, agentKey);
@@ -700,7 +710,7 @@ function simulateMeltdown({ prev, agent, agentKey, nonAgentKey }) {
         post,
         baseDmg,
         [agentKey, nonAgentKey],
-        dmgTypes.PHYSICAL,
+        dmgTypes.TRUE,
         agentKey,
     );
 

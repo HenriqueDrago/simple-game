@@ -97,7 +97,7 @@ export const constants = Object.freeze({
     DYNAMO_GAIN_LASER: 10,
     LASER_OVERHEAT_GAIN: 10,
     LASER_OVERHEAT_EXTRA: 10,
-    MELTDOWN_DYNAMO_RATE: 10,
+    MELTDOWN_OVERHEAT_RATE: 10,
 
     // Bloodknight
     BS_DR: 1,
