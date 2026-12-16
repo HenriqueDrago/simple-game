@@ -1859,10 +1859,10 @@ export async function voyagerAI(context) {
 
     // === Kill Scenarios Pipeline ===
     const starsForMaxGrav =
-        constants.MAX_GRAVITATION / constants.GRAVITATION_GAIN; // 20
+        constants.MAX_GRAVITATION / constants.GRAVITATION_GAIN; // 40
     const starsForMaxAcc =
         (constants.MAX_GRAVITATION + constants.MAX_ACCRETION) /
-        constants.GRAVITATION_GAIN; // 40
+        constants.GRAVITATION_GAIN; // 80
 
     const scenarioGenerators = [
         // 1. Normal Red Star

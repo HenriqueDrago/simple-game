@@ -181,7 +181,7 @@ export const constants = Object.freeze({
 
     CURSE_EMPTY_RUNE_DMG: 0.3,
 
-    GRAVITATION_GAIN: 5,
+    GRAVITATION_GAIN: 2.5,
     MAX_GRAVITATION: 100,
     MAX_ACCRETION: 100,
 

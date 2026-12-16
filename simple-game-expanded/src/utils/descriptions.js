@@ -1188,7 +1188,7 @@ export const VOYAGER_DESCRIPTIONS = {
         name: "YELLOW STARS",
         type: entryTypes.STAR,
         description:
-            "At YELLOW STARFALL, converts all YELLOW STARS into WHITE STARS. Raises the master's GRAVITATION by 5% for every normal YELLOW STARS converted. Raises the master's CONSTELLATION rank by the amount of augmented YELLOW STARS converted.",
+            "At YELLOW STARFALL, converts all YELLOW STARS into WHITE STARS. Raises the master's GRAVITATION by 2.5% for every normal YELLOW STARS converted. Raises the master's CONSTELLATION rank by the amount of augmented YELLOW STARS converted.",
     },
 
     [effectKeys.GRAVITATION]: {
