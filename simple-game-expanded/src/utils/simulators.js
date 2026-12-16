@@ -125,14 +125,27 @@ function simulateGuard({ prev, agent, agentKey }) {
         },
     };
 
-    // Replenish missing mana
-    draftAgent = gainMana(
-        draftAgent,
-        Math.min(
-            getMissingMana(draftAgent),
-            getMaxMana(agent) * constants.GUARD_MANA_REGEN,
-        ),
-    );
+    // Visionary: gains Precognition instead of replenishing mana
+    if (draftAgent.states[effectKeys.VISIONARY]) {
+        draftAgent = {
+            ...draftAgent,
+            resources: {
+                ...draftAgent.resources,
+                [effectKeys.PRECOGNITION]:
+                    draftAgent.resources[effectKeys.PRECOGNITION] +
+                    Math.floor(getMaxMana(agent) * constants.GUARD_MANA_REGEN),
+            },
+        };
+    } else {
+        // Replenish missing mana
+        draftAgent = gainMana(
+            draftAgent,
+            Math.min(
+                getMissingMana(draftAgent),
+                getMaxMana(agent) * constants.GUARD_MANA_REGEN,
+            ),
+        );
+    }
 
     post = replaceEntity(post, draftAgent, agentKey);
 

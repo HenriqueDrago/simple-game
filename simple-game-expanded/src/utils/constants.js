@@ -175,7 +175,7 @@ export const constants = Object.freeze({
     // URD
     URD_DEF_REC: 50,
     MAX_RECOLLECTION: 100,
-    URD_MANA_RESTORE: 0.6,
+    URD_MEMORY_RATE: 0.6,
     RECOLLECTION_EXCESS_RATE: 10,
     URD_DEF_LOSS: 0.3,
 
@@ -769,6 +769,7 @@ export const RANKED_RESOURCES = [
     effectKeys.AZURE_CONSTELLATION,
     effectKeys.CRIMSON_CONSTELLATION,
     effectKeys.BURDEN_OF_STIGMA,
+    effectKeys.PAST_MEMORIES,
 ];
 
 export const FREE_ACTIONS = [

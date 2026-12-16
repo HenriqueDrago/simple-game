@@ -76,6 +76,15 @@ const RANKED_COUNTERS_CONFIG = {
             boxShadow: "inset 0 0 8px rgba(184, 115, 51, 0.35)",
         },
     },
+    [effectKeys.PAST_MEMORIES]: {
+        label: "PAST MEMORIES",
+        style: {
+            color: "#b39ddb",
+            borderColor: "#7e57c2",
+            backgroundColor: "rgba(126, 87, 194, 0.18)",
+            boxShadow: "inset 0 0 8px rgba(179, 157, 219, 0.3)",
+        },
+    },
 };
 
 const FREE_STACKS_CONFIG = {

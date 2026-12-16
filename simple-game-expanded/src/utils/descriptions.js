@@ -569,7 +569,7 @@ export const GENERAL_DESCRIPTIONS = {
         name: "RANKED RESOURCES",
         type: entryTypes.CATEGORY,
         description:
-            "A subset of RESOURCES that are rank-based and displayed as Roman numerals. Includes STARGATE, CONSTELLATION, AZURE CONSTELLATION, CRIMSON CONSTELLATION, and STIGMATA.",
+            "A subset of RESOURCES that are rank-based and displayed as Roman numerals. Includes STARGATE, CONSTELLATION, AZURE CONSTELLATION, CRIMSON CONSTELLATION, STIGMATA, and PAST MEMORIES.",
     },
 
     [entryTypes.JOINT_RESOURCE]: {
@@ -990,7 +990,7 @@ export const AUGUR_DESCRIPTIONS = {
         name: "VISIONARY",
         type: entryTypes.STATE,
         description:
-            "Enables RUNIC ARRAY. When using GUARD, HEAL, or SPECIAL ATTACK, adds RUNE OF URD, RUNE OF VERDANDI, or RUNE OF SKULD to the RUNIC ARRAY, respectively. Upon exiting this state, detonates all RUNES, starting from the oldest.",
+            "Enables RUNIC ARRAY. When using GUARD, HEAL, or SPECIAL ATTACK, adds RUNE OF URD, RUNE OF VERDANDI, or RUNE OF SKULD to the RUNIC ARRAY, respectively. When using GUARD, gains PRECOGNITION equal to 30% of the user's MAX MANA instead of replenishing missing MANA. Upon exiting this state, detonates all RUNES, starting from the oldest, then converts all PAST MEMORIES into PRECOGNITION.",
     },
 
     [effectKeys.RUNIC_ARRAY]: {
@@ -1011,7 +1011,7 @@ export const AUGUR_DESCRIPTIONS = {
         name: "RUNE OF URD",
         type: entryTypes.RUNES,
         description:
-            "Gained from GUARD. Upon acquisition: Raises RECOLLECTION by 50%. While on RUNIC ARRAY: Lowers DEFENSE by 30% of itself. Upon detonation: Replenishes 60% of missing MANA and 60% of missing HEALTH.",
+            "Gained from GUARD. Upon acquisition: Raises RECOLLECTION by 50%. While on RUNIC ARRAY: Lowers DEFENSE by 30% of itself. Upon detonation: Spends PRECOGNITION, MANA OVERFLOW, and MANA, in this order, totaling 60% of their sum, to raise PAST MEMORIES rank by the amount spent.",
     },
 
     [effectKeys.RECOLLECTION]: {
@@ -1026,6 +1026,13 @@ export const AUGUR_DESCRIPTIONS = {
         type: entryTypes.FREE_RESOURCE,
         description:
             "When MANA falls below MAX MANA, spends PRECOGNITION to replenish the entity's missing MANA. When using SPECIAL ATTACK or HEAL, spends PRECOGNITION before MANA.",
+    },
+
+    [effectKeys.PAST_MEMORIES]: {
+        name: "PAST MEMORIES",
+        type: entryTypes.RANKED_RESOURCE,
+        description:
+            "Raises ATTRIBUTES equal to the entity's PAST MEMORIES rank.",
     },
 
     [runeKeys.VERDANDI]: {
@@ -1732,7 +1739,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "ASCENDENCE OF SPIRIT",
         type: entryTypes.STATE,
         description:
-            "Cannot die. Replaces HEALTH and MANA with ENLIGHTENMENT. Replaces DAMAGE MODIFIERS with SPIRITUAL ORDINANCES. Converts PHYSICAL DAMAGE, PIERCING DAMAGE, TRUE DAMAGE, and LUNIC DAMAGE taken into PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION, respectively. Effects that ignore DEFENSE ignore FORTITUDE instead. Replaces all ACTIONS with CHASTEN, SUPPLICATE, DISCERN, and ATONE. Enables a side-menu for enabling or disabling EDICTS. Effects that replenish HEALTH or MANA directly will instead tarnish 1.25% of EMPYREAN VIRTUE for every HEALTH or MANA replenished. When TARNISHED SIN is higher than EMPYREAN VIRTUE, raises DISGRACE by half the difference. When EMPYREAN VIRTUE is higher than TARNISHED SIN, raises BENEDICTION by half the difference. Raises BENEDICTION and DISGRACE by half the entity's TAINTED SOUL. Upon exiting this state, exits the HEAVENLY CHOIRS and IMMACULATE, sets REVELATION and FORTITUDE to 0, and consumes all RESOURCES, then sets MAX HEALTH to MAX ENLIGHTENMENT and MAX ENLIGHTENMENT to 0, restores RESOURCES equal to the ENLIGHTENMENT consumed, gains SACRED FLAMES equal to the other RESOURCES consumed, raises ATTRIBUTES equal to half the sum of REVELATION and FORTITUDE lowered this way, then, finally, enters CUTOFF WINGS.",
+            "Cannot die. Replaces HEALTH and MANA with ENLIGHTENMENT. Replaces DAMAGE MODIFIERS with SPIRITUAL ORDINANCES. Converts PHYSICAL DAMAGE, PIERCING DAMAGE, TRUE DAMAGE, and LUNIC DAMAGE taken into PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION, respectively. Effects that ignore DEFENSE ignore FORTITUDE instead. Replaces all ACTIONS with CHASTEN, SUPPLICATE, DISCERN, and ATONE. Enables a side-menu for enabling or disabling EDICTS. Effects that replenish HEALTH or MANA directly will instead taint TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 1.25% into TAINTED SOUL for every HEALTH or MANA replenished. When TARNISHED SIN is higher than EMPYREAN VIRTUE, raises DISGRACE by half the difference. When EMPYREAN VIRTUE is higher than TARNISHED SIN, raises BENEDICTION by half the difference. Raises BENEDICTION and DISGRACE by half the entity's TAINTED SOUL. Upon exiting this state, exits the HEAVENLY CHOIRS and IMMACULATE, sets REVELATION and FORTITUDE to 0, and consumes all RESOURCES, then sets MAX HEALTH to MAX ENLIGHTENMENT and MAX ENLIGHTENMENT to 0, restores RESOURCES equal to the ENLIGHTENMENT consumed, gains SACRED FLAMES equal to the other RESOURCES consumed, raises ATTRIBUTES equal to half the sum of REVELATION and FORTITUDE lowered this way, then, finally, enters CUTOFF WINGS.",
     },
 
     [effectKeys.CUTOFF_WINGS]: {

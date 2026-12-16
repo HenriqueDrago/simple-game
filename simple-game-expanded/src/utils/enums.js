@@ -247,6 +247,7 @@ export const effectKeys = Object.freeze({
     VISIONARY: "visionary",
     RECOLLECTION: "recollection",
     PRECOGNITION: "precognition",
+    PAST_MEMORIES: "pastMemories",
     CONJECTURE: "conjecture",
     BAD_OMEN: "badOmen",
     PROPHECY_OF_DOOM: "prophecyOfDoom",

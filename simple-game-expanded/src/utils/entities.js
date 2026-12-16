@@ -215,6 +215,7 @@ export function createBaseEntity() {
         [effectKeys.ENLIGHTENMENT]: 0,
         [effectKeys.MAX_ENLIGHTENMENT]: 0,
         [effectKeys.BLOOD_SACRIFICE]: 0,
+        [effectKeys.PAST_MEMORIES]: 0,
         [effectKeys.PERMAFROST]: 0,
         [effectKeys.UNRELENTING_SHADOWS]: 0,
         [effectKeys.MAX_UNRELENTING_SHADOWS]: 0,
@@ -440,7 +441,7 @@ export function gainHp(entity, amount) {
     };
 
     if (draftEntity.states[effectKeys.ASCENDENCE_OF_SPIRIT]) {
-        draftEntity = tarnish(draftEntity, amount * constants.MEDIUM_SIN_GAIN);
+        draftEntity = taint(draftEntity, amount * constants.MEDIUM_SIN_GAIN);
         amount = 0;
     }
 
@@ -571,7 +572,7 @@ export function gainMana(entity, amount) {
     };
 
     if (draftEntity.states[effectKeys.ASCENDENCE_OF_SPIRIT]) {
-        draftEntity = tarnish(draftEntity, amount * constants.MEDIUM_SIN_GAIN);
+        draftEntity = taint(draftEntity, amount * constants.MEDIUM_SIN_GAIN);
         amount = 0;
     }
 
@@ -718,14 +719,25 @@ export function processExitVisionary(prev, targetKey, nonTargetKey) {
         );
     }
 
+    // Past Memories -> Precognition
+    const draftTarget = newGameState.entities[targetKey];
+    const memories = draftTarget[effectKeys.PAST_MEMORIES] ?? 0;
+
     return {
         ...newGameState,
         entities: {
             ...newGameState.entities,
             [targetKey]: {
-                ...newGameState.entities[targetKey],
+                ...draftTarget,
+                [effectKeys.PAST_MEMORIES]: 0,
+                resources: {
+                    ...draftTarget.resources,
+                    [effectKeys.PRECOGNITION]:
+                        draftTarget.resources[effectKeys.PRECOGNITION] +
+                        memories,
+                },
                 states: {
-                    ...newGameState.entities[targetKey].states,
+                    ...draftTarget.states,
                     [effectKeys.VISIONARY]: false,
                 },
             },
@@ -1316,6 +1328,13 @@ export function getEntityDef(entity) {
         );
     }
 
+    if (draftEntity[effectKeys.PAST_MEMORIES] > 0) {
+        draftEntity = raiseStats(
+            draftEntity,
+            draftEntity[effectKeys.PAST_MEMORIES],
+        );
+    }
+
     if (isElementActive(draftEntity, elementalKeys.SCORCH)) {
         draftEntity = raiseStats(
             draftEntity,
@@ -1363,6 +1382,13 @@ export function getEntityStr(entity) {
         draftEntity = raiseStats(
             draftEntity,
             draftEntity[effectKeys.BLOOD_SACRIFICE],
+        );
+    }
+
+    if (draftEntity[effectKeys.PAST_MEMORIES] > 0) {
+        draftEntity = raiseStats(
+            draftEntity,
+            draftEntity[effectKeys.PAST_MEMORIES],
         );
     }
 
@@ -2675,15 +2701,28 @@ export function detonateUrd(prev, targetKey, nonTargetKey) {
         ...prev.entities[nonTargetKey],
     };
 
-    draftTarget = gainMana(
-        draftTarget,
-        Math.floor(getMissingMana(draftTarget) * constants.URD_MANA_RESTORE),
+    // Precognition -> Mana Overflow -> Mana into Past Memories
+    const precog = draftTarget.resources[effectKeys.PRECOGNITION];
+    const overflow = draftTarget.resources[effectKeys.MANA_OVERFLOW];
+    const mana = draftTarget[effectKeys.MANA];
+    const memories = Math.floor(
+        (precog + overflow + mana) * constants.URD_MEMORY_RATE,
     );
+    const precogSpent = Math.min(precog, memories);
+    const overflowSpent = Math.min(overflow, memories - precogSpent);
+    const manaSpent = memories - precogSpent - overflowSpent;
 
-    draftTarget = gainHp(
-        draftTarget,
-        Math.floor(getMissingHealth(draftTarget) * constants.URD_MANA_RESTORE),
-    );
+    draftTarget = {
+        ...draftTarget,
+        [effectKeys.MANA]: mana - manaSpent,
+        [effectKeys.PAST_MEMORIES]:
+            (draftTarget[effectKeys.PAST_MEMORIES] ?? 0) + memories,
+        resources: {
+            ...draftTarget.resources,
+            [effectKeys.PRECOGNITION]: precog - precogSpent,
+            [effectKeys.MANA_OVERFLOW]: overflow - overflowSpent,
+        },
+    };
 
     return {
         ...prev,

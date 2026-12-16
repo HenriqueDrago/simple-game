@@ -33,6 +33,7 @@ const EFFECT_COLORS = {
     CONSTELLATION: "#DAA520",
     DIVINE_SPARK: "#ffd93b",
     BLOOD_SACRIFICE: "#da291c",
+    PAST_MEMORIES: "#b39ddb",
 };
 
 function getStatColors(attr, entity) {
@@ -43,11 +44,14 @@ function getStatColors(attr, entity) {
     const colors = [];
 
     if (attr === "str") {
-        if (countRunes(entity[effectKeys.RUNIC_ARRAY], runeKeys.URD) > 0) {
-            colors.push(EFFECT_COLORS.URD);
+        if (countRunes(entity[effectKeys.RUNIC_ARRAY], runeKeys.VERDANDI) > 0) {
+            colors.push(EFFECT_COLORS.VERDANDI);
         }
         if (entity[effectKeys.BLOOD_SACRIFICE] > 0) {
             colors.push(EFFECT_COLORS.BLOOD_SACRIFICE);
+        }
+        if (entity[effectKeys.PAST_MEMORIES] > 0) {
+            colors.push(EFFECT_COLORS.PAST_MEMORIES);
         }
         if (
             isElementActive(entity, elementalKeys.SCORCH) &&
@@ -79,8 +83,11 @@ function getStatColors(attr, entity) {
         if (entity[effectKeys.BLOOD_SACRIFICE] > 0) {
             colors.push(EFFECT_COLORS.BLOOD_SACRIFICE);
         }
-        if (countRunes(entity[effectKeys.RUNIC_ARRAY], runeKeys.VERDANDI) > 0) {
-            colors.push(EFFECT_COLORS.VERDANDI);
+        if (entity[effectKeys.PAST_MEMORIES] > 0) {
+            colors.push(EFFECT_COLORS.PAST_MEMORIES);
+        }
+        if (countRunes(entity[effectKeys.RUNIC_ARRAY], runeKeys.URD) > 0) {
+            colors.push(EFFECT_COLORS.URD);
         }
         if (entity[effectKeys.AZURE_CONSTELLATION] > 0) {
             colors.push(EFFECT_COLORS.AZURE_CONSTELLATION);
