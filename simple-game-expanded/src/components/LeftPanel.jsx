@@ -68,7 +68,7 @@ const RANKED_COUNTERS_CONFIG = {
         },
     },
     [effectKeys.BURDEN_OF_STIGMA]: {
-        label: "STIGMATA",
+        label: "BURDEN OF STIGMA",
         style: {
             color: "#e0a96d",
             borderColor: "#b87333",

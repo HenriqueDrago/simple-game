@@ -8,7 +8,6 @@ import {
     extractEntity,
     gainHp,
     tarnish,
-    shiftSin,
     getEntityColoredStars,
     getProvForVirtues,
     getVirtue,
@@ -409,8 +408,11 @@ export function processUpkeep(prev, targetKey, nonTargetKey) {
             },
         };
 
+        draftTarget = tarnish(
+            draftTarget,
+            insightLost * constants.BASE_SIN_GAIN,
+        );
         post = replaceEntity(post, draftTarget, targetKey);
-        post = shiftSin(post, targetKey, insightLost);
 
         post = consecrate(post, provGained);
         draftTarget = extractEntity(post, targetKey);
@@ -447,7 +449,7 @@ export function processUpkeep(prev, targetKey, nonTargetKey) {
         draftTarget = extractEntity(post, targetKey);
     }
 
-    // Stigmata
+    // Burden of Stigma
     if (draftTarget[effectKeys.BURDEN_OF_STIGMA] > 0) {
         draftTarget = {
             ...draftTarget,

@@ -45,7 +45,7 @@ function ActionPanel() {
                     onClick={() => {
                         setUIElements((prev) => ({
                             ...prev,
-                   
+
                             continueModal: false,
                         }));
                         handleResetGame();
@@ -80,12 +80,12 @@ function ActionPanel() {
                                 const keys = Object.keys(presetAi);
                                 const index = keys.indexOf(oldController);
 
-                                console.log(keys.length - 1)
+                                console.log(keys.length - 1);
 
                                 if (index >= keys.length - 1) {
                                     setUIElements((prev) => ({
                                         ...prev,
-                          
+
                                         continueModal: false,
                                         completionModal: true,
                                     }));
@@ -93,7 +93,7 @@ function ActionPanel() {
                                 } else {
                                     setUIElements((prev) => ({
                                         ...prev,
-                                
+
                                         continueModal: false,
                                     }));
                                     handleContinue(entityKeys.PLAYER_TWO);
@@ -163,8 +163,7 @@ function ActionPanel() {
 
         if (
             currEntity.states[effectKeys.THERMAL_OVERLOAD] ||
-            currEntity.states[effectKeys.ANOINTED_PROXY] ||
-            currEntity.states[effectKeys.ZENITH_OF_MORTALITY]
+            currEntity.states[effectKeys.ANOINTED_PROXY]
         ) {
             containerClass = "single-button-container";
         } else if (currEntity.states[effectKeys.UMBRAL_CORE]) {

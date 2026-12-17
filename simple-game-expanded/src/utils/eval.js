@@ -78,6 +78,9 @@ const AI_LIST = [
 // Empty = no filter (all matches)
 const FILTER_CONTROLLERS = [];
 
+// Allowed attribute splits per controller, e.g. { [aiKeys.SERAPH]: ["full-str"] }
+const FILTER_ATTR_DISTS = {};
+
 // Skip matches where both players use the same controller
 const SKIP_MIRROR_MATCHES = false;
 
@@ -89,10 +92,26 @@ function matchPassesFilter(matchConfig) {
         return false;
     }
 
+    // A player counts only if its split is allowed for its controller
+    const passesDist = (controller, attrDist) =>
+        !FILTER_ATTR_DISTS[controller] ||
+        FILTER_ATTR_DISTS[controller].includes(attrDist.name);
+    const p1Passes = passesDist(
+        matchConfig.p1Controller,
+        matchConfig.p1AttrDist,
+    );
+    const p2Passes = passesDist(
+        matchConfig.p2Controller,
+        matchConfig.p2AttrDist,
+    );
+
+    if (FILTER_CONTROLLERS.length === 0) {
+        return p1Passes && p2Passes;
+    }
+
     return (
-        FILTER_CONTROLLERS.length === 0 ||
-        FILTER_CONTROLLERS.includes(matchConfig.p1Controller) ||
-        FILTER_CONTROLLERS.includes(matchConfig.p2Controller)
+        (FILTER_CONTROLLERS.includes(matchConfig.p1Controller) && p1Passes) ||
+        (FILTER_CONTROLLERS.includes(matchConfig.p2Controller) && p2Passes)
     );
 }
 

@@ -123,7 +123,6 @@ export const actionKeys = Object.freeze({
 
     // Seraph
     ASCEND: "ascend",
-    RISE: "rise",
     CHASTEN: "chasten",
     SUPPLICATE: "supplicate",
     DISCERN: "discern",
@@ -265,7 +264,6 @@ export const effectKeys = Object.freeze({
     IRRADIATION: "irradiation",
 
     // Seraph
-    ZENITH_OF_MORTALITY: "zenithOfMortality",
     ENLIGHTENMENT: "currEnlightenment",
     MAX_ENLIGHTENMENT: "maxEnlightenment",
     REVELATION: "revelation",
@@ -310,8 +308,6 @@ export const effectKeys = Object.freeze({
     ACTIVE_PHASE: "activePhase",
     TURN_END: "turnEnd",
     FREE_ACTION: "freeAction",
-
-    WISDOM: "wisdom",
 });
 
 export const runeKeys = Object.freeze({

@@ -106,16 +106,12 @@ export const constants = Object.freeze({
 
     // Seraph
     MEDIUM_SIN_GAIN: 1.25,
-    ASCEND_TARNISH: 50,
-    RISE_DEF_RATE: 1,
-    SIN_DISGRACE: 0.5,
-    VIRTUE_BENE: 0.5,
-    WISDOM_PROV: 2.5,
-    RADIANCE_PROV: 5,
-    WISDOM_STR_RATE: 2,
+    SIN_DISGRACE: 1,
+    RADIANCE_SPARK: 2,
+    VIRTUE_BENE: 1,
     TARNISH_SIN_CONVERSION: 0.5,
     MAX_ENLIT_TAINT: 2.5,
-    TAINT_ORDINANCE: 0.5,
+    TAINT_ORDINANCE: 1,
     ENLIT_REFILL_TAINT: 0.5,
     MAX_SIN: 100,
     MAX_PROVIDENCE: 100,
@@ -129,15 +125,16 @@ export const constants = Object.freeze({
     APOC_DISGRACE: 2.5,
     GENE_BENE: 2.5,
     SERAPHIM_MULT: 0.5,
-    ASCEND_SKIP_RATE: 12.5,
     HALLOW_CHASTEN: -10,
     HALLOW_SUPPLICATE: 10,
     MIN_HALLOW: -50,
     MAX_HALLOW: 50,
     HIGH_SIN_GAIN: 2.5,
+    ASCEND_SKIP_RATE: 12.5,
+    ASCEND_TARNISH: 50,
     YEST_SIN_RATE: 1 / 10,
     ANGEL_DEFILE: 1 / 10,
-    STIGMA_RATE: 1 / 20,
+    STIGMA_RANK: 3,
     MOTE_CONVERSION: 4,
     PIOUS_MULT: 0.5,
     ASCENDENCE_EXIT_ATTR_RATE: 0.5,
@@ -199,7 +196,6 @@ export const MITIGATION_RESOURCES = [
     effectKeys.SANCTUARY,
     effectKeys.FAULTY_FIRMAMENT,
     effectKeys.FRACTURED_DOME,
-    effectKeys.WISDOM,
     effectKeys.HALO,
     effectKeys.REFRACTED_DIVINITY,
     effectKeys.CONJECTURE,
@@ -384,7 +380,6 @@ const transformativeActions = [
     actionKeys.MIRROR,
     actionKeys.SHATTER,
 
-    actionKeys.RISE,
     actionKeys.ASCEND,
     actionKeys.JUDGEMENT,
     actionKeys.DISCERN,
@@ -526,7 +521,7 @@ export const INITIAL_GAME_STATE = {
     },
     btt: {
         [effectKeys.EYE_OF_HEAVENS]: eyeKeys.DORMANT,
-        [effectKeys.PROVIDENCE]: 50,
+        [effectKeys.PROVIDENCE]: 100,
     },
 };
 
@@ -695,7 +690,6 @@ export const actionMap = {
     [actionKeys.CARVE]: { name: "Carve", specialClass: "" },
     [actionKeys.CURSE]: { name: "Curse", specialClass: "" },
 
-    [actionKeys.RISE]: { name: "Rise", specialClass: "" },
     [actionKeys.ASCEND]: { name: "Ascend", specialClass: "action-ascend" },
     [actionKeys.JUDGEMENT]: {
         name: "Judgement",

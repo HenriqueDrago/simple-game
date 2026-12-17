@@ -1,7 +1,6 @@
 import { constants } from "./constants.js";
 import {
     consumeResources,
-    createBaseEntity,
     restoreResources,
     gainMana,
     loseMana,
@@ -17,7 +16,6 @@ import {
     newDealDmg,
     gainEnlit,
     resetAttr,
-    consecrate,
     defile,
     deleteCondition,
     replaceEntity,
@@ -40,6 +38,8 @@ import {
     raiseDynamo,
     raiseLunacy,
     addToHistory,
+    raiseDivineSpark,
+    resetCondition,
 } from "./entities.js";
 import {
     actionKeys,
@@ -101,7 +101,6 @@ export const simulators = {
 
     // Seraph
     [actionKeys.ASCEND]: simulateAscend,
-    [actionKeys.RISE]: simulateRise,
     [actionKeys.CHASTEN]: simulateChasten,
     [actionKeys.SUPPLICATE]: simulateSupplicate,
     [actionKeys.DISCERN]: simulateDiscern,
@@ -482,7 +481,6 @@ function simulateBlackMayhem({ prev, agentKey, nonAgentKey }) {
         agentKey,
         burn,
         actionKeys.BLACK_MAYHEM,
-        agentKey,
     );
     post = resultAgent.post;
 
@@ -491,7 +489,6 @@ function simulateBlackMayhem({ prev, agentKey, nonAgentKey }) {
         nonAgentKey,
         burn,
         actionKeys.BLACK_MAYHEM,
-        agentKey,
     );
     post = resultNonAgent.post;
 
@@ -539,22 +536,8 @@ function simulateAttune({ prev, agent, agentKey, nonAgent, nonAgentKey }) {
     };
 }
 
-function simulateDaCapo({ prev, agent, agentKey }) {
-    return {
-        ...prev,
-        entities: {
-            ...prev.entities,
-            [agentKey]: {
-                ...createBaseEntity(),
-                attributes: {
-                    ...agent.attributes,
-                },
-                controller: agent.controller,
-                statDistributionMode: agent.statDistributionMode,
-                unspentPoints: agent.unspentPoints,
-            },
-        },
-    };
+function simulateDaCapo({ prev, agentKey }) {
+    return resetCondition(prev, agentKey);
 }
 
 function simulateSoundOfSilence({ prev, agent, agentKey }) {
@@ -605,7 +588,6 @@ function simulateBabel({ prev, agent, agentKey, nonAgent, nonAgentKey }) {
         agentKey,
         toBeConsumed,
         actionKeys.BABEL,
-        agentKey,
     );
     post = result.post;
 
@@ -870,7 +852,6 @@ function simulateLunarTide({ prev, agent, agentKey }) {
         agentKey,
         agent[effectKeys.MOONLIGHT] * constants.LUNAR_TIDE_MULT,
         actionKeys.LUNAR_TIDE,
-        agentKey,
     );
     post = result.post;
 
@@ -1052,36 +1033,6 @@ function simulateCurse({ prev, agent, agentKey, nonAgentKey }) {
     return post;
 }
 
-function simulateRise({ prev, agentKey, nonAgentKey }) {
-    let post = exitAllStates(prev, agentKey, nonAgentKey);
-    let draftAgent = extractEntity(post, agentKey);
-
-    draftAgent = {
-        ...draftAgent,
-        attributes: {
-            ...draftAgent.attributes,
-            def: {
-                ...draftAgent.attributes.def,
-                value:
-                    draftAgent.attributes.def.value +
-                    getEntityStr(draftAgent) * constants.RISE_DEF_RATE,
-            },
-        },
-        states: {
-            ...draftAgent.states,
-            [effectKeys.ZENITH_OF_MORTALITY]: true,
-        },
-        resources: {
-            ...draftAgent.resources,
-            [effectKeys.WISDOM]:
-                draftAgent.resources[effectKeys.WISDOM] +
-                getEntityStr(draftAgent) * constants.WISDOM_STR_RATE,
-        },
-    };
-
-    return replaceEntity(post, draftAgent, agentKey);
-}
-
 function simulateAscend({ prev, agentKey, nonAgentKey }) {
     let post = {
         ...prev,
@@ -1094,7 +1045,6 @@ function simulateAscend({ prev, agentKey, nonAgentKey }) {
         agentKey,
         Infinity,
         actionKeys.ASCEND,
-        agentKey,
     );
 
     post = result.post;
@@ -1113,38 +1063,41 @@ function simulateAscend({ prev, agentKey, nonAgentKey }) {
         result.resourcesConsumed.totalLimitedResourcesConsumption,
     );
 
-    draftAgent = tarnish(draftAgent, constants.ASCEND_TARNISH);
+    const radianceConsumed =
+        result.resourcesConsumed?.[effectKeys.RADIANCE] ?? 0;
+    draftAgent = raiseDivineSpark(
+        draftAgent,
+        radianceConsumed * constants.RADIANCE_SPARK,
+    );
 
     draftAgent = taint(
         draftAgent,
         (result.resourcesConsumed.totalConsumption -
             result.resourcesConsumed.totalLimitedResourcesConsumption -
-            (result.resourcesConsumed?.[effectKeys.WISDOM] ?? 0) -
-            (result.resourcesConsumed?.[effectKeys.RADIANCE] ?? 0)) *
+            radianceConsumed) *
             constants.HIGH_SIN_GAIN,
     );
 
+    // Every 12.5% spark skips a choir; the remainder lowers the tarnish
+    const spark = draftAgent[effectKeys.DIVINE_SPARK];
+    const choirsSkipped = Math.floor(spark / constants.ASCEND_SKIP_RATE);
+    const sparkLeft = spark - choirsSkipped * constants.ASCEND_SKIP_RATE;
+    draftAgent = tarnish(draftAgent, constants.ASCEND_TARNISH - sparkLeft);
+    draftAgent = { ...draftAgent, [effectKeys.DIVINE_SPARK]: 0 };
+
+    // Spark share of the attribute gap raises the weaker side
+    const sparkShare = spark / constants.MAX_DIVINE_SPARK;
+    const str = getEntityStr(draftAgent);
+    const def = getEntityDef(draftAgent);
     draftAgent = {
         ...draftAgent,
-        [effectKeys.REVELATION]: getEntityStr(draftAgent),
-        [effectKeys.FORTITUDE]: getEntityDef(draftAgent),
+        [effectKeys.REVELATION]:
+            str + Math.floor(Math.max(0, def - str) * sparkShare),
+        [effectKeys.FORTITUDE]:
+            def + Math.floor(Math.max(0, str - def) * sparkShare),
     };
 
     draftAgent = resetAttr(draftAgent);
-
-    const choirsSkipped = Math.floor(
-        draftAgent[effectKeys.DIVINE_SPARK] / constants.ASCEND_SKIP_RATE,
-    );
-    const provGain =
-        (result.resourcesConsumed?.[effectKeys.WISDOM] ?? 0) *
-            constants.WISDOM_PROV +
-        (result.resourcesConsumed?.[effectKeys.RADIANCE] ?? 0) *
-            constants.RADIANCE_PROV +
-        draftAgent[effectKeys.DIVINE_SPARK] -
-        choirsSkipped * constants.ASCEND_SKIP_RATE;
-
-    // Taints for every choir advanced with Divine Spark
-    draftAgent = taint(draftAgent, choirsSkipped * constants.HIGH_SIN_GAIN);
 
     post = {
         ...post,
@@ -1175,8 +1128,6 @@ function simulateAscend({ prev, agentKey, nonAgentKey }) {
     for (let i = 0; i < choirsSkipped; i++) {
         post = advanceChoir(post, agentKey);
     }
-
-    post = consecrate(post, provGain);
 
     return post;
 }
@@ -1338,17 +1289,21 @@ function simulateAtone({ prev, agentKey }) {
 
     let draftAgent = extractEntity(post, agentKey);
 
-    const sinAbsolved = draftAgent[effectKeys.TARNISHED_SIN];
+    // Absolving sin consumes the battlefield's providence
+    const sinAbsolved = Math.min(
+        draftAgent[effectKeys.TARNISHED_SIN],
+        post.btt[effectKeys.PROVIDENCE],
+    );
 
     draftAgent = absolve(draftAgent, sinAbsolved);
     draftAgent = {
         ...draftAgent,
-        [effectKeys.BURDEN_OF_STIGMA]: Math.floor(
-            sinAbsolved * constants.STIGMA_RATE,
-        ),
+        [effectKeys.BURDEN_OF_STIGMA]:
+            draftAgent[effectKeys.BURDEN_OF_STIGMA] + constants.STIGMA_RANK,
     };
 
     post = replaceEntity(post, draftAgent, agentKey);
+    post = defile(post, sinAbsolved);
 
     return post;
 }

@@ -306,7 +306,6 @@ export function createBaseEntity() {
             [effectKeys.HARMONY]: 0,
             [effectKeys.CONJECTURE]: 0,
             [effectKeys.SANCTUARY]: 0,
-            [effectKeys.WISDOM]: 0,
             [effectKeys.CHARGE_BARRIER]: 0,
         },
         states: {
@@ -341,7 +340,6 @@ export function createBaseEntity() {
             [effectKeys.ABANDONED_BY_GRACE]: false,
             [effectKeys.ANOINTED_PROXY]: false,
             [effectKeys.CUTOFF_WINGS]: false,
-            [effectKeys.ZENITH_OF_MORTALITY]: false,
             [effectKeys.ASCENDENCE_OF_SPIRIT]: false,
             [effectKeys.IMMACULATE]: false,
         },
@@ -1512,11 +1510,7 @@ export function consumeMitigationResources(entity, amount, cause = null) {
                 currResourceKey === effectKeys.LINGERING_EMBER
             ) &&
             !(isCauseDamage && currResourceKey === effectKeys.SANCTUARY) &&
-            !(
-                isCauseTarnish &&
-                currResourceKey !== effectKeys.SANCTUARY &&
-                currResourceKey !== effectKeys.WISDOM
-            )
+            !(isCauseTarnish && currResourceKey !== effectKeys.SANCTUARY)
         ) {
             const currAmount = draftEntity.resources[currResourceKey];
             const consumption = Math.min(currAmount, amount);
@@ -1650,12 +1644,7 @@ export function consumeFreeResources(entity, amount, cause = null) {
     };
 }
 
-export function consumeLimitedResources(
-    prev,
-    entityKey,
-    amount,
-    sourceKey = null,
-) {
+export function consumeLimitedResources(prev, entityKey, amount) {
     let post = {
         ...prev,
     };
@@ -1669,7 +1658,7 @@ export function consumeLimitedResources(
             getEnlitRefillRoom(extractEntity(post, entityKey)),
         amount,
     );
-    post = loseEnlit(post, entityKey, enlitConsumed, sourceKey);
+    post = loseEnlit(post, entityKey, enlitConsumed);
     amount -= enlitConsumed;
 
     totalLimitedResourcesConsumption += enlitConsumed;
@@ -1749,13 +1738,7 @@ export function consumeLimitedResources(
     };
 }
 
-export function consumeResources(
-    prev,
-    entityKey,
-    amount,
-    cause = null,
-    sourceKey = null,
-) {
+export function consumeResources(prev, entityKey, amount, cause = null) {
     let post = {
         ...prev,
     };
@@ -1796,12 +1779,7 @@ export function consumeResources(
 
     // Limited
     post = replaceEntity(post, draftEntity, entityKey);
-    const limResult = consumeLimitedResources(
-        post,
-        entityKey,
-        amount,
-        sourceKey,
-    );
+    const limResult = consumeLimitedResources(post, entityKey, amount);
 
     post = limResult.post;
     resourcesConsumed = {
@@ -2106,13 +2084,6 @@ export function canUseAction(prev, entityKey, action) {
         return action === actionKeys.JUDGEMENT;
     }
 
-    if (states[effectKeys.ZENITH_OF_MORTALITY]) {
-        return (
-            action === actionKeys.ASCEND &&
-            !entity.states[effectKeys.CUTOFF_WINGS]
-        );
-    }
-
     // Reject ultimate actions if their corresponding state overrides are not active
     if ([actionKeys.MELTDOWN, actionKeys.JUDGEMENT].includes(action)) {
         return false;
@@ -2159,28 +2130,7 @@ export function canUseAction(prev, entityKey, action) {
 
     // Ascend
     if (action === actionKeys.ASCEND) {
-        if (entity.states[effectKeys.CUTOFF_WINGS]) {
-            return false;
-        }
-        if (
-            entity[effectKeys.DIVINE_SPARK] > 0 ||
-            entity.states[effectKeys.ZENITH_OF_MORTALITY]
-        ) {
-            return !isProgLocked(aiKeys.SERAPH);
-        }
-
-        return false;
-    }
-
-    // Rise
-    if (action === actionKeys.RISE) {
-        if (entity.states[effectKeys.CUTOFF_WINGS]) {
-            return false;
-        }
-        if (isElementActive(entity, elementalKeys.FROST)) {
-            return false;
-        }
-        if (getEntityDef(entity) <= 0) {
+        if (entity[effectKeys.DIVINE_SPARK] > 0) {
             return !isProgLocked(aiKeys.SERAPH);
         }
 
@@ -2363,10 +2313,6 @@ export function getActions(prev, entityKey) {
         return [actionKeys.JUDGEMENT];
     }
 
-    if (states[effectKeys.ZENITH_OF_MORTALITY]) {
-        return [actionKeys.ASCEND];
-    }
-
     // Umbral Core Actions
     if (states[effectKeys.UMBRAL_CORE]) {
         return [
@@ -2425,11 +2371,9 @@ export function getActions(prev, entityKey) {
         actions.push(actionKeys.SACRIFICE);
     }
 
-    // Aegis / Rise / Lunar Shroud
+    // Aegis / Lunar Shroud
     if (isElementActive(entity, elementalKeys.FROST)) {
         actions.push(actionKeys.LUNAR_SHROUD);
-    } else if (getEntityDef(entity) <= 0) {
-        actions.push(actionKeys.RISE);
     } else {
         actions.push(actionKeys.AEGIS);
     }
@@ -3083,13 +3027,13 @@ export function newDealDmg(
                         .totalMitigationResourcesConsumption;
 
                 post = replaceEntity(post, draftTaker, entityKey);
-                post = loseEnlit(post, entityKey, remainingDmg, dealerKey);
+                post = loseEnlit(post, entityKey, remainingDmg);
                 draftTaker = extractEntity(post, entityKey);
                 break;
             }
             case tribulationTypes.SPIRITUAL: {
                 post = replaceEntity(post, draftTaker, entityKey);
-                post = loseEnlit(post, entityKey, dmgTaken, dealerKey);
+                post = loseEnlit(post, entityKey, dmgTaken);
                 draftTaker = extractEntity(post, entityKey);
                 break;
             }
@@ -3444,6 +3388,24 @@ export function deleteCondition(entity) {
     };
 }
 
+// Rebuilds the entity from scratch, keeping attributes and setup
+export function resetCondition(prev, entityKey) {
+    const entity = extractEntity(prev, entityKey);
+    const draftEntity = {
+        ...createBaseEntity(),
+        attributes: {
+            ...entity.attributes,
+        },
+        controller: entity.controller,
+        statDistributionMode: entity.statDistributionMode,
+        unspentPoints: entity.unspentPoints,
+        // Sin starts equal to the battlefield's defilement
+        [effectKeys.TARNISHED_SIN]: getDefilement(prev),
+    };
+
+    return replaceEntity(prev, draftEntity, entityKey);
+}
+
 export function resetAttr(entity) {
     let newAttr = {};
     for (let attr of ATTRIBUTE_NAMES) {
@@ -3481,13 +3443,18 @@ export function getEnlitRefillRoom(entity) {
         return 0;
     }
 
-    return Math.floor(
+    return getRefillRoom(entity);
+}
+
+// Refills allowed by the remaining sin and virtue, partial last one included
+export function getRefillRoom(entity) {
+    return Math.ceil(
         (entity[effectKeys.TARNISHED_SIN] + getVirtue(entity)) /
             constants.ENLIT_REFILL_TAINT,
     );
 }
 
-export function loseEnlit(prev, entityKey, amount, sourceKey = null) {
+export function loseEnlit(prev, entityKey, amount) {
     let post = {
         ...prev,
     };
@@ -3563,37 +3530,6 @@ export function loseEnlit(prev, entityKey, amount, sourceKey = null) {
     draftEntity = tarnish(draftEntity, sinGain);
 
     post = replaceEntity(post, draftEntity, entityKey);
-
-    // Tarnish self, absolve opponent (reversed when self-inflicted)
-    post = shiftSin(
-        post,
-        entityKey,
-        insightLost + enlitLost,
-        sourceKey === entityKey,
-    );
-
-    return post;
-}
-
-export function shiftSin(prev, entityKey, amount, reverse = false) {
-    const opponentKey =
-        entityKey === entityKeys.PLAYER_ONE
-            ? entityKeys.PLAYER_TWO
-            : entityKeys.PLAYER_ONE;
-    const shift = amount * constants.BASE_SIN_GAIN;
-    const tarnishedKey = reverse ? opponentKey : entityKey;
-    const absolvedKey = reverse ? entityKey : opponentKey;
-
-    let post = replaceEntity(
-        prev,
-        tarnish(extractEntity(prev, tarnishedKey), shift),
-        tarnishedKey,
-    );
-    post = replaceEntity(
-        post,
-        absolve(extractEntity(post, absolvedKey), shift),
-        absolvedKey,
-    );
 
     return post;
 }
@@ -3829,6 +3765,11 @@ export function getFortitude(prev, entityKey) {
 
     let fort = entity[effectKeys.FORTITUDE];
 
+    // Inspiration alternates, Fortitude gets the lower half
+    if (entity.resources[effectKeys.INSPIRATION] > 0) {
+        fort += Math.floor(entity.resources[effectKeys.INSPIRATION] / 2);
+    }
+
     if (entity.states[effectKeys.IMMACULATE]) {
         const defil = getDefilement(prev);
 
@@ -3844,7 +3785,7 @@ export function getRevelation(prev, entityKey) {
     let rev = entity[effectKeys.REVELATION];
 
     if (entity.resources[effectKeys.INSPIRATION] > 0) {
-        rev += entity.resources[effectKeys.INSPIRATION];
+        rev += Math.ceil(entity.resources[effectKeys.INSPIRATION] / 2);
     }
 
     if (entity.resources[effectKeys.PENITENCE] > 0) {
@@ -4105,7 +4046,7 @@ export function processExitAscendence(prev, entityKey) {
     // Consume all Resources on self and redistributes them as Health and Sacred flames
     // Also sets Max Enlit to 0 and Max Health to previous Max Enlit
     post = replaceEntity(post, draftEntity, entityKey);
-    const result = consumeResources(post, entityKey, Infinity, null, entityKey);
+    const result = consumeResources(post, entityKey, Infinity);
 
     post = result.post;
     draftEntity = extractEntity(post, entityKey);

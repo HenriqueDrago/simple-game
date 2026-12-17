@@ -210,19 +210,6 @@
     }
 }
 
-.player-panel-container.state-zenith-of-mortality {
-    border-color: #ffffff;
-    border-image: none;
-    background: linear-gradient(
-        to bottom,
-        rgba(255, 255, 255, 0.08),
-        rgba(15, 15, 20, 0.92)
-    );
-    box-shadow:
-        0 0 20px rgba(255, 255, 255, 0.55),
-        inset 0 0 15px rgba(255, 255, 255, 0.18);
-}
-
 .player-panel-container.state-ascendence-of-spirit {
     border-color: #ffd700;
     border-image: none;

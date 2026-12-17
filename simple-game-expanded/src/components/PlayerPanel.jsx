@@ -37,7 +37,6 @@ export default function PlayerPanel({ entityKey, reversed = false }) {
         [effectKeys.PRISMATIC]: "state-prismatic",
         [effectKeys.MOON_DEW]: "state-moon-dew",
         [effectKeys.VISIONARY]: "state-visionary",
-        [effectKeys.ZENITH_OF_MORTALITY]: "state-zenith-of-mortality",
         [effectKeys.ABANDONED_BY_GRACE]: "state-abandoned-by-grace",
         [effectKeys.ANOINTED_PROXY]: "state-anointed-proxy",
         [effectKeys.ASCENDENCE_OF_SPIRIT]: "state-ascendence-of-spirit",

@@ -719,10 +719,8 @@ function getTrueEffectiveHealth(sim, agentKey) {
 
     // Ascendent Override
     if (
-        (nonAgent.states[effectKeys.ASCENDENCE_OF_SPIRIT] ||
-            nonAgent.states[effectKeys.ZENITH_OF_MORTALITY]) &&
-        !agent.states[effectKeys.ASCENDENCE_OF_SPIRIT] &&
-        !agent.states[effectKeys.ZENITH_OF_MORTALITY]
+        nonAgent.states[effectKeys.ASCENDENCE_OF_SPIRIT] &&
+        !agent.states[effectKeys.ASCENDENCE_OF_SPIRIT]
     ) {
         return getPierceHealth(sim, agentKey) > 0 ? Infinity : 0;
     }
@@ -3402,29 +3400,18 @@ export async function seraphAI(context) {
         return buildAction(shadowSorcererAI(context));
     }
 
-    // On Zenith, use Ascend
-    if (
-        agent?.states[effectKeys.ZENITH_OF_MORTALITY] &&
-        actionAvailable(actionKeys.ASCEND)
-    ) {
-        return buildAction(actionKeys.ASCEND);
-    }
-
     // If not on Ascendence, build for Ascend
     if (!agent.states[effectKeys.ASCENDENCE_OF_SPIRIT]) {
-        // Use Rise if available
-        if (actionAvailable(actionKeys.RISE)) {
-            return buildAction(actionKeys.RISE);
-        }
-
-        // Use Ascend if high enough on Spark
-        const threshold = Math.min(
-            getEntityDef(agent) * (13 - prev.roundCount),
-            constants.MAX_DIVINE_SPARK,
-        );
+        // Ascend at a spark threshold from 30% (full STR) to 70% (full DEF)
+        const str = agent.attributes[effectKeys.STR].value;
+        const def = agent.attributes[effectKeys.DEF].value;
+        const defShare = str + def > 0 ? def / (str + def) : 0.5;
         if (
-            agent[effectKeys.DIVINE_SPARK] >= threshold &&
-            actionAvailable(actionKeys.ASCEND)
+            actionAvailable(actionKeys.ASCEND) &&
+            agent[effectKeys.DIVINE_SPARK] +
+                (agent.resources[effectKeys.RADIANCE] ?? 0) *
+                    constants.RADIANCE_SPARK >=
+                30 + 40 * defShare
         ) {
             return buildAction(actionKeys.ASCEND);
         }
@@ -3439,9 +3426,10 @@ export async function seraphAI(context) {
             return commitDeathPrevention(prev, agentKey);
         }
 
-        // Sacrifice logic (boost attr)
+        // Sacrifice logic (boost attr), only once
         const simSac = simulate(actionKeys.SACRIFICE);
         if (
+            agent[effectKeys.BLOOD_SACRIFICE] <= 0 &&
             getEntityDef(agent) <= 5 &&
             getTrueEffectiveHealth(
                 commitTurn(simSac, agentKey, nonAgentKey),
@@ -3846,8 +3834,6 @@ export async function seraphAI(context) {
         [choirKeys.NINTH]: 9,
     };
 
-    const edictNum = edictNumMap?.[agent?.[entryTypes.HEAVENLY_CHOIR]] ?? 0;
-
     const actionCommands = [
         {
             type: commandKeys.USE_ACTION,
@@ -4077,6 +4063,9 @@ export async function seraphAI(context) {
             break;
         }
 
+        // Choir may change mid-turn
+        const edictNum =
+            edictNumMap?.[currentAgent?.[entryTypes.HEAVENLY_CHOIR]] ?? 0;
         const permutations = getEdictPermutations(edictNum);
         const currentMask = getAgentEdictMask(currentAgent, edictNum);
 
