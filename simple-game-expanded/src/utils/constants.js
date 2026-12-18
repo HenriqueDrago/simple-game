@@ -112,7 +112,7 @@ export const constants = Object.freeze({
     TARNISH_SIN_CONVERSION: 0.5,
     MAX_ENLIT_TAINT: 2.5,
     TAINT_ORDINANCE: 1,
-    ENLIT_REFILL_TAINT: 0.5,
+    ENLIT_REFILL_TAINT: 0.75,
     MAX_SIN: 100,
     MAX_PROVIDENCE: 100,
     DISCERN_RATE: 1 / 10,

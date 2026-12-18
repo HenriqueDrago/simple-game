@@ -1616,7 +1616,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "ASCEND",
         type: entryTypes.TRANSFORMATIVE_ACTION,
         description:
-            "Exits all STATES. Consumes all RESOURCES on self. Sets MAX ENLIGHTENMENT to the sum of the user's MAX MANA and MAX HEALTH. Then, sets MAX MANA and MAX HEALTH to 0. Replenishes ENLIGHTENMENT equal to the LIMITED RESOURCES consumed. Raises the user's DIVINE SPARK by 2% for every RADIANCE consumed. Taints the user's TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 2.5% into TAINTED SOUL for every other RESOURCES consumed. Raises REVELATION by the user's STRENGTH. Raises FORTITUDE by the user's DEFENSE. When the user's STRENGTH is higher than their DEFENSE, raises FORTITUDE by the user's DIVINE SPARK percentage of the difference. When the user's DEFENSE is higher than their STRENGTH, raises REVELATION by the user's DIVINE SPARK percentage of the difference. Then, sets all BASE ATTRIBUTES to 0. Enters ASCENDENCE OF SPIRIT and initiates the HEAVENLY CHOIRS. Spends all DIVINE SPARK on self, using every 12.5% to advance the HEAVENLY CHOIRS. Then, tarnishes 50% of the user's EMPYREAN VIRTUE, minus the DIVINE SPARK left over. This is a FREE ACTION.",
+            "Exits all STATES. Consumes all RESOURCES on self. Sets MAX ENLIGHTENMENT to the sum of the user's MAX MANA and MAX HEALTH. Then, sets MAX MANA and MAX HEALTH to 0. Replenishes ENLIGHTENMENT equal to the LIMITED RESOURCES consumed. Raises the user's DIVINE SPARK by 2% for every RADIANCE consumed. Taints the user's TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 2.5% into TAINTED SOUL for every other RESOURCES consumed. Raises REVELATION by the user's STRENGTH. Raises FORTITUDE by the user's DEFENSE. Then, sets all BASE ATTRIBUTES to 0. Enters ASCENDENCE OF SPIRIT and initiates the HEAVENLY CHOIRS. Spends all DIVINE SPARK on self, using every 12.5% to advance the HEAVENLY CHOIRS. Then, tarnishes 50% of the user's EMPYREAN VIRTUE, minus the DIVINE SPARK left over. This is a FREE ACTION.",
     },
 
     [effectKeys.REVELATION]: {
@@ -1649,7 +1649,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "ENLIGHTENMENT",
         type: entryTypes.LIMITED_RESOURCE,
         description:
-            "Capped by MAX ENLIGHTENMENT. When replenishing ENLIGHTENMENT above the limit, gains INSIGHT instead. When ENLIGHTENMENT reaches 0, replenishes missing ENLIGHTENMENT, then taints TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 0.5% into TAINTED SOUL for every ENLIGHTENMENT replenished.",
+            "Capped by MAX ENLIGHTENMENT. When replenishing ENLIGHTENMENT above the limit, gains INSIGHT instead. When ENLIGHTENMENT reaches 0, replenishes missing ENLIGHTENMENT, then taints TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 0.75% into TAINTED SOUL for every ENLIGHTENMENT replenished.",
     },
 
     [effectKeys.MAX_ENLIGHTENMENT]: {

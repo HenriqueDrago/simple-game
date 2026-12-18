@@ -3515,6 +3515,13 @@ export async function seraphAI(context) {
             getVirtue(upkeepAgent) - upkeepAgent[effectKeys.TARNISHED_SIN],
         );
         score += commitNonAgent[effectKeys.TARNISHED_SIN] * 2; // Gain score for sin on the opponent at turn end
+        // Late game: lose score for virtue on the opponent, weighing more every 3 rounds
+        if (sim.roundCount >= 12) {
+            score -=
+                getVirtue(commitNonAgent) *
+                2 *
+                (1 + Math.floor((sim.roundCount - 12) / 3));
+        }
         score += postSim.btt[effectKeys.PROVIDENCE]; // Gain score for prov in the battlefield at turn start
         score -= upkeepAgent[effectKeys.TAINTED_SOUL] * 2; // Lose score for tainted soul at turn start (benediction and disgrace)
 

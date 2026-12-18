@@ -1085,16 +1085,10 @@ function simulateAscend({ prev, agentKey, nonAgentKey }) {
     draftAgent = tarnish(draftAgent, constants.ASCEND_TARNISH - sparkLeft);
     draftAgent = { ...draftAgent, [effectKeys.DIVINE_SPARK]: 0 };
 
-    // Spark share of the attribute gap raises the weaker side
-    const sparkShare = spark / constants.MAX_DIVINE_SPARK;
-    const str = getEntityStr(draftAgent);
-    const def = getEntityDef(draftAgent);
     draftAgent = {
         ...draftAgent,
-        [effectKeys.REVELATION]:
-            str + Math.floor(Math.max(0, def - str) * sparkShare),
-        [effectKeys.FORTITUDE]:
-            def + Math.floor(Math.max(0, str - def) * sparkShare),
+        [effectKeys.REVELATION]: getEntityStr(draftAgent),
+        [effectKeys.FORTITUDE]: getEntityDef(draftAgent),
     };
 
     draftAgent = resetAttr(draftAgent);
