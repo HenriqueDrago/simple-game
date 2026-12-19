@@ -3227,6 +3227,15 @@ export function getEntityFragility(prev, entityKey) {
         frail *= 1 + entity[effectKeys.BAD_OMEN] / 100;
     }
 
+    // Prophecy of Doom held
+    if (entity.resources[effectKeys.PROPHECY_OF_DOOM] > 0) {
+        frail *=
+            1 +
+            (entity.resources[effectKeys.PROPHECY_OF_DOOM] *
+                constants.PROPHECY_FRAGILITY) /
+                100;
+    }
+
     if (entity[effectKeys.IRRADIATION] > 0) {
         frail *= 1 + entity[effectKeys.IRRADIATION] / 100;
     }
@@ -3251,6 +3260,15 @@ export function getEntityWeakness(prev, entityKey) {
 
     if (entity[effectKeys.BAD_OMEN] > 0) {
         weak *= 1 - entity[effectKeys.BAD_OMEN] / 100;
+    }
+
+    // Prophecy of Doom held
+    if (entity.resources[effectKeys.PROPHECY_OF_DOOM] > 0) {
+        weak *=
+            1 -
+            (entity.resources[effectKeys.PROPHECY_OF_DOOM] *
+                constants.PROPHECY_WEAKNESS) /
+                100;
     }
 
     if (entity[effectKeys.IRRADIATION] > 0) {
@@ -3700,6 +3718,11 @@ export function getBenediction(prev, entityKey) {
         bene *= 1 - entity[effectKeys.HALLOWED_ECHOES] / 100;
     }
 
+    // Ascendance: Weakness raises Benediction instead
+    if (entity.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
+        bene *= getEntityWeakness(prev, entityKey);
+    }
+
     return bene;
 }
 
@@ -3730,6 +3753,11 @@ export function getMalediction(prev, entityKey) {
     // Hallowed Echoes
     if (entity[effectKeys.HALLOWED_ECHOES] < 0) {
         male *= 1 - entity[effectKeys.HALLOWED_ECHOES] / 100;
+    }
+
+    // Ascendance: Damage Bonus raises Malediction instead
+    if (entity.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
+        male *= getEntityDamageBonus(prev, entityKey);
     }
 
     return male;
@@ -3774,6 +3802,11 @@ export function getGrace(prev, entityKey) {
     // Hallowed Echoes
     if (entity[effectKeys.HALLOWED_ECHOES] > 0) {
         grace *= 1 - entity[effectKeys.HALLOWED_ECHOES] / 100;
+    }
+
+    // Ascendance: Damage Reduction raises Grace instead
+    if (entity.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
+        grace *= getEntityDR(prev, entityKey);
     }
 
     return grace;
@@ -3824,6 +3857,11 @@ export function getDisgrace(prev, entityKey) {
     // Hallowed Echoes
     if (entity[effectKeys.HALLOWED_ECHOES] < 0) {
         disgrace *= 1 - entity[effectKeys.HALLOWED_ECHOES] / 100;
+    }
+
+    // Ascendance: Fragility raises Disgrace instead
+    if (entity.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
+        disgrace *= getEntityFragility(prev, entityKey);
     }
 
     return disgrace;

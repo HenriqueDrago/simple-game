@@ -172,6 +172,8 @@ export const constants = Object.freeze({
     VERDANDI_OMEN_GAIN: 30,
     MAX_BAD_OMEN: 100,
     PROPHECY_GAIN_RATE: 5,
+    PROPHECY_FRAGILITY: 2.5,
+    PROPHECY_WEAKNESS: 2.5,
 
     // URD
     URD_DEF_REC: 50,

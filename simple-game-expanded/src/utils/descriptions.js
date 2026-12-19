@@ -1073,7 +1073,7 @@ export const AUGUR_DESCRIPTIONS = {
         name: "PROPHECY OF DOOM",
         type: entryTypes.FREE_RESOURCE,
         description:
-            "When the entity has PRECOGNITION or MANA, spends PROPHECY OF DOOM to deplete their PRECOGNITION, then MANA.",
+            "Raises WEAKNESS and FRAGILITY by 2.5% for every PROPHECY OF DOOM on self. When the entity has PRECOGNITION or MANA, spends PROPHECY OF DOOM to deplete their PRECOGNITION, then MANA.",
     },
 
     [actionKeys.CURSE]: {
@@ -1808,28 +1808,28 @@ export const SERAPH_DESCRIPTIONS = {
         name: "MALEDICTION",
         type: entryTypes.SPIRITUAL_ORDINANCE,
         description:
-            "Defaults to 0%. Increases PHYSICAL TRIBULATION and MENTAL TRIBULATION inflicted by the percentage.",
+            "Defaults to 0%. Increases PHYSICAL TRIBULATION and MENTAL TRIBULATION inflicted by the percentage. While on ASCENDANCE OF SPIRIT, effects that raise DAMAGE BONUS raise MALEDICTION instead.",
     },
 
     [effectKeys.BENEDICTION]: {
         name: "BENEDICTION",
         type: entryTypes.SPIRITUAL_ORDINANCE,
         description:
-            "Defaults to 0%. Decreases PHYSICAL TRIBULATION and MENTAL TRIBULATION inflicted by the percentage.",
+            "Defaults to 0%. Decreases PHYSICAL TRIBULATION and MENTAL TRIBULATION inflicted by the percentage. While on ASCENDANCE OF SPIRIT, effects that raise WEAKNESS raise BENEDICTION instead.",
     },
 
     [effectKeys.GRACE]: {
         name: "GRACE",
         type: entryTypes.SPIRITUAL_ORDINANCE,
         description:
-            "Defaults to 0%. Decreases PHYSICAL TRIBULATION and MENTAL TRIBULATION received by the percentage.",
+            "Defaults to 0%. Decreases PHYSICAL TRIBULATION and MENTAL TRIBULATION received by the percentage. While on ASCENDANCE OF SPIRIT, effects that raise DAMAGE REDUCTION raise GRACE instead.",
     },
 
     [effectKeys.DISGRACE]: {
         name: "DISGRACE",
         type: entryTypes.SPIRITUAL_ORDINANCE,
         description:
-            "Defaults to 0%. Increases PHYSICAL TRIBULATION and MENTAL TRIBULATION received by the percentage.",
+            "Defaults to 0%. Increases PHYSICAL TRIBULATION and MENTAL TRIBULATION received by the percentage. While on ASCENDANCE OF SPIRIT, effects that raise FRAGILITY raise DISGRACE instead.",
     },
 
     [entryTypes.HEAVENLY_CHOIR]: {
