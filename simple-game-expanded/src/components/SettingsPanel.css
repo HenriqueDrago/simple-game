@@ -1,8 +1,8 @@
 .settings-container {
     display: flex;
     flex-direction: column;
-    width: 520px;
-    max-width: 90vw;
+    width: 1040px;
+    max-width: 95vw;
     max-height: 85vh;
     background-color: #000000;
     border: 2px solid #ffffff;
@@ -79,22 +79,22 @@
     color: #9ca3af;
 }
 
+/* Two columns, filled top to bottom so the list order reads down each column */
 .settings-shortcut-list {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(var(--shortcut-rows), auto);
+    grid-auto-flow: column;
+    column-gap: 32px;
 }
 
 .settings-shortcut-row {
     display: grid;
-    grid-template-columns: 170px 1fr;
+    grid-template-columns: 200px 1fr;
     gap: 12px;
     padding: 6px 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     font-size: 0.85rem;
-}
-
-.settings-shortcut-row:last-child {
-    border-bottom: none;
 }
 
 .settings-shortcut-keys {

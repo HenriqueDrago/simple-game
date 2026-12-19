@@ -51,7 +51,9 @@ function ShadowsBar({ entity, simEntity }) {
     return (
         <div
             className="shadows-bar-container"
-            onMouseDown={(e) => handleSpawnTooltip(e, effectKeys.MANA)}
+            onMouseDown={(e) =>
+                handleSpawnTooltip(e, effectKeys.UNRELENTING_SHADOWS)
+            }
         >
             <div className="shadows-text-wrapper">
                 <span>{`Unrelenting Shadows`}</span>

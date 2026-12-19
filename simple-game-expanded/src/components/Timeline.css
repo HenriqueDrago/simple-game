@@ -1,47 +1,35 @@
 .timeline-container {
     display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+.timeline-lines {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* As wide as its widest line, so leaving the cells clears the preview */
+    width: fit-content;
+}
+
+.timeline-line {
+    display: flex;
     flex-direction: row;
     justify-content: center;
     align-items: center;
     gap: 8px;
-    width: 100%;
+    width: fit-content;
+    padding: 3px 0;
 }
 
-.timeline-item-container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    padding: 6px 14px;
-    box-sizing: border-box;
-    background-color: #000000;
-    color: #ffffff;
-    border: 2px solid #ffffff;
-    border-radius: 0;
-    text-transform: uppercase;
-    font-weight: bold;
-    font-size: 0.8rem;
-    letter-spacing: 1px;
-    white-space: nowrap;
-    transition: background-color 0.3s ease, color 0.3s ease, opacity 0.3s ease;
-
-    min-height: 35px;
+/* Keeps its height so showing it never moves the layout */
+.timeline-line-hidden {
+    visibility: hidden;
+    pointer-events: none;
 }
 
-.timeline-item-container.timeline-curr-phase {
-    background-color: #ffffff;
-    color: #000000;
-}
-
-.timeline-item-container.timeline-past-phase {
-    opacity: 0.5;
-}
-
-.timeline-item-container.timeline-future-phase {
-    opacity: 0.3;
-    border-style: dashed;
-}
-
+/* Same height as the two lines (35px cell + 6px padding each), so the timeline appearing never moves the layout */
 .timeline-empty-box {
-    min-height: 35px;
+    min-height: calc(2 * (35px + 6px));
 }

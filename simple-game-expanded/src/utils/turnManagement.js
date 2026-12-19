@@ -1187,20 +1187,6 @@ export function processMoonPhase(prev) {
 
 // Warns if using an action would taint or abandon the agent, by simulating it
 // Same pipeline as the hover/Shift preview: blasphemy, action, then commit and starfall
-// Stops once play has left the starting phase and the agent's starfall
-function isAgentTurnOver(start, agentKey) {
-    const agentStarfall =
-        agentKey === entityKeys.PLAYER_ONE
-            ? roundPhases.P1_STARS_TURN
-            : roundPhases.P2_STARS_TURN;
-
-    return (sim) =>
-        sim.status === turnStatus.ONGOING &&
-        (sim.roundCount !== start.roundCount ||
-            sim.roundIndex !== start.roundIndex) &&
-        sim.roundQueue?.[sim.roundIndex] !== agentStarfall;
-}
-
 export function simulatePreview(prev, agentKey, nonAgentKey, specs) {
     let sim = null;
 
@@ -1232,10 +1218,14 @@ export function simulatePreview(prev, agentKey, nonAgentKey, specs) {
             : processPlan(sim, agentKey, specs.action);
     }
 
-    // Shift: plays on with no input until the agent's turn and starfall end
-    if (specs?.commit || specs?.starfall) {
+    // Plays on with empty action phases until the target cell is processed
+    if (specs?.target) {
         const base = sim ? sim : prev;
-        sim = simulateUntil(base, isAgentTurnOver(base, agentKey));
+        const target =
+            specs.target === DEFAULT_TARGET
+                ? getDefaultTarget(base, agentKey)
+                : specs.target;
+        sim = simulateUntil(base, stopAfterCell(target));
     }
 
     return sim;
@@ -1257,14 +1247,12 @@ export function getActionInfo(prev, agentKey, nonAgentKey, action, specs = {}) {
         (playerMap[agentKey].extra.includes(currPhase) ||
             afterAction.playerQueue?.[0] === playerTurnPhases.PLAN);
 
-    // With Shift, warnings also cover turn end and starfall
-    const sim =
-        specs.commit || specs.starfall
-            ? simulatePreview(afterAction, agentKey, nonAgentKey, {
-                  commit: specs.commit,
-                  starfall: specs.starfall,
-              })
-            : afterAction;
+    // With Shift, warnings also cover everything up to the Shift target
+    const sim = specs.target
+        ? simulatePreview(afterAction, agentKey, nonAgentKey, {
+              target: specs.target,
+          })
+        : afterAction;
 
     const before = extractEntity(prev, agentKey);
     const after = extractEntity(sim, agentKey);
@@ -1819,4 +1807,153 @@ export function simulateUntil(prev, stopFn) {
     }
 
     return sim;
+}
+
+// === Timeline cells ===
+// A cell is { round, phase, sub }: sub is the turn or starfall subphase, null for phases without one
+
+export const DEFAULT_TARGET = "default";
+
+const TURN_PHASES = [roundPhases.PLAYER_ONE_TURN, roundPhases.PLAYER_TWO_TURN];
+const STARFALL_PHASES = [roundPhases.P1_STARS_TURN, roundPhases.P2_STARS_TURN];
+// From the enum: constants.js is still initializing when this module loads (import cycle)
+const STARFALL_COLORS = Object.values(starfallPhases).filter(
+    (sub) =>
+        sub !== starfallPhases.STARFALL_INIT &&
+        sub !== starfallPhases.STARFALL_END,
+);
+
+export function getPhaseSubphases(phase) {
+    if (TURN_PHASES.includes(phase)) {
+        return Object.values(playerTurnPhases);
+    }
+    if (STARFALL_PHASES.includes(phase)) {
+        return STARFALL_COLORS;
+    }
+    return [null];
+}
+
+export function getCell(state) {
+    const phase = state?.roundQueue?.[state.roundIndex] ?? null;
+    const round =
+        phase === roundPhases.ROUND_START
+            ? state.roundCount + 1
+            : state.roundCount;
+
+    let sub = null;
+    if (TURN_PHASES.includes(phase)) {
+        sub = state.playerQueue?.[0] ?? null;
+    } else if (STARFALL_PHASES.includes(phase)) {
+        sub = state.starQueue?.[0] ?? null;
+    }
+
+    return { round, phase, sub };
+}
+
+export function isSameCell(a, b) {
+    return (
+        !!a &&
+        !!b &&
+        a.round === b.round &&
+        a.phase === b.phase &&
+        a.sub === b.sub
+    );
+}
+
+// Stops once the target cell has been processed, its phase was passed, or its round ended
+function stopAfterCell(target) {
+    let reached = false;
+
+    return (sim) => {
+        const cell = getCell(sim);
+
+        if (isSameCell(cell, target)) {
+            reached = true;
+            return false;
+        }
+        if (reached || cell.round > target.round) {
+            return true;
+        }
+
+        const targetIndex = sim.roundQueue?.indexOf(target.phase) ?? -1;
+        return (
+            cell.round === target.round &&
+            targetIndex !== -1 &&
+            targetIndex < sim.roundIndex
+        );
+    };
+}
+
+// The agent's last starfall subphase, else their commit; an extra turn targets itself
+export function getDefaultTarget(prev, agentKey) {
+    // Star changes don't rebuild the stored queue right away
+    const state = buildRoundQueue(prev);
+    const cell = getCell(state);
+
+    if (playerMap[agentKey].extra.includes(cell.phase)) {
+        return { ...cell, sub: null };
+    }
+
+    const starfallKey =
+        agentKey === entityKeys.PLAYER_ONE
+            ? roundPhases.P1_STARS_TURN
+            : roundPhases.P2_STARS_TURN;
+
+    if (state.roundQueue?.indexOf(starfallKey) >= state.roundIndex) {
+        return {
+            round: cell.round,
+            phase: starfallKey,
+            sub: STARFALL_COLORS[STARFALL_COLORS.length - 1],
+        };
+    }
+
+    return {
+        round: cell.round,
+        phase: playerMap[agentKey].turn[0],
+        sub: playerTurnPhases.COMMIT,
+    };
+}
+
+// Round queues of the current and next round, playing on with empty action phases
+export function projectTimeline(prev) {
+    const startRound = getCell(prev).round;
+    const queues = { [startRound]: prev.roundQueue ?? [] };
+
+    simulateUntil(prev, (sim) => {
+        const round = getCell(sim).round;
+        if (round > startRound + 1) {
+            return true;
+        }
+
+        queues[round] = sim.roundQueue ?? [];
+        return false;
+    });
+
+    return [
+        { round: startRound, phases: queues[startRound] },
+        { round: startRound + 1, phases: queues[startRound + 1] ?? [] },
+    ];
+}
+
+// Index of a cell in an ordered cell list; between subphases (x.5) before a turn or starfall starts or after it ends
+export function getCellPosition(cells, cell, status) {
+    const indexes = cells
+        .map((c, i) => (c.round === cell.round && c.phase === cell.phase ? i : -1))
+        .filter((i) => i !== -1);
+
+    if (indexes.length === 0) {
+        return -1;
+    }
+
+    const exact = indexes.find((i) => cells[i].sub === cell.sub);
+    if (exact !== undefined) {
+        return exact;
+    }
+
+    const isAfter =
+        status === turnStatus.ROUND_TRANSITION ||
+        cell.sub === starfallPhases.STARFALL_END;
+    return isAfter
+        ? indexes[indexes.length - 1] + 0.5
+        : indexes[0] - 0.5;
 }

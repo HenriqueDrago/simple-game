@@ -1,45 +1,74 @@
 import { useGame } from "../contexts/GameContext";
-import { useUI } from "../contexts/UIContext";
-import { roundPhasesMap } from "../utils/constants";
 import { turnStatus } from "../utils/enums";
+import { isSameCell } from "../utils/turnManagement";
+import TimelineCell from "./TimelineCell";
 import "./Timeline.css";
 
 export default function Timeline() {
-    const { game } = useGame();
-    const { handleSpawnTooltip } = useUI();
+    const { game, timeline, handleTimelineHover, handleTimelineTarget } =
+        useGame();
 
-    const usedGame = game?.simGame ? game?.simGame : game;
-
-    const phases = usedGame.roundQueue;
-    const currIndex = usedGame.roundIndex;
-    const status = usedGame.status;
-
-    if (status === turnStatus.SETUP || !phases) {
-        return <div className={`timeline-empty-box`}></div>;
+    if (game.status === turnStatus.SETUP || !timeline) {
+        return <div className="timeline-empty-box"></div>;
     }
 
-    return (
-        <div className="timeline-container">
-            {phases.map((p, i) => {
-                const specialClass =
-                    i < currIndex
-                        ? "timeline-past-phase"
-                        : i > currIndex
-                          ? "timeline-future-phase"
-                          : "timeline-curr-phase";
+    const { lines, cells, currentPos, shiftTarget, previewTarget, canPreview } =
+        timeline;
+
+    const indexOf = (target) =>
+        target ? cells.findIndex((cell) => isSameCell(cell, target)) : -1;
+    const previewPos = indexOf(previewTarget);
+    const shiftPos = indexOf(shiftTarget);
+    const hoverPos = indexOf(timeline.hoverCell);
+    const showNextRound = !!game.simSpecs?.shift;
+
+    const renderLine = (line, isHidden, isNext) => (
+        <div
+            // Keyed by position, so cells persist across rounds and their colors transition
+            key={isNext ? "next" : "current"}
+            className={`timeline-line ${isNext ? "timeline-line-next" : ""} ${isHidden ? "timeline-line-hidden" : ""}`}
+        >
+            {line.phases.map((phase) => {
+                const phaseStart = cells.findIndex(
+                    (cell) => cell.round === line.round && cell.phase === phase,
+                );
+                const phaseCells = cells.filter(
+                    (cell) => cell.round === line.round && cell.phase === phase,
+                );
 
                 return (
-                    <div
-                        key={p}
-                        className={`timeline-item-container ${specialClass}`}
-                        onMouseDown={(e) =>
-                            handleSpawnTooltip(e, roundPhasesMap[p].descKey)
-                        }
-                    >
-                        <span>{roundPhasesMap[p].name}</span>
-                    </div>
+                    <TimelineCell
+                        key={phase}
+                        phase={phase}
+                        phaseCells={phaseCells}
+                        startIndex={phaseStart}
+                        currentPos={currentPos}
+                        previewPos={previewPos}
+                        shiftPos={shiftPos}
+                        hoverPos={hoverPos}
+                        isInteractive={canPreview && !isHidden}
+                        onHover={handleTimelineHover}
+                        onTarget={handleTimelineTarget}
+                    />
                 );
             })}
+        </div>
+    );
+
+    const [currentLine, nextLine] = lines;
+
+    // Visible lines share one box, so moving between them keeps the preview;
+    // the hidden next round sits outside it, only reserving its height
+    return (
+        <div className="timeline-container">
+            <div
+                className="timeline-lines"
+                onMouseLeave={() => handleTimelineHover(null)}
+            >
+                {renderLine(currentLine, false, false)}
+                {showNextRound && renderLine(nextLine, false, true)}
+            </div>
+            {!showNextRound && renderLine(nextLine, true, true)}
         </div>
     );
 }

@@ -1,0 +1,196 @@
+/* The cell shows only the real phase state; previews show on the subphase bar */
+.timeline-item-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    min-height: 35px;
+    padding: 6px 14px;
+    box-sizing: border-box;
+    background-color: #000000;
+    color: #ffffff;
+    border: 2px solid var(--cell-border, #ffffff);
+    border-radius: 0;
+    text-transform: uppercase;
+    font-weight: bold;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease,
+        border-color 0.3s ease;
+}
+
+/* Past cells are solid faded blocks; current and future cells are outlined */
+.timeline-item-container.timeline-past-phase {
+    --bar-idle: #242424;
+    --bar-done: #242424;
+    --bar-lit: #242424;
+    --cell-border: #242424;
+    background-color: #242424;
+    color: #8a8a8a;
+}
+
+.timeline-item-container.timeline-curr-phase {
+    --bar-idle: #707070;
+    --bar-done: #9a9a9a;
+    --bar-lit: #ffffff;
+    --cell-border: #ffffff;
+    color: #ffffff;
+}
+
+.timeline-item-container.timeline-future-phase {
+    --bar-idle: #707070;
+    --bar-done: #707070;
+    --bar-lit: #ffffff;
+    --cell-border: #707070;
+    color: #c0c0c0;
+}
+
+/* Next round: dimmer than the current round's future */
+.timeline-line-next .timeline-item-container.timeline-future-phase {
+    --bar-idle: #454545;
+    --bar-done: #454545;
+    --cell-border: #454545;
+    color: #7a7a7a;
+}
+
+.timeline-item-container.timeline-interactive {
+    cursor: pointer;
+}
+
+/* Hover lights the text; the border too, unless the cell is already lit */
+.timeline-line
+    .timeline-item-container.timeline-future-phase.timeline-interactive:hover {
+    color: #e0e0e0;
+}
+
+.timeline-line
+    .timeline-item-container.timeline-future-phase.timeline-interactive:hover:not(
+        .timeline-simulated
+    ) {
+    --bar-idle: #a0a0a0;
+    --cell-border: #a0a0a0;
+}
+
+/* Split cells: the subphase segments draw the bottom border */
+.timeline-item-container.timeline-split {
+    border-bottom-color: transparent;
+}
+
+/* A cell whose subphases are all simulated lights its border */
+.timeline-line
+    .timeline-item-container.timeline-future-phase.timeline-simulated {
+    --cell-border: #ffffff;
+    color: #e0e0e0;
+}
+
+/* Shift target: a small notch pointing down at the bottom border */
+.timeline-item-container.timeline-whole.timeline-shift-target::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    width: 0;
+    height: 0;
+    transform: translateX(-50%);
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 4px solid #9a9a9a;
+}
+
+/* Hovered: a glow rising from the bottom border */
+.timeline-item-container.timeline-whole.timeline-hovered::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 12px;
+    background: linear-gradient(
+        to top,
+        color-mix(in srgb, #ffffff 45%, transparent),
+        transparent
+    );
+    pointer-events: none;
+}
+
+/* Subphase segments sit on the bottom border; their hit area reaches up into the cell */
+.timeline-subphases {
+    position: absolute;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    display: flex;
+    flex-direction: row;
+    height: calc(50% + 2px);
+}
+
+.timeline-subphase {
+    position: relative;
+    flex: 1;
+    height: 100%;
+}
+
+.timeline-subphase::before {
+    content: "";
+    position: absolute;
+    left: 1px;
+    right: 1px;
+    bottom: 0;
+    height: 2px;
+    background-color: var(--bar-idle);
+    transition:
+        opacity 0.15s ease,
+        background-color 0.15s ease;
+}
+
+/* Starfall colors stay faint until lit */
+.timeline-subphase.is-future::before {
+    background-color: var(--subphase-color, var(--bar-idle));
+    opacity: var(--subphase-faint, 1);
+}
+
+.timeline-subphase.is-past::before {
+    background-color: var(--bar-done);
+}
+
+.timeline-subphase.is-current::before,
+.timeline-subphase.is-simulated::before {
+    background-color: var(--subphase-color, var(--bar-lit));
+}
+
+.timeline-subphase.is-interactive {
+    cursor: pointer;
+}
+
+.timeline-subphase.is-interactive:hover::before {
+    background-color: var(--subphase-color, var(--bar-lit));
+    opacity: 1;
+}
+
+/* Shift target: a small notch pointing down at its segment */
+.timeline-subphase.is-shift-target::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 4px;
+    width: 0;
+    height: 0;
+    transform: translateX(-50%);
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 4px solid var(--subphase-color, #9a9a9a);
+}
+
+/* Hovered: a glow rising from the segment, in its color */
+.timeline-subphase.is-hovered {
+    background: linear-gradient(
+        to top,
+        color-mix(in srgb, var(--subphase-color, #ffffff) 45%, transparent),
+        transparent 12px
+    );
+}

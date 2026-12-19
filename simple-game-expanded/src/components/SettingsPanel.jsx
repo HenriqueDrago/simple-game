@@ -54,7 +54,14 @@ export default function SettingsPanel() {
 
                 <div className="settings-section settings-shortcuts-section">
                     <span className="settings-section-title">Shortcuts</span>
-                    <div className="settings-shortcut-list">
+                    <div
+                        className="settings-shortcut-list"
+                        style={{
+                            "--shortcut-rows": Math.ceil(
+                                shortcutList.length / 2,
+                            ),
+                        }}
+                    >
                         {shortcutList.map((s) => (
                             <div key={s.keys} className="settings-shortcut-row">
                                 <span className="settings-shortcut-keys">

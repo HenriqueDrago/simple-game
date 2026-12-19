@@ -15,6 +15,7 @@ import { useGame } from "./contexts/GameContext.js";
 import { useUI } from "./contexts/UIContext.js";
 import { INITIAL_GLOSSARY_SPECS } from "./utils/constants.js";
 import { speedKeys, turnStatus } from "./utils/enums.js";
+import { getCell } from "./utils/turnManagement.js";
 import { useEffect } from "react";
 import NewcomerModal from "./components/NewcomerModal.jsx";
 import InsertCode from "./components/InsertCode.jsx";
@@ -37,6 +38,7 @@ function App() {
         handleResetGame,
         handleWhoStartsToggle,
         handleResetProgression,
+        handleTimelineStep,
     } = useGame();
     const {
         UIElements,
@@ -155,7 +157,7 @@ function App() {
                     }
                 }
 
-                // Simulate Turn End/Starfall
+                // Simulate up to the Shift target
                 if (e.key === "Shift") {
                     if (e.repeat) {
                         return;
@@ -167,11 +169,19 @@ function App() {
                             ...prev,
                             simSpecs: {
                                 ...prev.simSpecs,
-                                commit: true,
-                                starfall: true,
+                                shift: true,
                             },
                         };
                     });
+                }
+
+                // Move the Shift target
+                if (
+                    e.shiftKey &&
+                    (e.key === "ArrowLeft" || e.key === "ArrowRight")
+                ) {
+                    e.preventDefault();
+                    handleTimelineStep(e.key === "ArrowLeft" ? -1 : 1);
                 }
             }
 
@@ -232,8 +242,13 @@ function App() {
                         ...prev,
                         simSpecs: {
                             ...prev.simSpecs,
-                            commit: false,
-                            starfall: false,
+                            shift: false,
+                            // The next round's line hides, so a hover on it ends
+                            hoverCell:
+                                prev.simSpecs?.hoverCell?.round ===
+                                getCell(prev).round
+                                    ? prev.simSpecs.hoverCell
+                                    : null,
                         },
                     };
                 });
@@ -246,8 +261,8 @@ function App() {
                 paused: game.status !== turnStatus.SETUP ? true : prev.paused,
                 simSpecs: {
                     ...prev.simSpecs,
-                    commit: false,
-                    starfall: false,
+                    shift: false,
+                    hoverCell: null,
                 },
             }));
         }
@@ -262,7 +277,14 @@ function App() {
             window.removeEventListener("keyup", handleKeyUp);
             window.removeEventListener("blur", handleBlur);
         };
-    }, [game.status, game.speed, setGame, setUIElements, isAnyOverlayOpen]);
+    }, [
+        game.status,
+        game.speed,
+        setGame,
+        setUIElements,
+        isAnyOverlayOpen,
+        handleTimelineStep,
+    ]);
 
     // Early Return
     if (UIElements.continueModal) {

@@ -52,6 +52,13 @@ import {
     processExtraTurn,
     startGame,
     stepTurn,
+    DEFAULT_TARGET,
+    getCell,
+    getCellPosition,
+    getDefaultTarget,
+    getPhaseSubphases,
+    isSameCell,
+    projectTimeline,
 } from "../utils/turnManagement";
 import { GameContext } from "./GameContext";
 import { isSaveCompatible } from "../utils/general";
@@ -1121,6 +1128,122 @@ export default function GameProvider({ children }) {
         }
     }, [game]);
 
+    // Timeline: a hovered cell previews temporarily; a clicked cell sets the Shift target for this turn
+    const previewAgentKey = getCurrActivePlayer(game);
+    const canPreview =
+        !!previewAgentKey && canUseCombatInteractions(game, previewAgentKey);
+    const turnStamp = `${game.roundCount}|${game.roundIndex}`;
+    const storedTarget =
+        canPreview && game.simSpecs?.target?.setAt === turnStamp
+            ? game.simSpecs.target.cell
+            : null;
+    const shiftSpec = storedTarget ?? DEFAULT_TARGET;
+    const hoverCell = canPreview ? (game.simSpecs?.hoverCell ?? null) : null;
+
+    const timelineLines = useMemo(() => {
+        if (game.status === turnStatus.SETUP || !game.roundQueue) {
+            return null;
+        }
+        return projectTimeline(game);
+    }, [
+        game.entities,
+        game.btt,
+        game.status,
+        game.roundCount,
+        game.roundQueue,
+        game.roundIndex,
+        game.playerQueue,
+        game.starQueue,
+    ]);
+
+    const timeline = useMemo(() => {
+        if (!timelineLines) {
+            return null;
+        }
+
+        const cells = timelineLines.flatMap((line) =>
+            line.phases.flatMap((phase) =>
+                getPhaseSubphases(phase).map((sub) => ({
+                    round: line.round,
+                    phase,
+                    sub,
+                })),
+            ),
+        );
+        const currentPos = getCellPosition(cells, getCell(game), game.status);
+        const shiftTarget = canPreview
+            ? (storedTarget ?? getDefaultTarget(game, previewAgentKey))
+            : null;
+        const previewTarget =
+            hoverCell ?? (game.simSpecs?.shift ? shiftTarget : null);
+
+        return {
+            lines: timelineLines,
+            cells,
+            currentPos,
+            shiftTarget,
+            previewTarget,
+            hoverCell,
+            canPreview,
+        };
+    }, [
+        timelineLines,
+        game.status,
+        game.roundCount,
+        game.roundIndex,
+        game.playerQueue,
+        game.starQueue,
+        game.simSpecs?.shift,
+        game.simSpecs?.target,
+        game.simSpecs?.hoverCell,
+        canPreview,
+    ]);
+
+    function handleTimelineHover(cell) {
+        setGame((prev) => {
+            const curr = prev.simSpecs?.hoverCell ?? null;
+            if (curr === cell || isSameCell(curr, cell)) {
+                return prev;
+            }
+
+            return {
+                ...prev,
+                simSpecs: { ...prev.simSpecs, hoverCell: cell },
+            };
+        });
+    }
+
+    function handleTimelineTarget(cell) {
+        setGame((prev) => ({
+            ...prev,
+            simSpecs: {
+                ...prev.simSpecs,
+                target: {
+                    cell,
+                    setAt: `${prev.roundCount}|${prev.roundIndex}`,
+                },
+            },
+        }));
+    }
+
+    // Moves the Shift target one subphase, staying within future cells
+    function handleTimelineStep(direction) {
+        if (!timeline?.canPreview || !timeline.shiftTarget) {
+            return;
+        }
+
+        const { cells, currentPos, shiftTarget } = timeline;
+        const index = cells.findIndex((cell) => isSameCell(cell, shiftTarget));
+        const next = Math.min(
+            cells.length - 1,
+            Math.max(Math.floor(currentPos) + 1, index + direction),
+        );
+
+        if (index !== -1 && next !== index) {
+            handleTimelineTarget(cells[next]);
+        }
+    }
+
     // Update simulation
     const simGame = useMemo(() => {
         const agentKey = getCurrActivePlayer(game);
@@ -1145,7 +1268,11 @@ export default function GameProvider({ children }) {
             return null;
         }
 
-        return simulatePreview(game, agentKey, nonAgentKey, game.simSpecs);
+        return simulatePreview(game, agentKey, nonAgentKey, {
+            action: game.simSpecs?.action,
+            blasphemy: game.simSpecs?.blasphemy,
+            target: hoverCell ?? (game.simSpecs?.shift ? shiftSpec : null),
+        });
     }, [game]);
 
     // Simulated action warnings and free flags; recomputed on real state or Shift, not on hover
@@ -1156,10 +1283,7 @@ export default function GameProvider({ children }) {
         }
 
         const nonAgentKey = getOtherEntity(agentKey);
-        const specs = {
-            commit: game.simSpecs?.commit,
-            starfall: game.simSpecs?.starfall,
-        };
+        const specs = { target: game.simSpecs?.shift ? shiftSpec : null };
 
         const warnings = {};
         const free = {};
@@ -1179,8 +1303,8 @@ export default function GameProvider({ children }) {
         game.roundIndex,
         game.playerQueue,
         game.starQueue,
-        game.simSpecs?.commit,
-        game.simSpecs?.starfall,
+        game.simSpecs?.shift,
+        shiftSpec,
     ]);
 
     // Create Context
@@ -1191,6 +1315,10 @@ export default function GameProvider({ children }) {
                 simGame,
             },
             actionWarnings,
+            timeline,
+            handleTimelineHover,
+            handleTimelineTarget,
+            handleTimelineStep,
             setGame,
             handleAction,
             handleAiChange,
@@ -1219,7 +1347,7 @@ export default function GameProvider({ children }) {
             handleWhoStartsToggle,
             handleResetProgression,
         }),
-        [game, simGame, actionWarnings],
+        [game, simGame, actionWarnings, timeline],
     );
 
     return (
