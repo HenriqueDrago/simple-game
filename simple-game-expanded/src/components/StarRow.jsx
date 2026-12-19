@@ -1,3 +1,4 @@
+import { Minus, Plus } from "lucide-react";
 import StarIcon from "./StarIcon";
 import "./StarRow.css";
 import { effectKeys } from "../utils/enums";
@@ -14,11 +15,18 @@ function StarRow({
     currentPhase,
     reversed,
     isPlayerStarfall,
+    split,
+    realSplit,
 }) {
-    const { handleStarChange } = useGame();
+    const { game, handleStarChange } = useGame();
     const { handleSpawnTooltip } = useUI();
 
     const isStarGlowing = currentPhase === starPhase && isPlayerStarfall;
+
+    const realStars = entity.stars[starKey];
+    const simEntity = game?.simGame?.entities?.[entityKey];
+    const simStars = simEntity ? simEntity.stars[starKey] : realStars;
+    const isStarsSimulating = simEntity && simStars !== realStars;
 
     const hasCurrentStars = entity.stars[starKey] > 0;
     const hasWhiteStars = entity.stars[effectKeys.WHITE_STAR] > 0;
@@ -28,9 +36,10 @@ function StarRow({
 
     return (
         <div
-            className="colored-star-row"
+            className={`colored-star-row ${isStarGlowing ? "star-row-active" : ""}`}
             style={{
                 flexDirection: reversed ? "row-reverse" : "row",
+                "--star-color": color,
             }}
         >
             <div className="star-row-buttons">
@@ -46,10 +55,14 @@ function StarRow({
                     }}
                     disabled={isMinusDisabled}
                 >
-                    -
+                    <Minus size={18} strokeWidth={3} />
                 </button>
 
-                <span>{entity.stars[starKey]}</span>
+                <span
+                    className={`star-row-count ${isStarsSimulating ? "is-preview" : ""}`}
+                >
+                    {simStars}
+                </span>
 
                 <button
                     onClick={() => {
@@ -63,19 +76,36 @@ function StarRow({
                     }}
                     disabled={isPlusDisabled}
                 >
-                    +
+                    <Plus size={18} strokeWidth={3} />
                 </button>
             </div>
 
-            <div onMouseDown={(e) => handleSpawnTooltip(e, starKey)}>
+            <div
+                className="star-row-icon"
+                onMouseDown={(e) => handleSpawnTooltip(e, starKey)}
+            >
                 <StarIcon
-                    size={24}
+                    size={25}
                     fill={color}
                     stroke="none"
                     strokeWidth={0}
                     opacity={1.0}
                     glowing={isStarGlowing}
                 />
+                {split.normal > 0 && (
+                    <span
+                        className={`star-row-split star-row-normal ${split.normal !== realSplit.normal ? "is-preview" : ""}`}
+                    >
+                        {split.normal}
+                    </span>
+                )}
+                {split.augmented > 0 && (
+                    <span
+                        className={`star-row-split star-row-augmented ${split.augmented !== realSplit.augmented ? "is-preview" : ""}`}
+                    >
+                        {split.augmented}
+                    </span>
+                )}
             </div>
         </div>
     );

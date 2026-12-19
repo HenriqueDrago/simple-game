@@ -198,3 +198,10 @@
     padding: 0;
     aspect-ratio: 1 / 1;
 }
+
+.hdr-btn.hdr-icon-btn.hdr-speed-btn {
+    width: 48px;
+    height: 38px;
+    aspect-ratio: auto;
+    text-transform: none;
+}

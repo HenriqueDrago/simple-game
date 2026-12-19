@@ -102,18 +102,25 @@ function App() {
                         e.code === "Numpad2"
                     ) {
                         e.preventDefault();
-                        handleSpeedAbs(speedKeys.TWO);
+                        handleSpeedAbs(speedKeys.ONE_AND_HALF);
                     } else if (
                         e.key === "3" ||
                         e.code === "Digit3" ||
                         e.code === "Numpad3"
                     ) {
                         e.preventDefault();
-                        handleSpeedAbs(speedKeys.FOUR);
+                        handleSpeedAbs(speedKeys.TWO);
                     } else if (
                         e.key === "4" ||
                         e.code === "Digit4" ||
                         e.code === "Numpad4"
+                    ) {
+                        e.preventDefault();
+                        handleSpeedAbs(speedKeys.FOUR);
+                    } else if (
+                        e.key === "5" ||
+                        e.code === "Digit5" ||
+                        e.code === "Numpad5"
                     ) {
                         e.preventDefault();
                         handleSpeedAbs(speedKeys.INF);

@@ -11,8 +11,12 @@
     height: 100%;
     box-sizing: border-box;
 
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    background: rgba(10, 10, 15, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: radial-gradient(
+        ellipse at center,
+        rgba(15, 15, 25, 0.85) 0%,
+        rgba(5, 5, 10, 0.95) 100%
+    );
     transition: all 0.2s ease;
     gap: 12px;
 }
@@ -23,7 +27,7 @@
     gap: 5px;
 
     padding-bottom: 8px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .special-star {
@@ -33,7 +37,8 @@
 }
 
 .special-star span {
-    font-weight: bold;
+    font-size: 1rem;
+    font-weight: 800;
     font-variant-numeric: tabular-nums;
     transition: opacity 0.2s ease;
 }
@@ -47,5 +52,5 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 7px;
 }

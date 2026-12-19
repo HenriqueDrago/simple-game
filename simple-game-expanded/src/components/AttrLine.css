@@ -3,7 +3,7 @@
     justify-content: space-between;
     align-items: center;
     flex-direction: row;
-    min-height: 28px;
+    min-height: 24px;
 }
 
 .point-assign-container {
@@ -55,6 +55,7 @@
 
 .non-changeable-status {
     width: 100%;
+    margin: 0;
     text-align: center;
     color: #ffffff;
     font-weight: bold;

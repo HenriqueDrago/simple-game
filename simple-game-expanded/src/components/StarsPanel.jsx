@@ -4,6 +4,7 @@ import StarIcon from "./StarIcon";
 import StarRow from "./StarRow";
 import { coloredStars } from "../utils/constants";
 import { canUseCombatInteractions } from "../utils/entities";
+import { getStarAugments } from "../utils/starfall";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 
@@ -28,6 +29,24 @@ function StarsPanel({ entityKey, reversed }) {
     const isWhiteSimulating = simEntity && simWhite !== baseWhite;
     const displayWhite = isWhiteSimulating ? simWhite : baseWhite;
 
+    // Normal/augmented split per row; violet only shows those acting on its phase
+    const splitStars = (stars) => {
+        const augments = getStarAugments(stars);
+        const split = {};
+        for (const { star } of coloredStars) {
+            split[star] =
+                star === effectKeys.VIOLET_STAR
+                    ? { normal: augments[star], augmented: 0 }
+                    : {
+                          normal: stars[star] - augments[star],
+                          augmented: augments[star],
+                      };
+        }
+        return split;
+    };
+    const realSplit = splitStars(entity.stars);
+    const displaySplit = simEntity ? splitStars(simEntity.stars) : realSplit;
+
     const currPhase = game.starQueue ? game.starQueue[0] : null;
 
     const currRoundPhase =
@@ -35,7 +54,13 @@ function StarsPanel({ entityKey, reversed }) {
             ? game.roundQueue[game.roundIndex]
             : null;
 
-    const showButton = canUseCombatInteractions(game, entityKey, false, true, true);
+    const showButton = canUseCombatInteractions(
+        game,
+        entityKey,
+        false,
+        true,
+        true,
+    );
 
     const isPlayerStarfall =
         entityKey === entityKeys.PLAYER_ONE
@@ -56,7 +81,7 @@ function StarsPanel({ entityKey, reversed }) {
                             {displayGray}
                         </span>
                         <StarIcon
-                            size={24}
+                            size={25}
                             fill="gray"
                             stroke="none"
                             strokeWidth={0}
@@ -74,7 +99,7 @@ function StarsPanel({ entityKey, reversed }) {
                             {displayWhite}
                         </span>
                         <StarIcon
-                            size={24}
+                            size={25}
                             fill="white"
                             stroke="none"
                             strokeWidth={0}
@@ -96,6 +121,8 @@ function StarsPanel({ entityKey, reversed }) {
                             currentPhase={currPhase}
                             reversed={reversed}
                             isPlayerStarfall={isPlayerStarfall}
+                            split={displaySplit[star.star]}
+                            realSplit={realSplit[star.star]}
                         />
                     ))}
                 </div>

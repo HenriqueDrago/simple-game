@@ -6,6 +6,7 @@
 }
 
 .individual-edict-container {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -16,7 +17,9 @@
     user-select: none;
     box-sizing: border-box;
     border: none;
-    transition: all 0.2s ease;
+    transition:
+        all 0.2s ease,
+        filter 0.4s ease;
     color: rgba(139, 101, 8, 0.6);
     background: radial-gradient(circle, rgba(0, 0, 0, 0.7) 0%, transparent 70%);
     text-shadow: 0 0 6px rgba(0, 0, 0, 0.9);
@@ -59,4 +62,22 @@
         0 0 12px rgba(255, 255, 255, 1),
         0 0 22px rgba(255, 215, 0, 1),
         0 0 32px rgba(255, 215, 0, 0.8);
+}
+
+.edict-use-count {
+    position: absolute;
+    top: 0;
+    right: 2px;
+    font-size: 0.65rem;
+    font-weight: 900;
+    color: #ffe87c;
+    text-shadow: 0 0 4px rgba(0, 0, 0, 1);
+}
+
+.edict-use-count.is-simulating-count {
+    opacity: 0.75;
+}
+
+.individual-edict-container.edict-unlocked[disabled] {
+    filter: brightness(0.8) saturate(0.7);
 }

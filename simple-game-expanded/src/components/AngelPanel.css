@@ -1,7 +1,7 @@
 .angel-panel-container {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
     min-width: 300px;
     flex: 1;
     box-sizing: border-box;

@@ -10,7 +10,7 @@
 .constellation-display {
     width: 100%;
     padding: 6px 10px;
-    border-radius: 4px;
+    border-radius: 0;
     border: 1px solid rgba(255, 255, 255, 0.1);
     background: rgba(20, 20, 25, 0.5);
     font-size: 0.85rem;
@@ -40,18 +40,20 @@
     font-size: 0.75rem;
     font-weight: bold;
     text-transform: uppercase;
-    border-radius: 3px;
-    transition: all 0.2s ease;
+    border-radius: 0;
+    transition:
+        all 0.2s ease,
+        opacity 0.4s ease;
     text-align: center;
 }
 
-.constellation-azure-button:hover {
+.constellation-azure-button:not(:disabled):hover {
     border-color: #00bfff;
     color: #ffffff;
     background: rgba(0, 191, 255, 0.15);
 }
 
-.constellation-crimson-button:hover {
+.constellation-crimson-button:not(:disabled):hover {
     border-color: #ff3333;
     color: #ffffff;
     background: rgba(255, 51, 51, 0.15);
@@ -93,4 +95,10 @@
     background: #dc143c;
     border-color: #dc143c;
     color: #ffffff;
+}
+
+.constellation-azure-button:disabled,
+.constellation-crimson-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
 }

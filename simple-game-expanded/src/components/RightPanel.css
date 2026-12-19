@@ -2,7 +2,7 @@
 .player-panel-right {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
     min-width: 310px;
     flex: 1;
     box-sizing: border-box;
@@ -11,7 +11,7 @@
 .attributes-wrapper {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 3px;
 }
 
 .stats-panel-warning {

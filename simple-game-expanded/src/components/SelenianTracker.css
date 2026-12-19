@@ -255,13 +255,15 @@
     padding: 0;
     transition:
         background-color 0.2s ease,
-        box-shadow 0.2s ease;
+        box-shadow 0.2s ease,
+        filter 0.4s ease;
     appearance: none;
 }
 
 .interaction-disabled {
     cursor: default !important;
     pointer-events: none !important;
+    filter: brightness(0.8) saturate(0.7);
 }
 
 /* Inactive crystal base color configurations */
@@ -347,9 +349,10 @@
         filter 0.3s ease;
 }
 
-/* Maintain a desaturated, dull appearance even when hovered */
-.box.shattered-crystal:hover {
-    background: linear-gradient(135deg, #656d78 0%, #353b42 100%) !important;
+/* Shattered shards cannot be interacted with */
+.box.shattered-crystal {
+    cursor: default;
+    pointer-events: none;
 }
 
 /* Unique sharp geometry cuts and displacement offsets for each fragment */

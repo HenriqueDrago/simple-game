@@ -28,6 +28,12 @@ export default function EdictTracker({ entityKey }) {
     const { handleSpawnTooltip } = useUI();
 
     const entity = extractEntity(game, entityKey);
+    const simEntity = game?.simGame?.entities?.[entityKey];
+
+    const realVirtues = entity?.virtuesUsedThisTurn ?? 0;
+    const simVirtues = simEntity
+        ? (simEntity?.virtuesUsedThisTurn ?? realVirtues)
+        : realVirtues;
 
     const canInteract = canUseCombatInteractions(game, entityKey);
 
@@ -54,6 +60,13 @@ export default function EdictTracker({ entityKey }) {
                         key={key}
                     >
                         {letter}
+                        {key === edictKeys.VIRTUES && simVirtues > 0 && (
+                            <span
+                                className={`edict-use-count ${simVirtues !== realVirtues ? "is-simulating-count" : ""}`}
+                            >
+                                {simVirtues}
+                            </span>
+                        )}
                     </div>
                 );
             })}

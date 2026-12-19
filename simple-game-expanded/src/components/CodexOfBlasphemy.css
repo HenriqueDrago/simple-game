@@ -32,7 +32,9 @@
     border: 1px solid rgba(255, 255, 255, 0.1);
     background-color: #0c0a10;
     color: rgba(255, 255, 255, 0.2);
-    transition: all 0.2s ease-in-out;
+    transition:
+        all 0.2s ease-in-out,
+        filter 0.4s ease;
 }
 
 .blasphemy-slot.empty {
@@ -121,4 +123,8 @@
 
 .blasphemy-slot.is-preview {
     opacity: 0.75;
+}
+
+.blasphemy-slot[disabled] {
+    filter: brightness(0.8) saturate(0.7);
 }

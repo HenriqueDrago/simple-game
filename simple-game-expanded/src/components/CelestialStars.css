@@ -26,6 +26,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    transition: filter 0.4s ease;
 }
 
 .star-icon-btn:not([disabled]) {
@@ -88,4 +89,8 @@
 
 .gen-stars-number {
     text-shadow: 0 0 6px rgba(128, 216, 255, 0.5);
+}
+
+.star-icon-btn[disabled] {
+    filter: brightness(0.8) saturate(0.7);
 }

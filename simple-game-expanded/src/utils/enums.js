@@ -416,6 +416,7 @@ export const eventKeys = Object.freeze({
 
 export const speedKeys = Object.freeze({
     ONE: "one",
+    ONE_AND_HALF: "oneAndHalf",
     TWO: "two",
     FOUR: "four",
     INF: "inf",

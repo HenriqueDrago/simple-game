@@ -11,6 +11,25 @@ import {
 } from "./entities";
 import { dmgTypes, effectKeys, eventKeys } from "./enums";
 
+// Violet augments colored stars in phase order; remainder acts at its own phase
+export function getStarAugments(stars) {
+    let violet = stars[effectKeys.VIOLET_STAR];
+    const augments = {};
+
+    for (const { star } of coloredStars) {
+        if (star === effectKeys.VIOLET_STAR) {
+            continue;
+        }
+
+        augments[star] = Math.min(stars[star], violet);
+        violet -= augments[star];
+    }
+
+    augments[effectKeys.VIOLET_STAR] = violet;
+
+    return augments;
+}
+
 export function processROYGBIVStar(prev, masterKey, nonMasterKey, starKey) {
     let draftMaster = {
         ...prev.entities[masterKey],
@@ -21,10 +40,7 @@ export function processROYGBIVStar(prev, masterKey, nonMasterKey, starKey) {
     let augmentedStars = 0;
     let normalStars = totalStars;
     if (starKey !== effectKeys.VIOLET_STAR) {
-        augmentedStars = Math.min(
-            totalStars,
-            draftMaster.stars[effectKeys.VIOLET_STAR],
-        );
+        augmentedStars = getStarAugments(draftMaster.stars)[starKey];
 
         normalStars = totalStars - augmentedStars;
 

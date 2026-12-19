@@ -451,6 +451,10 @@ export const gameSpeeds = Object.freeze({
         label: "1x",
         mod: 1,
     },
+    [speedKeys.ONE_AND_HALF]: {
+        label: "1.5x",
+        mod: 2 / 3,
+    },
     [speedKeys.TWO]: {
         label: "2x",
         mod: 0.5,
@@ -460,7 +464,7 @@ export const gameSpeeds = Object.freeze({
         mod: 0.25,
     },
     [speedKeys.INF]: {
-        label: "Inf",
+        label: "INF",
         mod: 0,
     },
 });

@@ -26,6 +26,11 @@ export default function CyborgTracker({ entityKey }) {
     const isChanged = simEntity && simEnergy !== realEnergy;
     const displayEnergy = simEntity ? simEnergy : realEnergy;
 
+    const realLasers = entity?.lasersUsedThisTurn ?? 0;
+    const simLasers = simEntity
+        ? (simEntity?.lasersUsedThisTurn ?? realLasers)
+        : realLasers;
+
     return (
         <div className="cyborg-tracker-container">
             <div
@@ -34,8 +39,17 @@ export default function CyborgTracker({ entityKey }) {
                 }
             >
                 <div className="energy-line-row">
-                    <span className="energy-line-label">ENERGY LEVEL</span>
-                    <span className={`energy-line-value ${isChanged ? "is-simulating-energy" : ""}`}>
+                    <span className="energy-line-label">
+                        ENERGY LEVEL
+                        {simLasers > 0 && (
+                            <span className="laser-use-count">
+                                x{simLasers}
+                            </span>
+                        )}
+                    </span>
+                    <span
+                        className={`energy-line-value ${isChanged ? "is-simulating-energy" : ""}`}
+                    >
                         {displayEnergy}
                     </span>
                 </div>

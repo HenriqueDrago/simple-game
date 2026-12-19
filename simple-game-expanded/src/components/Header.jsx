@@ -142,17 +142,6 @@ function Header() {
                     <button
                         className="hdr-btn hdr-icon-btn"
                         onClick={() => {
-                            handleSpeed(1);
-                        }}
-                    >
-                        {gameSpeeds?.[game?.speed]?.label ?? "Spd"}
-                    </button>
-                )}
-
-                {!isSetup && (
-                    <button
-                        className="hdr-btn hdr-icon-btn"
-                        onClick={() => {
                             handleUndo();
                         }}
                         disabled={!game?.undoPile || game.undoPile.length <= 0}
@@ -170,6 +159,17 @@ function Header() {
                         disabled={!game?.redoPile || game.redoPile.length <= 0}
                     >
                         <Redo2 size={18} />
+                    </button>
+                )}
+
+                {!isSetup && (
+                    <button
+                        className="hdr-btn hdr-icon-btn hdr-speed-btn"
+                        onClick={() => {
+                            handleSpeed(1);
+                        }}
+                    >
+                        {gameSpeeds?.[game?.speed]?.label ?? "SPD"}
                     </button>
                 )}
 
