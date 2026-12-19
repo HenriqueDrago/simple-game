@@ -1237,6 +1237,7 @@ export function isEntityDead(entity) {
     if (
         entity.states[effectKeys.ASCENDANCE_OF_SPIRIT] ||
         entity.states[effectKeys.BOUNDARY_OF_SELF] ||
+        entity.states[effectKeys.ANOINTED_PROXY] ||
         entity[effectKeys.BURDEN_OF_STIGMA] > 0 ||
         entity[effectKeys.PERMAFROST] > 0
     ) {

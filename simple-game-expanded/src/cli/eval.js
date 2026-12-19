@@ -1,26 +1,26 @@
 /* global process */
-import { centralAIManagement } from "./aiControllers";
+import { centralAIManagement } from "../utils/aiControllers";
 import {
     ATTRIBUTE_NAMES,
     constants,
     INITIAL_GAME_STATE,
     playerMap,
-} from "./constants";
+} from "../utils/constants";
 import {
     canUseCombatInteractions,
     extractEntity,
     getCurrActivePlayer,
     getOtherEntity,
     replaceEntity,
-} from "./entities";
+} from "../utils/entities";
 import {
     aiKeys,
     effectKeys,
     entityKeys,
     turnStatus,
     whoStartsKeys,
-} from "./enums";
-import { startGame, stepTurn } from "./turnManagement";
+} from "../utils/enums";
+import { startGame, stepTurn } from "../utils/turnManagement";
 import { fork } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
