@@ -832,6 +832,25 @@ export const INITIAL_GLOSSARY_SPECS = {
     matchWholeWord: false,
 };
 
+export const shortcutList = Object.freeze([
+    { keys: "Space", description: "Start a match, or pause/resume a match" },
+    { keys: "Middle Click", description: "Open a tooltip on a term or element" },
+    { keys: "Hover Action", description: "Simulate the action's outcome" },
+    { keys: "Shift (Hold)", description: "Simulate turn end and starfall" },
+    { keys: "Right Click (Stars)", description: "Add or subtract stars in batches of 10" },
+    { keys: "Right Click (Celestial)", description: "Use celestial stars in batches of 10" },
+    { keys: "F", description: "Cycle game speed" },
+    { keys: "1 / 2 / 3 / 4 / 5", description: "Set game speed (1x, 1.5x, 2x, 4x, Inf)" },
+    { keys: "Z / X", description: "Undo or redo on the current turn" },
+    { keys: "G", description: "Toggle the Glossary" },
+    { keys: "H", description: "Toggle the History" },
+    { keys: "C", description: "Toggle the Code panel (setup)" },
+    { keys: "Q", description: "Toggle this panel" },
+    { keys: "Shift + R", description: "Restart the current match" },
+    { keys: "Alt + R", description: "Reset the match to setup" },
+    { keys: "P", description: "Toggle who starts (setup)" },
+]);
+
 export const INITIAL_PERSISTENT_UI = {
     history: false,
     historyColor: false,

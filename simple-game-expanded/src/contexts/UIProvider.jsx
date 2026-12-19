@@ -75,6 +75,7 @@ export default function UIProvider({ children }) {
         newcomerModal: isNewcomer(),
         insertCode: false,
         completionModal: false,
+        settingsPanel: false,
 
         glossary: false,
     });

@@ -609,7 +609,7 @@ export const GENERAL_DESCRIPTIONS = {
         name: "FREE ACTION",
         type: entryTypes.MECHANIC,
         description:
-            "A special category of ACTIONS that don't end a player's ACTION PHASE.",
+            "A special category of ACTIONS that don't end a player's ACTION PHASE. Includes LASER, ATTUNE, CURSE, SHATTER, ASCEND, TRANSCEND, and ATTAIN.",
     },
 };
 
@@ -731,7 +731,7 @@ export const PALADIN_DESCRIPTIONS = {
         name: "DIVINE SPARK",
         type: entryTypes.FIXED_RESOURCE,
         description:
-            "Capped at 100%. Raises STRENGTH for every 5% DIVINE SPARK on self. When raising DIVINE SPARK above 100%, restores RESOURCES on self for every 2% excess.",
+            "Capped at 100%. Raises STRENGTH for every 5% DIVINE SPARK on self. Unlocks ASCEND. When raising DIVINE SPARK above 100%, restores RESOURCES on self for every 2% excess.",
     },
 };
 
@@ -1174,7 +1174,7 @@ export const VOYAGER_DESCRIPTIONS = {
         name: "RED STARS",
         type: entryTypes.STAR,
         description:
-            "At RED STARFALL, converts all RED STARS into WHITE STARS. All entities take PHYSICAL DAMAGE equal to normal RED STARS converted. All entities take PIERCING DAMAGE equal to augmented RED STARS converted. These are considered two separate instances of damage. This damage does not take the master's DAMAGE MODIFIERS into consideration.",
+            "At RED STARFALL, converts all RED STARS into WHITE STARS. All entities take PHYSICAL DAMAGE equal to normal RED STARS converted. All entities take PIERCING DAMAGE equal to augmented RED STARS converted. These are considered two separate instances of damage, dealt by the STARS rather than by the master, so the master's effects on damage dealt do not apply.",
     },
 
     [effectKeys.ORANGE_STAR]: {

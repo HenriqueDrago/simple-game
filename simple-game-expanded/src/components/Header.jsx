@@ -1,6 +1,6 @@
 import "./Header.css";
 import Switch from "./Switch";
-import { Pause, Play, Redo2, RotateCcw, Undo2 } from "lucide-react";
+import { Pause, Play, Redo2, RotateCcw, Settings, Undo2 } from "lucide-react";
 import { effectKeys, turnStatus, whoStartsKeys } from "../utils/enums";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
@@ -235,15 +235,15 @@ function Header() {
                 )}
 
                 <button
-                    className="hdr-btn"
+                    className="hdr-btn hdr-icon-btn"
                     onClick={() => {
                         setUIElements((prev) => ({
                             ...prev,
-                            hardResetModal: true,
+                            settingsPanel: true,
                         }));
                     }}
                 >
-                    Hard Reset
+                    <Settings size={18} />
                 </button>
             </div>
         </header>

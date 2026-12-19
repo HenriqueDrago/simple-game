@@ -20,6 +20,7 @@ import NewcomerModal from "./components/NewcomerModal.jsx";
 import InsertCode from "./components/InsertCode.jsx";
 import Footer from "./components/Footer.jsx";
 import CompletionModal from "./components/CompletionModal.jsx";
+import SettingsPanel from "./components/SettingsPanel.jsx";
 
 // App Component
 function App() {
@@ -199,6 +200,17 @@ function App() {
                 }));
             }
 
+            // Settings
+            if (
+                (e.code === "KeyQ" || e.key === "q" || e.key === "Q") &&
+                !isAnyOverlayOpen(["history", "settingsPanel"])
+            ) {
+                setUIElements((prev) => ({
+                    ...prev,
+                    settingsPanel: !prev.settingsPanel,
+                }));
+            }
+
             // Code
             if (
                 (e.code === "KeyC" || e.key === "c" || e.key === "C") &&
@@ -323,6 +335,7 @@ function App() {
 
             <Glossary />
             <InsertCode />
+            <SettingsPanel />
             <TooltipDisplay />
 
             <Header />
