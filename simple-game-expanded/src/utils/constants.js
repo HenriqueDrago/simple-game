@@ -66,7 +66,7 @@ export const constants = Object.freeze({
     MIRROR_ML_GAIN: 3,
     BLOOD_CORONA_ML_GAIN: 1,
     LUNAR_GROWTH_MULT: 2,
-    HIDDEN_MOON_ML_GAIN: 3,
+    HIDDEN_MOON_ML_GAIN: 5,
     SILVER_BLOOD_LUNACY_MULT: 2.5,
     MOONLIT_TEARS_RATE: 5,
     LUNACY_TEARS_RATE: 2.5,
@@ -106,9 +106,12 @@ export const constants = Object.freeze({
 
     // Seraph
     MEDIUM_SIN_GAIN: 1.25,
-    SIN_DISGRACE: 1,
-    RADIANCE_SPARK: 2,
-    VIRTUE_BENE: 1,
+    SIN_DISGRACE: 0.5,
+    SIN_MALE: 0.5,
+    RADIANCE_FLAME: 2.5,
+    VIRTUE_BENE: 0.5,
+    VIRTUE_GRACE: 0.5,
+    ARCHANGELS_GRACE: 1,
     TARNISH_SIN_CONVERSION: 0.5,
     MAX_ENLIT_TAINT: 2.5,
     TAINT_ORDINANCE: 1,
@@ -130,14 +133,15 @@ export const constants = Object.freeze({
     MIN_HALLOW: -50,
     MAX_HALLOW: 50,
     HIGH_SIN_GAIN: 2.5,
-    ASCEND_SKIP_RATE: 12.5,
-    ASCEND_TARNISH: 50,
+    TRANSCEND_COST: 12.5,
+    MAX_FLAME_OF_DIVINITY: 100,
+    ASCEND_TARNISH_RATE: 1 / 2,
     YEST_SIN_RATE: 1 / 10,
     ANGEL_DEFILE: 1 / 10,
     STIGMA_RANK: 3,
     MOTE_CONVERSION: 4,
     PIOUS_MULT: 0.5,
-    ASCENDENCE_EXIT_ATTR_RATE: 0.5,
+    SPIRITUAL_TAINT: 0.5,
 
     IRRAD_DMG_EXCESS: 10,
     MAX_IRRADIATION: 100,
@@ -381,6 +385,8 @@ const transformativeActions = [
     actionKeys.SHATTER,
 
     actionKeys.ASCEND,
+    actionKeys.TRANSCEND,
+    actionKeys.ATTAIN,
     actionKeys.JUDGEMENT,
     actionKeys.DISCERN,
 
@@ -691,6 +697,8 @@ export const actionMap = {
     [actionKeys.CURSE]: { name: "Curse", specialClass: "" },
 
     [actionKeys.ASCEND]: { name: "Ascend", specialClass: "action-ascend" },
+    [actionKeys.TRANSCEND]: { name: "Transcend", specialClass: "" },
+    [actionKeys.ATTAIN]: { name: "Attain", specialClass: "" },
     [actionKeys.JUDGEMENT]: {
         name: "Judgement",
         specialClass: "action-judgement",
@@ -770,6 +778,8 @@ export const FREE_ACTIONS = [
     actionKeys.LASER,
     actionKeys.CURSE,
     actionKeys.ASCEND,
+    actionKeys.TRANSCEND,
+    actionKeys.ATTAIN,
     actionKeys.SHATTER,
     actionKeys.ATTUNE,
 ];

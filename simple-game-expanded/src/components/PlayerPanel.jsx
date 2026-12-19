@@ -18,7 +18,9 @@ export default function PlayerPanel({ entityKey, reversed = false }) {
     const states = entity.states;
 
     const isStargazer = states?.[effectKeys.STARGAZER];
-    const isAscended = states?.[effectKeys.ASCENDENCE_OF_SPIRIT];
+    const isAscended =
+        states?.[effectKeys.ASCENDANCE_OF_SPIRIT] ||
+        states?.[effectKeys.BOUNDARY_OF_SELF];
 
     const stateClassMap = {
         [effectKeys.UMBRAL_CORE]: "state-umbral",
@@ -39,16 +41,16 @@ export default function PlayerPanel({ entityKey, reversed = false }) {
         [effectKeys.VISIONARY]: "state-visionary",
         [effectKeys.ABANDONED_BY_GRACE]: "state-abandoned-by-grace",
         [effectKeys.ANOINTED_PROXY]: "state-anointed-proxy",
-        [effectKeys.ASCENDENCE_OF_SPIRIT]: "state-ascendence-of-spirit",
+        [effectKeys.ASCENDANCE_OF_SPIRIT]: "state-ascendance-of-spirit",
+        [effectKeys.BOUNDARY_OF_SELF]: "state-ascendance-of-spirit",
     };
 
     const activeStates = Object.keys(stateClassMap)
         .filter((key) => states?.[key])
-        .map((key) => stateClassMap[key]);
+        .map((key) => stateClassMap[key])
+        .filter((cls, i, arr) => arr.indexOf(cls) === i);
 
     const statesClass = activeStates.join(" ");
-
-    const showAngel = entity.states[effectKeys.ASCENDENCE_OF_SPIRIT];
 
     return (
         <div className="player-panel-super-container">
@@ -68,7 +70,7 @@ export default function PlayerPanel({ entityKey, reversed = false }) {
                         <StarsPanel entityKey={entityKey} reversed={reversed} />
                     )}
 
-                    {!showAngel ? (
+                    {!isAscended ? (
                         <RightPanel entityKey={entityKey} />
                     ) : (
                         <AngelPanel entityKey={entityKey} />

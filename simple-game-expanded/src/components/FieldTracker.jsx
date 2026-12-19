@@ -21,8 +21,10 @@ export default function FieldTracker() {
 
     if (
         btt[effectKeys.EYE_OF_HEAVENS] === eyeKeys.DORMANT &&
-        !p1.states[effectKeys.ASCENDENCE_OF_SPIRIT] &&
-        !p2.states[effectKeys.ASCENDENCE_OF_SPIRIT]
+        !p1.states[effectKeys.ASCENDANCE_OF_SPIRIT] &&
+        !p1.states[effectKeys.BOUNDARY_OF_SELF] &&
+        !p2.states[effectKeys.ASCENDANCE_OF_SPIRIT] &&
+        !p2.states[effectKeys.BOUNDARY_OF_SELF]
     ) {
         return null;
     }

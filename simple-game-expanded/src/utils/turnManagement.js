@@ -443,7 +443,7 @@ export function processUpkeep(prev, targetKey, nonTargetKey) {
     }
 
     // Heavenly Choir
-    if (draftTarget.states[effectKeys.ASCENDENCE_OF_SPIRIT]) {
+    if (draftTarget.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
         post = replaceEntity(post, draftTarget, targetKey);
         post = advanceChoir(post, targetKey);
         draftTarget = extractEntity(post, targetKey);
@@ -1177,6 +1177,27 @@ export function processMoonPhase(prev) {
         ...newGameState,
         status: turnStatus.ROUND_TRANSITION,
     });
+}
+
+// Warns if using an action would taint or abandon the agent, by simulating it
+export function getActionWarning(prev, agentKey, nonAgentKey, action) {
+    if (!canUseAction(prev, agentKey, action)) {
+        return null;
+    }
+
+    const before = extractEntity(prev, agentKey);
+    const after = extractEntity(
+        processActionUse(prev, agentKey, nonAgentKey, action),
+        agentKey,
+    );
+
+    if (after.states[effectKeys.ABANDONED_BY_GRACE]) {
+        return "abandoned";
+    }
+    if (after[effectKeys.TAINTED_SOUL] > before[effectKeys.TAINTED_SOUL]) {
+        return "tainted";
+    }
+    return null;
 }
 
 export function processActionUse(

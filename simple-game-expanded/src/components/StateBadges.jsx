@@ -22,7 +22,8 @@ const STATE_MAPPINGS = [
     { key: effectKeys.VISIONARY, label: "Visionary" },
     { key: effectKeys.EVENT_HORIZON, label: "Event Horizon" },
 
-    { key: effectKeys.ASCENDENCE_OF_SPIRIT, label: "Ascendence of Spirit" },
+    { key: effectKeys.ASCENDANCE_OF_SPIRIT, label: "Ascendance of Spirit" },
+    { key: effectKeys.BOUNDARY_OF_SELF, label: "Boundary of Self" },
     { key: effectKeys.IMMACULATE, label: "Immaculate" },
     { key: effectKeys.CUTOFF_WINGS, label: "Cutoff Wings" },
     { key: effectKeys.ANOINTED_PROXY, label: "Anointed Proxy" },

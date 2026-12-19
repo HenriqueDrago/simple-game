@@ -22,7 +22,7 @@ import {
     extractEntity,
     getFortitude,
     advanceChoir,
-    processExitAscendence,
+    processExitAscendance,
     isEdictActive,
     getRevelation,
     getMaxMana,
@@ -30,6 +30,7 @@ import {
     tarnish,
     taint,
     absolve,
+    getVirtue,
     getMissingMana,
     processExitWeaponsDeployed,
     getSpAtkCost,
@@ -38,7 +39,8 @@ import {
     raiseDynamo,
     raiseLunacy,
     addToHistory,
-    raiseDivineSpark,
+    raiseFlame,
+    balanceSin,
     resetCondition,
 } from "./entities.js";
 import {
@@ -101,6 +103,8 @@ export const simulators = {
 
     // Seraph
     [actionKeys.ASCEND]: simulateAscend,
+    [actionKeys.TRANSCEND]: simulateTranscend,
+    [actionKeys.ATTAIN]: simulateAttain,
     [actionKeys.CHASTEN]: simulateChasten,
     [actionKeys.SUPPLICATE]: simulateSupplicate,
     [actionKeys.DISCERN]: simulateDiscern,
@@ -1065,10 +1069,6 @@ function simulateAscend({ prev, agentKey, nonAgentKey }) {
 
     const radianceConsumed =
         result.resourcesConsumed?.[effectKeys.RADIANCE] ?? 0;
-    draftAgent = raiseDivineSpark(
-        draftAgent,
-        radianceConsumed * constants.RADIANCE_SPARK,
-    );
 
     draftAgent = taint(
         draftAgent,
@@ -1078,11 +1078,15 @@ function simulateAscend({ prev, agentKey, nonAgentKey }) {
             constants.HIGH_SIN_GAIN,
     );
 
-    // Every 12.5% spark skips a choir; the remainder lowers the tarnish
-    const spark = draftAgent[effectKeys.DIVINE_SPARK];
-    const choirsSkipped = Math.floor(spark / constants.ASCEND_SKIP_RATE);
-    const sparkLeft = spark - choirsSkipped * constants.ASCEND_SKIP_RATE;
-    draftAgent = tarnish(draftAgent, constants.ASCEND_TARNISH - sparkLeft);
+    draftAgent = tarnish(
+        draftAgent,
+        getVirtue(draftAgent) * constants.ASCEND_TARNISH_RATE,
+    );
+    draftAgent = raiseFlame(draftAgent, draftAgent[effectKeys.DIVINE_SPARK]);
+    draftAgent = raiseFlame(
+        draftAgent,
+        radianceConsumed * constants.RADIANCE_FLAME,
+    );
     draftAgent = { ...draftAgent, [effectKeys.DIVINE_SPARK]: 0 };
 
     draftAgent = {
@@ -1112,18 +1116,69 @@ function simulateAscend({ prev, agentKey, nonAgentKey }) {
                 ...post.entities[agentKey],
                 states: {
                     ...post.entities[agentKey].states,
-                    [effectKeys.ASCENDENCE_OF_SPIRIT]: true,
+                    [effectKeys.BOUNDARY_OF_SELF]: true,
                 },
                 [entryTypes.HEAVENLY_CHOIR]: choirKeys.FIRST,
             },
         },
     };
 
-    for (let i = 0; i < choirsSkipped; i++) {
-        post = advanceChoir(post, agentKey);
-    }
-
     return post;
+}
+
+function simulateTranscend({ prev, agentKey }) {
+    let draftAgent = extractEntity(prev, agentKey);
+
+    // Missing flame taints instead
+    const flameSpent = Math.min(
+        draftAgent[effectKeys.FLAME_OF_DIVINITY],
+        constants.TRANSCEND_COST,
+    );
+    draftAgent = {
+        ...draftAgent,
+        [effectKeys.FLAME_OF_DIVINITY]:
+            draftAgent[effectKeys.FLAME_OF_DIVINITY] - flameSpent,
+    };
+    draftAgent = taint(draftAgent, constants.TRANSCEND_COST - flameSpent);
+
+    return advanceChoir(replaceEntity(prev, draftAgent, agentKey), agentKey);
+}
+
+function simulateAttain({ prev, agentKey }) {
+    let draftAgent = extractEntity(prev, agentKey);
+
+    // Flame share of Revelation + Fortitude, to the lowest first, then alternating from Revelation
+    const rev = getRevelation(prev, agentKey);
+    const fort = getFortitude(prev, agentKey);
+    let pool = Math.floor(
+        ((rev + fort) * draftAgent[effectKeys.FLAME_OF_DIVINITY]) /
+            constants.MAX_FLAME_OF_DIVINITY,
+    );
+    const toEven = Math.min(pool, Math.abs(rev - fort));
+    pool -= toEven;
+    const revGain = (rev < fort ? toEven : 0) + Math.ceil(pool / 2);
+    const fortGain = (fort < rev ? toEven : 0) + Math.floor(pool / 2);
+    draftAgent = {
+        ...draftAgent,
+        [effectKeys.REVELATION]: draftAgent[effectKeys.REVELATION] + revGain,
+        [effectKeys.FORTITUDE]: draftAgent[effectKeys.FORTITUDE] + fortGain,
+    };
+
+    draftAgent = balanceSin(
+        draftAgent,
+        draftAgent[effectKeys.FLAME_OF_DIVINITY],
+    );
+    draftAgent = {
+        ...draftAgent,
+        [effectKeys.FLAME_OF_DIVINITY]: 0,
+        states: {
+            ...draftAgent.states,
+            [effectKeys.BOUNDARY_OF_SELF]: false,
+            [effectKeys.ASCENDANCE_OF_SPIRIT]: true,
+        },
+    };
+
+    return replaceEntity(prev, draftAgent, agentKey);
 }
 
 function simulateChasten({ prev, agentKey, nonAgentKey }) {
@@ -1279,7 +1334,7 @@ function simulateAtone({ prev, agentKey }) {
         ...prev,
     };
 
-    post = processExitAscendence(post, agentKey);
+    post = processExitAscendance(post, agentKey);
 
     let draftAgent = extractEntity(post, agentKey);
 

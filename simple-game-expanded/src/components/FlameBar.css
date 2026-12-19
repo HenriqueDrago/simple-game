@@ -1,0 +1,19 @@
+.flame-bar {
+    width: 100%;
+    max-width: 800px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    color: #f7e7a9;
+    text-shadow: 0 0 6px rgba(255, 215, 0, 0.45);
+}
+
+.flame-bar .gradient-track {
+    border-color: #d4af37;
+    box-shadow:
+        0 0 12px rgba(255, 215, 0, 0.45),
+        inset 0 0 6px rgba(255, 215, 0, 0.3);
+}
+
+.flame-bar .gradient-non-fill {
+    background-color: #14120a;
+}

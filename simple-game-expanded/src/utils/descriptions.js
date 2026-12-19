@@ -375,7 +375,7 @@ export const GENERAL_DESCRIPTIONS = {
         name: "TRANSFORMATIVE ACTIONS",
         type: entryTypes.CATEGORY,
         description:
-            "A subset of ACTIONS. Includes DEPLOY, ATTUNE, DA CAPO, THE SOUND OF SILENCE, BABEL, SHADOW PACT, DARK PROMISE, CARVE, CURSE, CHART, REFRACT, MIRROR, SHATTER, ASCEND, JUDGEMENT, DISCERN, and ATONE.",
+            "A subset of ACTIONS. Includes DEPLOY, ATTUNE, DA CAPO, THE SOUND OF SILENCE, BABEL, SHADOW PACT, DARK PROMISE, CARVE, CURSE, CHART, REFRACT, MIRROR, SHATTER, ASCEND, TRANSCEND, ATTAIN, JUDGEMENT, DISCERN, and ATONE.",
     },
 
     [effectKeys.HEALTH]: {
@@ -514,7 +514,7 @@ export const GENERAL_DESCRIPTIONS = {
         name: "STATES",
         type: entryTypes.CATEGORY,
         description:
-            "A persistent effect that applies only to a singular entity. Includes GUARDING, TUTORIAL, CEREMONIAL, RADIANT, UMBRAL CORE, BLEAK DECEPTION, DARK EMBRACE, DIMMING DARKNESS, ARMORED DEPLOYMENT, WEAPONS DEPLOYED, THERMAL OVERLOAD, RESONANT, VISIONARY, STARGAZER, EVENT HORIZON, SELENIAN, PRISMATIC, MOON DEW, GIBBOUS, ABANDONED BY GRACE, ANOINTED PROXY, ASCENDENCE OF SPIRIT, CUTOFF WINGS, and IMMACULATE.",
+            "A persistent effect that applies only to a singular entity. Includes GUARDING, TUTORIAL, CEREMONIAL, RADIANT, UMBRAL CORE, BLEAK DECEPTION, DARK EMBRACE, DIMMING DARKNESS, ARMORED DEPLOYMENT, WEAPONS DEPLOYED, THERMAL OVERLOAD, RESONANT, VISIONARY, STARGAZER, EVENT HORIZON, SELENIAN, PRISMATIC, MOON DEW, GIBBOUS, ABANDONED BY GRACE, ANOINTED PROXY, ASCENDANCE OF SPIRIT, BOUNDARY OF SELF, CUTOFF WINGS, and IMMACULATE.",
     },
 
     [effectKeys.CONDITION]: {
@@ -562,7 +562,7 @@ export const GENERAL_DESCRIPTIONS = {
         name: "FIXED RESOURCES",
         type: entryTypes.CATEGORY,
         description:
-            "A subset of RESOURCES that vary within a fixed range and are displayed as percentages. Includes DIVINE SPARK, OVERHEAT, DYNAMO, SONORITY, BAD OMEN, RECOLLECTION, GRAVITATION, ACCRETION, IRRADIATION, LUNACY, and HALLOWED ECHOES.",
+            "A subset of RESOURCES that vary within a fixed range and are displayed as percentages. Includes DIVINE SPARK, FLAME OF DIVINITY, OVERHEAT, DYNAMO, SONORITY, BAD OMEN, RECOLLECTION, GRAVITATION, ACCRETION, IRRADIATION, LUNACY, and HALLOWED ECHOES.",
     },
 
     [entryTypes.MITIGATION_RESOURCE]: {
@@ -1353,7 +1353,7 @@ export const LUNATIC_DESCRIPTIONS = {
     [moonKeys.HIDDEN]: {
         name: "HIDDEN",
         type: entryTypes.MECHANIC,
-        description: "At MOON PHASE, raises MOONLIGHT by 3.",
+        description: "At MOON PHASE, raises MOONLIGHT by 5.",
     },
 
     [moonKeys.WAXING]: {
@@ -1616,7 +1616,35 @@ export const SERAPH_DESCRIPTIONS = {
         name: "ASCEND",
         type: entryTypes.TRANSFORMATIVE_ACTION,
         description:
-            "Exits all STATES. Consumes all RESOURCES on self. Sets MAX ENLIGHTENMENT to the sum of the user's MAX MANA and MAX HEALTH. Then, sets MAX MANA and MAX HEALTH to 0. Replenishes ENLIGHTENMENT equal to the LIMITED RESOURCES consumed. Raises the user's DIVINE SPARK by 2% for every RADIANCE consumed. Taints the user's TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 2.5% into TAINTED SOUL for every other RESOURCES consumed. Raises REVELATION by the user's STRENGTH. Raises FORTITUDE by the user's DEFENSE. Then, sets all BASE ATTRIBUTES to 0. Enters ASCENDENCE OF SPIRIT and initiates the HEAVENLY CHOIRS. Spends all DIVINE SPARK on self, using every 12.5% to advance the HEAVENLY CHOIRS. Then, tarnishes 50% of the user's EMPYREAN VIRTUE, minus the DIVINE SPARK left over. This is a FREE ACTION.",
+            "Exits all STATES. Consumes all RESOURCES on self. Sets MAX ENLIGHTENMENT to the sum of the user's MAX MANA and MAX HEALTH. Then, sets MAX MANA and MAX HEALTH to 0. Replenishes ENLIGHTENMENT equal to the LIMITED RESOURCES consumed. Taints the user's TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 2.5% into TAINTED SOUL for every RESOURCES consumed other than LIMITED RESOURCES and RADIANCE. Then, tarnishes half of the user's EMPYREAN VIRTUE. Converts all DIVINE SPARK on self into FLAME OF DIVINITY. Raises FLAME OF DIVINITY by an additional 2.5% for every RADIANCE consumed. Raises REVELATION by the user's STRENGTH. Raises FORTITUDE by the user's DEFENSE. Then, sets all BASE ATTRIBUTES to 0. Enters BOUNDARY OF SELF and initiates the HEAVENLY CHOIRS. This is a FREE ACTION.",
+    },
+
+    [effectKeys.FLAME_OF_DIVINITY]: {
+        name: "FLAME OF DIVINITY",
+        type: entryTypes.FIXED_RESOURCE,
+        description:
+            "Capped at 100%. When raising FLAME OF DIVINITY above 100%, if TARNISHED SIN is higher than EMPYREAN VIRTUE, absolves TARNISHED SIN equal to the excess until it is no longer higher than EMPYREAN VIRTUE; otherwise, tarnishes EMPYREAN VIRTUE equal to the excess until it is no longer higher than TARNISHED SIN.",
+    },
+
+    [effectKeys.BOUNDARY_OF_SELF]: {
+        name: "BOUNDARY OF SELF",
+        type: entryTypes.STATE,
+        description:
+            "Cannot die. Previews the effects of ASCENDANCE OF SPIRIT. Replaces all ACTIONS with TRANSCEND and ATTAIN.",
+    },
+
+    [actionKeys.TRANSCEND]: {
+        name: "TRANSCEND",
+        type: entryTypes.TRANSFORMATIVE_ACTION,
+        description:
+            "Spends 12.5% FLAME OF DIVINITY to advance the HEAVENLY CHOIRS. When less than 12.5% FLAME OF DIVINITY is available, also taints TARNISHED SIN and EMPYREAN VIRTUE on self in proportion to their current values, converting a total equal to the missing amount into TAINTED SOUL. Cannot be used on HEAVENLY CHOIR: THE NINTH. This is a FREE ACTION.",
+    },
+
+    [actionKeys.ATTAIN]: {
+        name: "ATTAIN",
+        type: entryTypes.TRANSFORMATIVE_ACTION,
+        description:
+            "Exits BOUNDARY OF SELF and enters ASCENDANCE OF SPIRIT. Spends all FLAME OF DIVINITY on self. Raises REVELATION and FORTITUDE by a total of a percentage of their sum equivalent to the FLAME OF DIVINITY spent, raising the lower one until it is no longer lower than the other, then alternating, starting with REVELATION. Then, if TARNISHED SIN is higher than EMPYREAN VIRTUE, absolves TARNISHED SIN equal to the FLAME OF DIVINITY spent until it is no longer higher than EMPYREAN VIRTUE; otherwise, tarnishes EMPYREAN VIRTUE equal to the FLAME OF DIVINITY spent until it is no longer higher than TARNISHED SIN. This is a FREE ACTION.",
     },
 
     [effectKeys.REVELATION]: {
@@ -1721,11 +1749,11 @@ export const SERAPH_DESCRIPTIONS = {
             "Deletes the opponent's CONDITION. Then, exits ANOINTED PROXY.",
     },
 
-    [effectKeys.ASCENDENCE_OF_SPIRIT]: {
-        name: "ASCENDENCE OF SPIRIT",
+    [effectKeys.ASCENDANCE_OF_SPIRIT]: {
+        name: "ASCENDANCE OF SPIRIT",
         type: entryTypes.STATE,
         description:
-            "Cannot die. Replaces HEALTH and MANA with ENLIGHTENMENT. Replaces DAMAGE MODIFIERS with SPIRITUAL ORDINANCES. Converts PHYSICAL DAMAGE, PIERCING DAMAGE, TRUE DAMAGE, and LUNIC DAMAGE taken into PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION, respectively. Effects that ignore DEFENSE ignore FORTITUDE instead. Replaces all ACTIONS with CHASTEN, SUPPLICATE, DISCERN, and ATONE. Enables a side-menu for enabling or disabling EDICTS. Effects that replenish HEALTH or MANA directly will instead taint TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 1.25% into TAINTED SOUL for every HEALTH or MANA replenished. When TARNISHED SIN is higher than EMPYREAN VIRTUE, raises DISGRACE by the difference. When EMPYREAN VIRTUE is higher than TARNISHED SIN, raises BENEDICTION by the difference. Raises BENEDICTION and DISGRACE by the entity's TAINTED SOUL. Upon exiting this state, exits the HEAVENLY CHOIRS and IMMACULATE, sets REVELATION and FORTITUDE to 0, and consumes all RESOURCES, then sets MAX HEALTH to MAX ENLIGHTENMENT and MAX ENLIGHTENMENT to 0, restores RESOURCES equal to the ENLIGHTENMENT consumed, gains SACRED FLAMES equal to the other RESOURCES consumed, raises ATTRIBUTES equal to half the sum of REVELATION and FORTITUDE lowered this way, then, finally, enters CUTOFF WINGS.",
+            "Cannot die. Replaces HEALTH and MANA with ENLIGHTENMENT. Replaces DAMAGE MODIFIERS with SPIRITUAL ORDINANCES. Converts PHYSICAL DAMAGE, PIERCING DAMAGE, TRUE DAMAGE, and LUNIC DAMAGE taken into PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION, respectively. Effects that ignore DEFENSE ignore FORTITUDE instead. Replaces all ACTIONS with CHASTEN, SUPPLICATE, DISCERN, and ATONE. Enables a side-menu for enabling or disabling EDICTS. Effects that replenish HEALTH or MANA directly will instead taint TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 1.25% into TAINTED SOUL for every HEALTH or MANA replenished. When TARNISHED SIN is higher than EMPYREAN VIRTUE, raises MALEDICTION and DISGRACE by half the difference. When EMPYREAN VIRTUE is higher than TARNISHED SIN, raises BENEDICTION and GRACE by half the difference. Raises BENEDICTION and DISGRACE by the entity's TAINTED SOUL. Upon exiting this state, exits the HEAVENLY CHOIRS and IMMACULATE, sets REVELATION and FORTITUDE to 0, and consumes all RESOURCES, then sets MAX HEALTH to MAX ENLIGHTENMENT and MAX ENLIGHTENMENT to 0, restores RESOURCES equal to the ENLIGHTENMENT consumed, gains SACRED FLAMES equal to the other RESOURCES consumed, raises STRENGTH by the REVELATION lowered this way and DEFENSE by the FORTITUDE lowered this way, then, finally, enters CUTOFF WINGS.",
     },
 
     [effectKeys.CUTOFF_WINGS]: {
@@ -1759,7 +1787,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "SPIRITUAL TRIBULATION",
         type: entryTypes.TRIBULATION_TYPE,
         description:
-            "Converted from TRUE DAMAGE. Reduces the target's ENLIGHTENMENT. Cannot be blocked by FORTITUDE, affected by SPIRITUAL ORDINANCES, or mitigated by MITIGATION RESOURCES.",
+            "Converted from TRUE DAMAGE. Reduces the target's ENLIGHTENMENT. Taints the target's TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 0.5% into TAINTED SOUL for every point of tribulation received. Cannot be blocked by FORTITUDE, affected by SPIRITUAL ORDINANCES, or mitigated by MITIGATION RESOURCES.",
     },
 
     [tribulationTypes.CELESTIAL]: {
@@ -1857,7 +1885,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "ATONE",
         type: entryTypes.TRANSFORMATIVE_ACTION,
         description:
-            "Exits ASCENDENCE OF SPIRIT. Defiles the battlefield's PROVIDENCE to absolve the user's TARNISHED SIN. Raises BURDEN OF STIGMA rank by III.",
+            "Exits ASCENDANCE OF SPIRIT. Defiles the battlefield's PROVIDENCE to absolve the user's TARNISHED SIN. Raises BURDEN OF STIGMA rank by III.",
     },
 
     [effectKeys.BURDEN_OF_STIGMA]: {
@@ -1899,7 +1927,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "EDICT OF ARCHANGELS",
         type: entryTypes.EDICT,
         description:
-            "When losing ENLIGHTENMENT or INSIGHT, gains MARTYR equal to the amount lost.",
+            "When losing ENLIGHTENMENT or INSIGHT, gains MARTYR equal to the amount lost. Raises GRACE by the missing ENLIGHTENMENT percentage.",
     },
 
     [effectKeys.MARTYR]: {

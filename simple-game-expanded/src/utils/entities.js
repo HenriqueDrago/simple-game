@@ -222,6 +222,7 @@ export function createBaseEntity() {
 
         // fixed resources
         [effectKeys.DIVINE_SPARK]: 0,
+        [effectKeys.FLAME_OF_DIVINITY]: 0,
         [effectKeys.DYNAMO]: 0,
         [effectKeys.OVERHEAT]: 0,
         [effectKeys.SONORITY]: constants.STARTING_SONORITY,
@@ -340,7 +341,8 @@ export function createBaseEntity() {
             [effectKeys.ABANDONED_BY_GRACE]: false,
             [effectKeys.ANOINTED_PROXY]: false,
             [effectKeys.CUTOFF_WINGS]: false,
-            [effectKeys.ASCENDENCE_OF_SPIRIT]: false,
+            [effectKeys.ASCENDANCE_OF_SPIRIT]: false,
+            [effectKeys.BOUNDARY_OF_SELF]: false,
             [effectKeys.IMMACULATE]: false,
         },
         stars: {
@@ -438,7 +440,7 @@ export function gainHp(entity, amount) {
         ...entity,
     };
 
-    if (draftEntity.states[effectKeys.ASCENDENCE_OF_SPIRIT]) {
+    if (draftEntity.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
         draftEntity = taint(draftEntity, amount * constants.MEDIUM_SIN_GAIN);
         amount = 0;
     }
@@ -569,7 +571,7 @@ export function gainMana(entity, amount) {
         ...entity,
     };
 
-    if (draftEntity.states[effectKeys.ASCENDENCE_OF_SPIRIT]) {
+    if (draftEntity.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
         draftEntity = taint(draftEntity, amount * constants.MEDIUM_SIN_GAIN);
         amount = 0;
     }
@@ -778,8 +780,8 @@ export function exitAllStates(prev, targetKey, nonTargetKey) {
     if (originalStates[effectKeys.UMBRAL_CORE]) {
         post = processExitUmbral(post, targetKey, nonTargetKey);
     }
-    if (originalStates[effectKeys.ASCENDENCE_OF_SPIRIT]) {
-        post = processExitAscendence(post, targetKey, nonTargetKey);
+    if (originalStates[effectKeys.ASCENDANCE_OF_SPIRIT]) {
+        post = processExitAscendance(post, targetKey, nonTargetKey);
     }
     if (originalStates[effectKeys.WEAPONS_DEPLOYED]) {
         post = processExitWeaponsDeployed(post, targetKey, nonTargetKey);
@@ -1233,7 +1235,8 @@ export function processEntityDeathStates(prev, entityKey) {
 
 export function isEntityDead(entity) {
     if (
-        entity.states[effectKeys.ASCENDENCE_OF_SPIRIT] ||
+        entity.states[effectKeys.ASCENDANCE_OF_SPIRIT] ||
+        entity.states[effectKeys.BOUNDARY_OF_SELF] ||
         entity[effectKeys.BURDEN_OF_STIGMA] > 0 ||
         entity[effectKeys.PERMAFROST] > 0
     ) {
@@ -1473,6 +1476,30 @@ export function raiseDivineSpark(entity, amount) {
     draftEntity = restoreResources(draftEntity, toBeRestored);
 
     return draftEntity;
+}
+
+export function raiseFlame(entity, amount) {
+    const missingFlame =
+        constants.MAX_FLAME_OF_DIVINITY - entity[effectKeys.FLAME_OF_DIVINITY];
+
+    const draftEntity = {
+        ...entity,
+        [effectKeys.FLAME_OF_DIVINITY]:
+            entity[effectKeys.FLAME_OF_DIVINITY] +
+            Math.min(amount, missingFlame),
+    };
+
+    // Excess has the same effect as Attain
+    return balanceSin(draftEntity, Math.max(0, amount - missingFlame));
+}
+
+export function balanceSin(entity, amount) {
+    // Moves sin and virtue towards an even split, without overshooting
+    const gap = (entity[effectKeys.TARNISHED_SIN] - getVirtue(entity)) / 2;
+
+    return gap > 0
+        ? absolve(entity, Math.min(amount, gap))
+        : tarnish(entity, Math.min(amount, -gap));
 }
 
 export function getEntityTotalHealth(entity) {
@@ -2089,6 +2116,17 @@ export function canUseAction(prev, entityKey, action) {
         return false;
     }
 
+    // Boundary of Self Actions
+    if (states[effectKeys.BOUNDARY_OF_SELF]) {
+        if (action === actionKeys.TRANSCEND) {
+            return !isChoirActive(entity, choirKeys.NINTH);
+        }
+        return action === actionKeys.ATTAIN;
+    }
+    if ([actionKeys.TRANSCEND, actionKeys.ATTAIN].includes(action)) {
+        return false;
+    }
+
     // Umbral Core Actions
     const umbralActions = [
         actionKeys.BLACK_MAYHEM,
@@ -2103,14 +2141,14 @@ export function canUseAction(prev, entityKey, action) {
         return false;
     }
 
-    // Ascendence Actions
+    // Ascendance Actions
     const ascendedActions = [
         actionKeys.CHASTEN,
         actionKeys.SUPPLICATE,
         actionKeys.DISCERN,
         actionKeys.ATONE,
     ];
-    if (states[effectKeys.ASCENDENCE_OF_SPIRIT]) {
+    if (states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
         return ascendedActions.includes(action);
     }
     if (ascendedActions.includes(action)) {
@@ -2313,6 +2351,11 @@ export function getActions(prev, entityKey) {
         return [actionKeys.JUDGEMENT];
     }
 
+    // Boundary of Self Actions
+    if (states[effectKeys.BOUNDARY_OF_SELF]) {
+        return [actionKeys.TRANSCEND, actionKeys.ATTAIN];
+    }
+
     // Umbral Core Actions
     if (states[effectKeys.UMBRAL_CORE]) {
         return [
@@ -2324,7 +2367,7 @@ export function getActions(prev, entityKey) {
     }
 
     // Ascended Actions
-    if (states[effectKeys.ASCENDENCE_OF_SPIRIT]) {
+    if (states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
         return [
             actionKeys.CHASTEN,
             actionKeys.SUPPLICATE,
@@ -2843,7 +2886,7 @@ export function newDealDmg(
         }
 
         // Ascendance Override
-        if (draftTaker.states[effectKeys.ASCENDENCE_OF_SPIRIT]) {
+        if (draftTaker.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
             switch (dmgTypeTaken) {
                 case dmgTypes.PHYSICAL: {
                     dmgTypeTaken = tribulationTypes.PHYSICAL;
@@ -3034,7 +3077,10 @@ export function newDealDmg(
             case tribulationTypes.SPIRITUAL: {
                 post = replaceEntity(post, draftTaker, entityKey);
                 post = loseEnlit(post, entityKey, dmgTaken);
-                draftTaker = extractEntity(post, entityKey);
+                draftTaker = taint(
+                    extractEntity(post, entityKey),
+                    dmgTaken * constants.SPIRITUAL_TAINT,
+                );
                 break;
             }
             case tribulationTypes.CELESTIAL: {
@@ -3437,7 +3483,7 @@ export function getMaxEnlit(entity) {
 // Enlightenment that tainting can still refill
 export function getEnlitRefillRoom(entity) {
     if (
-        !entity.states[effectKeys.ASCENDENCE_OF_SPIRIT] ||
+        !entity.states[effectKeys.ASCENDANCE_OF_SPIRIT] ||
         getMaxEnlit(entity) <= 0
     ) {
         return 0;
@@ -3633,15 +3679,15 @@ export function getBenediction(prev, entityKey) {
         }
     }
 
-    // Ascendence + Empyrean Virtue above Tarnished Sin
+    // Ascendance + Empyrean Virtue above Tarnished Sin
     const virtueExcess = getVirtue(entity) - entity[effectKeys.TARNISHED_SIN];
-    if (entity.states[effectKeys.ASCENDENCE_OF_SPIRIT] && virtueExcess > 0) {
+    if (entity.states[effectKeys.ASCENDANCE_OF_SPIRIT] && virtueExcess > 0) {
         bene *= 1 - (virtueExcess * constants.VIRTUE_BENE) / 100;
     }
 
-    // Ascendence + Tainted Soul
+    // Ascendance + Tainted Soul
     if (
-        entity.states[effectKeys.ASCENDENCE_OF_SPIRIT] &&
+        entity.states[effectKeys.ASCENDANCE_OF_SPIRIT] &&
         entity[effectKeys.TAINTED_SOUL] > 0
     ) {
         bene *=
@@ -3675,6 +3721,12 @@ export function getMalediction(prev, entityKey) {
         }
     }
 
+    // Ascendance + Tarnished Sin above Empyrean Virtue
+    const sinExcess = entity[effectKeys.TARNISHED_SIN] - getVirtue(entity);
+    if (entity.states[effectKeys.ASCENDANCE_OF_SPIRIT] && sinExcess > 0) {
+        male *= 1 + (sinExcess * constants.SIN_MALE) / 100;
+    }
+
     // Hallowed Echoes
     if (entity[effectKeys.HALLOWED_ECHOES] < 0) {
         male *= 1 - entity[effectKeys.HALLOWED_ECHOES] / 100;
@@ -3700,6 +3752,23 @@ export function getGrace(prev, entityKey) {
                 1 -
                 (defil / constants.MAX_PROVIDENCE) * constants.SERAPHIM_MULT;
         }
+    }
+
+    // Archangels: grace for every missing enlightenment percentage
+    if (
+        isEdictActive(entity, edictKeys.ARCHANGELS) &&
+        entity[effectKeys.MAX_ENLIGHTENMENT] > 0
+    ) {
+        const missingPercent =
+            (getMissingEnlit(entity) / entity[effectKeys.MAX_ENLIGHTENMENT]) *
+            100;
+        grace *= 1 - (missingPercent * constants.ARCHANGELS_GRACE) / 100;
+    }
+
+    // Ascendance + Empyrean Virtue above Tarnished Sin
+    const virtueExcess = getVirtue(entity) - entity[effectKeys.TARNISHED_SIN];
+    if (entity.states[effectKeys.ASCENDANCE_OF_SPIRIT] && virtueExcess > 0) {
+        grace *= 1 - (virtueExcess * constants.VIRTUE_GRACE) / 100;
     }
 
     // Hallowed Echoes
@@ -3736,15 +3805,15 @@ export function getDisgrace(prev, entityKey) {
         }
     }
 
-    // Ascendence + Tarnished Sin above Empyrean Virtue
+    // Ascendance + Tarnished Sin above Empyrean Virtue
     const sinExcess = entity[effectKeys.TARNISHED_SIN] - getVirtue(entity);
-    if (entity.states[effectKeys.ASCENDENCE_OF_SPIRIT] && sinExcess > 0) {
+    if (entity.states[effectKeys.ASCENDANCE_OF_SPIRIT] && sinExcess > 0) {
         disgrace *= 1 + (sinExcess * constants.SIN_DISGRACE) / 100;
     }
 
-    // Ascendence + Tainted Soul
+    // Ascendance + Tainted Soul
     if (
-        entity.states[effectKeys.ASCENDENCE_OF_SPIRIT] &&
+        entity.states[effectKeys.ASCENDANCE_OF_SPIRIT] &&
         entity[effectKeys.TAINTED_SOUL] > 0
     ) {
         disgrace *=
@@ -3886,7 +3955,7 @@ export function isChoirActive(entity, targetChoir) {
 }
 
 export function isEdictUnlocked(entity, targetEdict) {
-    if (!entity || !entity?.states?.[effectKeys.ASCENDENCE_OF_SPIRIT]) {
+    if (!entity || !entity?.states?.[effectKeys.ASCENDANCE_OF_SPIRIT]) {
         return false;
     }
 
@@ -4010,7 +4079,7 @@ export function isEdictActive(entity, edict) {
     return isEdictUnlocked(entity, edict) && entity?.edicts?.[edict];
 }
 
-export function processExitAscendence(prev, entityKey) {
+export function processExitAscendance(prev, entityKey) {
     let post = {
         ...prev,
     };
@@ -4018,20 +4087,18 @@ export function processExitAscendence(prev, entityKey) {
     // Exits the Heavenly Choirs
     post = exitChoirs(post, entityKey);
 
-    // Raises Attributes
-    const raisedStats = Math.floor(
-        (getRevelation(post, entityKey) + getFortitude(post, entityKey)) *
-            constants.ASCENDENCE_EXIT_ATTR_RATE,
-    );
-
     let draftEntity = extractEntity(post, entityKey);
+
+    // Revelation and Fortitude lowered, converted into Strength and Defense
+    const revLowered = draftEntity[effectKeys.REVELATION];
+    const fortLowered = draftEntity[effectKeys.FORTITUDE];
 
     // Exits Extra States
     draftEntity = {
         ...draftEntity,
         states: {
             ...draftEntity.states,
-            [effectKeys.ASCENDENCE_OF_SPIRIT]: false,
+            [effectKeys.ASCENDANCE_OF_SPIRIT]: false,
             [effectKeys.IMMACULATE]: false,
         },
     };
@@ -4072,7 +4139,22 @@ export function processExitAscendence(prev, entityKey) {
         },
     };
 
-    draftEntity = raiseStats(draftEntity, raisedStats);
+    draftEntity = {
+        ...draftEntity,
+        attributes: {
+            ...draftEntity.attributes,
+            [effectKeys.STR]: {
+                ...draftEntity.attributes[effectKeys.STR],
+                value:
+                    draftEntity.attributes[effectKeys.STR].value + revLowered,
+            },
+            [effectKeys.DEF]: {
+                ...draftEntity.attributes[effectKeys.DEF],
+                value:
+                    draftEntity.attributes[effectKeys.DEF].value + fortLowered,
+            },
+        },
+    };
 
     // Enters Cutoff Wings
     draftEntity = {

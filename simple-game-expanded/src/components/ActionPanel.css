@@ -286,6 +286,39 @@ button:disabled:hover {
     transform: translateY(-2px);
 }
 
+.ascended-button-grid.boundary-button-grid {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+/* Simulated warnings: tainted (purple), abandoned (red) */
+.ascended-button-grid button.action-tainted {
+    color: #c77dff;
+    border-color: #7b2cbf;
+    box-shadow:
+        0 0 15px rgba(123, 44, 191, 0.65),
+        inset 0 0 10px rgba(90, 24, 154, 0.3);
+}
+
+.ascended-button-grid button.action-tainted:not(:disabled):hover {
+    background-color: #7b2cbf;
+    color: #0a0f1d;
+    border-color: #c77dff;
+}
+
+.ascended-button-grid button.action-abandoned {
+    color: #ff4d5e;
+    border-color: #b3001b;
+    box-shadow:
+        0 0 15px rgba(179, 0, 27, 0.65),
+        inset 0 0 10px rgba(128, 0, 16, 0.3);
+}
+
+.ascended-button-grid button.action-abandoned:not(:disabled):hover {
+    background-color: #b3001b;
+    color: #0a0f1d;
+    border-color: #ff4d5e;
+}
+
 /* Action: Ascend */
 .action-ascend {
     background: linear-gradient(135deg, #2b2204 0%, #4a3b0a 100%) !important;

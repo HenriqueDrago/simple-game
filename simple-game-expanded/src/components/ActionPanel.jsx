@@ -3,6 +3,7 @@ import "./ActionPanel.css";
 import {
     turnStatus,
     aiKeys,
+    actionKeys,
     effectKeys,
     roundPhases,
     entityKeys,
@@ -18,6 +19,8 @@ import {
     extractEntity,
 } from "../utils/entities";
 import { DESCRIPTIONS } from "../utils/descriptions";
+import { getActionWarning } from "../utils/turnManagement";
+import FlameBar from "./FlameBar";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 
@@ -153,10 +156,24 @@ function ActionPanel() {
     if (showButtons) {
         currentActions = getActions(game, currPlayerKey).map((key) => {
             const mapInfo = actionMap[key] || { name: key, specialClass: "" };
+            const warning =
+                key === actionKeys.TRANSCEND
+                    ? getActionWarning(
+                          game,
+                          currPlayerKey,
+                          getOtherEntity(currPlayerKey),
+                          key,
+                      )
+                    : null;
             return {
                 key: key,
                 label: mapInfo.name,
-                specialClass: mapInfo.specialClass,
+                specialClass: [
+                    mapInfo.specialClass,
+                    warning ? `action-${warning}` : "",
+                ]
+                    .filter(Boolean)
+                    .join(" "),
                 disabled: !canUseAction(game, currPlayerKey, key),
             };
         });
@@ -168,7 +185,9 @@ function ActionPanel() {
             containerClass = "single-button-container";
         } else if (currEntity.states[effectKeys.UMBRAL_CORE]) {
             containerClass = "shadow-button-grid";
-        } else if (currEntity.states[effectKeys.ASCENDENCE_OF_SPIRIT]) {
+        } else if (currEntity.states[effectKeys.BOUNDARY_OF_SELF]) {
+            containerClass = "ascended-button-grid boundary-button-grid";
+        } else if (currEntity.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
             containerClass = "ascended-button-grid";
         } else {
             showHelperText = true;
@@ -193,6 +212,7 @@ function ActionPanel() {
                             their tooltips...
                         </span>
                     )}
+                    <FlameBar entityKey={currPlayerKey} />
                     <div className={containerClass}>
                         {currentActions.map((action) => (
                             <button

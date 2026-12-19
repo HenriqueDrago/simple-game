@@ -1,12 +1,14 @@
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
+import { edictChoirMap } from "../utils/constants";
 import {
     canUseCombatInteractions,
     extractEntity,
+    isChoirActive,
     isEdictActive,
     isEdictUnlocked,
 } from "../utils/entities";
-import { edictKeys } from "../utils/enums";
+import { edictKeys, effectKeys } from "../utils/enums";
 import "./EdictTracker.css";
 
 const edictArray = {
@@ -34,9 +36,14 @@ export default function EdictTracker({ entityKey }) {
             {Object.entries(edictArray).map(([key, letter]) => {
                 const enabled = isEdictActive(entity, key);
                 const unlocked = isEdictUnlocked(entity, key);
+                // Boundary of Self shows reached edicts as unlocked, but locked to changes
+                const shownUnlocked =
+                    unlocked ||
+                    (entity.states[effectKeys.BOUNDARY_OF_SELF] &&
+                        isChoirActive(entity, edictChoirMap[key]));
                 return (
                     <div
-                        className={`individual-edict-container ${enabled ? "edict-enabled" : ""} ${unlocked ? "edict-unlocked" : ""}`}
+                        className={`individual-edict-container ${enabled ? "edict-enabled" : ""} ${shownUnlocked ? "edict-unlocked" : ""}`}
                         onClick={() => {
                             if (unlocked && canInteract) {
                                 handleEdict(entityKey, key);

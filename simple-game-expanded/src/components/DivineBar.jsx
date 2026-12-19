@@ -1,13 +1,9 @@
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import { constants } from "../utils/constants";
-import {
-    canUseAction,
-    canUseCombatInteractions,
-    extractEntity,
-} from "../utils/entities";
+import { canUseAction, canUseCombatInteractions } from "../utils/entities";
 import { actionKeys, effectKeys, entityKeys } from "../utils/enums";
-import { processActionUse } from "../utils/turnManagement";
+import { getActionWarning } from "../utils/turnManagement";
 import "./DivineBar.css";
 import GradientBar from "./GradientBar";
 
@@ -27,18 +23,13 @@ export default function DivineBar({ entityKey }) {
 
     const canUseAscend = canUseAction(game, entityKey, actionKeys.ASCEND);
 
-    // Ascending would leave the user abandoned by grace
-    const isAscendTarnished =
-        canUseAscend &&
-        extractEntity(
-            processActionUse(
-                game,
-                entityKey,
-                otherEntityKey,
-                actionKeys.ASCEND,
-            ),
-            entityKey,
-        ).states[effectKeys.ABANDONED_BY_GRACE];
+    // Ascending would taint or abandon the user
+    const ascendWarning = getActionWarning(
+        game,
+        entityKey,
+        otherEntityKey,
+        actionKeys.ASCEND,
+    );
 
     return (
         <div className="divine-bar">
@@ -67,7 +58,7 @@ export default function DivineBar({ entityKey }) {
                 />
             </div>
             <button
-                className={`${canUseAscend ? "ascend-enabled" : ""} ${isAscendTarnished ? "ascend-tarnished" : ""}`}
+                className={`${canUseAscend ? "ascend-enabled" : ""} ${ascendWarning ? `action-${ascendWarning}` : ""}`}
                 onClick={() => {
                     handleClearTooltip();
                     handleAction(actionKeys.ASCEND, entityKey, otherEntityKey);

@@ -69,6 +69,7 @@ import {
     processExtraTurn,
     processMoonPhase,
     processPlan,
+    processReckoning,
     processUpkeep,
 } from "./turnManagement.js";
 
@@ -243,7 +244,7 @@ export async function centralAIManagement(
             // Edicts that actually changed, for the history
             let changedEdicts = [];
 
-            if (draftAgent.states[effectKeys.ASCENDENCE_OF_SPIRIT]) {
+            if (draftAgent.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
                 for (let edict of Object.entries(command.field)) {
                     if (isEdictUnlocked(draftAgent, edict[0])) {
                         if (draftAgent.edicts[edict[0]] !== edict[1]) {
@@ -644,7 +645,7 @@ const changeElement = (entity, element) => {
 function getPierceHealth(sim, agentKey) {
     let draftAgent = extractEntity(sim, agentKey);
     // Thin Ice is TRUE DAMAGE already scheduled for the next TURN START
-    const baseHealth = draftAgent.states[effectKeys.ASCENDENCE_OF_SPIRIT]
+    const baseHealth = draftAgent.states[effectKeys.ASCENDANCE_OF_SPIRIT]
         ? getTotalEnlit(draftAgent)
         : getEntityTotalHealth(draftAgent) -
           (draftAgent.resources[effectKeys.THIN_ICE] ?? 0);
@@ -661,7 +662,7 @@ function getPierceHealth(sim, agentKey) {
     //     : 0;
     const flatMit = 0;
 
-    if (draftAgent.states[effectKeys.ASCENDENCE_OF_SPIRIT]) {
+    if (draftAgent.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
         return (
             (baseHealth + mit) /
             getGrace(sim, agentKey) /
@@ -679,14 +680,14 @@ function getPierceHealth(sim, agentKey) {
 
 // function getTrueHealth(sim, agentKey) {
 //     let draftAgent = extractEntity(sim, agentKey);
-//     return draftAgent.states[effectKeys.ASCENDENCE_OF_SPIRIT]
+//     return draftAgent.states[effectKeys.ASCENDANCE_OF_SPIRIT]
 //         ? getTotalEnlit(draftAgent)
 //         : getEntityTotalHealth(draftAgent);
 // }
 
 // function getLunicHealth(sim, agentKey) {
 //     let draftAgent = extractEntity(sim, agentKey);
-//     return draftAgent.states[effectKeys.ASCENDENCE_OF_SPIRIT]
+//     return draftAgent.states[effectKeys.ASCENDANCE_OF_SPIRIT]
 //         ? getMaxEnlit(draftAgent)
 //         : getEntityMaxHealth(draftAgent);
 // }
@@ -719,8 +720,8 @@ function getTrueEffectiveHealth(sim, agentKey) {
 
     // Ascendent Override
     if (
-        nonAgent.states[effectKeys.ASCENDENCE_OF_SPIRIT] &&
-        !agent.states[effectKeys.ASCENDENCE_OF_SPIRIT]
+        nonAgent.states[effectKeys.ASCENDANCE_OF_SPIRIT] &&
+        !agent.states[effectKeys.ASCENDANCE_OF_SPIRIT]
     ) {
         return getPierceHealth(sim, agentKey) > 0 ? Infinity : 0;
     }
@@ -768,14 +769,20 @@ function simpleEvalKill(prev, relevantKillActions, agentKey, nonAgentKey) {
         }
 
         const simAction = simulate(relAct);
+        const simCommit = commitTurn(simAction, agentKey, nonAgentKey);
 
+        // Kills now, or survives our turn end and kills by their upkeep
         if (
             !willEntityDieImmediately(extractEntity(simAction, agentKey)) &&
-            willEntityEffectivelyDieByNextUpkeep(
-                simAction,
-                nonAgentKey,
-                agentKey,
-            )
+            (willEntityDieImmediately(extractEntity(simAction, nonAgentKey)) ||
+                (!willEntityEffectivelyDie(
+                    extractEntity(simCommit, agentKey),
+                ) &&
+                    willEntityEffectivelyDieByNextUpkeep(
+                        simCommit,
+                        nonAgentKey,
+                        agentKey,
+                    )))
         ) {
             return relAct;
         }
@@ -832,7 +839,7 @@ export function bloodknightAI(context) {
         getPierceHealth(prev, nonAgentKey) -
         getPierceHealth(simAttack, nonAgentKey);
 
-    const dmgThreshold = nonAgent.states[effectKeys.ASCENDENCE_OF_SPIRIT]
+    const dmgThreshold = nonAgent.states[effectKeys.ASCENDANCE_OF_SPIRIT]
         ? getPierceHealth(prev, nonAgentKey)
         : getPierceHealth(prev, nonAgentKey) * 0.5;
 
@@ -938,13 +945,19 @@ export function shadowSorcererAI(context) {
         const simPromise = simulate(actionKeys.DARK_PROMISE);
 
         // === Lethal Checks (Black Mayhem) ===
+        // Kills now, or survives our turn end and kills by their upkeep
+        const simCommitMayhem = commitTurn(simMayhem, agentKey, nonAgentKey);
         if (
-            willEntityEffectivelyDieByNextUpkeep(
-                simMayhem,
-                nonAgentKey,
-                agentKey,
-            ) &&
-            !willEntityEffectivelyDie(extractEntity(simMayhem, agentKey))
+            !willEntityEffectivelyDie(extractEntity(simMayhem, agentKey)) &&
+            (willEntityDieImmediately(extractEntity(simMayhem, nonAgentKey)) ||
+                (!willEntityEffectivelyDie(
+                    extractEntity(simCommitMayhem, agentKey),
+                ) &&
+                    willEntityEffectivelyDieByNextUpkeep(
+                        simCommitMayhem,
+                        nonAgentKey,
+                        agentKey,
+                    )))
         ) {
             return actionKeys.BLACK_MAYHEM;
         }
@@ -982,7 +995,7 @@ export function shadowSorcererAI(context) {
         // Ignore Selenians and Ascended, they have an easy way out
         if (
             !nonAgent.states[effectKeys.SELENIAN] &&
-            !nonAgent.states[effectKeys.ASCENDENCE_OF_SPIRIT]
+            !nonAgent.states[effectKeys.ASCENDANCE_OF_SPIRIT]
         ) {
             // baseline simulations
             const simPostCommitPromise = commitTurn(
@@ -1194,6 +1207,88 @@ export function cyborgAI(context) {
         return commitDeathPrevention(prev, agentKey);
     }
 
+    // Against the ascended, Lasers then an action for the most taint by their turn end
+    if (nonAgent.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
+        // Runs the phases until the opponent's turn end, without their action
+        const getTaintByTurnEnd = (simCommit) => {
+            let sim = simCommit;
+
+            if (
+                sim.startingPlayer !== agentKey &&
+                sim.btt[effectKeys.EYE_OF_HEAVENS] !== eyeKeys.DORMANT
+            ) {
+                sim = processReckoning(sim);
+            }
+
+            sim = processUpkeep(sim, nonAgentKey, agentKey);
+            sim = commitTurn(sim, nonAgentKey, agentKey);
+
+            return extractEntity(sim, nonAgentKey)[effectKeys.TAINTED_SOUL];
+        };
+
+        // Every reachable Laser count, without Thermal Overload
+        const laserSims = [prev];
+        while (
+            canUseAction(laserSims.at(-1), agentKey, actionKeys.LASER) &&
+            laserSims.length <= 10
+        ) {
+            const simLaser = simulate(actionKeys.LASER, {
+                prev: laserSims.at(-1),
+            });
+            if (
+                extractEntity(simLaser, agentKey).states[
+                    effectKeys.THERMAL_OVERLOAD
+                ]
+            ) {
+                break;
+            }
+            laserSims.push(simLaser);
+        }
+
+        let bestTaint = getTaintByTurnEnd(
+            commitTurn(prev, agentKey, nonAgentKey),
+        );
+        let bestAction = null;
+
+        for (let action of [
+            actionKeys.AEGIS,
+            actionKeys.GUARD,
+            actionKeys.HEAL,
+            actionKeys.ATTACK,
+            actionKeys.SPECIAL_ATTACK,
+        ]) {
+            for (let [laserCount, simLasers] of laserSims.entries()) {
+                if (!canUseAction(simLasers, agentKey, action)) {
+                    continue;
+                }
+
+                const simAction = simulate(action, { prev: simLasers });
+                if (
+                    extractEntity(simAction, agentKey).states[
+                        effectKeys.THERMAL_OVERLOAD
+                    ]
+                ) {
+                    continue;
+                }
+
+                const simCommit = commitTurn(simAction, agentKey, nonAgentKey);
+                if (getTrueEffectiveHealth(simCommit, agentKey) <= 0) {
+                    continue;
+                }
+
+                const taint = getTaintByTurnEnd(simCommit);
+                if (taint > bestTaint) {
+                    bestTaint = taint;
+                    bestAction = laserCount > 0 ? actionKeys.LASER : action;
+                }
+            }
+        }
+
+        if (bestAction) {
+            return bestAction;
+        }
+    }
+
     // Overheat management & Laser
     const selectDefenseCyborg = () => {
         const simGuard = simulate(actionKeys.GUARD);
@@ -1378,6 +1473,60 @@ export function maestroAI(context) {
         }
     }
 
+    // Against the ascended, act for the most taint by their turn end
+    if (nonAgent.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
+        // Runs the phases until the opponent's turn end, without their action
+        const getTaintByTurnEnd = (simCommit) => {
+            let sim = simCommit;
+
+            if (
+                sim.startingPlayer !== agentKey &&
+                sim.btt[effectKeys.EYE_OF_HEAVENS] !== eyeKeys.DORMANT
+            ) {
+                sim = processReckoning(sim);
+            }
+
+            sim = processUpkeep(sim, nonAgentKey, agentKey);
+            sim = commitTurn(sim, nonAgentKey, agentKey);
+
+            return extractEntity(sim, nonAgentKey)[effectKeys.TAINTED_SOUL];
+        };
+
+        let bestTaint = getTaintByTurnEnd(
+            commitTurn(prev, agentKey, nonAgentKey),
+        );
+        let bestAction = null;
+
+        for (let action of [
+            actionKeys.BABEL,
+            actionKeys.SPECIAL_ATTACK,
+            actionKeys.ATTACK,
+        ]) {
+            if (!canUseAction(prev, agentKey, action)) {
+                continue;
+            }
+
+            const simCommit = commitTurn(
+                simulate(action),
+                agentKey,
+                nonAgentKey,
+            );
+            if (getTrueEffectiveHealth(simCommit, agentKey) <= 0) {
+                continue;
+            }
+
+            const taint = getTaintByTurnEnd(simCommit);
+            if (taint > bestTaint) {
+                bestTaint = taint;
+                bestAction = action;
+            }
+        }
+
+        if (bestAction) {
+            return bestAction;
+        }
+    }
+
     if (
         agent[effectKeys.SONORITY] > 0 &&
         canUseAction(prev, agentKey, actionKeys.AEGIS) &&
@@ -1475,14 +1624,22 @@ export function augurAI(context) {
             }
 
             const simAction = simulate(relAct, { prev: sim });
+            const simCommit = commitTurn(simAction, agentKey, nonAgentKey);
 
+            // Kills now, or survives our turn end and kills by their upkeep
             if (
                 !willEntityDieImmediately(extractEntity(simAction, agentKey)) &&
-                willEntityEffectivelyDieByNextUpkeep(
-                    simAction,
-                    nonAgentKey,
-                    agentKey,
-                )
+                (willEntityDieImmediately(
+                    extractEntity(simAction, nonAgentKey),
+                ) ||
+                    (!willEntityEffectivelyDie(
+                        extractEntity(simCommit, agentKey),
+                    ) &&
+                        willEntityEffectivelyDieByNextUpkeep(
+                            simCommit,
+                            nonAgentKey,
+                            agentKey,
+                        )))
             ) {
                 return [...history, buildAction(relAct)];
             }
@@ -1511,6 +1668,66 @@ export function augurAI(context) {
     // === Enter Visionary ===
     if (!agent.states[effectKeys.VISIONARY]) {
         return buildAction(actionKeys.CARVE);
+    }
+
+    // Against the ascended, attack for the most taint by their turn end
+    if (nonAgent.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
+        // Runs the phases until the opponent's turn end, without their action
+        const getTaintByTurnEnd = (simCommit) => {
+            let sim = simCommit;
+
+            if (
+                sim.startingPlayer !== agentKey &&
+                sim.btt[effectKeys.EYE_OF_HEAVENS] !== eyeKeys.DORMANT
+            ) {
+                sim = processReckoning(sim);
+            }
+
+            sim = processUpkeep(sim, nonAgentKey, agentKey);
+            sim = commitTurn(sim, nonAgentKey, agentKey);
+
+            return extractEntity(sim, nonAgentKey)[effectKeys.TAINTED_SOUL];
+        };
+
+        let bestTaint = getTaintByTurnEnd(
+            commitTurn(prev, agentKey, nonAgentKey),
+        );
+        let bestLine = null;
+
+        for (let line of [
+            [actionKeys.SPECIAL_ATTACK],
+            [actionKeys.ATTACK],
+            [actionKeys.CURSE, actionKeys.SPECIAL_ATTACK],
+            [actionKeys.CURSE, actionKeys.ATTACK],
+        ]) {
+            let sim = prev;
+            let isLineAvailable = true;
+            for (let action of line) {
+                if (!canUseAction(sim, agentKey, action)) {
+                    isLineAvailable = false;
+                    break;
+                }
+                sim = simulate(action, { prev: sim });
+            }
+            if (!isLineAvailable) {
+                continue;
+            }
+
+            const simCommit = commitTurn(sim, agentKey, nonAgentKey);
+            if (getTrueEffectiveHealth(simCommit, agentKey) <= 0) {
+                continue;
+            }
+
+            const taint = getTaintByTurnEnd(simCommit);
+            if (taint > bestTaint) {
+                bestTaint = taint;
+                bestLine = line;
+            }
+        }
+
+        if (bestLine) {
+            return buildSucessiveActions(bestLine);
+        }
     }
 
     // === Engine ===
@@ -1618,6 +1835,41 @@ export function augurAI(context) {
         return getTrueEffectiveHealth(simCommit, agentKey) >= 15;
     };
 
+    // Aegis is unsafe if next turn's Mana Overflow is lethal and no line survives it
+    const isAegisSafe = (simAegis) => {
+        let simNext = commitTurn(simAegis, agentKey, nonAgentKey);
+        simNext = processUpkeep(simNext, nonAgentKey, agentKey);
+        simNext = commitTurn(simNext, nonAgentKey, agentKey);
+        simNext = processUpkeep(simNext, agentKey, nonAgentKey);
+
+        const nextAgent = extractEntity(simNext, agentKey);
+        if (
+            nextAgent.resources[effectKeys.MANA_OVERFLOW] <
+            nextAgent[effectKeys.HEALTH]
+        ) {
+            return true;
+        }
+
+        return [
+            [actionKeys.SPECIAL_ATTACK],
+            [actionKeys.HEAL],
+            [actionKeys.CURSE, actionKeys.SPECIAL_ATTACK],
+            [actionKeys.CURSE, actionKeys.HEAL],
+        ].some((line) => {
+            let sim = simNext;
+            for (let action of line) {
+                if (!canUseAction(sim, agentKey, action)) {
+                    return false;
+                }
+                sim = simulate(action, { prev: sim });
+            }
+
+            return !willEntityEffectivelyDie(
+                extractEntity(commitTurn(sim, agentKey, nonAgentKey), agentKey),
+            );
+        });
+    };
+
     const selectBuff = () => {
         const simSac = simulate(actionKeys.SACRIFICE);
         if (
@@ -1652,7 +1904,8 @@ export function augurAI(context) {
 
             if (
                 getEntityDef(extractEntity(aegisBase, agentKey)) >= 8 &&
-                canUseAction(aegisBase, agentKey, actionKeys.AEGIS)
+                canUseAction(aegisBase, agentKey, actionKeys.AEGIS) &&
+                isAegisSafe(simulate(actionKeys.AEGIS, { prev: aegisBase }))
             ) {
                 return canCurse
                     ? [actionKeys.CURSE, actionKeys.AEGIS]
@@ -3291,6 +3544,62 @@ export function lunaticAI(context) {
         PURPOSE.ENGINE,
     );
 
+    // Against the ascended on Waxing, attack for the most taint by their turn end
+    if (
+        agent[effectKeys.MIRRORED_MOON] === moonKeys.WAXING &&
+        extractEntity(prev, nonAgentKey).states[effectKeys.ASCENDANCE_OF_SPIRIT]
+    ) {
+        // Runs the phases until the opponent's turn end, without their action
+        const getTaintByTurnEnd = (simCommit) => {
+            let sim = simCommit;
+
+            if (sim.startingPlayer !== agentKey) {
+                sim = processMoonPhase(sim);
+                if (sim.btt[effectKeys.EYE_OF_HEAVENS] !== eyeKeys.DORMANT) {
+                    sim = processReckoning(sim);
+                }
+            }
+
+            sim = processUpkeep(sim, nonAgentKey, agentKey);
+            sim = commitTurn(sim, nonAgentKey, agentKey);
+
+            return extractEntity(sim, nonAgentKey)[effectKeys.TAINTED_SOUL];
+        };
+
+        let bestTaint = getTaintByTurnEnd(
+            commitTurn(
+                replaceEntity(prev, baseAgent, agentKey),
+                agentKey,
+                nonAgentKey,
+            ),
+        );
+        let bestSteps = null;
+
+        for (let { action, purpose } of getOffensiveActions()) {
+            for (let element of getElementOrder(prev, action, purpose)) {
+                if (!isActionElementAvailable(prev, action, element)) {
+                    continue;
+                }
+
+                const { steps, simCommit } = planAction(prev, element, action);
+
+                if (getTrueEffectiveHealth(simCommit, agentKey) <= 0) {
+                    continue;
+                }
+
+                const taint = getTaintByTurnEnd(simCommit);
+                if (taint > bestTaint) {
+                    bestTaint = taint;
+                    bestSteps = steps;
+                }
+            }
+        }
+
+        if (bestSteps) {
+            return bestSteps;
+        }
+    }
+
     const orderedEntries = [
         ...getPriorityActions(),
         ...(isOffenseFirst
@@ -3367,32 +3676,30 @@ export async function seraphAI(context) {
         return buildAction(actionKeys.JUDGEMENT);
     }
 
-    // Simulate Special Attack
-    // If it kills, use it
-    const simSpecial = simulate(actionKeys.SPECIAL_ATTACK);
-    if (
-        willEntityEffectivelyDieByNextUpkeep(
-            simSpecial,
-            nonAgentKey,
-            agentKey,
-        ) &&
-        actionAvailable(actionKeys.SPECIAL_ATTACK)
-    ) {
-        return buildAction(actionKeys.SPECIAL_ATTACK);
+    // Transcend while it doesn't taint, then Attain
+    if (agent.states[effectKeys.BOUNDARY_OF_SELF]) {
+        const choirOrder = Object.values(choirKeys);
+        if (
+            actionAvailable(actionKeys.TRANSCEND) &&
+            agent[effectKeys.FLAME_OF_DIVINITY] >= constants.TRANSCEND_COST &&
+            choirOrder.indexOf(agent[entryTypes.HEAVENLY_CHOIR]) <
+                choirOrder.indexOf(choirKeys.FIFTH)
+        ) {
+            return buildAction(actionKeys.TRANSCEND);
+        }
+
+        return buildAction(actionKeys.ATTAIN);
     }
 
-    // Simulate Attack
-    // If it kills, use it
-    const simAttack = simulate(actionKeys.ATTACK);
-    if (
-        willEntityEffectivelyDieByNextUpkeep(
-            simAttack,
-            nonAgentKey,
-            agentKey,
-        ) &&
-        actionAvailable(actionKeys.ATTACK)
-    ) {
-        return buildAction(actionKeys.ATTACK);
+    // === Lethal Checks ===
+    const foundDeath = simpleEvalKill(
+        prev,
+        [actionKeys.SPECIAL_ATTACK, actionKeys.ATTACK],
+        agentKey,
+        nonAgentKey,
+    );
+    if (foundDeath) {
+        return buildAction(foundDeath);
     }
 
     // On Cutoff Wings, play shadow sorcerer
@@ -3400,8 +3707,8 @@ export async function seraphAI(context) {
         return buildAction(shadowSorcererAI(context));
     }
 
-    // If not on Ascendence, build for Ascend
-    if (!agent.states[effectKeys.ASCENDENCE_OF_SPIRIT]) {
+    // If not on Ascendance, build for Ascend
+    if (!agent.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
         // Ascend at a spark threshold from 30% (full STR) to 70% (full DEF)
         const str = agent.attributes[effectKeys.STR].value;
         const def = agent.attributes[effectKeys.DEF].value;
@@ -3410,7 +3717,7 @@ export async function seraphAI(context) {
             actionAvailable(actionKeys.ASCEND) &&
             agent[effectKeys.DIVINE_SPARK] +
                 (agent.resources[effectKeys.RADIANCE] ?? 0) *
-                    constants.RADIANCE_SPARK >=
+                    constants.RADIANCE_FLAME >=
                 30 + 40 * defShare
         ) {
             return buildAction(actionKeys.ASCEND);
@@ -3466,7 +3773,7 @@ export async function seraphAI(context) {
         }
     }
 
-    // === Ascendence ===
+    // === Ascendance ===
 
     // Helper for calculating score
     const rateSim = (sim) => {

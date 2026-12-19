@@ -18,8 +18,10 @@ export default function VirtueSinBar({ entityKey }) {
     const p1 = extractEntity(game, entityKeys.PLAYER_ONE);
     const p2 = extractEntity(game, entityKeys.PLAYER_TWO);
     const isAnyAscended =
-        p1?.states?.[effectKeys.ASCENDENCE_OF_SPIRIT] ||
-        p2?.states?.[effectKeys.ASCENDENCE_OF_SPIRIT];
+        p1?.states?.[effectKeys.ASCENDANCE_OF_SPIRIT] ||
+        p1?.states?.[effectKeys.BOUNDARY_OF_SELF] ||
+        p2?.states?.[effectKeys.ASCENDANCE_OF_SPIRIT] ||
+        p2?.states?.[effectKeys.BOUNDARY_OF_SELF];
 
     if (!isAnyAscended && realVirtue >= constants.MAX_SIN) return null;
 
