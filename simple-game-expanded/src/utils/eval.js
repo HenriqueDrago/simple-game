@@ -7,37 +7,20 @@ import {
     playerMap,
 } from "./constants";
 import {
-    addToHistory,
     canUseCombatInteractions,
     extractEntity,
     getCurrActivePlayer,
     getOtherEntity,
-    isPhaseLogged,
     replaceEntity,
 } from "./entities";
 import {
     aiKeys,
     effectKeys,
     entityKeys,
-    eventKeys,
-    playerTurnPhases,
-    roundPhases,
-    starfallPhases,
     turnStatus,
     whoStartsKeys,
 } from "./enums";
-import {
-    buildRoundQueue,
-    commitTurn,
-    processAnointment,
-    processExtraTurn,
-    processMoonPhase,
-    processPlan,
-    processReckoning,
-    processStarfallTurn,
-    processUpkeep,
-    startGame,
-} from "./turnManagement";
+import { startGame, stepTurn } from "./turnManagement";
 import { fork } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -82,7 +65,7 @@ const FILTER_CONTROLLERS = [];
 const FILTER_ATTR_DISTS = {};
 
 // Skip matches where both players use the same controller
-const SKIP_MIRROR_MATCHES = false;
+const SKIP_MIRROR_MATCHES = true;
 
 function matchPassesFilter(matchConfig) {
     if (
@@ -149,210 +132,20 @@ const MAX_MATCH_LENGTH_MS = 30000;
 const MAX_MATCH_LENGTH_ROUNDS = 50;
 const MAX_STALLED_TICKS = 3;
 
-// Synchronous port of the "Turn Management" effect in GameProvider.
-// Returns the next state, or null if nothing should happen
-function advanceTurnManagement(game) {
-    let gameState = {
-        ...game,
-        roundIndex: game.roundIndex ? game.roundIndex : 0,
-    };
-    gameState = buildRoundQueue(gameState);
-
-    const currPhase = gameState.roundQueue[gameState.roundIndex];
-    let targetKey = null;
-    let nonTargetKey = null;
-    let nextState = null;
-    let historyKey = null;
-
-    switch (currPhase) {
-        case roundPhases.ROUND_START:
-            nextState = {
-                ...gameState,
-                roundCount: gameState.roundCount + 1,
-                roundIndex: gameState.roundIndex + 1,
-            };
-            historyKey = eventKeys.ROUND_START;
-            break;
-
-        case roundPhases.MOON_TURN:
-            nextState = processMoonPhase(gameState);
-            historyKey = eventKeys.MOON_PHASE;
-            break;
-
-        case roundPhases.ANOINTMENT:
-            nextState = processAnointment(gameState);
-            historyKey = eventKeys.ANOINTMENT;
-            break;
-
-        case roundPhases.RECKONING:
-            nextState = processReckoning(gameState);
-            historyKey = eventKeys.RECKONING;
-            break;
-
-        case roundPhases.ROUND_END:
-            nextState = { ...gameState, roundIndex: 0 };
-            break;
-
-        case roundPhases.P1_STARS_TURN:
-        case roundPhases.PLAYER_ONE_TURN:
-            targetKey = entityKeys.PLAYER_ONE;
-            nonTargetKey = entityKeys.PLAYER_TWO;
-            break;
-
-        case roundPhases.P2_STARS_TURN:
-        case roundPhases.PLAYER_TWO_TURN:
-            targetKey = entityKeys.PLAYER_TWO;
-            nonTargetKey = entityKeys.PLAYER_ONE;
-            break;
-
-        // Singularity/Prosecution phases are driven by the AI command queue,
-        // only advanced here when the player is blocked
-        case roundPhases.P1_SINGULARITY:
-            targetKey = entityKeys.PLAYER_ONE;
-            nonTargetKey = entityKeys.PLAYER_TWO;
-            historyKey = eventKeys.SINGULARITY;
-            break;
-
-        case roundPhases.P2_SINGULARITY:
-            targetKey = entityKeys.PLAYER_TWO;
-            nonTargetKey = entityKeys.PLAYER_ONE;
-            historyKey = eventKeys.SINGULARITY;
-            break;
-
-        case roundPhases.P1_PROSECUTION:
-            targetKey = entityKeys.PLAYER_ONE;
-            nonTargetKey = entityKeys.PLAYER_TWO;
-            historyKey = eventKeys.PROSECUTION;
-            break;
-
-        case roundPhases.P2_PROSECUTION:
-            targetKey = entityKeys.PLAYER_TWO;
-            nonTargetKey = entityKeys.PLAYER_ONE;
-            historyKey = eventKeys.PROSECUTION;
-            break;
-
-        default:
-            break;
-    }
-
-    // Starfall
-    if (
-        !nextState &&
-        (currPhase === roundPhases.P1_STARS_TURN ||
-            currPhase === roundPhases.P2_STARS_TURN)
-    ) {
-        if (!gameState.starQueue) {
-            nextState = {
-                ...gameState,
-                starQueue: Object.values(starfallPhases),
-            };
-            historyKey = eventKeys.STARFALL_START;
-        } else {
-            nextState = processStarfallTurn(gameState, targetKey, nonTargetKey);
-        }
-    }
-
-    // Player turn
-    if (
-        !nextState &&
-        (currPhase === roundPhases.PLAYER_ONE_TURN ||
-            currPhase === roundPhases.PLAYER_TWO_TURN)
-    ) {
-        if (!gameState.playerQueue || gameState.playerQueue.length === 0) {
-            nextState = {
-                ...gameState,
-                playerQueue: Object.values(playerTurnPhases),
-            };
-            historyKey = eventKeys.PLAYER_TURN_START;
-        } else {
-            const currPlayerPhase = gameState.playerQueue[0];
-
-            if (currPlayerPhase === playerTurnPhases.UPKEEP) {
-                nextState = processUpkeep(gameState, targetKey, nonTargetKey);
-            } else if (currPlayerPhase === playerTurnPhases.COMMIT) {
-                nextState = commitTurn(gameState, targetKey, nonTargetKey);
-            }
-        }
-    }
-
-    // if a player is blocked
-    const actvPlayer = getCurrActivePlayer(gameState);
-    if (
-        !nextState &&
-        actvPlayer &&
-        !canUseCombatInteractions(gameState, actvPlayer, true, false)
-    ) {
-        // Turn
-        const currPlayerPhase = gameState?.playerQueue?.[0];
-        if (
-            [roundPhases.PLAYER_ONE_TURN, roundPhases.PLAYER_TWO_TURN].includes(
-                currPhase,
-            ) &&
-            currPlayerPhase === playerTurnPhases.PLAN
-        ) {
-            nextState = processPlan(gameState, actvPlayer, null);
-        }
-
-        // Extra Turn
-        if (playerMap[actvPlayer].extra.includes(currPhase)) {
-            nextState = processExtraTurn(gameState, actvPlayer, null);
-        }
-    }
-
-    // Extra phases are played out by the player/AI, so log them once when they start
-    const isExtraPhase =
-        targetKey && playerMap[targetKey].extra.includes(currPhase);
-    const isExtraLogged =
-        isExtraPhase && isPhaseLogged(gameState, historyKey, targetKey);
-
-    if (!nextState && isExtraPhase && !isExtraLogged) {
-        nextState = gameState;
-    }
-
-    if (!nextState) {
-        return null;
-    }
-
-    nextState = addToHistory(
-        buildRoundQueue(nextState),
-        isExtraLogged
-            ? null
-            : {
-                  event: historyKey,
-                  player: targetKey,
-                  roundCount: nextState?.roundCount,
-              },
-    );
-
-    return { ...nextState, simGame: null };
-}
-
 // One tick of the simulation (replaces all the effects + timers)
 async function stepSimulation(sim) {
-    // Transitions (the timer-only effects)
-    if (sim.status === turnStatus.ROUND_TRANSITION) {
-        return {
-            ...sim,
-            status: turnStatus.ONGOING,
-            roundIndex: sim.roundIndex + 1,
-        };
-    }
-
-    if (sim.status === turnStatus.STARFALL_TRANSITION) {
-        return { ...sim, status: turnStatus.ONGOING };
-    }
-
+    // Transitions and finished matches
     if (sim.status !== turnStatus.ONGOING) {
-        return sim;
+        return stepTurn(sim)?.state ?? sim;
     }
 
     // Extra phases: the turn loop logs the phase before the AI acts (its timer has no delay)
     const targetKey = getCurrActivePlayer(sim);
     const currPhase = sim?.roundQueue?.[sim?.roundIndex];
     if (targetKey && playerMap[targetKey].extra.includes(currPhase)) {
-        const next = advanceTurnManagement(sim);
+        const next = stepTurn(sim);
         if (next) {
-            return next;
+            return next.state;
         }
     }
 
@@ -370,7 +163,7 @@ async function stepSimulation(sim) {
     }
 
     // Otherwise, the game advances on its own
-    return advanceTurnManagement(sim);
+    return stepTurn(sim)?.state ?? null;
 }
 
 async function simulateMatch(matchInit) {

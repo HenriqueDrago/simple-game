@@ -14,7 +14,6 @@ import {
     getTotalEnlit,
     isEdictUnlocked,
     isElementActive,
-    isPhaseLogged,
     processDeathCheck,
     processHealth,
     replaceEntity,
@@ -31,10 +30,8 @@ import {
     eventKeys,
     playerTurnPhases,
     progKeys,
-    roundPhases,
     sdmKeys,
     speedKeys,
-    starfallPhases,
     turnStatus,
     whoStartsKeys,
 } from "../utils/enums";
@@ -48,18 +45,13 @@ import {
 } from "../utils/constants";
 import {
     buildRoundQueue,
-    commitTurn,
     getActionInfo,
     simulatePreview,
     processActionUse,
-    processMoonPhase,
     processPlan,
     processExtraTurn,
-    processStarfallTurn,
-    processUpkeep,
-    processAnointment,
-    processReckoning,
     startGame,
+    stepTurn,
 } from "../utils/turnManagement";
 import { GameContext } from "./GameContext";
 import { isSaveCompatible } from "../utils/general";
@@ -266,6 +258,8 @@ export default function GameProvider({ children }) {
     // === Web Workers ===
     // Maintain a ref for the Web Worker instance
     const aiWorkerRef = useRef(null);
+    const aiBusyRef = useRef(false);
+    const aiRequestRef = useRef(0);
 
     // Initialize worker on mount and cleanup on unmount
     useEffect(() => {
@@ -969,298 +963,21 @@ export default function GameProvider({ children }) {
             return;
         }
 
-        if (game.status === turnStatus.ONGOING) {
-            // Rebuilds the queue
-            let gameState = {
-                ...game,
-                roundIndex: game.roundIndex ? game.roundIndex : 0,
-            };
-            gameState = buildRoundQueue(gameState);
-
-            // Grab current phase
-            const currPhase = gameState.roundQueue[gameState.roundIndex];
-            let targetKey = null;
-            let nonTargetKey = null;
-            let nextState = null;
-            let delayAmount = 0;
-            let historyKey = null;
-
-            switch (currPhase) {
-                case roundPhases.ROUND_START: {
-                    nextState = {
-                        ...gameState,
-                        roundCount: gameState.roundCount + 1,
-                        roundIndex: gameState.roundIndex + 1,
-                    };
-                    delayAmount =
-                        gameState.roundCount > 0
-                            ? 600 * gameSpeeds[game.speed].mod
-                            : 0;
-                    historyKey = eventKeys.ROUND_START;
-                    break;
-                }
-
-                case roundPhases.MOON_TURN: {
-                    nextState = processMoonPhase(gameState);
-                    delayAmount = 800 * gameSpeeds[game.speed].mod;
-                    historyKey = eventKeys.MOON_PHASE;
-                    break;
-                }
-
-                case roundPhases.ANOINTMENT: {
-                    nextState = processAnointment(gameState);
-                    delayAmount = 800 * gameSpeeds[game.speed].mod;
-                    historyKey = eventKeys.ANOINTMENT;
-                    break;
-                }
-
-                case roundPhases.RECKONING: {
-                    nextState = processReckoning(gameState);
-                    delayAmount = 800 * gameSpeeds[game.speed].mod;
-                    historyKey = eventKeys.RECKONING;
-                    break;
-                }
-
-                case roundPhases.P1_STARS_TURN: {
-                    targetKey = entityKeys.PLAYER_ONE;
-                    nonTargetKey = entityKeys.PLAYER_TWO;
-                    historyKey = null;
-                    break;
-                }
-
-                case roundPhases.P2_STARS_TURN: {
-                    targetKey = entityKeys.PLAYER_TWO;
-                    nonTargetKey = entityKeys.PLAYER_ONE;
-                    historyKey = null;
-                    break;
-                }
-
-                case roundPhases.PLAYER_ONE_TURN: {
-                    targetKey = entityKeys.PLAYER_ONE;
-                    nonTargetKey = entityKeys.PLAYER_TWO;
-                    historyKey = null;
-                    break;
-                }
-
-                case roundPhases.PLAYER_TWO_TURN: {
-                    targetKey = entityKeys.PLAYER_TWO;
-                    nonTargetKey = entityKeys.PLAYER_ONE;
-                    historyKey = null;
-                    break;
-                }
-
-                case roundPhases.P1_SINGULARITY: {
-                    targetKey = entityKeys.PLAYER_ONE;
-                    nonTargetKey = entityKeys.PLAYER_TWO;
-                    historyKey = eventKeys.SINGULARITY;
-                    break;
-                }
-
-                case roundPhases.P2_SINGULARITY: {
-                    targetKey = entityKeys.PLAYER_TWO;
-                    nonTargetKey = entityKeys.PLAYER_ONE;
-                    historyKey = eventKeys.SINGULARITY;
-                    break;
-                }
-
-                case roundPhases.P1_PROSECUTION: {
-                    targetKey = entityKeys.PLAYER_ONE;
-                    nonTargetKey = entityKeys.PLAYER_TWO;
-                    historyKey = eventKeys.PROSECUTION;
-                    break;
-                }
-
-                case roundPhases.P2_PROSECUTION: {
-                    targetKey = entityKeys.PLAYER_TWO;
-                    nonTargetKey = entityKeys.PLAYER_ONE;
-                    historyKey = eventKeys.PROSECUTION;
-                    break;
-                }
-
-                case roundPhases.ROUND_END: {
-                    nextState = {
-                        ...gameState,
-                        roundIndex: 0,
-                    };
-                    delayAmount = 600 * gameSpeeds[game.speed].mod;
-                    historyKey = null;
-                    break;
-                }
-            }
-
-            // starfall
-            if (
-                !nextState &&
-                (currPhase === roundPhases.P1_STARS_TURN ||
-                    currPhase === roundPhases.P2_STARS_TURN)
-            ) {
-                if (!gameState.starQueue) {
-                    const newQueue = Object.values(starfallPhases);
-                    nextState = {
-                        ...gameState,
-                        starQueue: newQueue,
-                    };
-                    historyKey = eventKeys.STARFALL_START;
-                } else {
-                    nextState = processStarfallTurn(
-                        gameState,
-                        targetKey,
-                        nonTargetKey,
-                    );
-                }
-            }
-
-            // player turn
-            if (
-                !nextState &&
-                (currPhase === roundPhases.PLAYER_ONE_TURN ||
-                    currPhase === roundPhases.PLAYER_TWO_TURN)
-            ) {
-                if (
-                    !gameState.playerQueue ||
-                    gameState.playerQueue.length === 0
-                ) {
-                    nextState = {
-                        ...gameState,
-                        playerQueue: Object.values(playerTurnPhases),
-                    };
-                    historyKey = eventKeys.PLAYER_TURN_START;
-                } else {
-                    const currPlayerPhase = gameState.playerQueue[0];
-
-                    if (currPlayerPhase === playerTurnPhases.UPKEEP) {
-                        nextState = processUpkeep(
-                            gameState,
-                            targetKey,
-                            nonTargetKey,
-                        );
-                        delayAmount = 0;
-                    }
-
-                    if (currPlayerPhase === playerTurnPhases.COMMIT) {
-                        const currEntity = game?.entities?.[targetKey];
-                        let delayCommit = false;
-
-                        if (currEntity) {
-                            const RELEVANT_COMMIT_RESOURCES = [
-                                effectKeys.SACRED_FLAMES,
-                                effectKeys.INSPIRATION,
-                                effectKeys.MARTYR,
-                                effectKeys.SACRILEGE,
-                                effectKeys.PENITENCE,
-                                effectKeys.MOTES_OF_RUIN,
-                                effectKeys.MANA_OVERFLOW,
-                                effectKeys.DISSONANCE,
-                                effectKeys.RADIANCE,
-                                effectKeys.MOONSHINE,
-                            ];
-
-                            for (let entry of RELEVANT_COMMIT_RESOURCES) {
-                                if (currEntity.resources[entry] > 0) {
-                                    delayCommit = true;
-                                }
-                            }
-
-                            // other (Bad Omen, Shattered)
-                            if (currEntity[effectKeys.BAD_OMEN] > 0) {
-                                delayCommit = true;
-                            }
-
-                            if (
-                                isElementActive(
-                                    currEntity,
-                                    elementalKeys.SHATTERED,
-                                )
-                            ) {
-                                delayCommit = true;
-                            }
-                        }
-
-                        nextState = commitTurn(
-                            gameState,
-                            targetKey,
-                            nonTargetKey,
-                        );
-
-                        delayAmount = delayCommit
-                            ? 800 * gameSpeeds[game.speed].mod
-                            : 0;
-                    }
-                }
-            }
-
-            // if a player is blocked
-            const actvPlayer = getCurrActivePlayer(gameState);
-            if (
-                !nextState &&
-                actvPlayer &&
-                !canUseCombatInteractions(gameState, actvPlayer, true, false)
-            ) {
-                // Turn
-                const currPlayerPhase = gameState?.playerQueue?.[0];
-                if (
-                    [
-                        roundPhases.PLAYER_ONE_TURN,
-                        roundPhases.PLAYER_TWO_TURN,
-                    ].includes(currPhase) &&
-                    currPlayerPhase === playerTurnPhases.PLAN
-                ) {
-                    nextState = processPlan(gameState, actvPlayer, null);
-                }
-
-                // Extra Turn
-                if (playerMap[actvPlayer].extra.includes(currPhase)) {
-                    nextState = processExtraTurn(gameState, actvPlayer, null);
-                }
-            }
-
-            // Extra phases are played out by the player/AI, so log them once when they start
-            const isExtraPhase =
-                targetKey && playerMap[targetKey].extra.includes(currPhase);
-            const isExtraLogged =
-                isExtraPhase && isPhaseLogged(gameState, historyKey, targetKey);
-
-            if (!nextState && isExtraPhase && !isExtraLogged) {
-                nextState = gameState;
-            }
-
-            // Fallback
-            if (!nextState) {
-                return;
-            }
-
-            // History
-            nextState = addToHistory(
-                buildRoundQueue(nextState),
-                isExtraLogged
-                    ? null
-                    : {
-                          event: historyKey,
-                          player: targetKey,
-                          roundCount: nextState?.roundCount,
-                      },
-            );
-
-            // Clear Sim
-            nextState = {
-                ...nextState,
-                simGame: null,
-            };
-
-            const timer = setTimeout(() => {
-                setGame((prev) => ({
-                    ...nextState,
-                    speed: prev.speed,
-                    paused: prev.paused,
-                }));
-            }, delayAmount);
-
-            return () => {
-                if (timer) {
-                    clearTimeout(timer);
-                }
-            };
+        const step = stepTurn(game);
+        if (!step) {
+            return;
         }
+
+        const timer = setTimeout(() => {
+            setGame((prev) => ({
+                ...step.state,
+                speed: prev.speed,
+                paused: prev.paused,
+                simSpecs: prev.simSpecs,
+            }));
+        }, step.delay * gameSpeeds[game.speed].mod);
+
+        return () => clearTimeout(timer);
     }, [
         game.status,
         game.roundIndex,
@@ -1310,20 +1027,26 @@ export default function GameProvider({ children }) {
             }
 
             const aiTimer = setTimeout(() => {
-                // Terminate existing worker to drop in-flight calculations before creating a new request
-                if (aiWorkerRef.current) {
-                    aiWorkerRef.current.terminate();
+                // Only a worker still calculating is replaced, to drop its in-flight result
+                if (aiBusyRef.current || !aiWorkerRef.current) {
+                    aiWorkerRef.current?.terminate();
+                    aiWorkerRef.current = new Worker(
+                        new URL("../workers/ai.worker.js", import.meta.url),
+                        { type: "module" },
+                    );
                 }
 
-                // Re-instantiate worker for the new request
-                const worker = new Worker(
-                    new URL("../workers/ai.worker.js", import.meta.url),
-                    { type: "module" },
-                );
-                aiWorkerRef.current = worker;
+                const worker = aiWorkerRef.current;
+                const requestId = ++aiRequestRef.current;
+                aiBusyRef.current = true;
 
                 worker.onmessage = (event) => {
                     const { success, updatedGame, error } = event.data;
+                    if (event.data.requestId !== aiRequestRef.current) {
+                        return;
+                    }
+
+                    aiBusyRef.current = false;
                     if (success) {
                         setGame((prev) => ({
                             ...updatedGame,
@@ -1335,14 +1058,13 @@ export default function GameProvider({ children }) {
                     }
                 };
 
-                worker.postMessage({ game, targetKey, nonTargetKey });
+                worker.postMessage({ game, targetKey, nonTargetKey, requestId });
             }, delay * gameSpeeds[game.speed].mod);
 
             return () => {
                 clearTimeout(aiTimer);
-                if (aiWorkerRef.current) {
-                    aiWorkerRef.current.onmessage = null;
-                }
+                // Invalidates the pending request, if any
+                aiRequestRef.current++;
             };
         }
     }, [
@@ -1354,43 +1076,6 @@ export default function GameProvider({ children }) {
         game.entities,
         game.roundQueue,
     ]);
-
-    // Round Transition
-    useEffect(() => {
-        if (game.paused) {
-            return;
-        }
-
-        if (game.status === turnStatus.ROUND_TRANSITION) {
-            const timer = setTimeout(() => {
-                setGame((prev) => ({
-                    ...prev,
-                    status: turnStatus.ONGOING,
-                    roundIndex: prev.roundIndex + 1,
-                }));
-            }, 900 * gameSpeeds[game.speed].mod);
-
-            return () => clearTimeout(timer);
-        }
-    }, [game.status, game.paused]);
-
-    // Starfall Transition
-    useEffect(() => {
-        if (game.paused) {
-            return;
-        }
-
-        if (game.status === turnStatus.STARFALL_TRANSITION) {
-            const timer = setTimeout(() => {
-                setGame((prev) => ({
-                    ...prev,
-                    status: turnStatus.ONGOING,
-                }));
-            }, 700 * gameSpeeds[game.speed].mod);
-
-            return () => clearTimeout(timer);
-        }
-    }, [game.status, game.paused]);
 
     // Save Game
     useEffect(() => {

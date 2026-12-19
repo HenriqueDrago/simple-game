@@ -3662,6 +3662,10 @@ export function tarnish(entity, amount) {
 }
 
 export function absolve(entity, amount) {
+    if (entity.states?.[effectKeys.ABANDONED_BY_GRACE]) {
+        return entity;
+    }
+
     return {
         ...entity,
         [effectKeys.TARNISHED_SIN]: Math.max(

@@ -1719,7 +1719,7 @@ export const SERAPH_DESCRIPTIONS = {
         name: "ABANDONED BY GRACE",
         type: entryTypes.STATE,
         description:
-            "Cannot act. If there's no entity on ANOINTED PROXY on the battlefield, awakens the EYE OF HEAVENS and adds ANOINTMENT to the current ROUND cycle right after the current phase.",
+            "Cannot act. TARNISHED SIN on self cannot be absolved. If there's no entity on ANOINTED PROXY on the battlefield, awakens the EYE OF HEAVENS and adds ANOINTMENT to the current ROUND cycle right after the current phase.",
     },
 
     [roundPhases.ANOINTMENT]: {

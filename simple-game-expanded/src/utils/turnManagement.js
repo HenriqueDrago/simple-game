@@ -3,6 +3,7 @@ import {
     addToHistory,
     advanceChoir,
     canUseAction,
+    canUseCombatInteractions,
     consumeResources,
     deleteCondition,
     expungeBlas,
@@ -10,12 +11,15 @@ import {
     gainHp,
     tarnish,
     getEntityColoredStars,
+    getCurrActivePlayer,
+    getOtherEntity,
     getProvForVirtues,
     getVirtue,
     isChoirActive,
     isEdictActive,
     isElementActive,
     isEntityDead,
+    isPhaseLogged,
     defile,
     newDealDmg,
     processActionTypeUsed,
@@ -47,7 +51,7 @@ import {
     speedKeys,
 } from "./enums.js";
 import { simulators } from "./simulators.js";
-import { processROYGBIVStar, simulateFullStarfall } from "./starfall.js";
+import { processROYGBIVStar } from "./starfall.js";
 
 // eslint-disable-next-line no-unused-vars
 export function processUpkeep(prev, targetKey, nonTargetKey) {
@@ -1183,6 +1187,20 @@ export function processMoonPhase(prev) {
 
 // Warns if using an action would taint or abandon the agent, by simulating it
 // Same pipeline as the hover/Shift preview: blasphemy, action, then commit and starfall
+// Stops once play has left the starting phase and the agent's starfall
+function isAgentTurnOver(start, agentKey) {
+    const agentStarfall =
+        agentKey === entityKeys.PLAYER_ONE
+            ? roundPhases.P1_STARS_TURN
+            : roundPhases.P2_STARS_TURN;
+
+    return (sim) =>
+        sim.status === turnStatus.ONGOING &&
+        (sim.roundCount !== start.roundCount ||
+            sim.roundIndex !== start.roundIndex) &&
+        sim.roundQueue?.[sim.roundIndex] !== agentStarfall;
+}
+
 export function simulatePreview(prev, agentKey, nonAgentKey, specs) {
     let sim = null;
 
@@ -1214,16 +1232,10 @@ export function simulatePreview(prev, agentKey, nonAgentKey, specs) {
             : processPlan(sim, agentKey, specs.action);
     }
 
-    if (specs?.commit) {
-        sim = buildRoundQueue(
-            commitTurn(sim ? sim : prev, agentKey, nonAgentKey),
-        );
-    }
-
-    if (specs?.starfall) {
-        sim = buildRoundQueue(
-            simulateFullStarfall(sim ? sim : prev, agentKey, nonAgentKey),
-        );
+    // Shift: plays on with no input until the agent's turn and starfall end
+    if (specs?.commit || specs?.starfall) {
+        const base = sim ? sim : prev;
+        sim = simulateUntil(base, isAgentTurnOver(base, agentKey));
     }
 
     return sim;
@@ -1240,9 +1252,10 @@ export function getActionInfo(prev, agentKey, nonAgentKey, action, specs = {}) {
     });
     // Free actions keep the plan phase (normal turns) or the turn going (extra turns)
     const currPhase = prev.roundQueue && prev.roundQueue[prev.roundIndex];
-    const free = playerMap[agentKey].extra.includes(currPhase)
-        ? afterAction.status === turnStatus.ONGOING
-        : afterAction.playerQueue?.[0] === playerTurnPhases.PLAN;
+    const free =
+        afterAction.status === turnStatus.ONGOING &&
+        (playerMap[agentKey].extra.includes(currPhase) ||
+            afterAction.playerQueue?.[0] === playerTurnPhases.PLAN);
 
     // With Shift, warnings also cover turn end and starfall
     const sim =
@@ -1343,6 +1356,7 @@ export function processExtraTurn(prev, agentKey, action) {
 
     const tempAgent = extractEntity(post, agentKey);
     if (
+        action &&
         !isFreeAction &&
         isEdictActive(tempAgent, edictKeys.VIRTUES) &&
         !isAbandoned
@@ -1393,6 +1407,7 @@ export function processPlan(prev, agentKey, action) {
 
     const tempAgent = extractEntity(post, agentKey);
     if (
+        action &&
         !isFreeAction &&
         isEdictActive(tempAgent, edictKeys.VIRTUES) &&
         !isAbandoned
@@ -1568,4 +1583,240 @@ export function startGame(prev) {
         },
         { event: eventKeys.BATTLE_START },
     );
+}
+
+// Resources and effects that make the commit take longer to show
+const SLOW_COMMIT_RESOURCES = [
+    effectKeys.SACRED_FLAMES,
+    effectKeys.INSPIRATION,
+    effectKeys.MARTYR,
+    effectKeys.SACRILEGE,
+    effectKeys.PENITENCE,
+    effectKeys.MOTES_OF_RUIN,
+    effectKeys.MANA_OVERFLOW,
+    effectKeys.DISSONANCE,
+    effectKeys.RADIANCE,
+    effectKeys.MOONSHINE,
+];
+
+function isSlowCommit(entity) {
+    if (!entity) {
+        return false;
+    }
+
+    return (
+        SLOW_COMMIT_RESOURCES.some((key) => entity.resources[key] > 0) ||
+        entity[effectKeys.BAD_OMEN] > 0 ||
+        isElementActive(entity, elementalKeys.SHATTERED)
+    );
+}
+
+// Phase owner of each round phase
+const PHASE_OWNERS = {
+    [roundPhases.P1_STARS_TURN]: entityKeys.PLAYER_ONE,
+    [roundPhases.PLAYER_ONE_TURN]: entityKeys.PLAYER_ONE,
+    [roundPhases.P1_SINGULARITY]: entityKeys.PLAYER_ONE,
+    [roundPhases.P1_PROSECUTION]: entityKeys.PLAYER_ONE,
+    [roundPhases.P2_STARS_TURN]: entityKeys.PLAYER_TWO,
+    [roundPhases.PLAYER_TWO_TURN]: entityKeys.PLAYER_TWO,
+    [roundPhases.P2_SINGULARITY]: entityKeys.PLAYER_TWO,
+    [roundPhases.P2_PROSECUTION]: entityKeys.PLAYER_TWO,
+};
+
+const PHASE_HISTORY_KEYS = {
+    [roundPhases.ROUND_START]: eventKeys.ROUND_START,
+    [roundPhases.MOON_TURN]: eventKeys.MOON_PHASE,
+    [roundPhases.ANOINTMENT]: eventKeys.ANOINTMENT,
+    [roundPhases.RECKONING]: eventKeys.RECKONING,
+    [roundPhases.P1_SINGULARITY]: eventKeys.SINGULARITY,
+    [roundPhases.P2_SINGULARITY]: eventKeys.SINGULARITY,
+    [roundPhases.P1_PROSECUTION]: eventKeys.PROSECUTION,
+    [roundPhases.P2_PROSECUTION]: eventKeys.PROSECUTION,
+};
+
+// Advances everything that happens without player input; null while waiting for input.
+// delay is in base ms, before the game speed is applied.
+// skipInput ends every action phase with no action (previews)
+export function stepTurn(prev, { skipInput = false } = {}) {
+    if (prev.status === turnStatus.ROUND_TRANSITION) {
+        return {
+            state: {
+                ...prev,
+                status: turnStatus.ONGOING,
+                roundIndex: prev.roundIndex + 1,
+            },
+            delay: 900,
+        };
+    }
+
+    if (prev.status === turnStatus.STARFALL_TRANSITION) {
+        return {
+            state: { ...prev, status: turnStatus.ONGOING },
+            delay: 700,
+        };
+    }
+
+    if (prev.status !== turnStatus.ONGOING) {
+        return null;
+    }
+
+    const gameState = buildRoundQueue({
+        ...prev,
+        roundIndex: prev.roundIndex ? prev.roundIndex : 0,
+    });
+
+    const currPhase = gameState.roundQueue[gameState.roundIndex];
+    const targetKey = PHASE_OWNERS[currPhase] ?? null;
+    const nonTargetKey = targetKey ? getOtherEntity(targetKey) : null;
+    let historyKey = PHASE_HISTORY_KEYS[currPhase] ?? null;
+    let nextState = null;
+    let delay = 0;
+
+    switch (currPhase) {
+        case roundPhases.ROUND_START: {
+            nextState = {
+                ...gameState,
+                roundCount: gameState.roundCount + 1,
+                roundIndex: gameState.roundIndex + 1,
+            };
+            delay = gameState.roundCount > 0 ? 600 : 0;
+            break;
+        }
+
+        case roundPhases.MOON_TURN: {
+            nextState = processMoonPhase(gameState);
+            delay = 800;
+            break;
+        }
+
+        case roundPhases.ANOINTMENT: {
+            nextState = processAnointment(gameState);
+            delay = 800;
+            break;
+        }
+
+        case roundPhases.RECKONING: {
+            nextState = processReckoning(gameState);
+            delay = 800;
+            break;
+        }
+
+        case roundPhases.ROUND_END: {
+            nextState = { ...gameState, roundIndex: 0 };
+            delay = 600;
+            break;
+        }
+
+        case roundPhases.P1_STARS_TURN:
+        case roundPhases.P2_STARS_TURN: {
+            if (!gameState.starQueue) {
+                nextState = {
+                    ...gameState,
+                    starQueue: Object.values(starfallPhases),
+                };
+                historyKey = eventKeys.STARFALL_START;
+            } else {
+                nextState = processStarfallTurn(
+                    gameState,
+                    targetKey,
+                    nonTargetKey,
+                );
+            }
+            break;
+        }
+
+        case roundPhases.PLAYER_ONE_TURN:
+        case roundPhases.PLAYER_TWO_TURN: {
+            const currPlayerPhase = gameState.playerQueue?.[0];
+
+            if (!currPlayerPhase) {
+                nextState = {
+                    ...gameState,
+                    playerQueue: Object.values(playerTurnPhases),
+                };
+                historyKey = eventKeys.PLAYER_TURN_START;
+            } else if (currPlayerPhase === playerTurnPhases.UPKEEP) {
+                nextState = processUpkeep(gameState, targetKey, nonTargetKey);
+            } else if (currPlayerPhase === playerTurnPhases.COMMIT) {
+                delay = isSlowCommit(gameState.entities[targetKey]) ? 800 : 0;
+                nextState = commitTurn(gameState, targetKey, nonTargetKey);
+            }
+            break;
+        }
+
+        default:
+            break;
+    }
+
+    // Blocked player, or no input in a preview: the action phase ends with no action
+    const actvPlayer = getCurrActivePlayer(gameState);
+    if (
+        !nextState &&
+        actvPlayer &&
+        (skipInput ||
+            !canUseCombatInteractions(gameState, actvPlayer, true, false))
+    ) {
+        const currPlayerPhase = gameState.playerQueue?.[0];
+        if (
+            [roundPhases.PLAYER_ONE_TURN, roundPhases.PLAYER_TWO_TURN].includes(
+                currPhase,
+            ) &&
+            currPlayerPhase === playerTurnPhases.PLAN
+        ) {
+            nextState = processPlan(gameState, actvPlayer, null);
+        }
+
+        if (playerMap[actvPlayer].extra.includes(currPhase)) {
+            nextState = processExtraTurn(gameState, actvPlayer, null);
+        }
+    }
+
+    // Extra phases are played out by the player/AI, so log them once when they start
+    const isExtraPhase =
+        targetKey && playerMap[targetKey].extra.includes(currPhase);
+    const isExtraLogged =
+        isExtraPhase && isPhaseLogged(gameState, historyKey, targetKey);
+
+    if (!nextState && isExtraPhase && !isExtraLogged) {
+        nextState = gameState;
+    }
+
+    if (!nextState) {
+        return null;
+    }
+
+    nextState = addToHistory(
+        buildRoundQueue(nextState),
+        isExtraLogged
+            ? null
+            : {
+                  event: historyKey,
+                  player: targetKey,
+                  roundCount: nextState?.roundCount,
+              },
+    );
+
+    return { state: { ...nextState, simGame: null }, delay };
+}
+
+const MAX_SIM_STEPS = 500;
+
+// Steps with no input until stopFn(state) is true, the match ends or nothing advances
+export function simulateUntil(prev, stopFn) {
+    let sim = prev;
+
+    for (let i = 0; i < MAX_SIM_STEPS; i++) {
+        if (stopFn(sim)) {
+            return sim;
+        }
+
+        const step = stepTurn(sim, { skipInput: true });
+        if (!step) {
+            return sim;
+        }
+
+        sim = step.state;
+    }
+
+    return sim;
 }
