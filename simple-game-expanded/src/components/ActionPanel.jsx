@@ -3,12 +3,19 @@ import "./ActionPanel.css";
 import {
     turnStatus,
     aiKeys,
-    actionKeys,
     effectKeys,
     roundPhases,
     entityKeys,
+    runeKeys,
 } from "../utils/enums";
-import { actionMap, FREE_ACTIONS, presetAi } from "../utils/constants";
+import {
+    actionMap,
+    constants,
+    FREE_ACTIONS,
+    OVERHEAT_GRADIENT,
+    presetAi,
+} from "../utils/constants";
+import { sampleGradient } from "../utils/general";
 import {
     getActions,
     canUseAction,
@@ -19,7 +26,6 @@ import {
     extractEntity,
 } from "../utils/entities";
 import { DESCRIPTIONS } from "../utils/descriptions";
-import { getActionWarning } from "../utils/turnManagement";
 import FlameBar from "./FlameBar";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
@@ -27,6 +33,7 @@ import { useUI } from "../contexts/UIContext";
 function ActionPanel() {
     const {
         game,
+        actionWarnings,
         handleAction,
         setGame,
         handleContinue,
@@ -156,21 +163,59 @@ function ActionPanel() {
     if (showButtons) {
         currentActions = getActions(game, currPlayerKey).map((key) => {
             const mapInfo = actionMap[key] || { name: key, specialClass: "" };
-            const warning =
-                key === actionKeys.TRANSCEND
-                    ? getActionWarning(
-                          game,
-                          currPlayerKey,
-                          getOtherEntity(currPlayerKey),
-                          key,
-                      )
-                    : null;
+            const isAgentInfo = actionWarnings?.agentKey === currPlayerKey;
+            const warning = isAgentInfo ? actionWarnings.warnings[key] : null;
+            const isFree = isAgentInfo && actionWarnings.free[key];
+            // Sonority actions tint toward the sonority bar's end color
+            let style = undefined;
+            if (mapInfo.specialClass?.includes("action-sonority")) {
+                const sonority = currEntity[effectKeys.SONORITY] ?? 0;
+                const limit =
+                    sonority > 0
+                        ? constants.SONORITY_HIGHER_LIMIT
+                        : -constants.SONORITY_LOWER_LIMIT;
+                style = {
+                    "--sonority-target":
+                        sonority > 0
+                            ? "var(--harmony-color)"
+                            : "var(--dissonance-color)",
+                    "--sonority-pct": `${Math.min(100, (Math.abs(sonority) * 100) / limit)}%`,
+                };
+            }
+
+            // Laser tints along the overheat bar's gradient
+            if (mapInfo.specialClass?.includes("action-overheat")) {
+                style = {
+                    "--overheat-color": sampleGradient(
+                        OVERHEAT_GRADIENT,
+                        (currEntity[effectKeys.OVERHEAT] ?? 0) /
+                            constants.MAX_OVERHEAT,
+                    ),
+                };
+            }
+
+            // Curse shows the runes it will detonate, left to right in detonation order
+            if (mapInfo.specialClass?.includes("action-runes")) {
+                const runes = currEntity[effectKeys.RUNIC_ARRAY] || [];
+                const slots = [0, 1, 2].map((i) => runes[i] || runeKeys.EMPTY);
+                style = Object.fromEntries(
+                    slots.map((rune, i) => [
+                        `--rune-${i + 1}`,
+                        rune === runeKeys.EMPTY
+                            ? "var(--color-rune-empty)"
+                            : `var(--color-rune-${rune})`,
+                    ]),
+                );
+            }
+
             return {
                 key: key,
                 label: mapInfo.name,
+                style,
                 specialClass: [
                     mapInfo.specialClass,
                     warning ? `action-${warning}` : "",
+                    isFree ? "action-free" : "",
                 ]
                     .filter(Boolean)
                     .join(" "),
@@ -286,6 +331,7 @@ function ActionPanel() {
                                 }}
                                 disabled={action.disabled}
                                 className={action.specialClass || ""}
+                                style={action.style}
                             >
                                 {action.label}
                             </button>

@@ -446,6 +446,15 @@ export const coloredStars = [
     },
 ];
 
+// Overheat bar color stops, also used to tint LASER
+export const OVERHEAT_GRADIENT = [
+    "#ffffff",
+    "#ffff00",
+    "#ffa500",
+    "#ff4500",
+    "#ff0000",
+];
+
 export const gameSpeeds = Object.freeze({
     [speedKeys.ONE]: {
         label: "1x",
@@ -674,33 +683,57 @@ export const actionMap = {
     [actionKeys.RITUAL_OF_ASH]: { name: "Ritual of Ash", specialClass: "" },
     [actionKeys.DARK_PROMISE]: { name: "Dark Promise", specialClass: "" },
     [actionKeys.ATTUNE]: { name: "Attune", specialClass: "" },
-    [actionKeys.DA_CAPO]: { name: "Da Capo", specialClass: "" },
+    [actionKeys.DA_CAPO]: { name: "Da Capo", specialClass: "action-sonority" },
     [actionKeys.SOUND_OF_SILENCE]: {
         name: "The Sound of Silence",
-        specialClass: "",
+        specialClass: "action-sonority",
     },
     [actionKeys.DEPLOY]: { name: "Deploy", specialClass: "" },
-    [actionKeys.LASER]: { name: "Laser", specialClass: "" },
+    [actionKeys.LASER]: { name: "Laser", specialClass: "action-overheat" },
     [actionKeys.MELTDOWN]: {
         name: "Meltdown",
         specialClass: "meltdown-button",
     },
-    [actionKeys.BABEL]: { name: "Babel", specialClass: "" },
+    [actionKeys.BABEL]: { name: "Babel", specialClass: "action-sonority" },
     [actionKeys.CHART]: { name: "Chart", specialClass: "" },
 
     [actionKeys.REFRACT]: { name: "Refract", specialClass: "" },
     [actionKeys.MIRROR]: { name: "Mirror", specialClass: "" },
-    [actionKeys.LUNAR_STRIKE]: { name: "Lunar Strike", specialClass: "" },
-    [actionKeys.LUNAR_SHED]: { name: "Lunar Shed", specialClass: "" },
-    [actionKeys.LUNAR_GROWTH]: { name: "Lunar Growth", specialClass: "" },
-    [actionKeys.LUNAR_SMITE]: { name: "Lunar Smite", specialClass: "" },
-    [actionKeys.LUNAR_TIDE]: { name: "Lunar Tide", specialClass: "" },
-    [actionKeys.LUNAR_SHROUD]: { name: "Lunar Shroud", specialClass: "" },
-    [actionKeys.SHATTER]: { name: "Shatter", specialClass: "" },
-    [actionKeys.CHALK]: { name: "Chalk", specialClass: "" },
+    [actionKeys.LUNAR_STRIKE]: {
+        name: "Lunar Strike",
+        specialClass: "action-lunar lunar-scorch",
+    },
+    [actionKeys.LUNAR_SHED]: {
+        name: "Lunar Shed",
+        specialClass: "action-lunar lunar-wither",
+    },
+    [actionKeys.LUNAR_GROWTH]: {
+        name: "Lunar Growth",
+        specialClass: "action-lunar lunar-nature",
+    },
+    [actionKeys.LUNAR_SMITE]: {
+        name: "Lunar Smite",
+        specialClass: "action-lunar lunar-ash",
+    },
+    [actionKeys.LUNAR_TIDE]: {
+        name: "Lunar Tide",
+        specialClass: "action-lunar lunar-ocean",
+    },
+    [actionKeys.LUNAR_SHROUD]: {
+        name: "Lunar Shroud",
+        specialClass: "action-lunar lunar-frost",
+    },
+    [actionKeys.SHATTER]: {
+        name: "Shatter",
+        specialClass: "action-lunar lunar-albedo",
+    },
+    [actionKeys.CHALK]: {
+        name: "Chalk",
+        specialClass: "action-lunar lunar-shattered",
+    },
 
     [actionKeys.CARVE]: { name: "Carve", specialClass: "" },
-    [actionKeys.CURSE]: { name: "Curse", specialClass: "" },
+    [actionKeys.CURSE]: { name: "Curse", specialClass: "action-runes" },
 
     [actionKeys.ASCEND]: { name: "Ascend", specialClass: "action-ascend" },
     [actionKeys.TRANSCEND]: { name: "Transcend", specialClass: "" },

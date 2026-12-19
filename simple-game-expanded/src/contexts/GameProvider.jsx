@@ -9,6 +9,7 @@ import {
     expungeBlas,
     extractEntity,
     getCurrActivePlayer,
+    getActions,
     getOtherEntity,
     getTotalEnlit,
     isEdictUnlocked,
@@ -20,6 +21,7 @@ import {
     resetPlayerEntity,
 } from "../utils/entities";
 import {
+    actionKeys,
     aiKeys,
     blasphemyKeys,
     commandKeys,
@@ -47,6 +49,8 @@ import {
 import {
     buildRoundQueue,
     commitTurn,
+    getActionInfo,
+    simulatePreview,
     processActionUse,
     processMoonPhase,
     processPlan,
@@ -58,7 +62,6 @@ import {
     startGame,
 } from "../utils/turnManagement";
 import { GameContext } from "./GameContext";
-import { simulateFullStarfall } from "../utils/starfall";
 import { isSaveCompatible } from "../utils/general";
 
 // Auxiliary Functions
@@ -1435,8 +1438,6 @@ export default function GameProvider({ children }) {
 
     // Update simulation
     const simGame = useMemo(() => {
-        let sim = null;
-
         const agentKey = getCurrActivePlayer(game);
         const nonAgentKey = !agentKey
             ? null
@@ -1459,52 +1460,43 @@ export default function GameProvider({ children }) {
             return null;
         }
 
-        if (game?.simSpecs?.blasphemy) {
-            sim = processDeathCheck(
-                buildRoundQueue(
-                    expungeBlas(
-                        sim ? sim : game,
-                        agentKey,
-                        nonAgentKey,
-                        game.simSpecs.blasphemy,
-                    ),
-                ),
-            );
-        }
-
-        if (game?.simSpecs?.action) {
-            sim = processDeathCheck(
-                buildRoundQueue(
-                    processActionUse(
-                        sim ? sim : game,
-                        agentKey,
-                        nonAgentKey,
-                        game.simSpecs.action,
-                    ),
-                ),
-            );
-
-            const isExtraTurn = playerMap[agentKey].extra.includes(currPhase);
-
-            sim = isExtraTurn
-                ? processExtraTurn(sim, agentKey, game.simSpecs.action)
-                : processPlan(sim, agentKey, game.simSpecs.action);
-        }
-
-        if (game?.simSpecs?.commit) {
-            sim = buildRoundQueue(
-                commitTurn(sim ? sim : game, agentKey, nonAgentKey),
-            );
-        }
-
-        if (game?.simSpecs?.starfall) {
-            sim = buildRoundQueue(
-                simulateFullStarfall(sim ? sim : game, agentKey, nonAgentKey),
-            );
-        }
-
-        return sim;
+        return simulatePreview(game, agentKey, nonAgentKey, game.simSpecs);
     }, [game]);
+
+    // Simulated action warnings and free flags; recomputed on real state or Shift, not on hover
+    const actionWarnings = useMemo(() => {
+        const agentKey = getCurrActivePlayer(game);
+        if (!agentKey || !canUseCombatInteractions(game, agentKey)) {
+            return null;
+        }
+
+        const nonAgentKey = getOtherEntity(agentKey);
+        const specs = {
+            commit: game.simSpecs?.commit,
+            starfall: game.simSpecs?.starfall,
+        };
+
+        const warnings = {};
+        const free = {};
+        for (const key of [...getActions(game, agentKey), actionKeys.ASCEND]) {
+            const info = getActionInfo(game, agentKey, nonAgentKey, key, specs);
+            warnings[key] = info.warning;
+            free[key] = info.free;
+        }
+
+        return { agentKey, warnings, free };
+    }, [
+        game.entities,
+        game.btt,
+        game.history,
+        game.status,
+        game.roundQueue,
+        game.roundIndex,
+        game.playerQueue,
+        game.starQueue,
+        game.simSpecs?.commit,
+        game.simSpecs?.starfall,
+    ]);
 
     // Create Context
     const contextValue = useMemo(
@@ -1513,6 +1505,7 @@ export default function GameProvider({ children }) {
                 ...game,
                 simGame,
             },
+            actionWarnings,
             setGame,
             handleAction,
             handleAiChange,
@@ -1541,7 +1534,7 @@ export default function GameProvider({ children }) {
             handleWhoStartsToggle,
             handleResetProgression,
         }),
-        [game, simGame],
+        [game, simGame, actionWarnings],
     );
 
     return (

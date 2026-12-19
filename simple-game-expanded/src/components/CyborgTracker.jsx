@@ -1,6 +1,6 @@
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
-import { constants } from "../utils/constants";
+import { constants, OVERHEAT_GRADIENT } from "../utils/constants";
 import { effectKeys } from "../utils/enums";
 import "./CyborgTracker.css";
 import GradientBar from "./GradientBar";
@@ -63,7 +63,7 @@ export default function CyborgTracker({ entityKey }) {
                         maxResource={constants.MAX_OVERHEAT}
                         entityKey={entityKey}
                         trackStyle={{
-                            backgroundImage: `linear-gradient(to right, white, yellow, orange, orangered, red)`,
+                            backgroundImage: `linear-gradient(to right, ${OVERHEAT_GRADIENT.join(", ")})`,
                         }}
                         showAnimation={false}
                         showPercent={true}

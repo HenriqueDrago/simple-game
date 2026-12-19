@@ -3,12 +3,11 @@ import { useUI } from "../contexts/UIContext";
 import { constants } from "../utils/constants";
 import { canUseAction, canUseCombatInteractions } from "../utils/entities";
 import { actionKeys, effectKeys, entityKeys } from "../utils/enums";
-import { getActionWarning } from "../utils/turnManagement";
 import "./DivineBar.css";
 import GradientBar from "./GradientBar";
 
 export default function DivineBar({ entityKey }) {
-    const { game, handleAction } = useGame();
+    const { game, actionWarnings, handleAction } = useGame();
     const { handleSpawnTooltip, handleClearTooltip } = useUI();
 
     const entity = game.entities[entityKey];
@@ -23,13 +22,11 @@ export default function DivineBar({ entityKey }) {
 
     const canUseAscend = canUseAction(game, entityKey, actionKeys.ASCEND);
 
-    // Ascending would taint or abandon the user
-    const ascendWarning = getActionWarning(
-        game,
-        entityKey,
-        otherEntityKey,
-        actionKeys.ASCEND,
-    );
+    const isAgentInfo = actionWarnings?.agentKey === entityKey;
+    const ascendWarning = isAgentInfo
+        ? actionWarnings.warnings[actionKeys.ASCEND]
+        : null;
+    const isAscendFree = isAgentInfo && actionWarnings.free[actionKeys.ASCEND];
 
     return (
         <div className="divine-bar">
@@ -58,7 +55,7 @@ export default function DivineBar({ entityKey }) {
                 />
             </div>
             <button
-                className={`${canUseAscend ? "ascend-enabled" : ""} ${ascendWarning ? `action-${ascendWarning}` : ""}`}
+                className={`${canUseAscend ? "ascend-enabled" : ""} ${ascendWarning ? `action-${ascendWarning}` : ""} ${isAscendFree ? "action-free" : ""}`}
                 onClick={() => {
                     handleClearTooltip();
                     handleAction(actionKeys.ASCEND, entityKey, otherEntityKey);

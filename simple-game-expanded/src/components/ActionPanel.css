@@ -291,7 +291,8 @@ button:disabled:hover {
 }
 
 /* Simulated warnings: tainted (purple), abandoned (red) */
-.ascended-button-grid button.action-tainted {
+.actions-buttons-text-container
+    button.action-tainted:not(.meltdown-button):not(.action-judgement) {
     color: #c77dff;
     border-color: #7b2cbf;
     box-shadow:
@@ -299,13 +300,17 @@ button:disabled:hover {
         inset 0 0 10px rgba(90, 24, 154, 0.3);
 }
 
-.ascended-button-grid button.action-tainted:not(:disabled):hover {
+.actions-buttons-text-container
+    button.action-tainted:not(.meltdown-button):not(.action-judgement):not(
+        :disabled
+    ):hover {
     background-color: #7b2cbf;
     color: #0a0f1d;
     border-color: #c77dff;
 }
 
-.ascended-button-grid button.action-abandoned {
+.actions-buttons-text-container
+    button.action-abandoned:not(.meltdown-button):not(.action-judgement) {
     color: #ff4d5e;
     border-color: #b3001b;
     box-shadow:
@@ -313,7 +318,10 @@ button:disabled:hover {
         inset 0 0 10px rgba(128, 0, 16, 0.3);
 }
 
-.ascended-button-grid button.action-abandoned:not(:disabled):hover {
+.actions-buttons-text-container
+    button.action-abandoned:not(.meltdown-button):not(.action-judgement):not(
+        :disabled
+    ):hover {
     background-color: #b3001b;
     color: #0a0f1d;
     border-color: #ff4d5e;
@@ -422,10 +430,190 @@ button:disabled:hover {
     letter-spacing: 1px;
     cursor: pointer;
     box-sizing: border-box;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
 }
 
 .action-panel-end-match-buttons button:hover {
     background-color: #ffffff;
     color: #000000;
+}
+
+/* Lunar actions take the color of their element */
+.lunar-scorch {
+    --element-color: var(--scorch-color);
+}
+.lunar-wither {
+    --element-color: var(--wither-color);
+}
+.lunar-nature {
+    --element-color: var(--nature-color);
+}
+.lunar-ash {
+    --element-color: var(--ash-color);
+}
+.lunar-ocean {
+    --element-color: var(--ocean-color);
+}
+.lunar-frost {
+    --element-color: var(--frost-color);
+}
+
+.button-grid button.action-lunar {
+    color: var(--element-color);
+    border-color: var(--element-color);
+}
+
+.button-grid button.action-lunar:not(:disabled):hover {
+    background-color: var(--element-color);
+    color: #000000;
+}
+
+/* Chalk uses the shattered moon-gray, Shatter the albedo glow */
+.button-grid button.action-lunar.lunar-shattered {
+    color: #dcdde1;
+    border-color: #7f8c8d;
+}
+
+.button-grid button.action-lunar.lunar-shattered:not(:disabled):hover {
+    background-color: #7f8c8d;
+    color: #000000;
+}
+
+.button-grid button.action-lunar.lunar-albedo {
+    color: var(--albedo-color);
+    border-color: var(--albedo-color);
+    text-shadow: 0 0 8px
+        color-mix(in srgb, var(--albedo-color) 60%, transparent);
+    box-shadow: 0 0 10px
+        color-mix(in srgb, var(--albedo-color) 45%, transparent);
+}
+
+.button-grid button.action-lunar.lunar-albedo:not(:disabled):hover {
+    background-color: var(--albedo-color);
+    color: #000000;
+    text-shadow: none;
+}
+
+/* Sonority actions: white at 0, shifting toward the bar's end color */
+.button-grid button.action-sonority {
+    --sonority-color: color-mix(
+        in srgb,
+        var(--sonority-target, #ffffff) var(--sonority-pct, 0%),
+        #ffffff
+    );
+    color: var(--sonority-color);
+    border-color: var(--sonority-color);
+}
+
+.button-grid button.action-sonority:not(:disabled):hover {
+    background-color: var(--sonority-color);
+    color: #000000;
+}
+
+/* Laser follows the overheat bar's color */
+.button-grid button.action-overheat {
+    color: var(--overheat-color, #ffffff);
+    border-color: var(--overheat-color, #ffffff);
+}
+
+.button-grid button.action-overheat:not(:disabled):hover {
+    background-color: var(--overheat-color, #ffffff);
+    color: #000000;
+}
+
+/* Curse: border blends the three runes it will detonate */
+.button-grid button.action-runes {
+    --runes-gradient: linear-gradient(
+        90deg,
+        var(--rune-1) 16.67%,
+        var(--rune-2) 50%,
+        var(--rune-3) 83.33%
+    );
+    position: relative;
+    isolation: isolate;
+    border-image: var(--runes-gradient) 1;
+}
+
+/* Soft tint fades in on hover instead of a full fill */
+.button-grid button.action-runes::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: var(--runes-gradient);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.button-grid button.action-runes:not(:disabled):hover {
+    background-color: #000000;
+    color: #ffffff;
+}
+
+.button-grid button.action-runes:not(:disabled):hover::before {
+    opacity: 0.25;
+}
+
+/* Simulated warning: lethal, one variant per button style */
+.button-grid button.action-lethal {
+    color: #ff4d4d;
+    border-color: #ff4d4d;
+}
+
+.button-grid button.action-lethal:not(:disabled):hover {
+    background-color: #ff4d4d;
+    color: #000000;
+}
+
+.actions-buttons-text-container.is-visionary button.action-lethal {
+    color: #ff4d5e;
+    border-color: #ff4d5e;
+    box-shadow:
+        0 0 8px rgba(255, 77, 94, 0.35),
+        inset 0 0 6px rgba(255, 77, 94, 0.15);
+}
+
+.actions-buttons-text-container.is-visionary
+    button.action-lethal:not(:disabled):hover {
+    background-color: #ff4d5e;
+    color: #000000;
+    box-shadow: 0 0 15px rgba(255, 77, 94, 0.7);
+}
+
+.shadow-button-grid button.action-lethal {
+    background-color: #170a0e;
+    color: #f0b3bb;
+    border-color: #66232b;
+    box-shadow:
+        0 4px 6px rgba(0, 0, 0, 0.8),
+        inset 0 0 10px rgba(102, 35, 43, 0.5);
+}
+
+.shadow-button-grid button.action-lethal:not(:disabled):hover {
+    background-color: #47111b;
+    color: #ffe6ea;
+    border-color: #ff0033;
+    box-shadow:
+        0 6px 12px rgba(255, 0, 51, 0.3),
+        inset 0 0 15px rgba(255, 0, 51, 0.5);
+}
+
+/* Free actions: small corner notch in the button's own color */
+.actions-buttons-text-container
+    button.action-free:not(.meltdown-button):not(.action-judgement) {
+    position: relative;
+}
+
+.actions-buttons-text-container
+    button.action-free:not(.meltdown-button):not(.action-judgement)::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    border-style: solid;
+    border-width: 0 7px 7px 0;
+    border-color: transparent currentColor transparent transparent;
+    pointer-events: none;
 }

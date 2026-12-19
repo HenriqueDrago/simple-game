@@ -90,3 +90,19 @@
         0 0 25px rgba(179, 0, 27, 0.8),
         inset 0 0 15px rgba(255, 77, 94, 0.6);
 }
+
+/* Free actions: small corner notch in the button's own color */
+.divine-bar button.action-free {
+    position: relative;
+}
+
+.divine-bar button.action-free::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    border-style: solid;
+    border-width: 0 7px 7px 0;
+    border-color: transparent currentColor transparent transparent;
+    pointer-events: none;
+}

@@ -5,6 +5,7 @@ import {
     canUseAction,
     consumeResources,
     deleteCondition,
+    expungeBlas,
     extractEntity,
     gainHp,
     tarnish,
@@ -14,6 +15,7 @@ import {
     isChoirActive,
     isEdictActive,
     isElementActive,
+    isEntityDead,
     defile,
     newDealDmg,
     processActionTypeUsed,
@@ -45,7 +47,7 @@ import {
     speedKeys,
 } from "./enums.js";
 import { simulators } from "./simulators.js";
-import { processROYGBIVStar } from "./starfall.js";
+import { processROYGBIVStar, simulateFullStarfall } from "./starfall.js";
 
 // eslint-disable-next-line no-unused-vars
 export function processUpkeep(prev, targetKey, nonTargetKey) {
@@ -1180,24 +1182,92 @@ export function processMoonPhase(prev) {
 }
 
 // Warns if using an action would taint or abandon the agent, by simulating it
-export function getActionWarning(prev, agentKey, nonAgentKey, action) {
-    if (!canUseAction(prev, agentKey, action)) {
-        return null;
+// Same pipeline as the hover/Shift preview: blasphemy, action, then commit and starfall
+export function simulatePreview(prev, agentKey, nonAgentKey, specs) {
+    let sim = null;
+
+    if (specs?.blasphemy) {
+        sim = processDeathCheck(
+            buildRoundQueue(
+                expungeBlas(prev, agentKey, nonAgentKey, specs.blasphemy),
+            ),
+        );
     }
+
+    if (specs?.action) {
+        sim = processDeathCheck(
+            buildRoundQueue(
+                processActionUse(
+                    sim ? sim : prev,
+                    agentKey,
+                    nonAgentKey,
+                    specs.action,
+                ),
+            ),
+        );
+
+        const currPhase = prev.roundQueue && prev.roundQueue[prev.roundIndex];
+        const isExtraTurn = playerMap[agentKey].extra.includes(currPhase);
+
+        sim = isExtraTurn
+            ? processExtraTurn(sim, agentKey, specs.action)
+            : processPlan(sim, agentKey, specs.action);
+    }
+
+    if (specs?.commit) {
+        sim = buildRoundQueue(
+            commitTurn(sim ? sim : prev, agentKey, nonAgentKey),
+        );
+    }
+
+    if (specs?.starfall) {
+        sim = buildRoundQueue(
+            simulateFullStarfall(sim ? sim : prev, agentKey, nonAgentKey),
+        );
+    }
+
+    return sim;
+}
+
+// Simulated warning (lethal, abandoned or tainted) and whether the turn continues
+export function getActionInfo(prev, agentKey, nonAgentKey, action, specs = {}) {
+    if (!canUseAction(prev, agentKey, action)) {
+        return { warning: null, free: false };
+    }
+
+    const afterAction = simulatePreview(prev, agentKey, nonAgentKey, {
+        action,
+    });
+    // Free actions keep the plan phase (normal turns) or the turn going (extra turns)
+    const currPhase = prev.roundQueue && prev.roundQueue[prev.roundIndex];
+    const free = playerMap[agentKey].extra.includes(currPhase)
+        ? afterAction.status === turnStatus.ONGOING
+        : afterAction.playerQueue?.[0] === playerTurnPhases.PLAN;
+
+    // With Shift, warnings also cover turn end and starfall
+    const sim =
+        specs.commit || specs.starfall
+            ? simulatePreview(afterAction, agentKey, nonAgentKey, {
+                  commit: specs.commit,
+                  starfall: specs.starfall,
+              })
+            : afterAction;
 
     const before = extractEntity(prev, agentKey);
-    const after = extractEntity(
-        processActionUse(prev, agentKey, nonAgentKey, action),
-        agentKey,
-    );
+    const after = extractEntity(sim, agentKey);
 
-    if (after.states[effectKeys.ABANDONED_BY_GRACE]) {
-        return "abandoned";
+    let warning = null;
+    if (!isEntityDead(before) && isEntityDead(after)) {
+        warning = "lethal";
+    } else if (after.states[effectKeys.ABANDONED_BY_GRACE]) {
+        warning = "abandoned";
+    } else if (
+        after[effectKeys.TAINTED_SOUL] > before[effectKeys.TAINTED_SOUL]
+    ) {
+        warning = "tainted";
     }
-    if (after[effectKeys.TAINTED_SOUL] > before[effectKeys.TAINTED_SOUL]) {
-        return "tainted";
-    }
-    return null;
+
+    return { warning, free };
 }
 
 export function processActionUse(
