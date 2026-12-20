@@ -1,9 +1,10 @@
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
-import { elementsMap, moonMap } from "../utils/constants";
+
 import { canUseCombatInteractions, getEntityElement } from "../utils/entities";
-import { effectKeys, moonKeys, elementalKeys } from "../utils/enums";
+import { effectKeys, elementalKeys, moonKeys } from "../utils/enums";
 import "./SelenianTracker.css";
+import { DESCRIPTIONS } from "../utils/descriptions";
 
 const moonClassMap = {
     [moonKeys.HIDDEN]: "moon-hidden",
@@ -45,12 +46,12 @@ function SelenianTracker({ entityKey }) {
     const isPhaseChanged = simEntity && simPhase !== realPhase;
     const displayPhase = simEntity ? simPhase : realPhase;
 
-    const moonLabel = moonMap[displayPhase];
+    const moonLabel = DESCRIPTIONS[displayPhase]?.title;
     const moonClass = moonClassMap[displayPhase];
 
     // Elemental Crystals Mapping
     const currElement = getEntityElement(entity);
-    const crystalLabel = elementsMap[currElement];
+    const crystalLabel = DESCRIPTIONS[currElement]?.title;
 
     const labelClass = labelClassMap[currElement];
 

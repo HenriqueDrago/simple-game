@@ -95,7 +95,9 @@
 .preview-chunk.enlit-gain {
     background-color: rgba(255, 255, 255, 0.4);
     z-index: 2;
-    transition: left 0.3s ease-in-out, width 0.3s ease-in-out;
+    transition:
+        left 0.3s ease-in-out,
+        width 0.3s ease-in-out;
 }
 
 .preview-chunk.insight-loss {
@@ -111,5 +113,7 @@
 .preview-chunk.insight-gain {
     background-color: rgba(255, 255, 255, 0.4);
     z-index: 4;
-    transition: left 0.3s ease-in-out, width 0.3s ease-in-out;
+    transition:
+        left 0.3s ease-in-out,
+        width 0.3s ease-in-out;
 }

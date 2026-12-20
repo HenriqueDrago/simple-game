@@ -1,5 +1,13 @@
 import "./DualTrack.css";
 
+function getChunk(real, sim) {
+    return {
+        left: Math.min(real, sim),
+        width: Math.abs(sim - real),
+        className: sim > real ? "dual-chunk-raise" : "dual-chunk-lower",
+    };
+}
+
 export default function DualTrack({
     leftPct,
     simLeftPct,
@@ -7,27 +15,36 @@ export default function DualTrack({
     rightFillClass,
     onLeftMouseDown,
     onRightMouseDown,
+    leftExtraPct = 0,
+    simLeftExtraPct = 0,
     rightExtraPct = 0,
     simRightExtraPct = 0,
-    rightExtraFillClass = "",
-    onRightExtraMouseDown,
+    extraFillClass = "",
+    onExtraMouseDown,
     className = "",
 }) {
-    const chunkLeft = Math.min(leftPct, simLeftPct);
-    const chunkWidth = Math.abs(simLeftPct - leftPct);
-    const chunkClass =
-        simLeftPct > leftPct ? "dual-chunk-raise" : "dual-chunk-lower";
-
-    // Extra part of the right side, anchored at the right edge
-    const extraChunkLeft = 100 - Math.max(rightExtraPct, simRightExtraPct);
-    const extraChunkWidth = Math.abs(simRightExtraPct - rightExtraPct);
-    const extraChunkClass =
-        simRightExtraPct > rightExtraPct
-            ? "dual-chunk-raise"
-            : "dual-chunk-lower";
+    // Extra parts sit at the outer edges, outside each side
+    const chunks = [
+        getChunk(leftExtraPct, simLeftExtraPct),
+        getChunk(leftExtraPct + leftPct, simLeftExtraPct + simLeftPct),
+        {
+            ...getChunk(100 - simRightExtraPct, 100 - rightExtraPct),
+            className:
+                simRightExtraPct > rightExtraPct
+                    ? "dual-chunk-raise"
+                    : "dual-chunk-lower",
+        },
+    ];
 
     return (
         <div className={`dual-track ${className}`}>
+            {leftExtraPct > 0 && (
+                <div
+                    className={`dual-fill ${extraFillClass}`}
+                    style={{ width: `${leftExtraPct}%` }}
+                    onMouseDown={onExtraMouseDown}
+                />
+            )}
             <div
                 className={`dual-fill ${leftFillClass}`}
                 style={{ width: `${leftPct}%` }}
@@ -36,32 +53,30 @@ export default function DualTrack({
             <div
                 className={`dual-fill ${rightFillClass}`}
                 style={{
-                    width: `${Math.max(0, 100 - leftPct - rightExtraPct)}%`,
+                    width: `${Math.max(0, 100 - leftExtraPct - leftPct - rightExtraPct)}%`,
                 }}
                 onMouseDown={onRightMouseDown}
             />
             {rightExtraPct > 0 && (
                 <div
-                    className={`dual-fill ${rightExtraFillClass}`}
+                    className={`dual-fill ${extraFillClass}`}
                     style={{ width: `${rightExtraPct}%` }}
-                    onMouseDown={onRightExtraMouseDown}
+                    onMouseDown={onExtraMouseDown}
                 />
             )}
 
-            {chunkWidth > 0 && (
-                <div
-                    className={`dual-chunk ${chunkClass}`}
-                    style={{ left: `${chunkLeft}%`, width: `${chunkWidth}%` }}
-                />
-            )}
-            {extraChunkWidth > 0 && (
-                <div
-                    className={`dual-chunk ${extraChunkClass}`}
-                    style={{
-                        left: `${extraChunkLeft}%`,
-                        width: `${extraChunkWidth}%`,
-                    }}
-                />
+            {chunks.map(
+                (chunk, i) =>
+                    chunk.width > 0 && (
+                        <div
+                            key={i}
+                            className={`dual-chunk ${chunk.className}`}
+                            style={{
+                                left: `${chunk.left}%`,
+                                width: `${chunk.width}%`,
+                            }}
+                        />
+                    ),
             )}
         </div>
     );

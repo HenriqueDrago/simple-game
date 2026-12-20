@@ -1,0 +1,80 @@
+.history-block {
+    display: flex;
+    flex-direction: column;
+}
+
+.history-block-input {
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.history-block-auto {
+    gap: 2px;
+    padding: 3px 8px;
+    border: 1px dashed rgba(255, 255, 255, 0.12);
+}
+
+.history-block-header {
+    display: flex;
+    flex-direction: column;
+    padding: 6px 8px;
+}
+
+.history-block-title {
+    font-size: 0.85rem;
+    font-weight: bold;
+    color: #ffffff;
+}
+
+.history-block-meta {
+    font-size: 0.72rem;
+    color: #8a8a8a;
+}
+
+.history-block-input .history-block-events {
+    padding: 6px 8px 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.history-block-events {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.history-block-label {
+    font-size: 0.72rem;
+    font-style: italic;
+    color: #8a8a8a;
+}
+
+.history-block .history-entry {
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: #c0c0c0;
+    word-break: break-word;
+}
+
+.history-block .history-entry.history-latest {
+    color: #ffffff;
+    font-weight: bold;
+}
+
+/* Simulated entries (action/turn-end previews) */
+.history-block .history-entry.history-preview,
+.history-block.is-preview .history-block-label {
+    opacity: 0.75;
+}
+
+.history-block.is-selectable {
+    cursor: pointer;
+}
+
+.history-block.is-selectable:hover {
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.history-block.is-selected,
+.history-block.is-selected:hover {
+    border-style: solid;
+    border-color: #ffffff;
+}

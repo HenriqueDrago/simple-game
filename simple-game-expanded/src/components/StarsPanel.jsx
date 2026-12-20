@@ -29,7 +29,7 @@ function StarsPanel({ entityKey, reversed }) {
     const isWhiteSimulating = simEntity && simWhite !== baseWhite;
     const displayWhite = isWhiteSimulating ? simWhite : baseWhite;
 
-    // Normal/augmented split per row; violet only shows those acting on its phase
+    // Normal/augmented split per row
     const splitStars = (stars) => {
         const augments = getStarAugments(stars);
         const split = {};

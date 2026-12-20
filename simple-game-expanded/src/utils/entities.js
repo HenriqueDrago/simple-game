@@ -29,7 +29,10 @@ import {
     edictKeys,
     tribulationTypes,
     eyeKeys,
+    speedKeys,
+    whoStartsKeys,
 } from "./enums.js";
+import { getCell } from "./cells.js";
 import { roundNumber } from "./general.js";
 
 export function restoreResources(entity, amount) {
@@ -454,7 +457,7 @@ export function gainHp(entity, amount) {
         ? amount
         : 0;
 
-    // Permafrost: Health and Silver Blood gains become Thin Ice instead
+    // Permafrost
     if (draftEntity[effectKeys.PERMAFROST] > 0) {
         return {
             ...draftEntity,
@@ -510,7 +513,7 @@ export function loseHp(entity, amount, reason = null) {
         },
     };
 
-    // Silver Blood: raises Lunacy per Silver Blood lost
+    // Silver Blood
     if (silverBloodConsumed > 0) {
         draftEntity = raiseLunacy(
             draftEntity,
@@ -530,7 +533,7 @@ export function loseHp(entity, amount, reason = null) {
 
     amount -= hpConsumed;
 
-    // Frost: converts HEALTH lost from taking damage into Permafrost
+    // Frost
     const isDamage = Object.values(dmgTypes).includes(reason);
     if (isDamage && isElementActive(entity, elementalKeys.FROST)) {
         draftEntity = {
@@ -548,7 +551,7 @@ export function loseHp(entity, amount, reason = null) {
         };
     }
 
-    // Wither: gains Moonlit Tears per Health or Silver Blood lost
+    // Wither
     if (isElementActive(entity, elementalKeys.WITHER)) {
         draftEntity = {
             ...draftEntity,
@@ -670,13 +673,13 @@ export function processExitResonant(prev, targetKey) {
 export function processExitSelenian(prev, targetKey) {
     const moonlight = prev.entities[targetKey][effectKeys.MOONLIGHT];
 
-    // Damage has a minimum of 1, so skip it when there is no Moonlight
+    // Skip when no Moonlight
     const post =
         moonlight > 0
             ? newDealDmg(prev, moonlight, targetKey, dmgTypes.LUNIC, null)
             : prev;
 
-    // Builds on the damaged entity so the exit damage is kept
+    // Build on the damaged entity
     let draftEntity = {
         ...post.entities[targetKey],
     };
@@ -1154,7 +1157,7 @@ export function processEntityDeathStates(prev, entityKey) {
         };
     }
 
-    // Lunacy: at 100%, sets Elemental Crystals to Shattered (logged once)
+    // Lunacy
     if (
         draftEntity[effectKeys.LUNACY] >= constants.MAX_LUNACY &&
         !isElementActive(draftEntity, elementalKeys.SHATTERED)
@@ -1495,7 +1498,7 @@ export function raiseFlame(entity, amount) {
 }
 
 export function balanceSin(entity, amount) {
-    // Moves sin and virtue towards an even split, without overshooting
+    // Even out sin and virtue
     const gap = (entity[effectKeys.TARNISHED_SIN] - getVirtue(entity)) / 2;
 
     return gap > 0
@@ -1878,8 +1881,7 @@ export function processHealth(entity) {
         ...entity,
     };
 
-    // Trims the HEALTH bar back to MAX HEALTH, in order:
-    // HEALTH -> PERMAFROST -> BLOOD SACRIFICE
+    // Trim the Health bar to Max Health
     const CLOG_KEYS = [effectKeys.PERMAFROST, effectKeys.BLOOD_SACRIFICE];
     const clog = CLOG_KEYS.reduce(
         (sum, key) => sum + (draftEntity[key] ?? 0),
@@ -1889,7 +1891,7 @@ export function processHealth(entity) {
         draftEntity[effectKeys.HEALTH] + clog - getEntityMaxHealth(draftEntity);
 
     if (overflow > 0) {
-        // Health first. On Selenian, converts excess Health into Silver Blood
+        // Health first
         const hpTrimmed = Math.min(draftEntity[effectKeys.HEALTH], overflow);
         overflow -= hpTrimmed;
 
@@ -2028,8 +2030,7 @@ export function raiseStats(entity, amount) {
     };
 }
 
-// Lowers base attributes one at a time, alternating starting with STR, never below 0.
-// Returns the updated entity and the total amount lowered (amount may be Infinity)
+// Lower base attributes alternately
 export function lowerStats(entity, amount) {
     let attributes = {};
     let attrLost = 0;
@@ -2492,6 +2493,10 @@ export function canUseCombatInteractions(
             : null;
 
     const currPlayer = getCurrActivePlayer(prev);
+
+    if (prev.viewOnly) {
+        return false;
+    }
 
     // Incorrect Player
     if (currPlayer !== entityKey) {
@@ -3078,10 +3083,7 @@ export function newDealDmg(
             case tribulationTypes.SPIRITUAL: {
                 post = replaceEntity(post, draftTaker, entityKey);
                 post = loseEnlit(post, entityKey, dmgTaken);
-                draftTaker = taint(
-                    extractEntity(post, entityKey),
-                    dmgTaken * constants.SPIRITUAL_TAINT,
-                );
+                draftTaker = extractEntity(post, entityKey);
                 break;
             }
             case tribulationTypes.CELESTIAL: {
@@ -3511,7 +3513,7 @@ export function getEnlitRefillRoom(entity) {
     return getRefillRoom(entity);
 }
 
-// Refills allowed by the remaining sin and virtue, partial last one included
+// Refills left by sin and virtue
 export function getRefillRoom(entity) {
     return Math.ceil(
         (entity[effectKeys.TARNISHED_SIN] + getVirtue(entity)) /
@@ -4226,7 +4228,7 @@ export function exitChoirs(prev, entityKey) {
         entityKey,
     );
 
-    // Resets Choir effects in Choir order (Echoes, Blasphemies, Celestial Stars)
+    // Reset Choir effects
     let draftEntity = extractEntity(post, entityKey);
 
     // Echoes
@@ -4480,7 +4482,7 @@ export function getSpAtkCost(entity) {
         : Infinity;
 }
 
-// Raises Lunacy up to its cap. Excess becomes Moonlit Tears
+// Raise Lunacy up to its cap
 export function raiseLunacy(entity, amount) {
     const rawLunacy = entity[effectKeys.LUNACY] + amount;
     const excess = Math.max(0, rawLunacy - constants.MAX_LUNACY);
@@ -4510,7 +4512,7 @@ export function addToHistory(prev, event) {
     }
 
     let history = prev?.history ?? [];
-    history = [...history, event];
+    history = [...history, { ...event, cell: getCell(prev) }];
 
     return {
         ...prev,
@@ -4603,4 +4605,77 @@ export function enactCelestialStars(prev, amount, starKey, entityKey) {
     }
 
     return post;
+}
+
+export function createInitialGameState() {
+    return {
+        // turn logic
+        status: turnStatus.SETUP,
+        nextStatus: null,
+        lastPlayerTurn: null,
+        roundCount: 0,
+        starQueue: null,
+        playerQueue: null,
+        roundQueue: null,
+        roundIndex: 0,
+        history: [],
+        phaseLog: [],
+        inputLog: [],
+        matchStart: null,
+
+        // other
+        whoStarts: whoStartsKeys.PLAYER_ONE,
+        startingPlayer: entityKeys.PLAYER_ONE,
+        progressMode: false,
+        simGame: null,
+        paused: false,
+        undoPile: [],
+        redoPile: [],
+        aiQueue: [],
+        newcomer: true,
+        ivn: "2.2.0",
+        simSpecs: null,
+
+        speed: speedKeys.ONE,
+
+        progressStatus: {
+            [aiKeys.HUMAN]: progKeys.ALWAYS_OPEN,
+            [aiKeys.WARLOCK]: progKeys.OPEN_UNDEFEATED,
+            [aiKeys.BLOODKNIGHT]: progKeys.LOCKED,
+            [aiKeys.AUGUR]: progKeys.LOCKED,
+            [aiKeys.CYBORG]: progKeys.LOCKED,
+            [aiKeys.MAESTRO]: progKeys.LOCKED,
+            [aiKeys.LUNATIC]: progKeys.LOCKED,
+            [aiKeys.VOYAGER]: progKeys.LOCKED,
+            [aiKeys.SHADOW_SORCERER]: progKeys.LOCKED,
+            [aiKeys.PALADIN]: progKeys.LOCKED,
+            [aiKeys.SERAPH]: progKeys.LOCKED,
+        },
+        entities: {
+            [entityKeys.PLAYER_ONE]: {
+                ...distributePoints(
+                    createBaseEntity(),
+                    sdmKeys.CUSTOM,
+                    presetAi[aiKeys.HUMAN].best,
+                    true,
+                ),
+                controller: aiKeys.HUMAN,
+                statDistributionMode: sdmKeys.CUSTOM,
+            },
+            [entityKeys.PLAYER_TWO]: {
+                ...distributePoints(
+                    createBaseEntity(),
+                    sdmKeys.CUSTOM,
+                    presetAi[aiKeys.WARLOCK].best,
+                    true,
+                ),
+                controller: aiKeys.WARLOCK,
+                statDistributionMode: sdmKeys.CUSTOM,
+            },
+        },
+        btt: {
+            [effectKeys.EYE_OF_HEAVENS]: eyeKeys.DORMANT,
+            [effectKeys.PROVIDENCE]: 100,
+        },
+    };
 }

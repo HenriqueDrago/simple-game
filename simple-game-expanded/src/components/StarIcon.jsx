@@ -1,15 +1,15 @@
-function StarIcon({ 
-    size, 
-    fill, 
-    stroke, 
+function StarIcon({
+    size,
+    fill,
+    stroke,
     strokeWidth,
     opacity,
     glowing,
-    className
+    className,
 }) {
-    const glowFilter = glowing 
-        ? `drop-shadow(0 0 4px ${fill}) drop-shadow(0 0 12px ${fill})` 
-        : 'none';
+    const glowFilter = glowing
+        ? `drop-shadow(0 0 4px ${fill}) drop-shadow(0 0 12px ${fill})`
+        : "none";
 
     return (
         <svg
@@ -17,10 +17,10 @@ function StarIcon({
             width={size}
             height={size}
             viewBox="0 0 24 24"
-            style={{ 
+            style={{
                 opacity: opacity,
                 filter: glowFilter,
-                transition: "filter 0.3s ease-in-out"
+                transition: "filter 0.3s ease-in-out",
             }}
         >
             <path

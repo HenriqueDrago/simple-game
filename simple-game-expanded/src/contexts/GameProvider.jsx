@@ -1,36 +1,27 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useState, useMemo, useRef } from "react";
 import {
-    addToHistory,
     canUseCombatInteractions,
     createBaseEntity,
+    createInitialGameState,
     distributePoints,
-    enactCelestialStars,
-    expungeBlas,
     extractEntity,
     getCurrActivePlayer,
     getActions,
     getOtherEntity,
-    getTotalEnlit,
-    isEdictUnlocked,
-    isElementActive,
     processDeathCheck,
-    processHealth,
     replaceEntity,
     resetPlayerEntity,
 } from "../utils/entities";
 import {
     actionKeys,
     aiKeys,
-    blasphemyKeys,
-    commandKeys,
     effectKeys,
-    elementalKeys,
     entityKeys,
-    eventKeys,
     playerTurnPhases,
     progKeys,
     sdmKeys,
+    simSourceKeys,
     speedKeys,
     turnStatus,
     whoStartsKeys,
@@ -38,29 +29,39 @@ import {
 import {
     CHECKPOINT_STATES,
     gameSpeeds,
-    INITIAL_GAME_STATE,
     MAX_UNDO_DEPTH,
     playerMap,
     presetAi,
 } from "../utils/constants";
 import {
-    buildRoundQueue,
     getActionInfo,
     simulatePreview,
-    processActionUse,
-    processPlan,
-    processExtraTurn,
     startGame,
     stepTurn,
     DEFAULT_TARGET,
-    getCell,
-    getCellPosition,
     getDefaultTarget,
-    getPhaseSubphases,
-    isSameCell,
     projectTimeline,
 } from "../utils/turnManagement";
+import {
+    applyCommand,
+    changeStars,
+    enactCelestial,
+    expungeAt,
+    getCommandDelay,
+    takeAction,
+    toggleConstellation,
+    toggleEdict,
+    toggleElement,
+} from "../utils/interactions";
+import {
+    getCell,
+    getCellPosition,
+    getTimelineCells,
+    isSameCell,
+} from "../utils/cells";
 import { GameContext } from "./GameContext";
+import { useHistoryPreview } from "./useHistoryPreview";
+import { usePlanner } from "./usePlanner";
 import { isSaveCompatible } from "../utils/general";
 
 // Auxiliary Functions
@@ -79,12 +80,15 @@ function resetGameState(prev) {
         roundQueue: null,
         roundIndex: 0,
         history: [],
+        phaseLog: [],
+        inputLog: [],
+        matchStart: null,
         simGame: null,
         paused: false,
         undoPile: [],
         redoPile: [],
         aiQueue: [],
-        ivn: INITIAL_GAME_STATE?.ivn,
+        ivn: createInitialGameState().ivn,
         simSpecs: null,
 
         entities: {
@@ -92,7 +96,7 @@ function resetGameState(prev) {
             [entityKeys.PLAYER_TWO]: playerTwo,
         },
         btt: {
-            ...INITIAL_GAME_STATE.btt,
+            ...createInitialGameState().btt,
         },
     };
 }
@@ -102,14 +106,14 @@ function loadProgress() {
         const savedProgress = localStorage.getItem("gameProgression");
         if (savedProgress) {
             return {
-                ...INITIAL_GAME_STATE.progressStatus,
+                ...createInitialGameState().progressStatus,
                 ...JSON.parse(savedProgress),
             };
         }
     } catch (error) {
         console.error("Failed to load progression:", error);
     }
-    return INITIAL_GAME_STATE.progressStatus;
+    return createInitialGameState().progressStatus;
 }
 
 function setupProgression(prev) {
@@ -223,7 +227,7 @@ export default function GameProvider({ children }) {
             if (savedData) {
                 const parsed = JSON.parse(savedData);
                 let savedGame = {
-                    ...INITIAL_GAME_STATE,
+                    ...createInitialGameState(),
                     ...parsed,
                     progressStatus: playerProgress,
                 };
@@ -237,13 +241,13 @@ export default function GameProvider({ children }) {
                 // Reset game if it's finished
                 if (
                     toBeResetStatus.includes(savedGame.status) ||
-                    !isSaveCompatible(parsed?.ivn, INITIAL_GAME_STATE?.ivn)
+                    !isSaveCompatible(parsed?.ivn, createInitialGameState().ivn)
                 ) {
                     savedGame = resetGameState(savedGame);
                 } else {
                     savedGame = {
                         ...savedGame,
-                        ivn: INITIAL_GAME_STATE?.ivn,
+                        ivn: createInitialGameState().ivn,
                         paused: true,
                     };
                 }
@@ -257,7 +261,7 @@ export default function GameProvider({ children }) {
 
         // Fallback if load fails
         return {
-            ...INITIAL_GAME_STATE,
+            ...createInitialGameState(),
             progressStatus: playerProgress,
         };
     });
@@ -283,20 +287,9 @@ export default function GameProvider({ children }) {
     }, []);
 
     // === Handles ===
-    function handleAction(action, agentKey, nonAgentKey) {
+    function handleAction(action, agentKey) {
         setGame((prev) => {
-            const currPhase =
-                prev.roundQueue && prev.roundQueue[prev.roundIndex];
-            const isExtraTurn = playerMap[agentKey].extra.includes(currPhase);
-
-            let post = {
-                ...processActionUse(prev, agentKey, nonAgentKey, action),
-                simGame: null,
-            };
-
-            post = isExtraTurn
-                ? processExtraTurn(post, agentKey, action)
-                : processPlan(post, agentKey, action);
+            let post = { ...takeAction(prev, agentKey, action), simGame: null };
 
             // Add gamestate to the pile
             post = canUseCombatInteractions(post, agentKey)
@@ -315,7 +308,7 @@ export default function GameProvider({ children }) {
             let post = {
                 ...prev,
                 progressStatus: {
-                    ...INITIAL_GAME_STATE.progressStatus,
+                    ...createInitialGameState().progressStatus,
                 },
             };
 
@@ -427,7 +420,7 @@ export default function GameProvider({ children }) {
     function handleHardResetGame() {
         localStorage.removeItem("gameProgression");
         localStorage.removeItem("gameCheckpoint");
-        setGame({ ...INITIAL_GAME_STATE });
+        setGame(createInitialGameState());
     }
 
     function handleStart() {
@@ -494,33 +487,7 @@ export default function GameProvider({ children }) {
     }
 
     function handleStarChange(targetKey, starKey, value) {
-        setGame((prev) => {
-            const currWhite =
-                prev.entities[targetKey].stars[effectKeys.WHITE_STAR];
-            const currColor = prev.entities[targetKey].stars[starKey];
-
-            const spent = Math.min(currWhite, Math.max(-currColor, value));
-
-            const newWhite = currWhite - spent;
-            const newColor = currColor + spent;
-
-            const newGame = {
-                ...prev,
-                entities: {
-                    ...prev.entities,
-                    [targetKey]: {
-                        ...prev.entities[targetKey],
-                        stars: {
-                            ...prev.entities[targetKey].stars,
-                            [effectKeys.WHITE_STAR]: newWhite,
-                            [starKey]: newColor,
-                        },
-                    },
-                },
-            };
-
-            return buildRoundQueue(newGame);
-        });
+        setGame((prev) => changeStars(prev, targetKey, starKey, value));
     }
 
     function handleProgressToggle() {
@@ -574,58 +541,15 @@ export default function GameProvider({ children }) {
 
     function handleElementChange(entityKey, element) {
         setGame((prev) => {
-            const currElements =
-                prev.entities[entityKey][effectKeys.ELEMENTAL_CRYSTALS];
-
-            let newElements = [...currElements];
-            let draftEntity = {
-                ...prev.entities[entityKey],
-            };
-
-            // Early return on shattered
-            if (isElementActive(draftEntity, elementalKeys.SHATTERED)) {
+            const post = toggleElement(prev, entityKey, element);
+            if (post === prev) {
                 return prev;
             }
 
-            // Process element change
-            if (!newElements.includes(element)) {
-                newElements.push(element);
-            } else {
-                newElements = newElements.filter((item) => {
-                    return item !== element;
-                });
-            }
-
-            // Process Health after possible Max Health alterations
-            draftEntity = processHealth({
-                ...draftEntity,
-                [effectKeys.ELEMENTAL_CRYSTALS]: newElements,
-            });
-
-            let post = addToHistory(
-                {
-                    ...prev,
-                    entities: {
-                        ...prev.entities,
-                        [entityKey]: {
-                            ...draftEntity,
-                        },
-                    },
-                },
-                {
-                    event: eventKeys.SET_ELEMENT,
-                    player: entityKey,
-                    element: element,
-                },
-            );
-
-            post =
-                canUseCombatInteractions(post, entityKey) &&
+            return canUseCombatInteractions(post, entityKey) &&
                 (!prev.undoPile || prev.undoPile.length <= 0)
-                    ? addToUndoPile(prev, post)
-                    : post;
-
-            return post;
+                ? addToUndoPile(prev, post)
+                : post;
         });
     }
 
@@ -667,111 +591,12 @@ export default function GameProvider({ children }) {
 
     function handleConstellation(entityKey, constellation) {
         setGame((prev) => {
-            let draftEntity = {
-                ...prev.entities[entityKey],
-            };
+            const post = toggleConstellation(prev, entityKey, constellation);
 
-            switch (constellation) {
-                case effectKeys.AZURE_CONSTELLATION: {
-                    // If already Azure, convert all into normal
-                    if (draftEntity[effectKeys.AZURE_CONSTELLATION] > 0) {
-                        draftEntity = {
-                            ...draftEntity,
-                            [effectKeys.CONSTELLATION]:
-                                draftEntity[effectKeys.CONSTELLATION] +
-                                draftEntity[effectKeys.AZURE_CONSTELLATION] +
-                                draftEntity[effectKeys.CRIMSON_CONSTELLATION],
-                            [effectKeys.AZURE_CONSTELLATION]: 0,
-                            [effectKeys.CRIMSON_CONSTELLATION]: 0,
-                        };
-                    }
-                    // if not, convert all into azure
-                    else {
-                        draftEntity = {
-                            ...draftEntity,
-                            [effectKeys.CONSTELLATION]: 0,
-                            [effectKeys.AZURE_CONSTELLATION]:
-                                draftEntity[effectKeys.CONSTELLATION] +
-                                draftEntity[effectKeys.AZURE_CONSTELLATION] +
-                                draftEntity[effectKeys.CRIMSON_CONSTELLATION],
-                            [effectKeys.CRIMSON_CONSTELLATION]: 0,
-                        };
-                    }
-                    break;
-                }
-
-                case effectKeys.CRIMSON_CONSTELLATION: {
-                    // If already Crimson, convert all into normal
-                    if (draftEntity[effectKeys.CRIMSON_CONSTELLATION] > 0) {
-                        draftEntity = {
-                            ...draftEntity,
-                            [effectKeys.CONSTELLATION]:
-                                draftEntity[effectKeys.CONSTELLATION] +
-                                draftEntity[effectKeys.AZURE_CONSTELLATION] +
-                                draftEntity[effectKeys.CRIMSON_CONSTELLATION],
-                            [effectKeys.AZURE_CONSTELLATION]: 0,
-                            [effectKeys.CRIMSON_CONSTELLATION]: 0,
-                        };
-                    }
-                    // if not, convert all into crimson
-                    else {
-                        draftEntity = {
-                            ...draftEntity,
-                            [effectKeys.CONSTELLATION]: 0,
-                            [effectKeys.AZURE_CONSTELLATION]: 0,
-                            [effectKeys.CRIMSON_CONSTELLATION]:
-                                draftEntity[effectKeys.CONSTELLATION] +
-                                draftEntity[effectKeys.AZURE_CONSTELLATION] +
-                                draftEntity[effectKeys.CRIMSON_CONSTELLATION],
-                        };
-                    }
-                    break;
-                }
-                // by default, convert all into normal
-                default: {
-                    draftEntity = {
-                        ...draftEntity,
-                        [effectKeys.CONSTELLATION]:
-                            draftEntity[effectKeys.CONSTELLATION] +
-                            draftEntity[effectKeys.AZURE_CONSTELLATION] +
-                            draftEntity[effectKeys.CRIMSON_CONSTELLATION],
-                        [effectKeys.AZURE_CONSTELLATION]: 0,
-                        [effectKeys.CRIMSON_CONSTELLATION]: 0,
-                    };
-                }
-            }
-
-            const newConstellation =
-                draftEntity[effectKeys.AZURE_CONSTELLATION] > 0
-                    ? effectKeys.AZURE_CONSTELLATION
-                    : draftEntity[effectKeys.CRIMSON_CONSTELLATION] > 0
-                      ? effectKeys.CRIMSON_CONSTELLATION
-                      : effectKeys.CONSTELLATION;
-
-            let post = addToHistory(
-                {
-                    ...prev,
-                    entities: {
-                        ...prev.entities,
-                        [entityKey]: {
-                            ...draftEntity,
-                        },
-                    },
-                },
-                {
-                    event: eventKeys.SET_CONSTELLATION,
-                    player: entityKey,
-                    constellation: newConstellation,
-                },
-            );
-
-            post =
-                canUseCombatInteractions(post, entityKey) &&
+            return canUseCombatInteractions(post, entityKey) &&
                 (!prev.undoPile || prev.undoPile.length <= 0)
-                    ? addToUndoPile(prev, post)
-                    : post;
-
-            return post;
+                ? addToUndoPile(prev, post)
+                : post;
         });
     }
 
@@ -831,27 +656,10 @@ export default function GameProvider({ children }) {
 
     function handleCelestialStars(entityKey, amount, starKey) {
         setGame((prev) => {
-            let post = {
-                ...prev,
-            };
-
-            let draftEntity = extractEntity(post, entityKey);
-
-            let starsUsed = Math.min(amount, draftEntity?.[starKey] ?? 0);
-            if (starKey === effectKeys.STARS_OF_APOCALYPSE) {
-                starsUsed = Math.max(
-                    0,
-                    Math.min(starsUsed, getTotalEnlit(draftEntity) - 1),
-                );
-            }
-
-            if (starsUsed <= 0) {
+            let post = enactCelestial(prev, entityKey, starKey, amount);
+            if (post === prev) {
                 return prev;
             }
-
-            post = replaceEntity(post, draftEntity, entityKey);
-
-            post = enactCelestialStars(post, starsUsed, starKey, entityKey);
             post = processDeathCheck(post);
 
             // Undo/Redo logic
@@ -881,35 +689,10 @@ export default function GameProvider({ children }) {
 
     function handleBlasphemy(agentKey, nonAgentKey, index) {
         setGame((prev) => {
-            let post = {
-                ...prev,
-            };
-            let draftEntity = extractEntity(post, agentKey);
-
-            const oldCodex = draftEntity?.[effectKeys.CODEX_OF_BLASPHEMY] || [];
-            const blas = oldCodex[index];
-
-            if (!blas || blas === blasphemyKeys.NONE) {
-                return post;
+            let post = expungeAt(prev, agentKey, index);
+            if (post === prev) {
+                return prev;
             }
-
-            const remaining = oldCodex.filter(
-                (item, i) => i !== index && item !== blasphemyKeys.NONE,
-            );
-
-            const newCodex = [
-                remaining[2] || blasphemyKeys.NONE,
-                remaining[1] || blasphemyKeys.NONE,
-                remaining[0] || blasphemyKeys.NONE,
-            ];
-
-            draftEntity = {
-                ...draftEntity,
-                [effectKeys.CODEX_OF_BLASPHEMY]: newCodex,
-            };
-
-            post = replaceEntity(post, draftEntity, agentKey);
-            post = expungeBlas(post, agentKey, nonAgentKey, blas);
 
             post = {
                 ...post,
@@ -922,44 +705,23 @@ export default function GameProvider({ children }) {
                     : null,
             };
 
-            post = canUseCombatInteractions(post, agentKey)
+            return canUseCombatInteractions(post, agentKey)
                 ? addToUndoPile(prev, post)
                 : resetUndoRedoPile(post);
-
-            return post;
         });
     }
 
     function handleEdict(agentKey, edict) {
         setGame((prev) => {
-            let draftAgent = extractEntity(prev, agentKey);
-
-            if (!isEdictUnlocked(draftAgent, edict)) {
+            const post = toggleEdict(prev, agentKey, edict);
+            if (post === prev) {
                 return prev;
             }
 
-            draftAgent = {
-                ...draftAgent,
-                edicts: {
-                    ...draftAgent.edicts,
-                    [edict]: !draftAgent.edicts[edict],
-                },
-            };
-
-            let post = addToHistory(replaceEntity(prev, draftAgent, agentKey), {
-                event: eventKeys.SET_EDICT,
-                player: agentKey,
-                edict: edict,
-                enabled: draftAgent.edicts[edict],
-            });
-
-            post =
-                canUseCombatInteractions(post, agentKey) &&
+            return canUseCombatInteractions(post, agentKey) &&
                 (!prev.undoPile || prev.undoPile.length <= 0)
-                    ? addToUndoPile(prev, post)
-                    : post;
-
-            return post;
+                ? addToUndoPile(prev, post)
+                : post;
         });
     }
 
@@ -1008,33 +770,10 @@ export default function GameProvider({ children }) {
             canUseCombatInteractions(game, targetKey, true, false) &&
             activePlayer.controller !== aiKeys.HUMAN
         ) {
-            let delay = 0;
-            const command = game?.aiQueue?.[0];
-
-            switch (command?.type) {
-                case commandKeys.USE_ACTION:
-                case commandKeys.USE_CELESTIAL_STARS:
-                case commandKeys.EXPUNGE_BLAS: {
-                    delay = 1200;
-                    break;
-                }
-                case commandKeys.SET_CONSTELLATION:
-                case commandKeys.SET_EDICTS:
-                case commandKeys.SET_ELEMENT:
-                case commandKeys.ASSIGN_STARS: {
-                    delay = 900;
-                    break;
-                }
-                default:
-                    break;
-            }
-
-            if (activePlayer?.states?.[effectKeys.ANOINTED_PROXY]) {
-                delay = 1600;
-            }
+            const delay = getCommandDelay(activePlayer, game?.aiQueue?.[0]);
 
             const aiTimer = setTimeout(() => {
-                // Only a worker still calculating is replaced, to drop its in-flight result
+                // Replace only a busy worker
                 if (aiBusyRef.current || !aiWorkerRef.current) {
                     aiWorkerRef.current?.terminate();
                     aiWorkerRef.current = new Worker(
@@ -1065,7 +804,12 @@ export default function GameProvider({ children }) {
                     }
                 };
 
-                worker.postMessage({ game, targetKey, nonTargetKey, requestId });
+                worker.postMessage({
+                    game,
+                    targetKey,
+                    nonTargetKey,
+                    requestId,
+                });
             }, delay * gameSpeeds[game.speed].mod);
 
             return () => {
@@ -1128,7 +872,7 @@ export default function GameProvider({ children }) {
         }
     }, [game]);
 
-    // Timeline: a hovered cell previews temporarily; a clicked cell sets the Shift target for this turn
+    // Timeline hover and Shift target
     const previewAgentKey = getCurrActivePlayer(game);
     const canPreview =
         !!previewAgentKey && canUseCombatInteractions(game, previewAgentKey);
@@ -1161,15 +905,7 @@ export default function GameProvider({ children }) {
             return null;
         }
 
-        const cells = timelineLines.flatMap((line) =>
-            line.phases.flatMap((phase) =>
-                getPhaseSubphases(phase).map((sub) => ({
-                    round: line.round,
-                    phase,
-                    sub,
-                })),
-            ),
-        );
+        const cells = getTimelineCells(timelineLines);
         const currentPos = getCellPosition(cells, getCell(game), game.status);
         const shiftTarget = canPreview
             ? (storedTarget ?? getDefaultTarget(game, previewAgentKey))
@@ -1226,7 +962,7 @@ export default function GameProvider({ children }) {
         }));
     }
 
-    // Moves the Shift target one subphase, staying within future cells
+    // Move the Shift target
     function handleTimelineStep(direction) {
         if (!timeline?.canPreview || !timeline.shiftTarget) {
             return;
@@ -1244,8 +980,29 @@ export default function GameProvider({ children }) {
         }
     }
 
+    function applyRealCommand(prev, player, command) {
+        const post = {
+            ...processDeathCheck(applyCommand(prev, player, command)),
+            simGame: null,
+        };
+
+        return canUseCombatInteractions(post, player)
+            ? addToUndoPile(prev, post)
+            : resetUndoRedoPile(post);
+    }
+
+    const planner = usePlanner(game, setGame, applyRealCommand);
+    const historyPreview = useHistoryPreview(game);
+
     // Update simulation
     const simGame = useMemo(() => {
+        if (planner.planSelectedState) {
+            return planner.planSelectedState;
+        }
+        if (historyPreview.historySelectedState) {
+            return historyPreview.historySelectedState;
+        }
+
         const agentKey = getCurrActivePlayer(game);
         const nonAgentKey = !agentKey
             ? null
@@ -1273,9 +1030,21 @@ export default function GameProvider({ children }) {
             blasphemy: game.simSpecs?.blasphemy,
             target: hoverCell ?? (game.simSpecs?.shift ? shiftSpec : null),
         });
-    }, [game]);
+    }, [game, planner.planSelectedState, historyPreview.historySelectedState]);
 
-    // Simulated action warnings and free flags; recomputed on real state or Shift, not on hover
+    const simSource = planner.planSelectedState
+        ? simSourceKeys.PLANNER
+        : historyPreview.historySelectedState
+          ? simSourceKeys.HISTORY
+          : !simGame
+            ? null
+            : hoverCell
+              ? simSourceKeys.TIMELINE
+              : game.simSpecs?.action || game.simSpecs?.blasphemy
+                ? simSourceKeys.ACTION
+                : simSourceKeys.SHIFT;
+
+    // Action warnings and free flags
     const actionWarnings = useMemo(() => {
         const agentKey = getCurrActivePlayer(game);
         if (!agentKey || !canUseCombatInteractions(game, agentKey)) {
@@ -1307,29 +1076,87 @@ export default function GameProvider({ children }) {
         shiftSpec,
     ]);
 
+    const shownState =
+        simSource === simSourceKeys.HISTORY
+            ? historyPreview.historySelectedState
+            : simSource === simSourceKeys.PLANNER
+              ? planner.planSelectedState
+              : simSource === simSourceKeys.TIMELINE
+                ? simGame
+                : null;
+    const swapsTimeline = !!shownState && simSource !== simSourceKeys.TIMELINE;
+    const shownGame = shownState
+        ? {
+              ...shownState,
+              viewOnly: true,
+              simGame: null,
+              speed: game.speed,
+              paused: game.paused,
+              undoPile: game.undoPile,
+              redoPile: game.redoPile,
+          }
+        : null;
+    const unlessShown =
+        (handler) =>
+        (...args) =>
+            shownGame ? undefined : handler(...args);
+    const unlessSwapped =
+        (handler) =>
+        (...args) =>
+            swapsTimeline ? undefined : handler(...args);
+
+    const shownTimeline = useMemo(() => {
+        if (!swapsTimeline || !shownState?.roundQueue) {
+            return null;
+        }
+        const lines = projectTimeline(shownState);
+        const cells = getTimelineCells(lines);
+        return {
+            lines,
+            cells,
+            currentPos: getCellPosition(
+                cells,
+                getCell(shownState),
+                shownState.status,
+            ),
+            shiftTarget: null,
+            previewTarget: null,
+            hoverCell: null,
+            canPreview: false,
+        };
+    }, [shownState, swapsTimeline]);
+
     // Create Context
     const contextValue = useMemo(
         () => ({
-            game: {
+            game: shownGame ?? {
                 ...game,
                 simGame,
             },
-            actionWarnings,
-            timeline,
-            handleTimelineHover,
-            handleTimelineTarget,
-            handleTimelineStep,
+            realGame: {
+                ...game,
+                simGame: simSource === simSourceKeys.HISTORY ? null : simGame,
+            },
+            isStateView: !!shownGame,
+            timelineSwapped: swapsTimeline,
+            simSource,
+            actionWarnings: shownGame ? null : actionWarnings,
+            realActionWarnings: actionWarnings,
+            timeline: swapsTimeline ? shownTimeline : timeline,
+            handleTimelineHover: unlessSwapped(handleTimelineHover),
+            handleTimelineTarget: unlessSwapped(handleTimelineTarget),
+            handleTimelineStep: unlessSwapped(handleTimelineStep),
             setGame,
-            handleAction,
+            handleAction: unlessShown(handleAction),
             handleAiChange,
-            handleConstellation,
+            handleConstellation: unlessShown(handleConstellation),
             handleDistributionModeChange,
-            handleElementChange,
+            handleElementChange: unlessShown(handleElementChange),
             handleHardResetGame,
             handleProgressToggle,
             handleRandomizeStats,
             handleResetGame,
-            handleStarChange,
+            handleStarChange: unlessShown(handleStarChange),
             handleStart,
             handleUpdateStatsPoints,
             handleWhoStartsChange,
@@ -1338,16 +1165,34 @@ export default function GameProvider({ children }) {
             handleSpeedAbs,
             handleUndo,
             handleRedo,
-            handleCelestialStars,
-            handleBlasphemy,
-            handleEdict,
+            handleCelestialStars: unlessShown(handleCelestialStars),
+            handleBlasphemy: unlessShown(handleBlasphemy),
+            handleEdict: unlessShown(handleEdict),
             handleSetupProgression,
             handleRetry,
             handleContinue,
             handleWhoStartsToggle,
             handleResetProgression,
+            ...planner,
+            ...historyPreview,
+            handlePlanSelect: (index) => {
+                historyPreview.handleHistorySelect(null);
+                planner.handlePlanSelect(index);
+            },
+            handleHistorySelect: (target) => {
+                planner.handlePlanSelect(null);
+                historyPreview.handleHistorySelect(target);
+            },
         }),
-        [game, simGame, actionWarnings, timeline],
+        [
+            game,
+            simGame,
+            simSource,
+            actionWarnings,
+            timeline,
+            planner,
+            historyPreview,
+        ],
     );
 
     return (

@@ -128,7 +128,7 @@ function simulateGuard({ prev, agent, agentKey }) {
         },
     };
 
-    // Visionary: gains Precognition instead of replenishing mana
+    // Visionary
     if (draftAgent.states[effectKeys.VISIONARY]) {
         draftAgent = {
             ...draftAgent,
@@ -1147,7 +1147,7 @@ function simulateTranscend({ prev, agentKey }) {
 function simulateAttain({ prev, agentKey }) {
     let draftAgent = extractEntity(prev, agentKey);
 
-    // Flame share of Revelation + Fortitude, to the lowest first, then alternating from Revelation
+    // Flame share of Revelation and Fortitude
     const rev = getRevelation(prev, agentKey);
     const fort = getFortitude(prev, agentKey);
     let pool = Math.floor(
@@ -1196,7 +1196,7 @@ function simulateChasten({ prev, agentKey, nonAgentKey }) {
         post = replaceEntity(post, draftAgent, agentKey);
         post = defile(post, provDefiled);
 
-        // Defiled providence is split between both entities as sin
+        // Split defiled providence as sin
         post = replaceEntity(
             post,
             tarnish(extractEntity(post, agentKey), provDefiled / 2),

@@ -1,4 +1,11 @@
-import { actionMap, constants, FREE_ACTIONS, playerMap } from "./constants.js";
+import {
+    FREE_ACTIONS,
+    roundPhasesMap,
+    constants,
+    playerMap,
+} from "./constants.js";
+import { DESCRIPTIONS } from "./descriptions.js";
+import { getCell, getLogCell, isSameCell, STARFALL_COLORS } from "./cells.js";
 import {
     addToHistory,
     advanceChoir,
@@ -345,14 +352,14 @@ export function processUpkeep(prev, targetKey, nonTargetKey) {
         };
     }
 
-    // Selenian: converts all Blood Sacrifice back into Health, raising Lunacy
+    // Selenian
     if (
         draftTarget.states[effectKeys.SELENIAN] &&
         draftTarget[effectKeys.BLOOD_SACRIFICE] > 0
     ) {
         const bsConverted = draftTarget[effectKeys.BLOOD_SACRIFICE];
 
-        // Unclogs the Health bar first, so the Health can be restored
+        // Unclog the Health bar first
         draftTarget = {
             ...draftTarget,
             [effectKeys.BLOOD_SACRIFICE]: 0,
@@ -1154,7 +1161,7 @@ export function processMoonPhase(prev) {
             newMoonlight += constants.ALBEDO_ML_GAIN;
         }
 
-        // Moonlit Tears: every 5 converts into 1 Moonlight, remainder stays
+        // Moonlit Tears
         const tears = draftEntity.resources[effectKeys.MOONLIT_TEARS] ?? 0;
         const tearsConverted = Math.floor(tears / constants.MOONLIT_TEARS_RATE);
         newMoonlight += tearsConverted;
@@ -1185,8 +1192,7 @@ export function processMoonPhase(prev) {
     });
 }
 
-// Warns if using an action would taint or abandon the agent, by simulating it
-// Same pipeline as the hover/Shift preview: blasphemy, action, then commit and starfall
+// Simulated action warning
 export function simulatePreview(prev, agentKey, nonAgentKey, specs) {
     let sim = null;
 
@@ -1218,7 +1224,7 @@ export function simulatePreview(prev, agentKey, nonAgentKey, specs) {
             : processPlan(sim, agentKey, specs.action);
     }
 
-    // Plays on with empty action phases until the target cell is processed
+    // Simulate until the target cell
     if (specs?.target) {
         const base = sim ? sim : prev;
         const target =
@@ -1231,7 +1237,7 @@ export function simulatePreview(prev, agentKey, nonAgentKey, specs) {
     return sim;
 }
 
-// Simulated warning (lethal, abandoned or tainted) and whether the turn continues
+// Warning and whether the turn continues
 export function getActionInfo(prev, agentKey, nonAgentKey, action, specs = {}) {
     if (!canUseAction(prev, agentKey, action)) {
         return { warning: null, free: false };
@@ -1240,14 +1246,14 @@ export function getActionInfo(prev, agentKey, nonAgentKey, action, specs = {}) {
     const afterAction = simulatePreview(prev, agentKey, nonAgentKey, {
         action,
     });
-    // Free actions keep the plan phase (normal turns) or the turn going (extra turns)
+    // Free actions keep the turn going
     const currPhase = prev.roundQueue && prev.roundQueue[prev.roundIndex];
     const free =
         afterAction.status === turnStatus.ONGOING &&
         (playerMap[agentKey].extra.includes(currPhase) ||
             afterAction.playerQueue?.[0] === playerTurnPhases.PLAN);
 
-    // With Shift, warnings also cover everything up to the Shift target
+    // Shift covers up to its target
     const sim = specs.target
         ? simulatePreview(afterAction, agentKey, nonAgentKey, {
               target: specs.target,
@@ -1282,7 +1288,7 @@ export function processActionUse(
     if (!canUseAction(prev, agentKey, action)) {
         if (log) {
             console.error(
-                `${agentKey} (${extractEntity(prev, agentKey)?.controller} failed to use ${actionMap?.[action]?.name} (str: ${extractEntity(prev, agentKey).attributes.str.value}, def: ${extractEntity(prev, agentKey).attributes.def.value}); enemy: ${extractEntity(prev, nonAgentKey)?.controller} (str: ${extractEntity(prev, nonAgentKey).attributes.str.value}, def: ${extractEntity(prev, nonAgentKey).attributes.def.value}))`,
+                `${agentKey} (${extractEntity(prev, agentKey)?.controller} failed to use ${DESCRIPTIONS[action]?.title} (str: ${extractEntity(prev, agentKey).attributes.str.value}, def: ${extractEntity(prev, agentKey).attributes.def.value}); enemy: ${extractEntity(prev, nonAgentKey)?.controller} (str: ${extractEntity(prev, nonAgentKey).attributes.str.value}, def: ${extractEntity(prev, nonAgentKey).attributes.def.value}))`,
             );
         }
 
@@ -1553,7 +1559,7 @@ export function startGame(prev) {
         );
     }
 
-    return addToHistory(
+    const started = addToHistory(
         {
             ...post,
             paused: false,
@@ -1563,6 +1569,10 @@ export function startGame(prev) {
             redoPile: [],
             aiQueue: [],
             simSpecs: null,
+            simGame: null,
+            phaseLog: [],
+            inputLog: [],
+            matchStart: null,
             speed: post?.speed
                 ? post?.speed === speedKeys.INF
                     ? speedKeys.FOUR
@@ -1571,9 +1581,11 @@ export function startGame(prev) {
         },
         { event: eventKeys.BATTLE_START },
     );
+
+    return { ...started, matchStart: started };
 }
 
-// Resources and effects that make the commit take longer to show
+// Slow commit effects
 const SLOW_COMMIT_RESOURCES = [
     effectKeys.SACRED_FLAMES,
     effectKeys.INSPIRATION,
@@ -1599,33 +1611,40 @@ function isSlowCommit(entity) {
     );
 }
 
-// Phase owner of each round phase
-const PHASE_OWNERS = {
-    [roundPhases.P1_STARS_TURN]: entityKeys.PLAYER_ONE,
-    [roundPhases.PLAYER_ONE_TURN]: entityKeys.PLAYER_ONE,
-    [roundPhases.P1_SINGULARITY]: entityKeys.PLAYER_ONE,
-    [roundPhases.P1_PROSECUTION]: entityKeys.PLAYER_ONE,
-    [roundPhases.P2_STARS_TURN]: entityKeys.PLAYER_TWO,
-    [roundPhases.PLAYER_TWO_TURN]: entityKeys.PLAYER_TWO,
-    [roundPhases.P2_SINGULARITY]: entityKeys.PLAYER_TWO,
-    [roundPhases.P2_PROSECUTION]: entityKeys.PLAYER_TWO,
-};
+// Single turn processor
+export function stepTurn(prev, options) {
+    const step = processStep(prev, options);
+    if (!step) {
+        return step;
+    }
 
-const PHASE_HISTORY_KEYS = {
-    [roundPhases.ROUND_START]: eventKeys.ROUND_START,
-    [roundPhases.MOON_TURN]: eventKeys.MOON_PHASE,
-    [roundPhases.ANOINTMENT]: eventKeys.ANOINTMENT,
-    [roundPhases.RECKONING]: eventKeys.RECKONING,
-    [roundPhases.P1_SINGULARITY]: eventKeys.SINGULARITY,
-    [roundPhases.P2_SINGULARITY]: eventKeys.SINGULARITY,
-    [roundPhases.P1_PROSECUTION]: eventKeys.PROSECUTION,
-    [roundPhases.P2_PROSECUTION]: eventKeys.PROSECUTION,
-};
+    const phaseLog = prev.phaseLog ?? [];
+    const last = phaseLog.at(-1);
+    const cell = getLogCell(getCell(prev), getCell(step.state), last?.cell);
+    const start = prev.history?.length ?? 0;
+    const history = step.state.history ?? [];
 
-// Advances everything that happens without player input; null while waiting for input.
-// delay is in base ms, before the game speed is applied.
-// skipInput ends every action phase with no action (previews)
-export function stepTurn(prev, { skipInput = false } = {}) {
+    return {
+        ...step,
+        state: {
+            ...step.state,
+            phaseLog: isSameCell(last?.cell, cell)
+                ? phaseLog
+                : [...phaseLog, { cell, at: start }],
+            history:
+                history.length > start
+                    ? [
+                          ...history.slice(0, start),
+                          ...history
+                              .slice(start)
+                              .map((entry) => ({ ...entry, cell })),
+                      ]
+                    : history,
+        },
+    };
+}
+
+function processStep(prev, { skipInput = false } = {}) {
     if (prev.status === turnStatus.ROUND_TRANSITION) {
         return {
             state: {
@@ -1654,9 +1673,9 @@ export function stepTurn(prev, { skipInput = false } = {}) {
     });
 
     const currPhase = gameState.roundQueue[gameState.roundIndex];
-    const targetKey = PHASE_OWNERS[currPhase] ?? null;
+    const targetKey = roundPhasesMap[currPhase]?.owner ?? null;
     const nonTargetKey = targetKey ? getOtherEntity(targetKey) : null;
-    let historyKey = PHASE_HISTORY_KEYS[currPhase] ?? null;
+    let historyKey = roundPhasesMap[currPhase]?.historyKey ?? null;
     let nextState = null;
     let delay = 0;
 
@@ -1736,7 +1755,7 @@ export function stepTurn(prev, { skipInput = false } = {}) {
             break;
     }
 
-    // Blocked player, or no input in a preview: the action phase ends with no action
+    // Blocked or skipped input
     const actvPlayer = getCurrActivePlayer(gameState);
     if (
         !nextState &&
@@ -1759,7 +1778,7 @@ export function stepTurn(prev, { skipInput = false } = {}) {
         }
     }
 
-    // Extra phases are played out by the player/AI, so log them once when they start
+    // Log extra phases once
     const isExtraPhase =
         targetKey && playerMap[targetKey].extra.includes(currPhase);
     const isExtraLogged =
@@ -1789,7 +1808,7 @@ export function stepTurn(prev, { skipInput = false } = {}) {
 
 const MAX_SIM_STEPS = 500;
 
-// Steps with no input until stopFn(state) is true, the match ends or nothing advances
+// Step until stopFn
 export function simulateUntil(prev, stopFn) {
     let sim = prev;
 
@@ -1809,58 +1828,11 @@ export function simulateUntil(prev, stopFn) {
     return sim;
 }
 
-// === Timeline cells ===
-// A cell is { round, phase, sub }: sub is the turn or starfall subphase, null for phases without one
+// === Timeline targets ===
 
 export const DEFAULT_TARGET = "default";
 
-const TURN_PHASES = [roundPhases.PLAYER_ONE_TURN, roundPhases.PLAYER_TWO_TURN];
-const STARFALL_PHASES = [roundPhases.P1_STARS_TURN, roundPhases.P2_STARS_TURN];
-// From the enum: constants.js is still initializing when this module loads (import cycle)
-const STARFALL_COLORS = Object.values(starfallPhases).filter(
-    (sub) =>
-        sub !== starfallPhases.STARFALL_INIT &&
-        sub !== starfallPhases.STARFALL_END,
-);
-
-export function getPhaseSubphases(phase) {
-    if (TURN_PHASES.includes(phase)) {
-        return Object.values(playerTurnPhases);
-    }
-    if (STARFALL_PHASES.includes(phase)) {
-        return STARFALL_COLORS;
-    }
-    return [null];
-}
-
-export function getCell(state) {
-    const phase = state?.roundQueue?.[state.roundIndex] ?? null;
-    const round =
-        phase === roundPhases.ROUND_START
-            ? state.roundCount + 1
-            : state.roundCount;
-
-    let sub = null;
-    if (TURN_PHASES.includes(phase)) {
-        sub = state.playerQueue?.[0] ?? null;
-    } else if (STARFALL_PHASES.includes(phase)) {
-        sub = state.starQueue?.[0] ?? null;
-    }
-
-    return { round, phase, sub };
-}
-
-export function isSameCell(a, b) {
-    return (
-        !!a &&
-        !!b &&
-        a.round === b.round &&
-        a.phase === b.phase &&
-        a.sub === b.sub
-    );
-}
-
-// Stops once the target cell has been processed, its phase was passed, or its round ended
+// Stop once the target is passed
 function stopAfterCell(target) {
     let reached = false;
 
@@ -1884,9 +1856,9 @@ function stopAfterCell(target) {
     };
 }
 
-// The agent's last starfall subphase, else their commit; an extra turn targets itself
+// Default Shift target
 export function getDefaultTarget(prev, agentKey) {
-    // Star changes don't rebuild the stored queue right away
+    // Rebuild the queue
     const state = buildRoundQueue(prev);
     const cell = getCell(state);
 
@@ -1914,7 +1886,7 @@ export function getDefaultTarget(prev, agentKey) {
     };
 }
 
-// Round queues of the current and next round, playing on with empty action phases
+// Current and next round queues
 export function projectTimeline(prev) {
     const startRound = getCell(prev).round;
     const queues = { [startRound]: prev.roundQueue ?? [] };
@@ -1933,27 +1905,4 @@ export function projectTimeline(prev) {
         { round: startRound, phases: queues[startRound] },
         { round: startRound + 1, phases: queues[startRound + 1] ?? [] },
     ];
-}
-
-// Index of a cell in an ordered cell list; between subphases (x.5) before a turn or starfall starts or after it ends
-export function getCellPosition(cells, cell, status) {
-    const indexes = cells
-        .map((c, i) => (c.round === cell.round && c.phase === cell.phase ? i : -1))
-        .filter((i) => i !== -1);
-
-    if (indexes.length === 0) {
-        return -1;
-    }
-
-    const exact = indexes.find((i) => cells[i].sub === cell.sub);
-    if (exact !== undefined) {
-        return exact;
-    }
-
-    const isAfter =
-        status === turnStatus.ROUND_TRANSITION ||
-        cell.sub === starfallPhases.STARFALL_END;
-    return isAfter
-        ? indexes[indexes.length - 1] + 0.5
-        : indexes[0] - 0.5;
 }

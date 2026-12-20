@@ -1,9 +1,4 @@
-import {
-    Sword,
-    Shield,
-    HeartCrack,
-    ChevronsDown,
-} from "lucide-react";
+import { Sword, Shield, HeartCrack, ChevronsDown } from "lucide-react";
 import "./ModifiersTracker.css";
 import { effectKeys } from "../utils/enums";
 import { useUI } from "../contexts/UIContext";

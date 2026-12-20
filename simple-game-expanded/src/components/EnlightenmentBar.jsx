@@ -42,22 +42,29 @@ function EnlightenmentBar({ entity, simEntity }) {
     const displayHasInsight = displayInsight > 0;
 
     const insightTimes =
-        maxEnlightenment > 0 ? Math.floor(displayInsight / maxEnlightenment) : 0;
+        maxEnlightenment > 0
+            ? Math.floor(displayInsight / maxEnlightenment)
+            : 0;
 
     const enlitPercentage =
-        maxEnlightenment > 0 ? Math.min(100, (baseEnlit / maxEnlightenment) * 100) : 0;
-    const enlitLossRatio = baseEnlit > 0 ? Math.max(0, (baseEnlit - simEnlit) / baseEnlit) : 0;
+        maxEnlightenment > 0
+            ? Math.min(100, (baseEnlit / maxEnlightenment) * 100)
+            : 0;
+    const enlitLossRatio =
+        baseEnlit > 0 ? Math.max(0, (baseEnlit - simEnlit) / baseEnlit) : 0;
     const enlitGainLeft = enlitPercentage;
     const enlitGainWidth =
         maxEnlightenment > 0
             ? Math.min(
                   100,
-                  (Math.max(0, simEnlit - baseEnlit) / maxEnlightenment) * 100
+                  (Math.max(0, simEnlit - baseEnlit) / maxEnlightenment) * 100,
               )
             : 0;
 
     const insightPercentage =
-        maxEnlightenment > 0 ? Math.min(100, (insight / maxEnlightenment) * 100) : 0;
+        maxEnlightenment > 0
+            ? Math.min(100, (insight / maxEnlightenment) * 100)
+            : 0;
     const insightLossRatio =
         insight > 0 ? Math.max(0, (insight - simInsight) / insight) : 0;
     const insightGainLeft = insightPercentage;
@@ -65,7 +72,7 @@ function EnlightenmentBar({ entity, simEntity }) {
         maxEnlightenment > 0
             ? Math.min(
                   100,
-                  (Math.max(0, simInsight - insight) / maxEnlightenment) * 100
+                  (Math.max(0, simInsight - insight) / maxEnlightenment) * 100,
               )
             : 0;
 

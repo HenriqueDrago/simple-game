@@ -8,13 +8,7 @@ import {
 } from "../utils/entities";
 import { blasphemyKeys, choirKeys, effectKeys } from "../utils/enums";
 import "./CodexOfBlasphemy.css";
-
-const blasphemyMap = {
-    [blasphemyKeys.NONE]: "",
-    [blasphemyKeys.YESTERDAY]: "ל",
-    [blasphemyKeys.TODAY]: "ת",
-    [blasphemyKeys.TOMORROW]: "ק",
-};
+import { blasphemySymbolMap } from "../utils/constants";
 
 const blasphemyClassMap = {
     [blasphemyKeys.YESTERDAY]: "blas-yesterday",
@@ -140,7 +134,7 @@ export default function CodexOfBlasphemy({ entityKey }) {
                         }}
                         disabled={!canUseCombatInteractions(game, entityKey)}
                     >
-                        {blasphemyMap[displayBlasphemy]}
+                        {blasphemySymbolMap[displayBlasphemy]}
                     </div>
                 );
             })}

@@ -1,12 +1,17 @@
 import { useGame } from "../contexts/GameContext";
 import { turnStatus } from "../utils/enums";
-import { isSameCell } from "../utils/turnManagement";
+import { isSameCell } from "../utils/cells";
 import TimelineCell from "./TimelineCell";
 import "./Timeline.css";
 
 export default function Timeline() {
-    const { game, timeline, handleTimelineHover, handleTimelineTarget } =
-        useGame();
+    const {
+        game,
+        realGame,
+        timeline,
+        handleTimelineHover,
+        handleTimelineTarget,
+    } = useGame();
 
     if (game.status === turnStatus.SETUP || !timeline) {
         return <div className="timeline-empty-box"></div>;
@@ -20,11 +25,14 @@ export default function Timeline() {
     const previewPos = indexOf(previewTarget);
     const shiftPos = indexOf(shiftTarget);
     const hoverPos = indexOf(timeline.hoverCell);
-    const showNextRound = !!game.simSpecs?.shift;
+    const specs = realGame.simSpecs;
+    const showNextRound =
+        !!specs?.ctrl ||
+        (!!specs?.shift && shiftTarget?.round === lines[1]?.round);
 
     const renderLine = (line, isHidden, isNext) => (
         <div
-            // Keyed by position, so cells persist across rounds and their colors transition
+            // Keyed by position
             key={isNext ? "next" : "current"}
             className={`timeline-line ${isNext ? "timeline-line-next" : ""} ${isHidden ? "timeline-line-hidden" : ""}`}
         >
@@ -57,8 +65,7 @@ export default function Timeline() {
 
     const [currentLine, nextLine] = lines;
 
-    // Visible lines share one box, so moving between them keeps the preview;
-    // the hidden next round sits outside it, only reserving its height
+    // Visible lines share one hover box
     return (
         <div className="timeline-container">
             <div

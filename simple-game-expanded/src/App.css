@@ -45,8 +45,8 @@ body {
     display: flex;
     flex-direction: row;
     width: 100%;
-    flex: 1;
-    min-height: calc(100vh - 64px);
+    height: calc(100vh - 64px);
+    overflow: hidden;
     gap: 0;
     padding: 0;
     margin: 0;
@@ -56,10 +56,13 @@ body {
 .game-panels-container {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: safe center;
     gap: 10px;
     flex: 1;
-    padding: 12px 0;
+    min-width: 0;
+    overflow: auto;
+    scrollbar-gutter: stable both-edges;
+    padding: 12px 8px;
     box-sizing: border-box;
 }
 
@@ -80,9 +83,21 @@ body {
     user-select: none;
 }
 
-input, textarea {
+input,
+textarea {
     -webkit-user-select: text;
     -moz-user-select: text;
     -ms-user-select: text;
     user-select: text;
+}
+.action-panel-slot {
+    display: contents;
+}
+
+.is-state-view
+    .game-panel-container
+    > :not(.timeline-container):not(.timeline-empty-box),
+.is-timeline-swapped .timeline-container,
+.is-state-view .action-panel-slot > * {
+    opacity: 0.75;
 }

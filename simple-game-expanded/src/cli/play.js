@@ -1,16 +1,13 @@
 /* global process */
-// Two-player CLI over the real engine; each command reads the match file, acts, advances and saves
+// Arena CLI
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import {
-    ATTRIBUTE_NAMES,
-    constants,
-    INITIAL_GAME_STATE,
-    playerMap,
-} from "../utils/constants";
+import { ATTRIBUTE_NAMES, constants } from "../utils/constants";
 import * as E from "../utils/entities";
+import { createInitialGameState } from "../utils/entities";
+import * as I from "../utils/interactions";
 import * as T from "../utils/turnManagement";
 import {
     actionKeys,
@@ -33,7 +30,7 @@ const END = [turnStatus.VICTORY, turnStatus.DEFEAT, turnStatus.DRAW];
 const PLAYER = { p1: entityKeys.PLAYER_ONE, p2: entityKeys.PLAYER_TWO };
 const LABEL = { [entityKeys.PLAYER_ONE]: "p1", [entityKeys.PLAYER_TWO]: "p2" };
 
-// ---------- persistence ----------
+// === Persistence ===
 function load() {
     return JSON.parse(fs.readFileSync(STATE_FILE, "utf8"));
 }
@@ -44,12 +41,12 @@ function save(doc) {
     fs.renameSync(tmp, STATE_FILE);
 }
 
-// ---------- engine driving ----------
+// === Engine Driving ===
 function isOver(doc) {
     return END.includes(doc.game.status) || doc.limitReached;
 }
 
-// Runs every automatic step until a player must act or the match ends
+// Advance until input or match end
 function advance(doc) {
     let game = doc.game;
     for (let i = 0; i < 5000; i++) {
@@ -78,7 +75,7 @@ function waitingFor(game) {
     return p && E.canUseCombatInteractions(game, p, true, false) ? p : null;
 }
 
-// ---------- display ----------
+// === Display ===
 function isZero(v) {
     return (
         v === 0 ||
@@ -207,7 +204,7 @@ function snapshot(game) {
     };
 }
 
-// ---------- command helpers ----------
+// === Command Helpers ===
 function fail(msg) {
     print({ error: msg });
     process.exit(1);
@@ -233,7 +230,7 @@ function enumValue(enumObj, name, kind) {
     return v;
 }
 
-// Applies an interaction, then reports the immediate change and everything that ran automatically afterwards
+// Apply an interaction and report
 function commit(doc, before, mutated, label, immediateState = mutated) {
     const histStart = before.history?.length ?? 0;
     const immediate = diff(snapshot(before), snapshot(immediateState));
@@ -254,15 +251,15 @@ function commit(doc, before, mutated, label, immediateState = mutated) {
     });
 }
 
-// ---------- commands ----------
+// === Commands ===
 const [cmd, ...args] = process.argv.slice(2);
 
 switch (cmd) {
     case "new": {
-        // new <p1Str> <p1Def> <p2Str> <p2Def> [p1|p2]
+        // New
         const [s1, d1, s2, d2, first = "p1"] = args;
         let game = {
-            ...INITIAL_GAME_STATE,
+            ...createInitialGameState(),
             whoStarts:
                 first === "p2"
                     ? whoStartsKeys.PLAYER_TWO
@@ -300,7 +297,7 @@ switch (cmd) {
     }
 
     case "wait": {
-        // wait <p> [timeoutSec]: blocks until it's p's turn or the match ends
+        // Wait
         const key = PLAYER[args[0]];
         const deadline = Date.now() + Number(args[1] ?? 1200) * 1000;
         for (;;) {
@@ -322,7 +319,7 @@ switch (cmd) {
     }
 
     case "act": {
-        // act <p> <ACTION_KEY>
+        // Act
         const doc = load();
         const key = requireTurn(doc, args[0]);
         const action = enumValue(actionKeys, args[1], "action");
@@ -331,20 +328,19 @@ switch (cmd) {
             fail(
                 `${args[1]} is not usable now; usable: ${actionList(before, key).join(", ")}`,
             );
-        const other = E.getOtherEntity(key);
-        const phase = before.roundQueue?.[before.roundIndex];
-        let post = T.processActionUse(before, key, other, action);
-        const afterAction = post;
-        post = playerMap[key].extra.includes(phase)
-            ? T.processExtraTurn(post, key, action)
-            : T.processPlan(post, key, action);
-        // immediateChange = the action itself; TURN END and later phases show in the second diff
+        const afterAction = T.processActionUse(
+            before,
+            key,
+            E.getOtherEntity(key),
+            action,
+        );
+        const post = I.takeAction(before, key, action);
         commit(doc, before, post, `${args[0]} used ${args[1]}`, afterAction);
         break;
     }
 
     case "element": {
-        // element <p> <FROST|NATURE|SCORCH> (toggles one crystal)
+        // Element
         const doc = load();
         const key = requireTurn(doc, args[0]);
         const element = enumValue(elementalKeys, args[1], "element");
@@ -361,23 +357,13 @@ switch (cmd) {
             fail("ELEMENTAL CRYSTALS need SELENIAN");
         if (E.isElementActive(e, elementalKeys.SHATTERED))
             fail("crystals are SHATTERED");
-        const crystals = e[effectKeys.ELEMENTAL_CRYSTALS].includes(element)
-            ? e[effectKeys.ELEMENTAL_CRYSTALS].filter((c) => c !== element)
-            : [...e[effectKeys.ELEMENTAL_CRYSTALS], element];
-        const post = E.replaceEntity(
-            doc.game,
-            E.processHealth({
-                ...e,
-                [effectKeys.ELEMENTAL_CRYSTALS]: crystals,
-            }),
-            key,
-        );
+        const post = I.toggleElement(doc.game, key, element);
         commit(doc, doc.game, post, `${args[0]} toggled ${args[1]}`);
         break;
     }
 
     case "stars": {
-        // stars <p> <RED|ORANGE|YELLOW|GREEN|BLUE|INDIGO|VIOLET> <delta>
+        // Stars
         const doc = load();
         const key = requireTurn(doc, args[0]);
         const starKey = effectKeys[`${String(args[1]).toUpperCase()}_STAR`];
@@ -387,23 +373,9 @@ switch (cmd) {
             );
         const e = E.extractEntity(doc.game, key);
         if (!e.states[effectKeys.STARGAZER]) fail("STARS need STARGAZER");
-        const white = e.stars[effectKeys.WHITE_STAR];
-        const curr = e.stars[starKey];
-        const spent = Math.min(white, Math.max(-curr, Number(args[2])));
-        const post = T.buildRoundQueue(
-            E.replaceEntity(
-                doc.game,
-                {
-                    ...e,
-                    stars: {
-                        ...e.stars,
-                        [effectKeys.WHITE_STAR]: white - spent,
-                        [starKey]: curr + spent,
-                    },
-                },
-                key,
-            ),
-        );
+        const post = I.changeStars(doc.game, key, starKey, Number(args[2]));
+        const spent =
+            E.extractEntity(post, key).stars[starKey] - e.stars[starKey];
         commit(
             doc,
             doc.game,
@@ -414,56 +386,42 @@ switch (cmd) {
     }
 
     case "constellation": {
-        // constellation <p> <AZURE|CRIMSON|NORMAL>
+        // Constellation
         const doc = load();
         const key = requireTurn(doc, args[0]);
-        const e = E.extractEntity(doc.game, key);
-        const total =
-            e[effectKeys.CONSTELLATION] +
-            e[effectKeys.AZURE_CONSTELLATION] +
-            e[effectKeys.CRIMSON_CONSTELLATION];
         const target = String(args[1]).toUpperCase();
-        const toAzure =
-            target === "AZURE" && !(e[effectKeys.AZURE_CONSTELLATION] > 0);
-        const toCrimson =
-            target === "CRIMSON" && !(e[effectKeys.CRIMSON_CONSTELLATION] > 0);
-        const next = {
-            ...e,
-            [effectKeys.CONSTELLATION]: toAzure || toCrimson ? 0 : total,
-            [effectKeys.AZURE_CONSTELLATION]: toAzure ? total : 0,
-            [effectKeys.CRIMSON_CONSTELLATION]: toCrimson ? total : 0,
-        };
+        const constellation =
+            {
+                AZURE: effectKeys.AZURE_CONSTELLATION,
+                CRIMSON: effectKeys.CRIMSON_CONSTELLATION,
+            }[target] ?? effectKeys.CONSTELLATION;
         commit(
             doc,
             doc.game,
-            E.replaceEntity(doc.game, next, key),
+            I.toggleConstellation(doc.game, key, constellation),
             `${args[0]} constellation ${target}`,
         );
         break;
     }
 
     case "edict": {
-        // edict <p> <ANGELS|ARCHANGELS|...|SERAPHIM> (toggles)
+        // Edict
         const doc = load();
         const key = requireTurn(doc, args[0]);
         const edict = enumValue(edictKeys, args[1], "edict");
         const e = E.extractEntity(doc.game, key);
         if (!E.isEdictUnlocked(e, edict)) fail(`${args[1]} is not unlocked`);
-        const next = {
-            ...e,
-            edicts: { ...e.edicts, [edict]: !e.edicts[edict] },
-        };
         commit(
             doc,
             doc.game,
-            E.replaceEntity(doc.game, next, key),
+            I.toggleEdict(doc.game, key, edict),
             `${args[0]} toggled EDICT OF ${args[1]}`,
         );
         break;
     }
 
     case "blasphemy": {
-        // blasphemy <p> <index 0-2> (expunges the one at that CODEX position)
+        // Blasphemy
         const doc = load();
         const key = requireTurn(doc, args[0]);
         const e = E.extractEntity(doc.game, key);
@@ -472,40 +430,30 @@ switch (cmd) {
         const blas = codex[idx];
         if (!blas || blas === blasphemyKeys.NONE)
             fail(`no BLASPHEMY at ${idx}; codex: ${JSON.stringify(codex)}`);
-        const remaining = codex.filter(
-            (b, i) => i !== idx && b !== blasphemyKeys.NONE,
-        );
-        const newCodex = [
-            remaining[2] || blasphemyKeys.NONE,
-            remaining[1] || blasphemyKeys.NONE,
-            remaining[0] || blasphemyKeys.NONE,
-        ];
-        let post = E.replaceEntity(
-            doc.game,
-            { ...e, [effectKeys.CODEX_OF_BLASPHEMY]: newCodex },
-            key,
-        );
-        post = E.expungeBlas(post, key, E.getOtherEntity(key), blas);
+        const post = I.expungeAt(doc.game, key, idx);
         commit(doc, doc.game, post, `${args[0]} expunged ${blas}`);
         break;
     }
 
     case "celestial": {
-        // celestial <p> <GENESIS|APOCALYPSE> <n>
+        // Celestial Stars
         const doc = load();
         const key = requireTurn(doc, args[0]);
         const starKey =
             String(args[1]).toUpperCase() === "GENESIS"
                 ? effectKeys.STARS_OF_GENESIS
                 : effectKeys.STARS_OF_APOCALYPSE;
-        const e = E.extractEntity(doc.game, key);
-        let n = Math.min(Number(args[2]), e[starKey] ?? 0);
-        if (starKey === effectKeys.STARS_OF_APOCALYPSE)
-            n = Math.max(0, Math.min(n, E.getTotalEnlit(e) - 1));
-        if (n <= 0) fail("no stars to enact");
-        const post = E.processDeathCheck(
-            E.enactCelestialStars(doc.game, n, starKey, key),
+        const enacted = I.enactCelestial(
+            doc.game,
+            key,
+            starKey,
+            Number(args[2]),
         );
+        if (enacted === doc.game) fail("no stars to enact");
+        const n =
+            E.extractEntity(doc.game, key)[starKey] -
+            E.extractEntity(enacted, key)[starKey];
+        const post = E.processDeathCheck(enacted);
         commit(doc, doc.game, post, `${args[0]} enacted ${n} ${args[1]}`);
         break;
     }

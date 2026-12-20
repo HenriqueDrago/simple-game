@@ -32,8 +32,8 @@ export default function ContinueModal() {
                                 return {
                                     ...prev,
                                     paused: false,
-                                }
-                            })
+                                };
+                            });
                         }}
                     >
                         Continue

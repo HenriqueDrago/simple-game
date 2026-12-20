@@ -16,7 +16,7 @@ const TARNISHED_GLOW = [179, 0, 27, 0.85];
 
 const mix = (from, to, t) => from.map((c, i) => c + (to[i] - c) * t);
 
-// Penitence and Immaculate removed, to measure how much they lower the attributes
+// Attributes without Penitence and Immaculate
 function withoutPenalties(sim, entityKey) {
     const entity = extractEntity(sim, entityKey);
     return replaceEntity(
@@ -30,7 +30,7 @@ function withoutPenalties(sim, entityKey) {
     );
 }
 
-// White with a gold glow at full value, shifting to tarnished red as the penalties bring it closer to 0
+// Attribute color
 function getCountStyle(value, unpenalized) {
     const lowered = unpenalized > 0 ? 1 - value / unpenalized : 0;
     if (lowered <= 0) {
@@ -63,7 +63,7 @@ export default function AngelAttr({ entityKey }) {
     const isFortChanged = simGame && simFort !== realFort;
     const displayFort = simGame ? simFort : realFort;
 
-    // Any Inspiration raises Revelation, so the bar frames from 1
+    // Bar starts at 1
     const inspiration =
         extractEntity(displayGame, entityKey)?.resources?.[
             effectKeys.INSPIRATION
@@ -81,12 +81,12 @@ export default function AngelAttr({ entityKey }) {
     );
 
     return (
-        <div
-            className={`angel-attr-bar ${isInspired ? "is-inspired" : ""}`}
-        >
+        <div className={`angel-attr-bar ${isInspired ? "is-inspired" : ""}`}>
             <div
                 className="attr-node"
-                onMouseDown={(e) => handleSpawnTooltip(e, effectKeys.REVELATION)}
+                onMouseDown={(e) =>
+                    handleSpawnTooltip(e, effectKeys.REVELATION)
+                }
             >
                 <span className="attr-title">REV</span>
                 <span

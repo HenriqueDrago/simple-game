@@ -1,0 +1,21 @@
+.turn-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.turn-group-title {
+    font-size: 0.72rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #a0a0a0;
+}
+
+.turn-group-items {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-left: 8px;
+    border-left: 1px solid rgba(255, 255, 255, 0.2);
+}

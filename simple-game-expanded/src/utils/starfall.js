@@ -11,7 +11,7 @@ import {
 } from "./entities";
 import { dmgTypes, effectKeys, eventKeys } from "./enums";
 
-// Violet augments colored stars in phase order; remainder acts at its own phase
+// Violet augments
 export function getStarAugments(stars) {
     let violet = stars[effectKeys.VIOLET_STAR];
     const augments = {};

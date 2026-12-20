@@ -1,4 +1,6 @@
+import { coloredStars, roundPhasesMap, subphaseDescKeys } from "./constants.js";
 import { DESCRIPTIONS } from "./descriptions.js";
+import { commandKeys, eventKeys, starfallPhases } from "./enums.js";
 
 // Combine all entries values (as an array without their keys)
 const allEntries = [...Object.entries(DESCRIPTIONS)];
@@ -18,3 +20,87 @@ export const keywordDictionary = allEntries.reduce((acc, entry) => {
 export const sortedKeywordList = Object.keys(keywordDictionary).sort(
     (a, b) => b.length - a.length,
 );
+
+export function getKeyName(key) {
+    return DESCRIPTIONS[key]?.title ?? String(key);
+}
+
+export function getCellLabel(cell) {
+    if (!cell?.phase) {
+        return "";
+    }
+    return `Round ${cell.round} · ${roundPhasesMap[cell.phase]?.name ?? cell.phase}`;
+}
+
+export function getSubphaseLabel(cell) {
+    if (!cell?.sub) {
+        return roundPhasesMap[cell?.phase]?.name ?? "";
+    }
+    if (subphaseDescKeys[cell.sub]) {
+        return getKeyName(subphaseDescKeys[cell.sub]);
+    }
+    return cell.sub === starfallPhases.STARFALL_INIT
+        ? "STARFALL START"
+        : cell.sub === starfallPhases.STARFALL_END
+          ? "STARFALL END"
+          : cell.sub;
+}
+
+export function describeEvent(event) {
+    switch (event?.event) {
+        case eventKeys.USE_ACTION:
+            return getKeyName(event.action);
+        case eventKeys.FAILED_ACTION:
+            return `${getKeyName(event.action)} (failed)`;
+        case eventKeys.SET_ELEMENT:
+            return `Element: ${getKeyName(event.element)}`;
+        case eventKeys.SET_EDICT:
+            return `${event.enabled ? "Enable" : "Disable"} ${getKeyName(event.edict)}`;
+        case eventKeys.SET_CONSTELLATION:
+            return getKeyName(event.constellation);
+        case eventKeys.USE_CELESTIAL_STARS:
+            return `${getKeyName(event.starKey)} (${event.amount})`;
+        case eventKeys.EXPUNGE_BLASPHEMY:
+            return `Expunge ${getKeyName(event.blasphemy)}`;
+        default:
+            return "";
+    }
+}
+
+export function describeCommand(command, codex = []) {
+    switch (command?.type) {
+        case commandKeys.USE_ACTION:
+            return getKeyName(command.field);
+        case commandKeys.SET_ELEMENT:
+            return `Element: ${getKeyName(command.field)}`;
+        case commandKeys.ASSIGN_STARS: {
+            const parts = Object.values(coloredStars)
+                .filter(({ star }) => command.field[star] > 0)
+                .map(
+                    ({ star }) => `${command.field[star]} ${getKeyName(star)}`,
+                );
+            return `Stars: ${parts.length > 0 ? parts.join(", ") : "none"}`;
+        }
+        case commandKeys.SET_CONSTELLATION:
+            return getKeyName(command.field);
+        case commandKeys.TOGGLE_EDICT:
+            return `Toggle ${getKeyName(command.field)}`;
+        case commandKeys.SET_EDICTS: {
+            const enabled = Object.entries(command.field)
+                .filter(([, on]) => on)
+                .map(([edict]) => getKeyName(edict));
+            return `Edicts: ${enabled.length > 0 ? enabled.join(", ") : "none"}`;
+        }
+        case commandKeys.EXPUNGE_BLAS:
+            return `Expunge ${getKeyName(codex[command.field]) ?? command.field}`;
+        case commandKeys.USE_CELESTIAL_STARS: {
+            const amount =
+                command.amount === undefined || command.amount === Infinity
+                    ? "all"
+                    : command.amount;
+            return `${getKeyName(command.field)} (${amount})`;
+        }
+        default:
+            return "Unknown";
+    }
+}

@@ -18,11 +18,6 @@ import { constants } from "../utils/constants";
 import { useUI } from "../contexts/UIContext";
 import { useGame } from "../contexts/GameContext";
 
-const gettersMap = {
-    str: getEntityStr,
-    def: getEntityDef,
-};
-
 const EFFECT_COLORS = {
     URD: "var(--color-rune-urd)",
     VERDANDI: "var(--color-rune-verdandi)",
@@ -34,6 +29,11 @@ const EFFECT_COLORS = {
     DIVINE_SPARK: "#ffd93b",
     BLOOD_SACRIFICE: "#da291c",
     PAST_MEMORIES: "#b39ddb",
+};
+
+const gettersMap = {
+    str: getEntityStr,
+    def: getEntityDef,
 };
 
 function getStatColors(attr, entity) {

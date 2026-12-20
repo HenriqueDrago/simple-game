@@ -55,9 +55,10 @@ function HpBar({ entity, simEntity }) {
             ? Math.min(100, (Math.max(0, simHp - baseHp) / maxHealth) * 100)
             : 0;
 
-    // Health bar layout: HEALTH -> PERMAFROST -> BLOOD SACRIFICE
+    // Health -> Permafrost -> Blood Sacrifice
     const clogSegment = (start, amount) => {
-        const left = maxHealth > 0 ? Math.min(100, (start / maxHealth) * 100) : 0;
+        const left =
+            maxHealth > 0 ? Math.min(100, (start / maxHealth) * 100) : 0;
         const width =
             maxHealth > 0
                 ? Math.min(Math.max(0, 100 - left), (amount / maxHealth) * 100)
@@ -80,9 +81,7 @@ function HpBar({ entity, simEntity }) {
             : 0;
 
     const simBsLeft =
-        maxHealth > 0
-            ? Math.min(100, ((simHp + simPf) / maxHealth) * 100)
-            : 0;
+        maxHealth > 0 ? Math.min(100, ((simHp + simPf) / maxHealth) * 100) : 0;
     const simBsPercentage =
         maxHealth > 0
             ? Math.min(Math.max(0, 100 - simBsLeft), (simBs / maxHealth) * 100)

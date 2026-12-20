@@ -1,18 +1,18 @@
 import "./ActionPanel.css";
 
 import {
-    turnStatus,
+    actionKeys,
     aiKeys,
     effectKeys,
-    roundPhases,
     entityKeys,
+    roundPhases,
     runeKeys,
+    turnStatus,
 } from "../utils/enums";
 import {
-    actionMap,
-    constants,
     FREE_ACTIONS,
     OVERHEAT_GRADIENT,
+    constants,
     presetAi,
 } from "../utils/constants";
 import { sampleGradient } from "../utils/general";
@@ -29,6 +29,28 @@ import { DESCRIPTIONS } from "../utils/descriptions";
 import FlameBar from "./FlameBar";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
+
+const actionClassMap = {
+    [actionKeys.HEAL]: "action-verdandi",
+    [actionKeys.GUARD]: "action-urd",
+    [actionKeys.SPECIAL_ATTACK]: "action-skuld",
+    [actionKeys.DA_CAPO]: "action-sonority",
+    [actionKeys.SOUND_OF_SILENCE]: "action-sonority",
+    [actionKeys.LASER]: "action-overheat",
+    [actionKeys.MELTDOWN]: "meltdown-button",
+    [actionKeys.BABEL]: "action-sonority",
+    [actionKeys.LUNAR_STRIKE]: "action-lunar lunar-scorch",
+    [actionKeys.LUNAR_SHED]: "action-lunar lunar-wither",
+    [actionKeys.LUNAR_GROWTH]: "action-lunar lunar-nature",
+    [actionKeys.LUNAR_SMITE]: "action-lunar lunar-ash",
+    [actionKeys.LUNAR_TIDE]: "action-lunar lunar-ocean",
+    [actionKeys.LUNAR_SHROUD]: "action-lunar lunar-frost",
+    [actionKeys.SHATTER]: "action-lunar lunar-albedo",
+    [actionKeys.CHALK]: "action-lunar lunar-shattered",
+    [actionKeys.CURSE]: "action-runes",
+    [actionKeys.ASCEND]: "action-ascend",
+    [actionKeys.JUDGEMENT]: "action-judgement",
+};
 
 function ActionPanel() {
     const {
@@ -162,11 +184,14 @@ function ActionPanel() {
 
     if (showButtons) {
         currentActions = getActions(game, currPlayerKey).map((key) => {
-            const mapInfo = actionMap[key] || { name: key, specialClass: "" };
+            const mapInfo = {
+                name: DESCRIPTIONS[key]?.title ?? key,
+                specialClass: actionClassMap[key] ?? "",
+            };
             const isAgentInfo = actionWarnings?.agentKey === currPlayerKey;
             const warning = isAgentInfo ? actionWarnings.warnings[key] : null;
             const isFree = isAgentInfo && actionWarnings.free[key];
-            // Sonority actions tint toward the sonority bar's end color
+            // Sonority tint
             let style = undefined;
             if (mapInfo.specialClass?.includes("action-sonority")) {
                 const sonority = currEntity[effectKeys.SONORITY] ?? 0;
@@ -183,7 +208,7 @@ function ActionPanel() {
                 };
             }
 
-            // Laser tints along the overheat bar's gradient
+            // Laser tint
             if (mapInfo.specialClass?.includes("action-overheat")) {
                 style = {
                     "--overheat-color": sampleGradient(
@@ -194,7 +219,7 @@ function ActionPanel() {
                 };
             }
 
-            // Curse shows the runes it will detonate, left to right in detonation order
+            // Curse shows runes to detonate
             if (mapInfo.specialClass?.includes("action-runes")) {
                 const runes = currEntity[effectKeys.RUNIC_ARRAY] || [];
                 const slots = [0, 1, 2].map((i) => runes[i] || runeKeys.EMPTY);

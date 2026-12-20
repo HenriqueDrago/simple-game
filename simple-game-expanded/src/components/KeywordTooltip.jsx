@@ -1,9 +1,51 @@
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
-import { getEntryTypeClass, presetAi } from "../utils/constants";
+import { presetAi } from "../utils/constants";
 import { keywordDictionary } from "../utils/dictionary";
-import { progKeys } from "../utils/enums";
+import { entryTypes, progKeys } from "../utils/enums";
 import "./KeywordTooltip.css";
+
+const entryTypeClassMap = {
+    [entryTypes.ACTION]: "type-action",
+    [entryTypes.OFFENSIVE_ACTION]: "type-offensive-action",
+    [entryTypes.DEFENSIVE_ACTION]: "type-defensive-action",
+    [entryTypes.TRANSFORMATIVE_ACTION]: "type-transformative-action",
+    [entryTypes.STATE]: "type-state",
+    [entryTypes.FIELD_EFFECT]: "type-field-effect",
+    [entryTypes.DAMAGE_TYPE]: "type-damage-type",
+    [entryTypes.DAMAGE_MODIFIERS]: "type-damage-modifiers",
+    [entryTypes.RESOURCE]: "type-resource",
+    [entryTypes.MITIGATION_RESOURCE]: "type-mitigation-resource",
+    [entryTypes.FREE_RESOURCE]: "type-free-resource",
+    [entryTypes.LIMITED_RESOURCE]: "type-limited-resource",
+    [entryTypes.FIXED_RESOURCE]: "type-fixed-resource",
+    [entryTypes.RANKED_RESOURCE]: "type-ranked-resource",
+    [entryTypes.OVERFLOWN_RESOURCE]: "type-overflown-resource",
+    [entryTypes.ATTRIBUTES]: "type-stat",
+    [entryTypes.BASE_ATTRIBUTES]: "type-base-stats",
+    [entryTypes.SPECIAL_ATTRIBUTES]: "type-alternate-stats",
+    [entryTypes.BATTLE_PHASE]: "type-battle-phase",
+    [entryTypes.MECHANIC]: "type-mechanic",
+    [entryTypes.CATEGORY]: "type-category",
+    [entryTypes.STAR]: "type-star",
+    [entryTypes.RUNES]: "type-runes",
+    [entryTypes.CONTROLLER]: "type-controller",
+    [entryTypes.TRIBULATION_TYPE]: "type-tribulation-type",
+    [entryTypes.SPIRITUAL_ORDINANCE]: "type-spiritual-ordinance",
+    [entryTypes.BLASPHEMY]: "type-blasphemy",
+    [entryTypes.CELESTIAL_STAR]: "type-celestial-star",
+    [entryTypes.JOINT_RESOURCE]: "type-joint-resource",
+    [entryTypes.EDICT]: "type-edict",
+    [entryTypes.HEAVENLY_CHOIR]: "type-heavenly-choir",
+};
+
+function getEntryTypeClass(type, originalKey) {
+    if (type === entryTypes.CATEGORY && entryTypeClassMap[originalKey]) {
+        return entryTypeClassMap[originalKey];
+    }
+
+    return entryTypeClassMap[type] || "type-category";
+}
 
 function KeywordTooltip({
     keyword,

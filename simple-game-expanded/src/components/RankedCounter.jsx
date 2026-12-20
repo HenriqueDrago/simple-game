@@ -29,7 +29,7 @@ export default function RankedCounter({
     const isNewResource = realAmount <= 0 && simAmount > 0;
     const isNumberChanged = simEntity && simAmount !== realAmount;
     const displayAmount = simEntity ? simAmount : realAmount;
-    const willDissapear = realAmount > 0 && simAmount <= 0
+    const willDissapear = realAmount > 0 && simAmount <= 0;
 
     const targetTooltip = tooltip || resourceKey;
 
@@ -49,7 +49,9 @@ export default function RankedCounter({
                 {`${label}: `}
                 <span
                     className={`counter-amount ${
-                        isNumberChanged && !isNewResource && !willDissapear ? "is-preview" : ""
+                        isNumberChanged && !isNewResource && !willDissapear
+                            ? "is-preview"
+                            : ""
                     }`}
                 >
                     {roman ? toRoman(displayAmount) : displayAmount}

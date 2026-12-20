@@ -18,8 +18,16 @@ function Header() {
         handleSpeed,
         handleUndo,
         handleRedo,
+        plan,
+        handlePlanStart,
+        isStateView,
     } = useGame();
-    const { setUIElements, handleSpawnTooltip, setGlossarySpecs, setPersistentUI } = useUI();
+    const {
+        setUIElements,
+        handleSpawnTooltip,
+        setGlossarySpecs,
+        setPersistentUI,
+    } = useUI();
 
     const battleState = game.status;
     const isSetup = battleState === turnStatus.SETUP;
@@ -117,7 +125,9 @@ function Header() {
                     </div>
                 ) : (
                     announcement && (
-                        <div className="hdr-scoreboard-badge">
+                        <div
+                            className={`hdr-scoreboard-badge${isStateView ? " is-state-view" : ""}`}
+                        >
                             <span>{announcement}</span>
                         </div>
                     )
@@ -183,7 +193,7 @@ function Header() {
                         onClick={() => {
                             setUIElements((prev) => ({
                                 ...prev,
-               
+
                                 continueModal: false,
                             }));
                             handleResetGame();
@@ -205,6 +215,23 @@ function Header() {
                 >
                     Glossary
                 </button>
+
+                {!isSetup && (
+                    <button
+                        className="hdr-btn"
+                        onClick={() => {
+                            if (!plan) {
+                                handlePlanStart();
+                            }
+                            setPersistentUI((prev) => ({
+                                ...prev,
+                                planner: !prev.planner,
+                            }));
+                        }}
+                    >
+                        Planner
+                    </button>
+                )}
 
                 {!isSetup && (
                     <button

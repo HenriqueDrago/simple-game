@@ -3,8 +3,8 @@ import { DESCRIPTIONS } from "../utils/descriptions";
 import { UIContext } from "./UIContext";
 import { turnStatus } from "../utils/enums";
 import { isSaveCompatible } from "../utils/general";
+import { createInitialGameState } from "../utils/entities";
 import {
-    INITIAL_GAME_STATE,
     INITIAL_GLOSSARY_SPECS,
     INITIAL_PERSISTENT_UI,
 } from "../utils/constants";
@@ -25,7 +25,7 @@ function hasOngoingSavedGame() {
         ];
         return (
             !finishedStatuses.includes(parsed.status) &&
-            isSaveCompatible(parsed?.ivn, INITIAL_GAME_STATE?.ivn)
+            isSaveCompatible(parsed?.ivn, createInitialGameState().ivn)
         );
     } catch {
         return false;

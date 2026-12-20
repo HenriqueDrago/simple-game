@@ -27,13 +27,15 @@ export default function HallowedEchoesBar({ entityKey }) {
 
     const negNonFill = Math.max(
         0,
-        ((Math.min(displayEchoes, 0) - constants.MIN_HALLOW) * 100) / -constants.MIN_HALLOW,
+        ((Math.min(displayEchoes, 0) - constants.MIN_HALLOW) * 100) /
+            -constants.MIN_HALLOW,
     );
     const negFill = 100 - negNonFill;
 
     const posFill = Math.max(
         0,
-        (Math.min(displayEchoes, constants.MAX_HALLOW) * 100) / constants.MAX_HALLOW,
+        (Math.min(displayEchoes, constants.MAX_HALLOW) * 100) /
+            constants.MAX_HALLOW,
     );
     const posNonFill = 100 - posFill;
 

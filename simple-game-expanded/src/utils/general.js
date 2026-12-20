@@ -62,7 +62,7 @@ export function isSaveCompatible(savedVersion, currentVersion) {
     return saved.major === current.major && saved.minor === current.minor;
 }
 
-// Color at fraction t (0-1) along evenly spaced hex stops
+// Color along hex stops
 export function sampleGradient(stops, t) {
     const pos = Math.min(1, Math.max(0, t)) * (stops.length - 1);
     const i = Math.min(stops.length - 2, Math.floor(pos));

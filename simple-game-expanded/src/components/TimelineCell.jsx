@@ -1,25 +1,10 @@
 import { useUI } from "../contexts/UIContext";
-import { coloredStars, roundPhasesMap } from "../utils/constants";
-import { effectKeys, playerTurnPhases, starfallPhases } from "../utils/enums";
+import {
+    coloredStars,
+    roundPhasesMap,
+    subphaseDescKeys,
+} from "../utils/constants";
 import "./TimelineCell.css";
-
-// Glossary entry of each subphase
-const subphaseDescKeys = {
-    [playerTurnPhases.UPKEEP]: effectKeys.TURN_START,
-    [playerTurnPhases.PLAN]: effectKeys.ACTIVE_PHASE,
-    [playerTurnPhases.COMMIT]: effectKeys.TURN_END,
-    [starfallPhases.RED_STAR]: effectKeys.RED_STARFALL,
-    [starfallPhases.ORANGE_STAR]: effectKeys.ORANGE_STARFALL,
-    [starfallPhases.YELLOW_STAR]: effectKeys.YELLOW_STARFALL,
-    [starfallPhases.GREEN_STAR]: effectKeys.GREEN_STARFALL,
-    [starfallPhases.BLUE_STAR]: effectKeys.BLUE_STARFALL,
-    [starfallPhases.INDIGO_STAR]: effectKeys.INDIGO_STARFALL,
-    [starfallPhases.VIOLET_STAR]: effectKeys.VIOLET_STARFALL,
-};
-
-const starColors = Object.fromEntries(
-    coloredStars.map((star) => [star.starPhase, star.color]),
-);
 
 export default function TimelineCell({
     phase,
@@ -39,10 +24,10 @@ export default function TimelineCell({
     const isPast = lastIndex < currentPos;
     const isCurrent = !isPast && startIndex - 0.5 <= currentPos;
 
-    // Only cells after the current one can be previewed or targeted
+    // Only future cells are interactive
     const isFuture = (index) => isInteractive && index > currentPos;
 
-    // Past and current cells clear the preview; leaving the timeline is handled by its container
+    // Past cells clear the preview
     const handleEnter = (index) => {
         onHover(isFuture(index) ? phaseCells[index - startIndex] : null);
     };
@@ -54,7 +39,7 @@ export default function TimelineCell({
         }
     };
 
-    // A phase without subphases is one whole cell; a cell lights up once every subphase is simulated
+    // Phase without subphases is one cell
     const isWhole = phaseCells.length === 1;
     const isSimulated = !isPast && !isCurrent && previewPos >= lastIndex;
     const stateClasses = [
@@ -77,7 +62,7 @@ export default function TimelineCell({
                 handleSpawnTooltip(e, roundPhasesMap[phase].descKey)
             }
             onMouseMove={(e) => {
-                // The area above the subphases previews the whole phase
+                // Whole phase preview
                 if (!e.target.closest(".timeline-subphases")) {
                     handleEnter(lastIndex);
                 }
@@ -99,16 +84,17 @@ export default function TimelineCell({
                                     ? "is-simulated"
                                     : "is-future";
 
+                        const starColor = coloredStars.find(
+                            (star) => star.starPhase === cell.sub,
+                        )?.color;
+
                         return (
                             <div
                                 key={cell.sub ?? "phase"}
                                 className={`timeline-subphase ${stateClass} ${isFuture(index) ? "is-interactive" : ""} ${index === shiftPos ? "is-shift-target" : ""} ${index === hoverPos ? "is-hovered" : ""}`}
                                 style={{
-                                    "--subphase-color":
-                                        starColors[cell.sub] ?? null,
-                                    "--subphase-faint": starColors[cell.sub]
-                                        ? 0.3
-                                        : null,
+                                    "--subphase-color": starColor ?? null,
+                                    "--subphase-faint": starColor ? 0.3 : null,
                                 }}
                                 onMouseDown={(e) =>
                                     handleSpawnTooltip(

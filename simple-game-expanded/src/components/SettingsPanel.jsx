@@ -14,7 +14,7 @@ export default function SettingsPanel() {
         }));
     };
 
-    // Close on Escape, unless the hard reset confirmation is on top
+    // Close on Escape
     useEffect(() => {
         function handleKeyDown(e) {
             if (e.key === "Escape" && !UIElements.hardResetModal) {

@@ -1,17 +1,4 @@
 import {
-    simpleAI,
-    bloodknightAI,
-    paladinAI,
-    warlockAI,
-    shadowSorcererAI,
-    cyborgAI,
-    maestroAI,
-    lunaticAI,
-    augurAI,
-    voyagerAI,
-    seraphAI,
-} from "./aiControllers.js";
-import {
     AUGUR_DESCRIPTIONS,
     BLOODKNIGHT_DESCRIPTIONS,
     CYBORG_DESCRIPTIONS,
@@ -24,7 +11,6 @@ import {
     WARLOCK_DESCRIPTIONS,
     SERAPH_DESCRIPTIONS,
 } from "./descriptions.js";
-import { createBaseEntity, distributePoints } from "./entities.js";
 
 import {
     aiKeys,
@@ -32,18 +18,16 @@ import {
     effectKeys,
     starfallPhases,
     turnStatus,
-    whoStartsKeys,
-    progKeys,
-    sdmKeys,
     entityKeys,
     entryTypes,
     roundPhases,
-    elementalKeys,
-    moonKeys,
     speedKeys,
-    eyeKeys,
     edictKeys,
     choirKeys,
+    playerTurnPhases,
+    blasphemyKeys,
+    commandKeys,
+    eventKeys,
 } from "./enums.js";
 
 export const ATTRIBUTE_NAMES = [effectKeys.STR, effectKeys.DEF];
@@ -141,7 +125,6 @@ export const constants = Object.freeze({
     STIGMA_RANK: 3,
     MOTE_CONVERSION: 4,
     PIOUS_MULT: 0.5,
-    SPIRITUAL_TAINT: 0.5,
 
     IRRAD_DMG_EXCESS: 10,
     MAX_IRRADIATION: 100,
@@ -239,7 +222,6 @@ export const presetAi = {
             str: 5,
             def: 5,
         },
-        caller: simpleAI,
         desc: [...Object.keys(GENERAL_DESCRIPTIONS)],
     },
     [aiKeys.WARLOCK]: {
@@ -248,7 +230,6 @@ export const presetAi = {
             str: 10,
             def: 0,
         },
-        caller: warlockAI,
         desc: [...Object.keys(WARLOCK_DESCRIPTIONS)],
     },
     [aiKeys.BLOODKNIGHT]: {
@@ -257,7 +238,6 @@ export const presetAi = {
             str: 10,
             def: 0,
         },
-        caller: bloodknightAI,
         desc: [...Object.keys(BLOODKNIGHT_DESCRIPTIONS)],
     },
     [aiKeys.PALADIN]: {
@@ -266,7 +246,6 @@ export const presetAi = {
             str: 0,
             def: 10,
         },
-        caller: paladinAI,
         desc: [...Object.keys(PALADIN_DESCRIPTIONS)],
     },
     [aiKeys.SHADOW_SORCERER]: {
@@ -275,7 +254,6 @@ export const presetAi = {
             str: 0,
             def: 10,
         },
-        caller: shadowSorcererAI,
         desc: [...Object.keys(SHADOW_SORCERER_DESCRIPTIONS)],
     },
     [aiKeys.CYBORG]: {
@@ -284,7 +262,6 @@ export const presetAi = {
             str: 10,
             def: 0,
         },
-        caller: cyborgAI,
         desc: [...Object.keys(CYBORG_DESCRIPTIONS)],
     },
     [aiKeys.MAESTRO]: {
@@ -293,7 +270,6 @@ export const presetAi = {
             str: 5,
             def: 5,
         },
-        caller: maestroAI,
         desc: [...Object.keys(MAESTRO_DESCRIPTIONS)],
     },
     [aiKeys.AUGUR]: {
@@ -302,7 +278,6 @@ export const presetAi = {
             str: 10,
             def: 0,
         },
-        caller: augurAI,
         desc: [...Object.keys(AUGUR_DESCRIPTIONS)],
     },
     [aiKeys.VOYAGER]: {
@@ -311,7 +286,6 @@ export const presetAi = {
             str: 0,
             def: 10,
         },
-        caller: voyagerAI,
         desc: [...Object.keys(VOYAGER_DESCRIPTIONS)],
     },
     [aiKeys.LUNATIC]: {
@@ -320,7 +294,6 @@ export const presetAi = {
             str: 0,
             def: 10,
         },
-        caller: lunaticAI,
         desc: [...Object.keys(LUNATIC_DESCRIPTIONS)],
     },
     [aiKeys.SERAPH]: {
@@ -329,7 +302,6 @@ export const presetAi = {
             str: 10,
             def: 0,
         },
-        caller: seraphAI,
         desc: [...Object.keys(SERAPH_DESCRIPTIONS)],
     },
 };
@@ -446,7 +418,7 @@ export const coloredStars = [
     },
 ];
 
-// Overheat bar color stops, also used to tint LASER
+// Overheat bar color stops
 export const OVERHEAT_GRADIENT = [
     "#ffffff",
     "#ffff00",
@@ -478,74 +450,6 @@ export const gameSpeeds = Object.freeze({
     },
 });
 
-export const INITIAL_GAME_STATE = {
-    // turn logic
-    status: turnStatus.SETUP,
-    nextStatus: null,
-    lastPlayerTurn: null,
-    roundCount: 0,
-    starQueue: null,
-    playerQueue: null,
-    roundQueue: null,
-    roundIndex: 0,
-    history: [],
-
-    // other
-    whoStarts: whoStartsKeys.PLAYER_ONE,
-    startingPlayer: entityKeys.PLAYER_ONE,
-    progressMode: false,
-    simGame: null,
-    paused: false,
-    undoPile: [],
-    redoPile: [],
-    aiQueue: [],
-    newcomer: true,
-    ivn: "2.1.0",
-    simSpecs: null,
-
-    speed: speedKeys.ONE,
-
-    progressStatus: {
-        [aiKeys.HUMAN]: progKeys.ALWAYS_OPEN,
-        [aiKeys.WARLOCK]: progKeys.OPEN_UNDEFEATED,
-        [aiKeys.BLOODKNIGHT]: progKeys.LOCKED,
-        [aiKeys.AUGUR]: progKeys.LOCKED,
-        [aiKeys.CYBORG]: progKeys.LOCKED,
-        [aiKeys.MAESTRO]: progKeys.LOCKED,
-        [aiKeys.LUNATIC]: progKeys.LOCKED,
-        [aiKeys.VOYAGER]: progKeys.LOCKED,
-        [aiKeys.SHADOW_SORCERER]: progKeys.LOCKED,
-        [aiKeys.PALADIN]: progKeys.LOCKED,
-        [aiKeys.SERAPH]: progKeys.LOCKED,
-    },
-    entities: {
-        [entityKeys.PLAYER_ONE]: {
-            ...distributePoints(
-                createBaseEntity(),
-                sdmKeys.CUSTOM,
-                presetAi[aiKeys.HUMAN].best,
-                true,
-            ),
-            controller: aiKeys.HUMAN,
-            statDistributionMode: sdmKeys.CUSTOM,
-        },
-        [entityKeys.PLAYER_TWO]: {
-            ...distributePoints(
-                createBaseEntity(),
-                sdmKeys.CUSTOM,
-                presetAi[aiKeys.WARLOCK].best,
-                true,
-            ),
-            controller: aiKeys.WARLOCK,
-            statDistributionMode: sdmKeys.CUSTOM,
-        },
-    },
-    btt: {
-        [effectKeys.EYE_OF_HEAVENS]: eyeKeys.DORMANT,
-        [effectKeys.PROVIDENCE]: 100,
-    },
-};
-
 export const CHECKPOINT_STATES = [
     turnStatus.SETUP,
     turnStatus.VICTORY,
@@ -554,85 +458,89 @@ export const CHECKPOINT_STATES = [
     turnStatus.ROUND_TRANSITION,
 ];
 
+// Glossary entry of each subphase
+export const subphaseDescKeys = {
+    [playerTurnPhases.UPKEEP]: effectKeys.TURN_START,
+    [playerTurnPhases.PLAN]: effectKeys.ACTIVE_PHASE,
+    [playerTurnPhases.COMMIT]: effectKeys.TURN_END,
+    [starfallPhases.RED_STAR]: effectKeys.RED_STARFALL,
+    [starfallPhases.ORANGE_STAR]: effectKeys.ORANGE_STARFALL,
+    [starfallPhases.YELLOW_STAR]: effectKeys.YELLOW_STARFALL,
+    [starfallPhases.GREEN_STAR]: effectKeys.GREEN_STARFALL,
+    [starfallPhases.BLUE_STAR]: effectKeys.BLUE_STARFALL,
+    [starfallPhases.INDIGO_STAR]: effectKeys.INDIGO_STARFALL,
+    [starfallPhases.VIOLET_STAR]: effectKeys.VIOLET_STARFALL,
+};
+
 export const roundPhasesMap = {
     [roundPhases.ROUND_START]: {
         descKey: roundPhases.ROUND_START,
         name: "Round Start",
+        historyKey: eventKeys.ROUND_START,
     },
     [roundPhases.PLAYER_ONE_TURN]: {
         descKey: effectKeys.TURN,
         name: "Player One Turn",
+        owner: entityKeys.PLAYER_ONE,
     },
     [roundPhases.PLAYER_TWO_TURN]: {
         descKey: effectKeys.TURN,
         name: "Player Two Turn",
+        owner: entityKeys.PLAYER_TWO,
     },
     [roundPhases.P1_STARS_TURN]: {
         descKey: effectKeys.STARFALL,
         name: "Player One Starfall",
+        owner: entityKeys.PLAYER_ONE,
     },
     [roundPhases.MOON_TURN]: {
         descKey: effectKeys.MOON_PHASE,
         name: "Moon Phase",
+        historyKey: eventKeys.MOON_PHASE,
     },
     [roundPhases.P2_STARS_TURN]: {
         descKey: effectKeys.STARFALL,
         name: "Player Two Starfall",
+        owner: entityKeys.PLAYER_TWO,
     },
     [roundPhases.P1_SINGULARITY]: {
         descKey: effectKeys.SINGULARITY,
         name: "Player One Singularity",
+        owner: entityKeys.PLAYER_ONE,
+        historyKey: eventKeys.SINGULARITY,
     },
     [roundPhases.P2_SINGULARITY]: {
         descKey: effectKeys.SINGULARITY,
         name: "Player Two Singularity",
+        owner: entityKeys.PLAYER_TWO,
+        historyKey: eventKeys.SINGULARITY,
     },
     [roundPhases.RECKONING]: {
         descKey: roundPhases.RECKONING,
         name: "Reckoning",
+        historyKey: eventKeys.RECKONING,
     },
     [roundPhases.ANOINTMENT]: {
         descKey: roundPhases.ANOINTMENT,
         name: "Anointment",
+        historyKey: eventKeys.ANOINTMENT,
     },
     [roundPhases.P1_PROSECUTION]: {
         descKey: effectKeys.PROSECUTION,
         name: "Player One Prosecution",
+        owner: entityKeys.PLAYER_ONE,
+        historyKey: eventKeys.PROSECUTION,
     },
     [roundPhases.P2_PROSECUTION]: {
         descKey: effectKeys.PROSECUTION,
         name: "Player Two Prosecution",
+        owner: entityKeys.PLAYER_TWO,
+        historyKey: eventKeys.PROSECUTION,
     },
     [roundPhases.ROUND_END]: {
         descKey: roundPhases.ROUND_END,
         name: "Round End",
     },
-};
-
-export const elementsMap = {
-    [elementalKeys.ALBEDO]: "ALBEDO",
-
-    [elementalKeys.NATURE]: "NATURE",
-    [elementalKeys.FROST]: "FROST",
-    [elementalKeys.SCORCH]: "SCORCH",
-
-    [elementalKeys.OCEAN]: "OCEAN",
-    [elementalKeys.WITHER]: "WITHER",
-    [elementalKeys.ASH]: "ASH",
-
-    [elementalKeys.SHATTERED]: "SHATTERED",
-
-    [elementalKeys.DULLED]: "DULLED",
-};
-
-export const moonMap = {
-    [moonKeys.HIDDEN]: "HIDDEN",
-
-    [moonKeys.WAXING]: "WAXING",
-    [moonKeys.BLOODSTAINED]: "BLOODSTAINED",
-
-    [moonKeys.WANING]: "WANING",
-    [moonKeys.CORONAL]: "CORONAL",
 };
 
 export const entryTypesMap = {
@@ -667,129 +575,6 @@ export const entryTypesMap = {
     [entryTypes.EDICT]: "EDICT",
     [entryTypes.HEAVENLY_CHOIR]: "HEAVENLY CHOIR",
 };
-export const actionMap = {
-    [actionKeys.ATTACK]: { name: "Attack", specialClass: "" },
-    [actionKeys.HEAL]: { name: "Heal", specialClass: "action-verdandi" },
-    [actionKeys.GUARD]: { name: "Guard", specialClass: "action-urd" },
-    [actionKeys.SPECIAL_ATTACK]: {
-        name: "Special Attack",
-        specialClass: "action-skuld",
-    },
-    [actionKeys.SACRIFICE]: { name: "Sacrifice", specialClass: "" },
-    [actionKeys.AEGIS]: { name: "Aegis", specialClass: "" },
-    [actionKeys.SHADOW_PACT]: { name: "Shadow Pact", specialClass: "" },
-    [actionKeys.BLACK_MAYHEM]: { name: "Black Mayhem", specialClass: "" },
-    [actionKeys.SHADOW_MANTLE]: { name: "Shadow Mantle", specialClass: "" },
-    [actionKeys.RITUAL_OF_ASH]: { name: "Ritual of Ash", specialClass: "" },
-    [actionKeys.DARK_PROMISE]: { name: "Dark Promise", specialClass: "" },
-    [actionKeys.ATTUNE]: { name: "Attune", specialClass: "" },
-    [actionKeys.DA_CAPO]: { name: "Da Capo", specialClass: "action-sonority" },
-    [actionKeys.SOUND_OF_SILENCE]: {
-        name: "The Sound of Silence",
-        specialClass: "action-sonority",
-    },
-    [actionKeys.DEPLOY]: { name: "Deploy", specialClass: "" },
-    [actionKeys.LASER]: { name: "Laser", specialClass: "action-overheat" },
-    [actionKeys.MELTDOWN]: {
-        name: "Meltdown",
-        specialClass: "meltdown-button",
-    },
-    [actionKeys.BABEL]: { name: "Babel", specialClass: "action-sonority" },
-    [actionKeys.CHART]: { name: "Chart", specialClass: "" },
-
-    [actionKeys.REFRACT]: { name: "Refract", specialClass: "" },
-    [actionKeys.MIRROR]: { name: "Mirror", specialClass: "" },
-    [actionKeys.LUNAR_STRIKE]: {
-        name: "Lunar Strike",
-        specialClass: "action-lunar lunar-scorch",
-    },
-    [actionKeys.LUNAR_SHED]: {
-        name: "Lunar Shed",
-        specialClass: "action-lunar lunar-wither",
-    },
-    [actionKeys.LUNAR_GROWTH]: {
-        name: "Lunar Growth",
-        specialClass: "action-lunar lunar-nature",
-    },
-    [actionKeys.LUNAR_SMITE]: {
-        name: "Lunar Smite",
-        specialClass: "action-lunar lunar-ash",
-    },
-    [actionKeys.LUNAR_TIDE]: {
-        name: "Lunar Tide",
-        specialClass: "action-lunar lunar-ocean",
-    },
-    [actionKeys.LUNAR_SHROUD]: {
-        name: "Lunar Shroud",
-        specialClass: "action-lunar lunar-frost",
-    },
-    [actionKeys.SHATTER]: {
-        name: "Shatter",
-        specialClass: "action-lunar lunar-albedo",
-    },
-    [actionKeys.CHALK]: {
-        name: "Chalk",
-        specialClass: "action-lunar lunar-shattered",
-    },
-
-    [actionKeys.CARVE]: { name: "Carve", specialClass: "" },
-    [actionKeys.CURSE]: { name: "Curse", specialClass: "action-runes" },
-
-    [actionKeys.ASCEND]: { name: "Ascend", specialClass: "action-ascend" },
-    [actionKeys.TRANSCEND]: { name: "Transcend", specialClass: "" },
-    [actionKeys.ATTAIN]: { name: "Attain", specialClass: "" },
-    [actionKeys.JUDGEMENT]: {
-        name: "Judgement",
-        specialClass: "action-judgement",
-    },
-    [actionKeys.CHASTEN]: { name: "Chasten", specialClass: "" },
-    [actionKeys.SUPPLICATE]: { name: "Supplicate", specialClass: "" },
-    [actionKeys.DISCERN]: { name: "Discern", specialClass: "" },
-    [actionKeys.ATONE]: { name: "Atone", specialClass: "" },
-};
-
-export const entryTypeClassMap = {
-    [entryTypes.ACTION]: "type-action",
-    [entryTypes.OFFENSIVE_ACTION]: "type-offensive-action",
-    [entryTypes.DEFENSIVE_ACTION]: "type-defensive-action",
-    [entryTypes.TRANSFORMATIVE_ACTION]: "type-transformative-action",
-    [entryTypes.STATE]: "type-state",
-    [entryTypes.FIELD_EFFECT]: "type-field-effect",
-    [entryTypes.DAMAGE_TYPE]: "type-damage-type",
-    [entryTypes.DAMAGE_MODIFIERS]: "type-damage-modifiers",
-    [entryTypes.RESOURCE]: "type-resource",
-    [entryTypes.MITIGATION_RESOURCE]: "type-mitigation-resource",
-    [entryTypes.FREE_RESOURCE]: "type-free-resource",
-    [entryTypes.LIMITED_RESOURCE]: "type-limited-resource",
-    [entryTypes.FIXED_RESOURCE]: "type-fixed-resource",
-    [entryTypes.RANKED_RESOURCE]: "type-ranked-resource",
-    [entryTypes.OVERFLOWN_RESOURCE]: "type-overflown-resource",
-    [entryTypes.ATTRIBUTES]: "type-stat",
-    [entryTypes.BASE_ATTRIBUTES]: "type-base-stats",
-    [entryTypes.SPECIAL_ATTRIBUTES]: "type-alternate-stats",
-    [entryTypes.BATTLE_PHASE]: "type-battle-phase",
-    [entryTypes.MECHANIC]: "type-mechanic",
-    [entryTypes.CATEGORY]: "type-category",
-    [entryTypes.STAR]: "type-star",
-    [entryTypes.RUNES]: "type-runes",
-    [entryTypes.CONTROLLER]: "type-controller",
-    [entryTypes.TRIBULATION_TYPE]: "type-tribulation-type",
-    [entryTypes.SPIRITUAL_ORDINANCE]: "type-spiritual-ordinance",
-    [entryTypes.BLASPHEMY]: "type-blasphemy",
-    [entryTypes.CELESTIAL_STAR]: "type-celestial-star",
-    [entryTypes.JOINT_RESOURCE]: "type-joint-resource",
-    [entryTypes.EDICT]: "type-edict",
-    [entryTypes.HEAVENLY_CHOIR]: "type-heavenly-choir",
-};
-
-export const getEntryTypeClass = (type, originalKey) => {
-    if (type === entryTypes.CATEGORY && entryTypeClassMap[originalKey]) {
-        return entryTypeClassMap[originalKey];
-    }
-
-    return entryTypeClassMap[type] || "type-category";
-};
-
 export const FIXED_RESOURCES = [
     effectKeys.DIVINE_SPARK,
     effectKeys.OVERHEAT,
@@ -834,17 +619,39 @@ export const INITIAL_GLOSSARY_SPECS = {
 
 export const shortcutList = Object.freeze([
     { keys: "Space", description: "Start a match, or pause/resume a match" },
-    { keys: "Middle Click", description: "Open a tooltip on a term or element" },
+    {
+        keys: "Middle Click",
+        description: "Open a tooltip on a term or element",
+    },
     { keys: "Hover Action", description: "Simulate the action's outcome" },
-    { keys: "Hover Blasphemy", description: "Simulate the blasphemy's outcome" },
-    { keys: "Right Click (Stars)", description: "Add or subtract stars in batches of 10" },
-    { keys: "Right Click (Celestial)", description: "Use celestial stars in batches of 10" },
+    {
+        keys: "Hover Blasphemy",
+        description: "Simulate the blasphemy's outcome",
+    },
+    {
+        keys: "Right Click (Stars)",
+        description: "Add or subtract stars in batches of 10",
+    },
+    {
+        keys: "Right Click (Celestial)",
+        description: "Use celestial stars in batches of 10",
+    },
     { keys: "Hover Timeline", description: "Simulate up to the hovered phase" },
-    { keys: "Click Timeline", description: "Select the phase Shift simulates up to" },
-    { keys: "Shift (Hold)", description: "Simulate up to the selected phase and show the next round" },
+    {
+        keys: "Click Timeline",
+        description: "Select the phase Shift simulates up to",
+    },
+    {
+        keys: "Shift (Hold)",
+        description: "Simulate up to the selected phase",
+    },
     { keys: "Shift + ← / →", description: "Move the selected phase" },
+    { keys: "Ctrl / Cmd (Hold)", description: "Show the next round" },
     { keys: "F", description: "Cycle game speed" },
-    { keys: "1 / 2 / 3 / 4 / 5", description: "Set game speed (1x, 1.5x, 2x, 4x, Inf)" },
+    {
+        keys: "1 / 2 / 3 / 4 / 5",
+        description: "Set game speed (1x, 1.5x, 2x, 4x, Inf)",
+    },
     { keys: "Z / X", description: "Undo or redo on the current turn" },
     { keys: "G", description: "Toggle the Glossary" },
     { keys: "H", description: "Toggle the History" },
@@ -852,11 +659,13 @@ export const shortcutList = Object.freeze([
     { keys: "Q", description: "Toggle this panel" },
     { keys: "Shift + R", description: "Restart the current match" },
     { keys: "Alt + R", description: "Reset the match to setup" },
-    { keys: "P", description: "Toggle who starts (setup)" },
+    { keys: "P", description: "Toggle the Planner" },
+    { keys: "W", description: "Toggle who starts (setup)" },
 ]);
 
 export const INITIAL_PERSISTENT_UI = {
     history: false,
+    planner: false,
     historyColor: false,
     glossaryColor: false,
 };
@@ -880,6 +689,120 @@ export const playerMap = Object.freeze({
     },
 });
 
+export const MAX_UNDO_DEPTH = 99;
+
+export const choirMap = {
+    [choirKeys.NONE]: {
+        name: "Fallen",
+        color: "#5d4108",
+        glow: "rgba(100, 72, 12, 0.3)",
+    },
+    [choirKeys.FIRST]: {
+        name: "First",
+        color: "#6e5210",
+        glow: "rgba(110, 82, 16, 0.3)",
+    },
+    [choirKeys.SECOND]: {
+        name: "Second",
+        color: "#856314",
+        glow: "rgba(133, 99, 20, 0.4)",
+    },
+    [choirKeys.THIRD]: {
+        name: "Third",
+        color: "#9c7418",
+        glow: "rgba(156, 116, 24, 0.4)",
+    },
+    [choirKeys.FOURTH]: {
+        name: "Fourth",
+        color: "#b3851c",
+        glow: "rgba(179, 133, 28, 0.5)",
+    },
+    [choirKeys.FIFTH]: {
+        name: "Fifth",
+        color: "#caa620",
+        glow: "rgba(202, 166, 32, 0.5)",
+    },
+    [choirKeys.SIXTH]: {
+        name: "Sixth",
+        color: "#e1b724",
+        glow: "rgba(225, 183, 36, 0.6)",
+    },
+    [choirKeys.SEVENTH]: {
+        name: "Seventh",
+        color: "#f8c828",
+        glow: "rgba(248, 200, 40, 0.7)",
+    },
+    [choirKeys.EIGHTH]: {
+        name: "Eighth",
+        color: "#ffe159",
+        glow: "rgba(255, 225, 89, 0.8)",
+    },
+    [choirKeys.NINTH]: {
+        name: "Ninth",
+        color: "#ffffff",
+        glow: "rgba(255, 215, 0, 0.95)",
+    },
+};
+
+export const STATE_BADGE_KEYS = [
+    effectKeys.UMBRAL_CORE,
+    effectKeys.RESONANT,
+    effectKeys.ARMORED_DEPLOYMENT,
+    effectKeys.WEAPONS_DEPLOYED,
+    effectKeys.THERMAL_OVERLOAD,
+    effectKeys.GUARDING_STATE,
+    effectKeys.CEREMONIAL,
+    effectKeys.RADIANT,
+    effectKeys.DARK_EMBRACE,
+    effectKeys.DIMMING_DARKNESS,
+    effectKeys.STARGAZER,
+    effectKeys.SELENIAN,
+    effectKeys.PRISMATIC,
+    effectKeys.BLEAK_DECEPTION,
+    effectKeys.MOON_DEW,
+    effectKeys.VISIONARY,
+    effectKeys.EVENT_HORIZON,
+
+    effectKeys.ASCENDANCE_OF_SPIRIT,
+    effectKeys.BOUNDARY_OF_SELF,
+    effectKeys.IMMACULATE,
+    effectKeys.CUTOFF_WINGS,
+    effectKeys.ANOINTED_PROXY,
+    effectKeys.ABANDONED_BY_GRACE,
+
+    effectKeys.GIBBOUS,
+    effectKeys.TUTORIAL,
+];
+
+export const progressUnlockMap = Object.freeze({
+    ["WARLOCK"]: aiKeys.WARLOCK,
+    ["BLOODKNIGHT"]: aiKeys.BLOODKNIGHT,
+    ["PALADIN"]: aiKeys.PALADIN,
+    ["AUGUR"]: aiKeys.AUGUR,
+    ["SHADOW SORCERER"]: aiKeys.SHADOW_SORCERER,
+    ["CYBORG"]: aiKeys.CYBORG,
+    ["MAESTRO"]: aiKeys.MAESTRO,
+    ["LUNATIC"]: aiKeys.LUNATIC,
+    ["VOYAGER"]: aiKeys.VOYAGER,
+    ["SERAPH"]: aiKeys.SERAPH,
+});
+
+export const CELESTIAL_KEYS = [
+    effectKeys.STARS_OF_GENESIS,
+    effectKeys.STARS_OF_APOCALYPSE,
+];
+
+export const COMMAND_KIND_LABELS = {
+    [commandKeys.USE_ACTION]: "Action",
+    [commandKeys.SET_ELEMENT]: "Element",
+    [commandKeys.ASSIGN_STARS]: "Stars",
+    [commandKeys.SET_CONSTELLATION]: "Constellation",
+    [commandKeys.TOGGLE_EDICT]: "Edict",
+    [commandKeys.EXPUNGE_BLAS]: "Blasphemy",
+    [commandKeys.USE_CELESTIAL_STARS]: "Celestial Stars",
+};
+
+// Maps
 export const edictChoirMap = Object.freeze({
     [edictKeys.ANGELS]: choirKeys.FIRST,
     [edictKeys.ARCHANGELS]: choirKeys.SECOND,
@@ -892,4 +815,8 @@ export const edictChoirMap = Object.freeze({
     [edictKeys.SERAPHIM]: choirKeys.NINTH,
 });
 
-export const MAX_UNDO_DEPTH = 99;
+export const blasphemySymbolMap = {
+    [blasphemyKeys.YESTERDAY]: "ל",
+    [blasphemyKeys.TODAY]: "ת",
+    [blasphemyKeys.TOMORROW]: "ק",
+};

@@ -7,15 +7,16 @@ import Glossary from "./components/Glossary.jsx";
 import Modal from "./components/Modal.jsx";
 import ContinueModal from "./components/ContinueModal.jsx";
 import History from "./components/History.jsx";
+import PlannerPanel from "./components/PlannerPanel.jsx";
 import Backdrop from "./components/Backdrop.jsx";
 
 import "./App.css";
 
-import { useGame } from "./contexts/GameContext.js";
+import { GameContext, useGame } from "./contexts/GameContext.js";
 import { useUI } from "./contexts/UIContext.js";
 import { INITIAL_GLOSSARY_SPECS } from "./utils/constants.js";
 import { speedKeys, turnStatus } from "./utils/enums.js";
-import { getCell } from "./utils/turnManagement.js";
+import { getCell } from "./utils/cells.js";
 import { useEffect } from "react";
 import NewcomerModal from "./components/NewcomerModal.jsx";
 import InsertCode from "./components/InsertCode.jsx";
@@ -25,6 +26,7 @@ import SettingsPanel from "./components/SettingsPanel.jsx";
 
 // App Component
 function App() {
+    const gameContext = useGame();
     const {
         game,
         setGame,
@@ -39,7 +41,11 @@ function App() {
         handleWhoStartsToggle,
         handleResetProgression,
         handleTimelineStep,
-    } = useGame();
+        plan,
+        handlePlanStart,
+        isStateView,
+        timelineSwapped,
+    } = gameContext;
     const {
         UIElements,
         setUIElements,
@@ -47,7 +53,7 @@ function App() {
         handleClearTooltip,
         setGlossarySpecs,
         isAnyOverlayOpen,
-        setPersistentUI
+        setPersistentUI,
     } = useUI();
 
     // Event Listeners
@@ -60,6 +66,20 @@ function App() {
                 e.target.isContentEditable;
 
             if (isInputFocused) {
+                return;
+            }
+
+            if (e.key === "Control" || e.key === "Meta") {
+                if (!e.repeat) {
+                    setGame((prev) => ({
+                        ...prev,
+                        simSpecs: { ...prev.simSpecs, ctrl: true },
+                    }));
+                }
+                return;
+            }
+
+            if ((e.ctrlKey || e.metaKey) && e.key !== "Shift") {
                 return;
             }
 
@@ -81,7 +101,7 @@ function App() {
                 }
 
                 // Toggle Who Starts
-                if (e.code === "KeyP" || e.key === "p" || e.key === "P") {
+                if (e.code === "KeyW" || e.key === "w" || e.key === "W") {
                     e.preventDefault();
                     if (game.status === turnStatus.SETUP) {
                         handleWhoStartsToggle(1);
@@ -158,7 +178,7 @@ function App() {
                 }
 
                 // Simulate up to the Shift target
-                if (e.key === "Shift") {
+                if (e.key === "Shift" && !timelineSwapped) {
                     if (e.repeat) {
                         return;
                     }
@@ -183,6 +203,20 @@ function App() {
                     e.preventDefault();
                     handleTimelineStep(e.key === "ArrowLeft" ? -1 : 1);
                 }
+            }
+
+            if (
+                game.status !== turnStatus.SETUP &&
+                !isAnyOverlayOpen(["history"]) &&
+                (e.code === "KeyP" || e.key === "p" || e.key === "P")
+            ) {
+                if (!plan) {
+                    handlePlanStart();
+                }
+                setPersistentUI((prev) => ({
+                    ...prev,
+                    planner: !prev.planner,
+                }));
             }
 
             // History
@@ -235,24 +269,31 @@ function App() {
         }
 
         function handleKeyUp(e) {
-            if (e.key === "Shift") {
-                e.preventDefault();
-                setGame((prev) => {
-                    return {
-                        ...prev,
-                        simSpecs: {
-                            ...prev.simSpecs,
-                            shift: false,
-                            // The next round's line hides, so a hover on it ends
-                            hoverCell:
-                                prev.simSpecs?.hoverCell?.round ===
-                                getCell(prev).round
-                                    ? prev.simSpecs.hoverCell
-                                    : null,
-                        },
-                    };
-                });
+            const isCtrl = e.key === "Control" || e.key === "Meta";
+            if (e.key !== "Shift" && !isCtrl) {
+                return;
             }
+
+            e.preventDefault();
+            setGame((prev) => {
+                const specs = {
+                    ...prev.simSpecs,
+                    ...(isCtrl ? { ctrl: false } : { shift: false }),
+                };
+                return {
+                    ...prev,
+                    simSpecs: {
+                        ...specs,
+                        // Hover ends on the hidden round
+                        hoverCell:
+                            specs.ctrl ||
+                            prev.simSpecs?.hoverCell?.round ===
+                                getCell(prev).round
+                                ? (prev.simSpecs?.hoverCell ?? null)
+                                : null,
+                    },
+                };
+            });
         }
 
         function handleBlur() {
@@ -262,6 +303,7 @@ function App() {
                 simSpecs: {
                     ...prev.simSpecs,
                     shift: false,
+                    ctrl: false,
                     hoverCell: null,
                 },
             }));
@@ -284,6 +326,8 @@ function App() {
         setUIElements,
         isAnyOverlayOpen,
         handleTimelineStep,
+        plan,
+        timelineSwapped,
     ]);
 
     // Early Return
@@ -362,9 +406,30 @@ function App() {
 
             <Header />
             <div className="app-main-layout">
-                <div className="game-panels-container">
+                <PlannerPanel />
+                <div
+                    className={`game-panels-container${isStateView ? " is-state-view" : ""}${timelineSwapped ? " is-timeline-swapped" : ""}`}
+                >
                     <GamePanel />
-                    <ActionPanel />
+                    <div className="action-panel-slot" inert={isStateView}>
+                        <GameContext.Provider
+                            value={
+                                isStateView
+                                    ? {
+                                          ...gameContext,
+                                          game: {
+                                              ...gameContext.realGame,
+                                              simGame: null,
+                                          },
+                                          actionWarnings:
+                                              gameContext.realActionWarnings,
+                                      }
+                                    : gameContext
+                            }
+                        >
+                            <ActionPanel />
+                        </GameContext.Provider>
+                    </div>
                     <Footer />
                 </div>
                 <History />

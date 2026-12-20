@@ -42,7 +42,7 @@ export default function EdictTracker({ entityKey }) {
             {Object.entries(edictArray).map(([key, letter]) => {
                 const enabled = isEdictActive(entity, key);
                 const unlocked = isEdictUnlocked(entity, key);
-                // Boundary of Self shows reached edicts as unlocked, but locked to changes
+                // Boundary of Self locks reached edicts
                 const shownUnlocked =
                     unlocked ||
                     (entity.states[effectKeys.BOUNDARY_OF_SELF] &&

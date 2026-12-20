@@ -1,0 +1,29 @@
+.planner-add {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+}
+
+.planner-add-title {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.85rem;
+    font-weight: bold;
+    color: #ffffff;
+}
+
+.planner-add-cell {
+    font-size: 0.72rem;
+    font-weight: normal;
+    color: #8a8a8a;
+}
+
+.planner-add-ai {
+    display: flex;
+    gap: 6px;
+}
+
+.planner-add-ai select {
+    flex-grow: 1;
+}

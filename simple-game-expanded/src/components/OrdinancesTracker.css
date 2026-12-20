@@ -13,7 +13,9 @@
     gap: 4px;
     font-size: 0.85rem;
     font-weight: 700;
-    transition: opacity 0.2s ease, filter 0.2s ease;
+    transition:
+        opacity 0.2s ease,
+        filter 0.2s ease;
 }
 
 .ordinances-tracker-container span.is-preview {

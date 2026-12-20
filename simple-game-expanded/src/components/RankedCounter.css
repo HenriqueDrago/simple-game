@@ -5,7 +5,9 @@
     min-height: 28px;
     border: 1px solid gray;
     margin: 4px 0;
-    transition: opacity 0.2s ease, filter 0.2s ease;
+    transition:
+        opacity 0.2s ease,
+        filter 0.2s ease;
 }
 
 .ranked-counter-container.is-new-preview {

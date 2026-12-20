@@ -13,9 +13,9 @@
 }
 
 .virtue-sin-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
     gap: 12px;
     width: 100%;
 }
@@ -30,6 +30,14 @@
 
 .virtue-sin-readout-right {
     align-items: flex-end;
+}
+
+.virtue-sin-readout-center {
+    align-items: center;
+}
+
+.virtue-sin-readout.is-hidden {
+    visibility: hidden;
 }
 
 .virtue-sin-label {
@@ -89,9 +97,9 @@
     animation: dualFlow 8s linear infinite reverse;
 }
 
-.virtue-sin-taint {
+.virtue-sin-label-taint {
     color: #b57edc;
-    text-shadow: 0 0 3px rgba(181, 126, 220, 0.4);
+    text-shadow: 0 0 6px rgba(181, 126, 220, 0.4);
 }
 
 .virtue-sin-fill-taint {

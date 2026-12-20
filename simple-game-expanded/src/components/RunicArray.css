@@ -33,9 +33,15 @@
     opacity: 0.75;
 }
 
-.rune-slot.rune-urd { --rune-color: var(--color-rune-urd); }
-.rune-slot.rune-verdandi { --rune-color: var(--color-rune-verdandi); }
-.rune-slot.rune-skuld { --rune-color: var(--color-rune-skuld); }
+.rune-slot.rune-urd {
+    --rune-color: var(--color-rune-urd);
+}
+.rune-slot.rune-verdandi {
+    --rune-color: var(--color-rune-verdandi);
+}
+.rune-slot.rune-skuld {
+    --rune-color: var(--color-rune-skuld);
+}
 
 .rune-slot.active {
     border-color: #3a3f50;
@@ -43,10 +49,9 @@
 }
 
 .rune-slot.active .rune-icon {
-    filter: invert(100%) 
-            drop-shadow(0 0 1px var(--rune-color)) 
-            drop-shadow(0 0 3px var(--rune-color)) 
-            drop-shadow(0 0 6px var(--rune-color));
+    filter: invert(100%) drop-shadow(0 0 1px var(--rune-color))
+        drop-shadow(0 0 3px var(--rune-color))
+        drop-shadow(0 0 6px var(--rune-color));
 }
 
 .rune-slot.empty {

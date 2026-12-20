@@ -7,6 +7,12 @@ import jera from "../assets/Runic_letter_jeran.svg";
 import naudiz from "../assets/Runic_letter_naudiz.svg";
 import { useUI } from "../contexts/UIContext";
 
+const runeClassMap = {
+    [runeKeys.URD]: "rune-urd",
+    [runeKeys.VERDANDI]: "rune-verdandi",
+    [runeKeys.SKULD]: "rune-skuld",
+};
+
 const runeMap = {
     [runeKeys.EMPTY]: <Diamond className="empty-rune-icon" />,
     [runeKeys.URD]: (
@@ -20,12 +26,6 @@ const runeMap = {
     ),
 };
 
-const runeClassMap = {
-    [runeKeys.URD]: "rune-urd",
-    [runeKeys.VERDANDI]: "rune-verdandi",
-    [runeKeys.SKULD]: "rune-skuld",
-};
-
 export default function RunicArray({ entity, simEntity }) {
     const { handleSpawnTooltip } = useUI();
 
@@ -35,7 +35,7 @@ export default function RunicArray({ entity, simEntity }) {
 
     const realRunes = entity[effectKeys.RUNIC_ARRAY] || [];
     const simRunes = simEntity
-        ? (simEntity[effectKeys.RUNIC_ARRAY] || realRunes)
+        ? simEntity[effectKeys.RUNIC_ARRAY] || realRunes
         : realRunes;
 
     const realSlots = [
@@ -71,8 +71,8 @@ export default function RunicArray({ entity, simEntity }) {
                             isNewRune
                                 ? "is-new-preview"
                                 : isRuneChanged
-                                ? "is-preview"
-                                : ""
+                                  ? "is-preview"
+                                  : ""
                         }`}
                         onMouseDown={(e) =>
                             handleSpawnTooltip(

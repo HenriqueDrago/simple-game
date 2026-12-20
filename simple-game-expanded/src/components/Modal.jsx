@@ -39,10 +39,15 @@ function Modal({
 
     return (
         <Backdrop onClick={handleBackdropClick} zIndex={9999}>
-            <div className="modal-container" onClick={(e) => e.stopPropagation()}>
+            <div
+                className="modal-container"
+                onClick={(e) => e.stopPropagation()}
+            >
                 <div className="modal-text-container">
                     <span className="modal-main-text">{mainText}</span>
-                    {subText && <span className="modal-sub-text">{subText}</span>}
+                    {subText && (
+                        <span className="modal-sub-text">{subText}</span>
+                    )}
                 </div>
                 <div className="modal-button-container">
                     <button onClick={confirmAction} className="modal-confirm">

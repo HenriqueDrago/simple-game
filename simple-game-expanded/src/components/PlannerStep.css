@@ -1,0 +1,89 @@
+.planner-step {
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    display: flex;
+    flex-direction: column;
+}
+
+.planner-step-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    cursor: pointer;
+}
+
+.planner-step:hover {
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.planner-step-selected,
+.planner-step-selected:hover {
+    border-color: #ffffff;
+}
+
+.planner-step-index {
+    font-size: 0.75rem;
+    color: #8a8a8a;
+    min-width: 16px;
+}
+
+.planner-step-title {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.planner-step-command {
+    font-size: 0.85rem;
+    font-weight: bold;
+    color: #ffffff;
+}
+
+.planner-step-meta {
+    font-size: 0.72rem;
+    color: #8a8a8a;
+}
+
+.planner-step-buttons {
+    display: flex;
+    gap: 4px;
+}
+
+.planner-step-buttons button {
+    padding: 2px 6px;
+    font-size: 0.72rem;
+}
+
+.planner-step-reason {
+    padding: 0 8px 6px 32px;
+    font-size: 0.75rem;
+    color: #f87171;
+}
+
+.planner-step-invalid {
+    border-color: rgba(248, 113, 113, 0.6);
+}
+
+.planner-step-skipped {
+    opacity: 0.5;
+}
+
+.planner-step-events {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 6px 8px 8px 32px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.planner-step-event {
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: #c0c0c0;
+    word-break: break-word;
+}
+
+.planner-step .planner-editor {
+    padding: 0 8px 8px 32px;
+}

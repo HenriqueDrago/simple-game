@@ -1,0 +1,41 @@
+.planner-auto {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 3px 8px;
+    border: 1px dashed rgba(255, 255, 255, 0.12);
+    cursor: pointer;
+}
+
+.planner-auto:hover {
+    border-color: rgba(255, 255, 255, 0.45);
+}
+
+.planner-auto-selected,
+.planner-auto-selected:hover {
+    border-style: solid;
+    border-color: #ffffff;
+}
+
+.planner-auto-label {
+    font-size: 0.72rem;
+    font-style: italic;
+    color: #8a8a8a;
+}
+
+.planner-auto-selected .planner-auto-label {
+    color: #ffffff;
+}
+
+.planner-auto-events {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.planner-auto-event {
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: #c0c0c0;
+    word-break: break-word;
+}

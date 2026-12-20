@@ -1,0 +1,42 @@
+.planner-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.planner-editor-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.planner-editor-row select {
+    max-width: 100%;
+}
+
+.planner-editor-row input[type="number"] {
+    width: 56px;
+}
+
+.planner-editor-stars {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+
+.planner-editor-stars input[type="number"] {
+    width: 40px;
+    color: inherit;
+    border-color: currentColor;
+}
+
+.planner-editor-over {
+    color: #f87171;
+}
+
+.planner-editor-hint {
+    font-size: 0.72rem;
+    color: #8a8a8a;
+}

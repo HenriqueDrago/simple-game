@@ -1,13 +1,9 @@
 /* global process */
 import { centralAIManagement } from "../utils/aiControllers";
-import {
-    ATTRIBUTE_NAMES,
-    constants,
-    INITIAL_GAME_STATE,
-    playerMap,
-} from "../utils/constants";
+import { ATTRIBUTE_NAMES, constants, playerMap } from "../utils/constants";
 import {
     canUseCombatInteractions,
+    createInitialGameState,
     extractEntity,
     getCurrActivePlayer,
     getOtherEntity,
@@ -215,7 +211,7 @@ async function simulateMatch(matchInit) {
 
 function configureMatch(matchConfig) {
     let sim = {
-        ...INITIAL_GAME_STATE,
+        ...createInitialGameState(),
         whoStarts: matchConfig.whoStarts,
     };
 

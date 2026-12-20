@@ -1,20 +1,11 @@
+import { constants, FREE_ACTIONS, playerMap } from "./constants.js";
 import {
-    coloredStars,
-    constants,
-    FREE_ACTIONS,
-    playerMap,
-    presetAi,
-} from "./constants.js";
-import {
-    addToHistory,
     canUseAction,
     canUseCombatInteractions,
     consumeMitigationResources,
     consumeResources,
     countBlasphemies,
     createBaseEntity,
-    enactCelestialStars,
-    expungeBlas,
     extractEntity,
     getBenediction,
     getDefilement,
@@ -58,17 +49,15 @@ import {
     effectKeys,
     elementalKeys,
     entryTypes,
-    eventKeys,
     eyeKeys,
     moonKeys,
 } from "./enums.js";
 import { simulateFullStarfall } from "./starfall.js";
+import { applyCommand, setConstellation } from "./interactions.js";
 import {
     commitTurn,
     processActionUse,
-    processExtraTurn,
     processMoonPhase,
-    processPlan,
     processReckoning,
     processUpkeep,
 } from "./turnManagement.js";
@@ -77,6 +66,20 @@ const EDICT_LIST = Object.values(edictKeys);
 const EDICT_PERMUTATION_CACHE = {};
 
 // Central router
+const AI_CONTROLLERS = {
+    [aiKeys.HUMAN]: simpleAI,
+    [aiKeys.WARLOCK]: warlockAI,
+    [aiKeys.BLOODKNIGHT]: bloodknightAI,
+    [aiKeys.PALADIN]: paladinAI,
+    [aiKeys.SHADOW_SORCERER]: shadowSorcererAI,
+    [aiKeys.CYBORG]: cyborgAI,
+    [aiKeys.MAESTRO]: maestroAI,
+    [aiKeys.AUGUR]: augurAI,
+    [aiKeys.VOYAGER]: voyagerAI,
+    [aiKeys.LUNATIC]: lunaticAI,
+    [aiKeys.SERAPH]: seraphAI,
+};
+
 export async function centralAIManagement(
     prev,
     agentKey,
@@ -104,284 +107,54 @@ export async function centralAIManagement(
         };
     }
 
-    switch (command?.type) {
-        case commandKeys.USE_ACTION: {
-            // Use Action
-            const currPhase =
-                post.roundQueue && post.roundQueue[post.roundIndex];
-            const isExtraTurn = playerMap[agentKey].extra.includes(currPhase);
+    if (command) {
+        post = applyCommand(post, agentKey, command, true);
+    } else {
+        // Build context
+        const agent = prev.entities[agentKey];
+        const nonAgent = prev.entities[nonAgentKey];
 
-            const action = command.field;
+        const currPhase =
+            prev.roundQueue && prev.roundQueue.length > 0
+                ? prev.roundQueue[prev.roundIndex]
+                : null;
 
-            post = processActionUse(post, agentKey, nonAgentKey, action, true);
+        const isExtraTurn = playerMap[agentKey].extra.includes(currPhase);
 
-            post = isExtraTurn
-                ? processExtraTurn(post, agentKey, action)
-                : processPlan(post, agentKey, action);
+        let context = {
+            prev,
+            agent,
+            agentKey,
+            nonAgent,
+            nonAgentKey,
+            isExtraTurn,
+        };
 
-            break;
-        }
-        case commandKeys.EXPUNGE_BLAS: {
-            let draftEntity = extractEntity(post, agentKey);
+        let caller = AI_CONTROLLERS[agent?.controller] ?? simpleAI;
 
-            const oldCodex = draftEntity?.[effectKeys.CODEX_OF_BLASPHEMY] || [];
-            const blas = oldCodex?.[command?.field];
+        switch (agent?.controller) {
+            case aiKeys.AUGUR:
+            case aiKeys.LUNATIC:
+            case aiKeys.VOYAGER:
+            case aiKeys.SERAPH: {
+                const aiResults = await caller(context);
 
-            if (!blas || blas === blasphemyKeys.NONE) {
+                newQueue = Array.isArray(aiResults) ? aiResults : [aiResults];
+
                 break;
             }
+            default: {
+                // Calculate action
+                let action = caller(context);
 
-            const remaining = oldCodex.filter(
-                (item, i) =>
-                    i !== command?.field && item !== blasphemyKeys.NONE,
-            );
-
-            const newCodex = [
-                remaining[2] || blasphemyKeys.NONE,
-                remaining[1] || blasphemyKeys.NONE,
-                remaining[0] || blasphemyKeys.NONE,
-            ];
-
-            draftEntity = {
-                ...draftEntity,
-                [effectKeys.CODEX_OF_BLASPHEMY]: newCodex,
-            };
-
-            post = replaceEntity(post, draftEntity, agentKey);
-            post = expungeBlas(post, agentKey, nonAgentKey, blas);
-
-            break;
-        }
-        case commandKeys.SET_CONSTELLATION: {
-            let draftAgent = setConstellation(
-                extractEntity(post, agentKey),
-                command.field,
-            );
-            post = replaceEntity(post, draftAgent, agentKey);
-            post = addToHistory(post, {
-                event: eventKeys.SET_CONSTELLATION,
-                player: agentKey,
-                constellation: command.field,
-            });
-
-            break;
-        }
-        case commandKeys.USE_CELESTIAL_STARS: {
-            if (command.field === effectKeys.STARS_OF_APOCALYPSE) {
-                let draftAgent = extractEntity(post, agentKey);
-
-                const starsUsed = Math.max(
-                    0,
-                    Math.min(
-                        draftAgent[effectKeys.STARS_OF_APOCALYPSE],
-                        getTotalEnlit(draftAgent) - 1,
-                    ),
-                );
-
-                if (starsUsed <= 0) {
-                    break;
-                }
-
-                post = replaceEntity(post, draftAgent, agentKey);
-
-                post = enactCelestialStars(
-                    post,
-                    starsUsed,
-                    effectKeys.STARS_OF_APOCALYPSE,
-                    agentKey,
-                );
-            }
-
-            if (command.field === effectKeys.STARS_OF_GENESIS) {
-                let draftAgent = extractEntity(post, agentKey);
-
-                const starsUsed = draftAgent[effectKeys.STARS_OF_GENESIS];
-
-                if (starsUsed <= 0) {
-                    break;
-                }
-
-                post = replaceEntity(post, draftAgent, agentKey);
-                post = enactCelestialStars(
-                    post,
-                    starsUsed,
-                    effectKeys.STARS_OF_GENESIS,
-                    agentKey,
-                );
-            }
-
-            break;
-        }
-        case commandKeys.SET_ELEMENT: {
-            let draftAgent = extractEntity(post, agentKey);
-            if (
-                !isElementActive(draftAgent, elementalKeys.SHATTERED) &&
-                draftAgent.states[effectKeys.SELENIAN]
-            ) {
-                // Translate combined elements into their base crystal components
-                const crystals = translateElementIntoCrystals(command.field);
-
-                draftAgent = {
-                    ...draftAgent,
-                    [effectKeys.ELEMENTAL_CRYSTALS]: crystals,
-                };
-
-                // Run processHealth
-                draftAgent = processHealth(draftAgent);
-
-                post = replaceEntity(post, draftAgent, agentKey);
-                post = addToHistory(post, {
-                    event: eventKeys.SET_ELEMENT,
-                    player: agentKey,
-                    element: command.field,
-                });
-            }
-            break;
-        }
-        case commandKeys.SET_EDICTS: {
-            let draftAgent = extractEntity(post, agentKey);
-
-            // Edicts that actually changed, for the history
-            let changedEdicts = [];
-
-            if (draftAgent.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
-                for (let edict of Object.entries(command.field)) {
-                    if (isEdictUnlocked(draftAgent, edict[0])) {
-                        if (draftAgent.edicts[edict[0]] !== edict[1]) {
-                            changedEdicts = [...changedEdicts, edict];
-                        }
-
-                        draftAgent = {
-                            ...draftAgent,
-                            edicts: {
-                                ...draftAgent.edicts,
-                                [edict[0]]: edict[1],
-                            },
-                        };
-                    }
-                }
-            }
-
-            post = replaceEntity(post, draftAgent, agentKey);
-
-            for (let [edict, enabled] of changedEdicts) {
-                post = addToHistory(post, {
-                    event: eventKeys.SET_EDICT,
-                    player: agentKey,
-                    edict: edict,
-                    enabled: enabled,
-                });
-            }
-
-            break;
-        }
-        case commandKeys.ASSIGN_STARS: {
-            let draftAgent = extractEntity(post, agentKey);
-
-            // Process Stars
-            const colors = Object.values(coloredStars).map((starType) => {
-                return starType.star;
-            });
-
-            const currentStars = draftAgent?.stars ?? createBaseEntity().stars;
-
-            // Convert all active colored stars back to the white star pool
-            let returnedToWhite = 0;
-            colors.forEach((color) => {
-                returnedToWhite += currentStars[color];
-            });
-
-            let newWhite =
-                currentStars[effectKeys.WHITE_STAR] + returnedToWhite;
-
-            // Create reset stars state
-            let newStars = {
-                ...currentStars,
-                [effectKeys.WHITE_STAR]: newWhite,
-            };
-
-            colors.forEach((color) => {
-                newStars = {
-                    ...newStars,
-                    [color]: 0,
-                };
-            });
-
-            colors.forEach((color) => {
-                const amount = command.field[color];
-
-                const actualAllocated = Math.min(
-                    newStars[effectKeys.WHITE_STAR],
-                    amount,
-                );
-
-                newStars = {
-                    ...newStars,
-                    [effectKeys.WHITE_STAR]:
-                        newStars[effectKeys.WHITE_STAR] - actualAllocated,
-                    [color]: newStars[color] + actualAllocated,
-                };
-            });
-
-            draftAgent = {
-                ...draftAgent,
-                stars: newStars,
-            };
-
-            post = replaceEntity(post, draftAgent, agentKey);
-            break;
-        }
-        default: {
-            // Build context
-            const agent = prev.entities[agentKey];
-            const nonAgent = prev.entities[nonAgentKey];
-
-            const currPhase =
-                prev.roundQueue && prev.roundQueue.length > 0
-                    ? prev.roundQueue[prev.roundIndex]
-                    : null;
-
-            const isExtraTurn = playerMap[agentKey].extra.includes(currPhase);
-
-            let context = {
-                prev,
-                agent,
-                agentKey,
-                nonAgent,
-                nonAgentKey,
-                isExtraTurn,
-            };
-
-            let caller = presetAi?.[agent?.controller]?.caller || simpleAI;
-
-            switch (agent?.controller) {
-                case aiKeys.AUGUR:
-                case aiKeys.LUNATIC:
-                case aiKeys.VOYAGER:
-                case aiKeys.SERAPH: {
-                    const aiResults = await caller(context);
-
-                    newQueue = Array.isArray(aiResults)
-                        ? aiResults
-                        : [aiResults];
-
-                    // console.log(aiResults);
-
-                    break;
-                }
-                default: {
-                    // Calculate action
-                    let action = caller(context);
-
-                    if (action) {
-                        newQueue = [
-                            ...newQueue,
-                            {
-                                type: commandKeys.USE_ACTION,
-                                field: action,
-                            },
-                        ];
-                    }
+                if (action) {
+                    newQueue = [
+                        ...newQueue,
+                        {
+                            type: commandKeys.USE_ACTION,
+                            field: action,
+                        },
+                    ];
                 }
             }
         }
@@ -523,23 +296,6 @@ function simulateStarsHelper(
     return simulateFullStarfall(newSim, agentKey, nonAgentKey);
 }
 
-export function setConstellation(entity, constellation) {
-    const totalConst =
-        entity[effectKeys.CONSTELLATION] +
-        entity[effectKeys.AZURE_CONSTELLATION] +
-        entity[effectKeys.CRIMSON_CONSTELLATION];
-
-    return {
-        ...entity,
-        [effectKeys.CONSTELLATION]:
-            constellation === effectKeys.CONSTELLATION ? totalConst : 0,
-        [effectKeys.AZURE_CONSTELLATION]:
-            constellation === effectKeys.AZURE_CONSTELLATION ? totalConst : 0,
-        [effectKeys.CRIMSON_CONSTELLATION]:
-            constellation === effectKeys.CRIMSON_CONSTELLATION ? totalConst : 0,
-    };
-}
-
 // AIs
 
 /* 1. Mundane AI
@@ -644,7 +400,7 @@ const changeElement = (entity, element) => {
 // Helpers for getting Effective Health
 function getPierceHealth(sim, agentKey) {
     let draftAgent = extractEntity(sim, agentKey);
-    // Thin Ice is TRUE DAMAGE already scheduled for the next TURN START
+    // Thin Ice is already scheduled damage
     const baseHealth = draftAgent.states[effectKeys.ASCENDANCE_OF_SPIRIT]
         ? getTotalEnlit(draftAgent)
         : getEntityTotalHealth(draftAgent) -
@@ -657,9 +413,6 @@ function getPierceHealth(sim, agentKey) {
     const mit = consumeMitigationResources(draftAgent, Infinity)
         .mitigationResourcesConsumed.totalMitigationResourcesConsumption;
 
-    // const flatMit = isElementActive(draftAgent, elementalKeys.FROST)
-    //     ? draftAgent[effectKeys.MOONLIGHT]
-    //     : 0;
     const flatMit = 0;
 
     if (draftAgent.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
@@ -677,20 +430,6 @@ function getPierceHealth(sim, agentKey) {
         flatMit
     );
 }
-
-// function getTrueHealth(sim, agentKey) {
-//     let draftAgent = extractEntity(sim, agentKey);
-//     return draftAgent.states[effectKeys.ASCENDANCE_OF_SPIRIT]
-//         ? getTotalEnlit(draftAgent)
-//         : getEntityTotalHealth(draftAgent);
-// }
-
-// function getLunicHealth(sim, agentKey) {
-//     let draftAgent = extractEntity(sim, agentKey);
-//     return draftAgent.states[effectKeys.ASCENDANCE_OF_SPIRIT]
-//         ? getMaxEnlit(draftAgent)
-//         : getEntityMaxHealth(draftAgent);
-// }
 
 function getResourceHealth(sim, agentKey) {
     return consumeResources(sim, agentKey, Infinity).resourcesConsumed
@@ -771,7 +510,7 @@ function simpleEvalKill(prev, relevantKillActions, agentKey, nonAgentKey) {
         const simAction = simulate(relAct);
         const simCommit = commitTurn(simAction, agentKey, nonAgentKey);
 
-        // Kills now, or survives our turn end and kills by their upkeep
+        // Lethal check
         if (
             !willEntityDieImmediately(extractEntity(simAction, agentKey)) &&
             (willEntityDieImmediately(extractEntity(simAction, nonAgentKey)) ||
@@ -945,7 +684,7 @@ export function shadowSorcererAI(context) {
         const simPromise = simulate(actionKeys.DARK_PROMISE);
 
         // === Lethal Checks (Black Mayhem) ===
-        // Kills now, or survives our turn end and kills by their upkeep
+        // Lethal check
         const simCommitMayhem = commitTurn(simMayhem, agentKey, nonAgentKey);
         if (
             !willEntityEffectivelyDie(extractEntity(simMayhem, agentKey)) &&
@@ -1207,9 +946,9 @@ export function cyborgAI(context) {
         return commitDeathPrevention(prev, agentKey);
     }
 
-    // Against the ascended, Lasers then an action for the most taint by their turn end
+    // Against Ascendance, maximize taint
     if (nonAgent.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
-        // Runs the phases until the opponent's turn end, without their action
+        // Simulate until their turn end
         const getTaintByTurnEnd = (simCommit) => {
             let sim = simCommit;
 
@@ -1226,7 +965,7 @@ export function cyborgAI(context) {
             return extractEntity(sim, nonAgentKey)[effectKeys.TAINTED_SOUL];
         };
 
-        // Every reachable Laser count, without Thermal Overload
+        // Every Laser count
         const laserSims = [prev];
         while (
             canUseAction(laserSims.at(-1), agentKey, actionKeys.LASER) &&
@@ -1473,9 +1212,9 @@ export function maestroAI(context) {
         }
     }
 
-    // Against the ascended, act for the most taint by their turn end
+    // Against Ascendance, maximize taint
     if (nonAgent.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
-        // Runs the phases until the opponent's turn end, without their action
+        // Simulate until their turn end
         const getTaintByTurnEnd = (simCommit) => {
             let sim = simCommit;
 
@@ -1626,7 +1365,7 @@ export function augurAI(context) {
             const simAction = simulate(relAct, { prev: sim });
             const simCommit = commitTurn(simAction, agentKey, nonAgentKey);
 
-            // Kills now, or survives our turn end and kills by their upkeep
+            // Lethal check
             if (
                 !willEntityDieImmediately(extractEntity(simAction, agentKey)) &&
                 (willEntityDieImmediately(
@@ -1670,9 +1409,9 @@ export function augurAI(context) {
         return buildAction(actionKeys.CARVE);
     }
 
-    // Against the ascended, attack for the most taint by their turn end
+    // Against Ascendance, maximize taint
     if (nonAgent.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
-        // Runs the phases until the opponent's turn end, without their action
+        // Simulate until their turn end
         const getTaintByTurnEnd = (simCommit) => {
             let sim = simCommit;
 
@@ -1835,7 +1574,7 @@ export function augurAI(context) {
         return getTrueEffectiveHealth(simCommit, agentKey) >= 15;
     };
 
-    // Aegis is unsafe if next turn's Mana Overflow is lethal and no line survives it
+    // Aegis safety check
     const isAegisSafe = (simAegis) => {
         let simNext = commitTurn(simAegis, agentKey, nonAgentKey);
         simNext = processUpkeep(simNext, nonAgentKey, agentKey);
@@ -3017,7 +2756,7 @@ export function lunaticAI(context) {
         elementalKeys.DULLED,
     ];
 
-    // Elements to try for an action, in order, depending on the purpose
+    // Element order by purpose
     const getElementOrder = (sim, action, purpose) => {
         const entity = extractEntity(sim, agentKey);
 
@@ -3036,8 +2775,7 @@ export function lunaticAI(context) {
         let preferred = [];
         let excluded = [];
 
-        // Damage actions: Scorch (Strength) when attacking; on defense they just
-        // follow the defensive preset
+        // Damage actions
         if (
             (action === actionKeys.ATTACK ||
                 action === actionKeys.SPECIAL_ATTACK) &&
@@ -3046,12 +2784,12 @@ export function lunaticAI(context) {
             preferred = [elementalKeys.SCORCH];
         }
 
-        // Aegis: Scorch raises Defense, so more Halo
+        // Aegis
         if (action === actionKeys.AEGIS) {
             preferred = [elementalKeys.SCORCH];
         }
 
-        // Heal: Nature raises max Health, only worth it if Mana covers it
+        // Heal
         if (action === actionKeys.HEAL) {
             const inNature = changeElement(entity, elementalKeys.NATURE);
             if (getEntityTotalMana(inNature) > getMissingHealth(inNature)) {
@@ -3095,8 +2833,7 @@ export function lunaticAI(context) {
                     prev: sim,
                 });
 
-                // An immediate kill ends the match before TURN END; otherwise the
-                // agent must also survive its own TURN END (e.g. MANA OVERFLOW)
+                // Kill now or survive turn end
                 const killsNow = willEntityDieImmediately(
                     extractEntity(simAction, nonAgentKey),
                 );
@@ -3159,14 +2896,14 @@ export function lunaticAI(context) {
     const MIRROR_MOONSHINE_THRESHOLD = 5;
     const TIDE_HARMFUL_THRESHOLD = 10;
 
-    // Resources that deal TRUE DAMAGE to self at TURN END
+    // Self damage at turn end
     const getHarmfulResources = (entity) =>
         entity.resources[effectKeys.RADIANCE] +
         entity.resources[effectKeys.DISSONANCE] +
         entity.resources[effectKeys.MOONSHINE] +
         entity.resources[effectKeys.MANA_OVERFLOW];
 
-    // Lunar Tide consumes shields and Moonlit Tears first, so check the result
+    // Simulate Lunar Tide
     const doesTideLowerHarmful = (sim) => {
         if (
             !isActionElementAvailable(
@@ -3191,8 +2928,7 @@ export function lunaticAI(context) {
 
     const scorchDef = getEntityDef(changeElement(agent, elementalKeys.SCORCH));
 
-    // Plans an action: if Lunacy would be at 100% by our TURN END, Shatter (free)
-    // first and take the action on Shattered instead
+    // Shatter first if Lunacy reaches 100%
     const planAction = (sim, element, action, history = []) => {
         const simAction = simWithElement(element, action, { prev: sim });
         const simActionCommit = commitTurn(simAction, agentKey, nonAgentKey);
@@ -3232,8 +2968,7 @@ export function lunaticAI(context) {
                     nonAgentKey,
                 );
 
-                // Shattered changes the action's outcome (e.g. Nature turns Silver
-                // Blood back into Health), so it must still reach 100% Lunacy
+                // Must still reach 100% Lunacy
                 if (
                     extractEntity(simShatteredCommit, agentKey)[
                         effectKeys.LUNACY
@@ -3265,7 +3000,7 @@ export function lunaticAI(context) {
         };
     };
 
-    // Whether Lunar Growth's restore would exceed missing Health and Mana
+    // Lunar Growth spill check
     const doesGrowthOverflow = () => {
         if (
             !isActionElementAvailable(
@@ -3292,7 +3027,7 @@ export function lunaticAI(context) {
     // === Survival ===
     const simCommit = commitTurn(prev, agentKey, nonAgentKey);
 
-    // Collects every action/element candidate with its survival result and score
+    // Collect candidates
     const collectSurvivalCandidates = (
         sim,
         history,
@@ -3323,7 +3058,7 @@ export function lunaticAI(context) {
                     score: getTrueEffectiveHealth(simActionCommit, agentKey),
                 });
 
-                // Free actions: also try following up with another action
+                // Free actions chain
                 if (FREE_ACTIONS.includes(action) && depth < 1) {
                     candidates = [
                         ...candidates,
@@ -3342,7 +3077,7 @@ export function lunaticAI(context) {
         return candidates;
     };
 
-    // Highest score wins; ties keep the earlier candidate
+    // Pick highest score
     const pickBest = (candidates) => {
         let best = null;
 
@@ -3401,7 +3136,7 @@ export function lunaticAI(context) {
             return firstPassing.steps;
         }
 
-        // Last resort: the best action on Frost (active on Shattered as well)
+        // Last resort, best on Frost
         const frostElement = isElementActive(agent, elementalKeys.SHATTERED)
             ? elementalKeys.SHATTERED
             : elementalKeys.FROST;
@@ -3429,7 +3164,7 @@ export function lunaticAI(context) {
         agent[effectKeys.MIRRORED_MOON],
     );
 
-    // Helper for tagging actions with the purpose used for their element order
+    // Helper for tagging action purpose
     const withPurpose = (actions, purpose) =>
         actions.map((action) => ({ action, purpose }));
 
@@ -3451,7 +3186,7 @@ export function lunaticAI(context) {
         );
     };
 
-    // Damage our own action deals to the opponent, using its best offensive element
+    // Damage dealt by an action
     const getOwnDamage = (action) => {
         let best = -Infinity;
 
@@ -3471,7 +3206,7 @@ export function lunaticAI(context) {
         return best;
     };
 
-    // Helper for building the offensive actions: Shed first, then by damage dealt
+    // Helper for building the offensive actions
     const getOffensiveActions = () => {
         const damageActions = [
             actionKeys.LUNAR_SMITE,
@@ -3492,7 +3227,7 @@ export function lunaticAI(context) {
             ...(agent[effectKeys.HEALTH] >= getEntityMaxHealth(agent) / 2
                 ? [actionKeys.SACRIFICE]
                 : []),
-            // Shed first only with enough Health; otherwise attack first
+            // Shed first with enough Health
             ...(getEntityTotalHealth(agent) >= 15
                 ? [actionKeys.LUNAR_SHED, ...damageActions]
                 : [...damageActions, actionKeys.LUNAR_SHED]),
@@ -3501,7 +3236,7 @@ export function lunaticAI(context) {
         return withPurpose(offensiveActions, PURPOSE.OFFENSE);
     };
 
-    // Helper for building the defensive actions: Aegis first only at high Defense
+    // Helper for building the defensive actions
     const getDefensiveActions = () => {
         const shields =
             getEntityDef(baseAgent) >= AEGIS_DEF_THRESHOLD
@@ -3510,8 +3245,7 @@ export function lunaticAI(context) {
 
         return withPurpose(
             [
-                // Growth first with enough Moonlight, if its restore won't spill
-                // into Mana Overflow
+                // Growth first if it won't spill
                 ...(agent[effectKeys.MOONLIGHT] >= GROWTH_MIN_MOONLIGHT &&
                 !doesGrowthOverflow()
                     ? [actionKeys.LUNAR_GROWTH]
@@ -3544,12 +3278,12 @@ export function lunaticAI(context) {
         PURPOSE.ENGINE,
     );
 
-    // Against the ascended on Waxing, attack for the most taint by their turn end
+    // Against Ascendance on Waxing, maximize taint
     if (
         agent[effectKeys.MIRRORED_MOON] === moonKeys.WAXING &&
         extractEntity(prev, nonAgentKey).states[effectKeys.ASCENDANCE_OF_SPIRIT]
     ) {
-        // Runs the phases until the opponent's turn end, without their action
+        // Simulate until their turn end
         const getTaintByTurnEnd = (simCommit) => {
             let sim = simCommit;
 
@@ -3608,7 +3342,7 @@ export function lunaticAI(context) {
         ...REST_ACTIONS,
     ];
 
-    // Removes repeats, keeping the first occurrence
+    // Remove repeats
     const seenActions = new Set();
     const engineList = orderedEntries.filter(({ action }) => {
         if (seenActions.has(action)) {
@@ -3709,7 +3443,7 @@ export async function seraphAI(context) {
 
     // If not on Ascendance, build for Ascend
     if (!agent.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
-        // Ascend at a spark threshold from 30% (full STR) to 70% (full DEF)
+        // Spark threshold by attribute split
         const str = agent.attributes[effectKeys.STR].value;
         const def = agent.attributes[effectKeys.DEF].value;
         const defShare = str + def > 0 ? def / (str + def) : 0.5;
@@ -3811,18 +3545,18 @@ export async function seraphAI(context) {
 
         let score = 0;
 
-        // Lose score for sin above virtue at turn end (disgrace)
+        // Lose score for disgrace
         score -= Math.max(
             0,
             commitAgent[effectKeys.TARNISHED_SIN] - getVirtue(commitAgent),
         );
-        // Lose score for virtue above sin at turn start (benediction)
+        // Lose score for benediction
         score -= Math.max(
             0,
             getVirtue(upkeepAgent) - upkeepAgent[effectKeys.TARNISHED_SIN],
         );
         score += commitNonAgent[effectKeys.TARNISHED_SIN] * 2; // Gain score for sin on the opponent at turn end
-        // Late game: lose score for virtue on the opponent, weighing more every 3 rounds
+        // Late game: lose score for opponent virtue
         if (sim.roundCount >= 12) {
             score -=
                 getVirtue(commitNonAgent) *
@@ -3830,7 +3564,7 @@ export async function seraphAI(context) {
                 (1 + Math.floor((sim.roundCount - 12) / 3));
         }
         score += postSim.btt[effectKeys.PROVIDENCE]; // Gain score for prov in the battlefield at turn start
-        score -= upkeepAgent[effectKeys.TAINTED_SOUL] * 2; // Lose score for tainted soul at turn start (benediction and disgrace)
+        score -= upkeepAgent[effectKeys.TAINTED_SOUL] * 2; // Lose score for tainted soul
 
         score -=
             commitAgent[effectKeys.STARS_OF_APOCALYPSE] *
@@ -4079,7 +3813,7 @@ export async function seraphAI(context) {
 
         // === Seraphim ===
 
-        // Must disable Seraphim if not using chasten and not the last action
+        // Disable Seraphim without Chasten
         if (
             edicts[edictKeys.VIRTUES] &&
             edicts[edictKeys.SERAPHIM] &&

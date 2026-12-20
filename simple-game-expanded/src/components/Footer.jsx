@@ -1,7 +1,9 @@
 import "./Footer.css";
-import { INITIAL_GAME_STATE } from "../utils/constants.js";
+import { createInitialGameState } from "../utils/entities.js";
 
-export default function Footer({ githubUrl = "https://github.com/HenriqueDrago/simple-game" }) {
+export default function Footer({
+    githubUrl = "https://github.com/HenriqueDrago/simple-game",
+}) {
     return (
         <footer className="app-footer">
             <a
@@ -12,7 +14,9 @@ export default function Footer({ githubUrl = "https://github.com/HenriqueDrago/s
             >
                 GitHub
             </a>
-            <span className="footer-version">v{INITIAL_GAME_STATE.ivn}</span>
+            <span className="footer-version">
+                v{createInitialGameState().ivn}
+            </span>
         </footer>
     );
 }

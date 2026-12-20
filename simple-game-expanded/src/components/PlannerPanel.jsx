@@ -1,0 +1,173 @@
+import "./PlannerPanel.css";
+import { useEffect, useRef } from "react";
+import { useGame } from "../contexts/GameContext";
+import { useUI } from "../contexts/UIContext";
+import { turnStatus } from "../utils/enums";
+import { getCellLabel } from "../utils/dictionary";
+import { getCell } from "../utils/cells";
+import PlannerAddStep from "./PlannerAddStep";
+import PlannerAutoPhase from "./PlannerAutoPhase";
+import PlannerStep from "./PlannerStep";
+import TurnGroup from "./TurnGroup";
+
+export default function PlannerPanel() {
+    const {
+        game,
+        plan,
+        planRun,
+        planTimeline,
+        planInSync,
+        planBusy,
+        handlePlanStart,
+        handlePlanRebase,
+        handlePlanClear,
+        handlePlanAdd,
+        handlePlanEdit,
+        handlePlanRemove,
+        handlePlanSelect,
+        handlePlanAutoPlay,
+        handlePlanSuggest,
+    } = useGame();
+    const { persistentUI, setPersistentUI } = useUI();
+    const timelineRef = useRef(null);
+    const stepCount = plan?.steps.length ?? 0;
+
+    useEffect(() => {
+        if (timelineRef.current) {
+            timelineRef.current.scrollTop = timelineRef.current.scrollHeight;
+        }
+    }, [stepCount]);
+
+    if (!persistentUI.planner || game.status === turnStatus.SETUP) {
+        return null;
+    }
+
+    const hasInvalid = planRun?.results.some(
+        (result) => result.status !== "valid",
+    );
+
+    return (
+        <div
+            className={`planner-container${persistentUI.historyColor ? " history-colorful" : ""}`}
+        >
+            <div className="planner-header">
+                <span>Planner</span>
+                <button
+                    onClick={() => {
+                        handlePlanSelect(null);
+                        setPersistentUI((prev) => ({
+                            ...prev,
+                            planner: false,
+                        }));
+                    }}
+                >
+                    &times;
+                </button>
+            </div>
+
+            {!planRun ? (
+                <div className="planner-empty">
+                    <button onClick={handlePlanStart}>
+                        Plan from the current state
+                    </button>
+                </div>
+            ) : (
+                <>
+                    <div className="planner-toolbar">
+                        <button
+                            className={plan.autoPlay ? "is-active" : ""}
+                            disabled={!planInSync && !plan.autoPlay}
+                            onClick={() => handlePlanAutoPlay(!plan.autoPlay)}
+                        >
+                            Auto-play
+                        </button>
+                        <button
+                            disabled={planInSync}
+                            onClick={handlePlanRebase}
+                        >
+                            Update to current
+                        </button>
+                        <button
+                            disabled={plan.steps.length === 0 && planInSync}
+                            onClick={handlePlanClear}
+                        >
+                            Clear
+                        </button>
+                    </div>
+                    {plan.notice && (
+                        <span className="planner-warning">
+                            Auto-play stopped: {plan.notice}
+                        </span>
+                    )}
+                    {!planInSync && (
+                        <span className="planner-warning">
+                            The game has moved on since this plan was made
+                        </span>
+                    )}
+
+                    <div className="planner-list" ref={timelineRef}>
+                        <div
+                            className={`planner-start${plan.selected === -1 ? " planner-step-selected" : ""}`}
+                            onClick={() => handlePlanSelect(-1)}
+                        >
+                            Start · {getCellLabel(getCell(planRun.start))}
+                        </div>
+
+                        {planTimeline.map((group) => (
+                            <TurnGroup key={group.id} cell={group.cell}>
+                                {group.items.map((item) =>
+                                    item.kind === "step" ? (
+                                        <PlannerStep
+                                            key={item.id}
+                                            index={item.index}
+                                            step={item.step}
+                                            result={planRun.results[item.index]}
+                                            isSelected={
+                                                plan.selected === item.index
+                                            }
+                                            onSelect={handlePlanSelect}
+                                            onEdit={handlePlanEdit}
+                                            onRemove={handlePlanRemove}
+                                        />
+                                    ) : (
+                                        <PlannerAutoPhase
+                                            key={item.id}
+                                            id={item.id}
+                                            cell={item.cell}
+                                            events={item.events}
+                                            isSelected={
+                                                plan.selected === item.id
+                                            }
+                                            onSelect={handlePlanSelect}
+                                        />
+                                    ),
+                                )}
+                            </TurnGroup>
+                        ))}
+                    </div>
+
+                    <div className="planner-next">
+                        {hasInvalid ? (
+                            <span className="planner-warning">
+                                Fix or remove the invalid step to keep planning
+                            </span>
+                        ) : planRun.nextPlayer ? (
+                            <PlannerAddStep
+                                state={planRun.end}
+                                player={planRun.nextPlayer}
+                                stepCount={plan.steps.length}
+                                busy={planBusy}
+                                onAdd={handlePlanAdd}
+                                onSuggest={handlePlanSuggest}
+                            />
+                        ) : (
+                            <span className="planner-warning">
+                                The match ends here
+                            </span>
+                        )}
+                    </div>
+                </>
+            )}
+        </div>
+    );
+}

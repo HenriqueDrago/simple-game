@@ -414,6 +414,14 @@ export const eventKeys = Object.freeze({
     ADD_BLASPHEMY: "addBlasphemy",
 });
 
+export const simSourceKeys = Object.freeze({
+    ACTION: "action",
+    TIMELINE: "timeline",
+    PLANNER: "planner",
+    HISTORY: "history",
+    SHIFT: "shift",
+});
+
 export const speedKeys = Object.freeze({
     ONE: "one",
     ONE_AND_HALF: "oneAndHalf",
@@ -475,4 +483,5 @@ export const commandKeys = Object.freeze({
     SET_EDICTS: "setEdicts",
     EXPUNGE_BLAS: "expunge",
     SET_CONSTELLATION: "constellation",
+    TOGGLE_EDICT: "toggleEdict",
 });

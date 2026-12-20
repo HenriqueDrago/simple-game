@@ -60,6 +60,25 @@ export default function VirtueSinBar({ entityKey }) {
                     </span>
                 </div>
                 <div
+                    className={`virtue-sin-readout virtue-sin-readout-center ${
+                        realTaint > 0 || simTaint > 0 ? "" : "is-hidden"
+                    }`}
+                    onMouseDown={(e) =>
+                        handleSpawnTooltip(e, effectKeys.TAINTED_SOUL)
+                    }
+                >
+                    <span className="virtue-sin-label virtue-sin-label-taint">
+                        Tainted Soul
+                    </span>
+                    <span
+                        className={`virtue-sin-value ${
+                            isTaintChanged ? "is-preview" : ""
+                        }`}
+                    >
+                        {roundNumber(simTaint, 2)}%
+                    </span>
+                </div>
+                <div
                     className="virtue-sin-readout virtue-sin-readout-right"
                     onMouseDown={(e) =>
                         handleSpawnTooltip(e, effectKeys.TARNISHED_SIN)
@@ -70,23 +89,10 @@ export default function VirtueSinBar({ entityKey }) {
                     </span>
                     <span
                         className={`virtue-sin-value ${
-                            isSinChanged || isTaintChanged ? "is-preview" : ""
+                            isSinChanged ? "is-preview" : ""
                         }`}
                     >
                         {roundNumber(simSin, 2)}%
-                        {simTaint > 0 && (
-                            <span
-                                className="virtue-sin-taint"
-                                onMouseDown={(e) =>
-                                    handleSpawnTooltip(
-                                        e,
-                                        effectKeys.TAINTED_SOUL,
-                                    )
-                                }
-                            >
-                                {` (+${roundNumber(simTaint, 2)}%)`}
-                            </span>
-                        )}
                     </span>
                 </div>
             </div>
@@ -103,10 +109,12 @@ export default function VirtueSinBar({ entityKey }) {
                 onRightMouseDown={(e) =>
                     handleSpawnTooltip(e, effectKeys.TARNISHED_SIN)
                 }
-                rightExtraPct={toPct(realTaint)}
-                simRightExtraPct={toPct(simTaint)}
-                rightExtraFillClass="virtue-sin-fill-taint"
-                onRightExtraMouseDown={(e) =>
+                leftExtraPct={toPct(realTaint) / 2}
+                simLeftExtraPct={toPct(simTaint) / 2}
+                rightExtraPct={toPct(realTaint) / 2}
+                simRightExtraPct={toPct(simTaint) / 2}
+                extraFillClass="virtue-sin-fill-taint"
+                onExtraMouseDown={(e) =>
                     handleSpawnTooltip(e, effectKeys.TAINTED_SOUL)
                 }
             />
