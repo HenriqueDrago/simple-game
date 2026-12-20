@@ -410,7 +410,7 @@ function getPierceHealth(sim, agentKey) {
         return 0;
     }
 
-    const mit = consumeMitigationResources(draftAgent, Infinity)
+    const mit = consumeMitigationResources(sim, agentKey, Infinity)
         .mitigationResourcesConsumed.totalMitigationResourcesConsumption;
 
     const flatMit = 0;

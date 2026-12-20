@@ -1512,10 +1512,17 @@ export function getEntityTotalHealth(entity) {
     );
 }
 
-export function consumeMitigationResources(entity, amount, cause = null) {
-    let draftEntity = {
-        ...entity,
+export function consumeMitigationResources(
+    prev,
+    entityKey,
+    amount,
+    cause = null,
+) {
+    let post = {
+        ...prev,
     };
+
+    let draftEntity = extractEntity(post, entityKey);
 
     let mitigationResourcesConsumed = {};
     let i = 0;
@@ -1608,6 +1615,22 @@ export function consumeMitigationResources(entity, amount, cause = null) {
         i++;
     }
 
+    post = replaceEntity(post, draftEntity, entityKey);
+
+    // Harmony
+    const harmonyConsumed =
+        mitigationResourcesConsumed[effectKeys.HARMONY] ?? 0;
+
+    if (isCauseDamage && harmonyConsumed > 0) {
+        for (const key of [entityKeys.PLAYER_ONE, entityKeys.PLAYER_TWO]) {
+            post = replaceEntity(
+                post,
+                restoreResources(extractEntity(post, key), harmonyConsumed),
+                key,
+            );
+        }
+    }
+
     mitigationResourcesConsumed = {
         ...mitigationResourcesConsumed,
         totalMitigationResourcesConsumption:
@@ -1616,15 +1639,17 @@ export function consumeMitigationResources(entity, amount, cause = null) {
     };
 
     return {
-        draftEntity,
+        post,
         mitigationResourcesConsumed,
     };
 }
 
-export function consumeFreeResources(entity, amount, cause = null) {
-    let draftEntity = {
-        ...entity,
+export function consumeFreeResources(prev, entityKey, amount, cause = null) {
+    let post = {
+        ...prev,
     };
+
+    let draftEntity = extractEntity(post, entityKey);
 
     let freeResourcesConsumed = {};
     let i = 0;
@@ -1663,6 +1688,8 @@ export function consumeFreeResources(entity, amount, cause = null) {
         i++;
     }
 
+    post = replaceEntity(post, draftEntity, entityKey);
+
     freeResourcesConsumed = {
         ...freeResourcesConsumed,
         totalFreeResourcesConsumption: totalFreeResourcesConsumption,
@@ -1670,7 +1697,7 @@ export function consumeFreeResources(entity, amount, cause = null) {
     };
 
     return {
-        draftEntity,
+        post,
         freeResourcesConsumed,
     };
 }
@@ -1680,16 +1707,17 @@ export function consumeLimitedResources(prev, entityKey, amount) {
         ...prev,
     };
 
+    let draftEntity = extractEntity(post, entityKey);
+
     let limitedResourcesConsumed = {};
     let totalLimitedResourcesConsumption = 0;
 
     // Enlightenment
     const enlitConsumed = Math.min(
-        getTotalEnlit(extractEntity(post, entityKey)) +
-            getEnlitRefillRoom(extractEntity(post, entityKey)),
+        getTotalEnlit(draftEntity) + getEnlitRefillRoom(draftEntity),
         amount,
     );
-    post = loseEnlit(post, entityKey, enlitConsumed);
+    draftEntity = loseEnlit(draftEntity, enlitConsumed);
     amount -= enlitConsumed;
 
     totalLimitedResourcesConsumption += enlitConsumed;
@@ -1697,8 +1725,6 @@ export function consumeLimitedResources(prev, entityKey, amount) {
         ...limitedResourcesConsumed,
         [effectKeys.ENLIGHTENMENT]: enlitConsumed,
     };
-
-    let draftEntity = extractEntity(post, entityKey);
 
     // Mana
     const manaConsumed = Math.min(getEntityTotalMana(draftEntity), amount);
@@ -1774,15 +1800,18 @@ export function consumeResources(prev, entityKey, amount, cause = null) {
         ...prev,
     };
 
-    let draftEntity = extractEntity(post, entityKey);
-
     let totalConsumption = 0;
     let resourcesConsumed = {};
 
     // Mitigation
-    const mitResult = consumeMitigationResources(draftEntity, amount, cause);
+    const mitResult = consumeMitigationResources(
+        post,
+        entityKey,
+        amount,
+        cause,
+    );
 
-    draftEntity = mitResult.draftEntity;
+    post = mitResult.post;
     resourcesConsumed = {
         ...resourcesConsumed,
         ...mitResult.mitigationResourcesConsumed,
@@ -1796,9 +1825,9 @@ export function consumeResources(prev, entityKey, amount, cause = null) {
             .totalMitigationResourcesConsumption;
 
     // Free
-    const freeResult = consumeFreeResources(draftEntity, amount, cause);
+    const freeResult = consumeFreeResources(post, entityKey, amount, cause);
 
-    draftEntity = freeResult.draftEntity;
+    post = freeResult.post;
     resourcesConsumed = {
         ...resourcesConsumed,
         ...freeResult.freeResourcesConsumed,
@@ -1809,7 +1838,6 @@ export function consumeResources(prev, entityKey, amount, cause = null) {
     amount -= freeResult.freeResourcesConsumed.totalFreeResourcesConsumption;
 
     // Limited
-    post = replaceEntity(post, draftEntity, entityKey);
     const limResult = consumeLimitedResources(post, entityKey, amount);
 
     post = limResult.post;
@@ -2977,42 +3005,16 @@ export function newDealDmg(
         switch (dmgTypeTaken) {
             case dmgTypes.PHYSICAL:
             case dmgTypes.PIERCING: {
+                post = replaceEntity(post, draftTaker, entityKey);
                 const consumeResult = consumeMitigationResources(
-                    draftTaker,
+                    post,
+                    entityKey,
                     dmgTaken,
                     dmgTypeTaken,
                 );
 
-                draftTaker = consumeResult.draftEntity;
-
-                // Harmony
-                if (
-                    (consumeResult?.mitigationResourcesConsumed?.[
-                        effectKeys.HARMONY
-                    ] ?? 0) > 0
-                ) {
-                    post = replaceEntity(post, draftTaker, entityKey);
-
-                    let p1 = extractEntity(post, entityKeys.PLAYER_ONE);
-                    p1 = restoreResources(
-                        p1,
-                        consumeResult?.mitigationResourcesConsumed?.[
-                            effectKeys.HARMONY
-                        ],
-                    );
-                    post = replaceEntity(post, p1, entityKeys.PLAYER_ONE);
-
-                    let p2 = extractEntity(post, entityKeys.PLAYER_TWO);
-                    p2 = restoreResources(
-                        p2,
-                        consumeResult?.mitigationResourcesConsumed?.[
-                            effectKeys.HARMONY
-                        ],
-                    );
-                    post = replaceEntity(post, p2, entityKeys.PLAYER_TWO);
-
-                    draftTaker = extractEntity(post, entityKey);
-                }
+                post = consumeResult.post;
+                draftTaker = extractEntity(post, entityKey);
 
                 let remainingDmg =
                     dmgTaken -
@@ -3033,57 +3035,27 @@ export function newDealDmg(
             }
             case tribulationTypes.PHYSICAL:
             case tribulationTypes.MENTAL: {
+                post = replaceEntity(post, draftTaker, entityKey);
                 const consumeResult = consumeMitigationResources(
-                    draftTaker,
+                    post,
+                    entityKey,
                     dmgTaken,
                     dmgTypeTaken,
                 );
 
-                draftTaker = consumeResult.draftEntity;
-
-                // Harmony
-                if (
-                    (consumeResult?.mitigationResourcesConsumed?.[
-                        effectKeys.HARMONY
-                    ] ?? 0) > 0
-                ) {
-                    post = replaceEntity(post, draftTaker, entityKey);
-
-                    let p1 = extractEntity(post, entityKeys.PLAYER_ONE);
-                    p1 = restoreResources(
-                        p1,
-                        consumeResult?.mitigationResourcesConsumed?.[
-                            effectKeys.HARMONY
-                        ],
-                    );
-                    post = replaceEntity(post, p1, entityKeys.PLAYER_ONE);
-
-                    let p2 = extractEntity(post, entityKeys.PLAYER_TWO);
-                    p2 = restoreResources(
-                        p2,
-                        consumeResult?.mitigationResourcesConsumed?.[
-                            effectKeys.HARMONY
-                        ],
-                    );
-                    post = replaceEntity(post, p2, entityKeys.PLAYER_TWO);
-
-                    draftTaker = extractEntity(post, entityKey);
-                }
+                post = consumeResult.post;
+                draftTaker = extractEntity(post, entityKey);
 
                 let remainingDmg =
                     dmgTaken -
                     consumeResult.mitigationResourcesConsumed
                         .totalMitigationResourcesConsumption;
 
-                post = replaceEntity(post, draftTaker, entityKey);
-                post = loseEnlit(post, entityKey, remainingDmg);
-                draftTaker = extractEntity(post, entityKey);
+                draftTaker = loseEnlit(draftTaker, remainingDmg);
                 break;
             }
             case tribulationTypes.SPIRITUAL: {
-                post = replaceEntity(post, draftTaker, entityKey);
-                post = loseEnlit(post, entityKey, dmgTaken);
-                draftTaker = extractEntity(post, entityKey);
+                draftTaker = loseEnlit(draftTaker, dmgTaken);
                 break;
             }
             case tribulationTypes.CELESTIAL: {
@@ -3521,12 +3493,10 @@ export function getRefillRoom(entity) {
     );
 }
 
-export function loseEnlit(prev, entityKey, amount) {
-    let post = {
-        ...prev,
+export function loseEnlit(entity, amount) {
+    let draftEntity = {
+        ...entity,
     };
-
-    let draftEntity = extractEntity(post, entityKey);
 
     // Lose Insight
     const insightLost = Math.min(
@@ -3596,9 +3566,7 @@ export function loseEnlit(prev, entityKey, amount) {
         (amount - insightLost - enlitLost) * constants.TARNISH_SIN_CONVERSION;
     draftEntity = tarnish(draftEntity, sinGain);
 
-    post = replaceEntity(post, draftEntity, entityKey);
-
-    return post;
+    return draftEntity;
 }
 
 export function gainEnlit(entity, amount) {
