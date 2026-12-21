@@ -29,6 +29,7 @@ import {
 import {
     CHECKPOINT_STATES,
     gameSpeeds,
+    INITIAL_GAME_SETTINGS,
     MAX_UNDO_DEPTH,
     playerMap,
     presetAi,
@@ -58,6 +59,7 @@ import {
     getCellPosition,
     getTimelineCells,
     isSameCell,
+    resolveTarget,
 } from "../utils/cells";
 import { GameContext } from "./GameContext";
 import { useHistoryPreview } from "./useHistoryPreview";
@@ -114,6 +116,21 @@ function loadProgress() {
         console.error("Failed to load progression:", error);
     }
     return createInitialGameState().progressStatus;
+}
+
+function loadGameSettings() {
+    try {
+        const savedSettings = localStorage.getItem("gameSettings");
+        if (savedSettings) {
+            return {
+                ...INITIAL_GAME_SETTINGS,
+                ...JSON.parse(savedSettings),
+            };
+        }
+    } catch (error) {
+        console.error("Failed to load game settings:", error);
+    }
+    return { ...INITIAL_GAME_SETTINGS };
 }
 
 function setupProgression(prev) {
@@ -217,6 +234,8 @@ function resetUndoRedoPile(post) {
 }
 
 export default function GameProvider({ children }) {
+    const [gameSettings, setGameSettings] = useState(loadGameSettings);
+
     // Declare Game State
     const [game, setGame] = useState(() => {
         const playerProgress = loadProgress();
@@ -233,12 +252,13 @@ export default function GameProvider({ children }) {
                 };
 
                 const toBeResetStatus = [
+                    turnStatus.SETUP,
                     turnStatus.VICTORY,
                     turnStatus.DRAW,
                     turnStatus.DEFEAT,
                 ];
 
-                // Reset game if it's finished
+                // Reset game if it's on setup or finished
                 if (
                     toBeResetStatus.includes(savedGame.status) ||
                     !isSaveCompatible(parsed?.ivn, createInitialGameState().ivn)
@@ -420,7 +440,9 @@ export default function GameProvider({ children }) {
     function handleHardResetGame() {
         localStorage.removeItem("gameProgression");
         localStorage.removeItem("gameCheckpoint");
+        localStorage.removeItem("gameSettings");
         setGame(createInitialGameState());
+        setGameSettings({ ...INITIAL_GAME_SETTINGS });
     }
 
     function handleStart() {
@@ -872,17 +894,25 @@ export default function GameProvider({ children }) {
         }
     }, [game]);
 
+    // Game settings
+    useEffect(() => {
+        try {
+            localStorage.setItem("gameSettings", JSON.stringify(gameSettings));
+        } catch (error) {
+            console.error("Failed to save game settings:", error);
+        }
+    }, [gameSettings]);
+
     // Timeline hover and Shift target
     const previewAgentKey = getCurrActivePlayer(game);
     const canPreview =
         !!previewAgentKey && canUseCombatInteractions(game, previewAgentKey);
     const turnStamp = `${game.roundCount}|${game.roundIndex}`;
-    const storedTarget =
-        canPreview && game.simSpecs?.target?.setAt === turnStamp
-            ? game.simSpecs.target.cell
-            : null;
-    const shiftSpec = storedTarget ?? DEFAULT_TARGET;
-    const hoverCell = canPreview ? (game.simSpecs?.hoverCell ?? null) : null;
+    const hoverSims = gameSettings.hoverSimulations;
+    const hoverCell =
+        canPreview && hoverSims ? (game.simSpecs?.hoverCell ?? null) : null;
+    const hoverAction = hoverSims ? game.simSpecs?.action : null;
+    const hoverBlasphemy = hoverSims ? game.simSpecs?.blasphemy : null;
 
     const timelineLines = useMemo(() => {
         if (game.status === turnStatus.SETUP || !game.roundQueue) {
@@ -900,13 +930,27 @@ export default function GameProvider({ children }) {
         game.starQueue,
     ]);
 
+    const timelineCells = useMemo(
+        () => (timelineLines ? getTimelineCells(timelineLines) : null),
+        [timelineLines],
+    );
+    const currentPos = timelineCells
+        ? getCellPosition(timelineCells, getCell(game), game.status)
+        : -1;
+    const storedTarget =
+        timelineCells &&
+        canPreview &&
+        game.simSpecs?.target?.setAt === turnStamp
+            ? resolveTarget(timelineCells, currentPos, game.simSpecs.target)
+            : null;
+    const shiftSpec = storedTarget ?? DEFAULT_TARGET;
+
     const timeline = useMemo(() => {
         if (!timelineLines) {
             return null;
         }
 
-        const cells = getTimelineCells(timelineLines);
-        const currentPos = getCellPosition(cells, getCell(game), game.status);
+        const cells = timelineCells;
         const shiftTarget = canPreview
             ? (storedTarget ?? getDefaultTarget(game, previewAgentKey))
             : null;
@@ -924,18 +968,25 @@ export default function GameProvider({ children }) {
         };
     }, [
         timelineLines,
+        timelineCells,
+        currentPos,
+        storedTarget,
         game.status,
         game.roundCount,
         game.roundIndex,
         game.playerQueue,
         game.starQueue,
         game.simSpecs?.shift,
-        game.simSpecs?.target,
         game.simSpecs?.hoverCell,
         canPreview,
+        hoverSims,
     ]);
 
     function handleTimelineHover(cell) {
+        if (!hoverSims) {
+            return;
+        }
+
         setGame((prev) => {
             const curr = prev.simSpecs?.hoverCell ?? null;
             if (curr === cell || isSameCell(curr, cell)) {
@@ -950,12 +1001,17 @@ export default function GameProvider({ children }) {
     }
 
     function handleTimelineTarget(cell) {
+        const cells = timeline?.cells ?? [];
+        const index = cells.findIndex((c) => isSameCell(c, cell));
+        const trail = index === -1 ? [cell] : cells.slice(0, index + 1);
+
         setGame((prev) => ({
             ...prev,
             simSpecs: {
                 ...prev.simSpecs,
                 target: {
                     cell,
+                    trail,
                     setAt: `${prev.roundCount}|${prev.roundIndex}`,
                 },
             },
@@ -1026,11 +1082,16 @@ export default function GameProvider({ children }) {
         }
 
         return simulatePreview(game, agentKey, nonAgentKey, {
-            action: game.simSpecs?.action,
-            blasphemy: game.simSpecs?.blasphemy,
+            action: hoverAction,
+            blasphemy: hoverBlasphemy,
             target: hoverCell ?? (game.simSpecs?.shift ? shiftSpec : null),
         });
-    }, [game, planner.planSelectedState, historyPreview.historySelectedState]);
+    }, [
+        game,
+        planner.planSelectedState,
+        historyPreview.historySelectedState,
+        hoverSims,
+    ]);
 
     const simSource = planner.planSelectedState
         ? simSourceKeys.PLANNER
@@ -1040,7 +1101,7 @@ export default function GameProvider({ children }) {
             ? null
             : hoverCell
               ? simSourceKeys.TIMELINE
-              : game.simSpecs?.action || game.simSpecs?.blasphemy
+              : hoverAction || hoverBlasphemy
                 ? simSourceKeys.ACTION
                 : simSourceKeys.SHIFT;
 
@@ -1147,6 +1208,8 @@ export default function GameProvider({ children }) {
             handleTimelineTarget: unlessSwapped(handleTimelineTarget),
             handleTimelineStep: unlessSwapped(handleTimelineStep),
             setGame,
+            gameSettings,
+            setGameSettings,
             handleAction: unlessShown(handleAction),
             handleAiChange,
             handleConstellation: unlessShown(handleConstellation),
@@ -1186,6 +1249,7 @@ export default function GameProvider({ children }) {
         }),
         [
             game,
+            gameSettings,
             simGame,
             simSource,
             actionWarnings,

@@ -25,6 +25,7 @@
 }
 
 .footer-version {
+    margin-left: auto;
     color: #555555;
     font-size: 0.75rem;
     font-weight: 600;

@@ -60,13 +60,14 @@ Abilities that consume resources draw from **Mitigation Resources**, **Free Reso
 
 * **Spacebar:** Starts a match, or pauses/resumes automatic turn progression timers during a match.
 * **Middle Mouse Click (Wheel):** Click on any term or UI element to open a tooltip; clicking highlighted terms inside opens nested tooltips.
-* **Hover Over Actions:** Simulates the immediate outcome of an action (can be combined with Shift).
-* **Shift (Hold):** Simulates turn-end effects and upcoming Starfall resolutions.
-* **Ctrl / Cmd (Hold):** Shows the next round on the timeline.
+* **Hover Over Actions:** Simulates the immediate outcome of an action (can be combined with Shift). Can be turned off in the settings.
+* **Shift (Hold):** Simulates turn-end effects and upcoming Starfall resolutions. Can be set to toggle in the settings.
+* **Ctrl / Cmd (Hold):** Shows the next round on the timeline. Can be set to toggle in the settings.
 * **F** Cycle through game speed settings (1x, 1.5x, 2x, or 4x).
 * **1 / 2 / 3 / 4 / 5** Set the game speed directly (1x, 1.5x, 2x, 4x, or Inf).
 * **Z / X:** Undo or redo the previous action on the current turn.
 * **G / H / C:** Toggle the Glossary, History, or Code Insert panels.
+* **Q / K:** Toggle the Settings or the Shortcuts list.
 * **P:** Toggle the Planner, where you build a plan step by step (by hand or by an AI) and see the result of each step.
 * **Shift + R:** Restart the current match.
 * **Alt + R:** Reset the match and return to the setup screen.

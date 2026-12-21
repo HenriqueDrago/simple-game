@@ -642,11 +642,16 @@ export const shortcutList = Object.freeze([
         description: "Select the phase Shift simulates up to",
     },
     {
-        keys: "Shift (Hold)",
+        keys: "Shift",
+        toggleSetting: "shiftToggle",
         description: "Simulate up to the selected phase",
     },
     { keys: "Shift + ← / →", description: "Move the selected phase" },
-    { keys: "Ctrl / Cmd (Hold)", description: "Show the next round" },
+    {
+        keys: "Ctrl / Cmd",
+        toggleSetting: "ctrlToggle",
+        description: "Show the next round",
+    },
     { keys: "F", description: "Cycle game speed" },
     {
         keys: "1 / 2 / 3 / 4 / 5",
@@ -656,7 +661,8 @@ export const shortcutList = Object.freeze([
     { keys: "G", description: "Toggle the Glossary" },
     { keys: "H", description: "Toggle the History" },
     { keys: "C", description: "Toggle the Code panel (setup)" },
-    { keys: "Q", description: "Toggle this panel" },
+    { keys: "Q", description: "Toggle the Settings" },
+    { keys: "K", description: "Toggle this panel" },
     { keys: "Shift + R", description: "Restart the current match" },
     { keys: "Alt + R", description: "Reset the match to setup" },
     { keys: "P", description: "Toggle the Planner" },
@@ -668,6 +674,15 @@ export const INITIAL_PERSISTENT_UI = {
     planner: false,
     historyColor: false,
     glossaryColor: false,
+    pauseOnBlur: true,
+    shiftToggle: false,
+    ctrlToggle: false,
+    showGithub: true,
+    showVersion: true,
+};
+
+export const INITIAL_GAME_SETTINGS = {
+    hoverSimulations: true,
 };
 
 export const playerMap = Object.freeze({

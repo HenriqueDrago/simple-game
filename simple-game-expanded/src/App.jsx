@@ -16,13 +16,14 @@ import { GameContext, useGame } from "./contexts/GameContext.js";
 import { useUI } from "./contexts/UIContext.js";
 import { INITIAL_GLOSSARY_SPECS } from "./utils/constants.js";
 import { speedKeys, turnStatus } from "./utils/enums.js";
-import { getCell } from "./utils/cells.js";
+import { releaseKeys } from "./utils/cells.js";
 import { useEffect } from "react";
 import NewcomerModal from "./components/NewcomerModal.jsx";
 import InsertCode from "./components/InsertCode.jsx";
 import Footer from "./components/Footer.jsx";
 import CompletionModal from "./components/CompletionModal.jsx";
 import SettingsPanel from "./components/SettingsPanel.jsx";
+import ShortcutsPanel from "./components/ShortcutsPanel.jsx";
 
 // App Component
 function App() {
@@ -53,8 +54,28 @@ function App() {
         handleClearTooltip,
         setGlossarySpecs,
         isAnyOverlayOpen,
+        persistentUI,
         setPersistentUI,
     } = useUI();
+    const { shiftToggle, ctrlToggle, pauseOnBlur } = persistentUI;
+    const realGame = gameContext.realGame;
+    const shiftOn = !!realGame?.simSpecs?.shift;
+    const turnStamp = `${realGame?.roundCount}|${realGame?.roundIndex}`;
+
+    // Toggled Shift and Ctrl end with the turn
+    useEffect(() => {
+        if (
+            (shiftToggle && shiftOn) ||
+            (ctrlToggle && realGame?.simSpecs?.ctrl)
+        ) {
+            setGame((prev) =>
+                releaseKeys(prev, {
+                    ...(shiftToggle ? { shift: false } : {}),
+                    ...(ctrlToggle ? { ctrl: false } : {}),
+                }),
+            );
+        }
+    }, [turnStamp]);
 
     // Event Listeners
     useEffect(() => {
@@ -71,10 +92,14 @@ function App() {
 
             if (e.key === "Control" || e.key === "Meta") {
                 if (!e.repeat) {
-                    setGame((prev) => ({
-                        ...prev,
-                        simSpecs: { ...prev.simSpecs, ctrl: true },
-                    }));
+                    setGame((prev) =>
+                        ctrlToggle && prev.simSpecs?.ctrl
+                            ? releaseKeys(prev, { ctrl: false })
+                            : {
+                                  ...prev,
+                                  simSpecs: { ...prev.simSpecs, ctrl: true },
+                              },
+                    );
                 }
                 return;
             }
@@ -184,20 +209,19 @@ function App() {
                     }
 
                     e.preventDefault();
-                    setGame((prev) => {
-                        return {
-                            ...prev,
-                            simSpecs: {
-                                ...prev.simSpecs,
-                                shift: true,
-                            },
-                        };
-                    });
+                    setGame((prev) =>
+                        shiftToggle && prev.simSpecs?.shift
+                            ? releaseKeys(prev, { shift: false })
+                            : {
+                                  ...prev,
+                                  simSpecs: { ...prev.simSpecs, shift: true },
+                              },
+                    );
                 }
 
                 // Move the Shift target
                 if (
-                    e.shiftKey &&
+                    (e.shiftKey || (shiftToggle && shiftOn)) &&
                     (e.key === "ArrowLeft" || e.key === "ArrowRight")
                 ) {
                     e.preventDefault();
@@ -255,6 +279,17 @@ function App() {
                 }));
             }
 
+            // Shortcuts
+            if (
+                (e.code === "KeyK" || e.key === "k" || e.key === "K") &&
+                !isAnyOverlayOpen(["history", "shortcutsPanel"])
+            ) {
+                setUIElements((prev) => ({
+                    ...prev,
+                    shortcutsPanel: !prev.shortcutsPanel,
+                }));
+            }
+
             // Code
             if (
                 (e.code === "KeyC" || e.key === "c" || e.key === "C") &&
@@ -274,36 +309,27 @@ function App() {
                 return;
             }
 
+            if (isCtrl ? ctrlToggle : shiftToggle) {
+                return;
+            }
+
             e.preventDefault();
-            setGame((prev) => {
-                const specs = {
-                    ...prev.simSpecs,
-                    ...(isCtrl ? { ctrl: false } : { shift: false }),
-                };
-                return {
-                    ...prev,
-                    simSpecs: {
-                        ...specs,
-                        // Hover ends on the hidden round
-                        hoverCell:
-                            specs.ctrl ||
-                            prev.simSpecs?.hoverCell?.round ===
-                                getCell(prev).round
-                                ? (prev.simSpecs?.hoverCell ?? null)
-                                : null,
-                    },
-                };
-            });
+            setGame((prev) =>
+                releaseKeys(prev, isCtrl ? { ctrl: false } : { shift: false }),
+            );
         }
 
         function handleBlur() {
             setGame((prev) => ({
                 ...prev,
-                paused: game.status !== turnStatus.SETUP ? true : prev.paused,
+                paused:
+                    pauseOnBlur && game.status !== turnStatus.SETUP
+                        ? true
+                        : prev.paused,
                 simSpecs: {
                     ...prev.simSpecs,
-                    shift: false,
-                    ctrl: false,
+                    ...(shiftToggle ? {} : { shift: false }),
+                    ...(ctrlToggle ? {} : { ctrl: false }),
                     hoverCell: null,
                 },
             }));
@@ -328,6 +354,10 @@ function App() {
         handleTimelineStep,
         plan,
         timelineSwapped,
+        shiftToggle,
+        ctrlToggle,
+        pauseOnBlur,
+        shiftOn,
     ]);
 
     // Early Return
@@ -402,6 +432,7 @@ function App() {
             <Glossary />
             <InsertCode />
             <SettingsPanel />
+            <ShortcutsPanel />
             <TooltipDisplay />
 
             <Header />

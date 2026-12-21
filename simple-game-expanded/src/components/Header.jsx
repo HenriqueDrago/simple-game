@@ -1,6 +1,15 @@
 import "./Header.css";
 import Switch from "./Switch";
-import { Pause, Play, Redo2, RotateCcw, Settings, Undo2 } from "lucide-react";
+import KeyTags from "./KeyTags";
+import {
+    Keyboard,
+    Pause,
+    Play,
+    Redo2,
+    RotateCcw,
+    Settings,
+    Undo2,
+} from "lucide-react";
 import { effectKeys, turnStatus, whoStartsKeys } from "../utils/enums";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
@@ -47,6 +56,7 @@ function Header() {
         <header className="hdr-scoreboard-bar">
             <div className="hdr-left">
                 <span className="hdr-main-title">Simple Game</span>
+                <KeyTags />
             </div>
 
             <div className="hdr-center">
@@ -260,6 +270,18 @@ function Header() {
                         Code
                     </button>
                 )}
+
+                <button
+                    className="hdr-btn hdr-icon-btn"
+                    onClick={() => {
+                        setUIElements((prev) => ({
+                            ...prev,
+                            shortcutsPanel: true,
+                        }));
+                    }}
+                >
+                    <Keyboard size={18} />
+                </button>
 
                 <button
                     className="hdr-btn hdr-icon-btn"

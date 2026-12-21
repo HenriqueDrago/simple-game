@@ -1,7 +1,7 @@
 .settings-container {
     display: flex;
     flex-direction: column;
-    width: 1040px;
+    width: 560px;
     max-width: 95vw;
     max-height: 85vh;
     background-color: #000000;
@@ -63,10 +63,6 @@
     border-bottom: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-.settings-shortcuts-section {
-    overflow-y: auto;
-}
-
 .settings-section:last-child {
     border-bottom: none;
 }
@@ -79,32 +75,41 @@
     color: #9ca3af;
 }
 
-/* Two columns, filled top to bottom so the list order reads down each column */
-.settings-shortcut-list {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: repeat(var(--shortcut-rows), auto);
-    grid-auto-flow: column;
-    column-gap: 32px;
-}
-
-.settings-shortcut-row {
-    display: grid;
-    grid-template-columns: 200px 1fr;
-    gap: 12px;
+.settings-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
     padding: 6px 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    font-size: 0.85rem;
 }
 
-.settings-shortcut-keys {
+.settings-row:last-child {
+    border-bottom: none;
+}
+
+.settings-row-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.settings-row-label {
+    font-size: 0.9rem;
     font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 1px;
 }
 
-.settings-shortcut-desc {
-    color: rgba(255, 255, 255, 0.8);
+.settings-row-desc {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.settings-version {
+    align-self: center;
+    font-size: 0.8rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: #9ca3af;
 }
 
 .settings-hard-reset-button {

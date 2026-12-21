@@ -32,6 +32,22 @@ export function getCell(state) {
     return { round, phase, sub };
 }
 
+// Turns keys off; a hover ends on the hidden round
+export function releaseKeys(prev, released) {
+    const specs = { ...prev.simSpecs, ...released };
+    return {
+        ...prev,
+        simSpecs: {
+            ...specs,
+            hoverCell:
+                specs.ctrl ||
+                prev.simSpecs?.hoverCell?.round === getCell(prev).round
+                    ? (prev.simSpecs?.hoverCell ?? null)
+                    : null,
+        },
+    };
+}
+
 export function isSameCell(a, b) {
     return (
         !!a &&
@@ -169,6 +185,21 @@ export function getTimelineCells(lines) {
             })),
         ),
     );
+}
+
+// Shift target cell; the last present cell before it when its phase is gone
+export function resolveTarget(cells, currentPos, target) {
+    const minIndex = Math.floor(currentPos) + 1;
+    const trail = target.trail ?? [target.cell];
+
+    for (let i = trail.length - 1; i >= 0; i--) {
+        const index = cells.findIndex((cell) => isSameCell(cell, trail[i]));
+        if (index !== -1) {
+            return cells[Math.max(index, minIndex)] ?? null;
+        }
+    }
+
+    return null;
 }
 
 // Index of a cell in an ordered cell list; between subphases (x.5) before a turn or starfall starts or after it ends

@@ -76,6 +76,7 @@ export default function UIProvider({ children }) {
         insertCode: false,
         completionModal: false,
         settingsPanel: false,
+        shortcutsPanel: false,
 
         glossary: false,
     });
