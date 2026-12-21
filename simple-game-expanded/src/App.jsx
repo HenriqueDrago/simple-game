@@ -24,6 +24,7 @@ import Footer from "./components/Footer.jsx";
 import CompletionModal from "./components/CompletionModal.jsx";
 import SettingsPanel from "./components/SettingsPanel.jsx";
 import ShortcutsPanel from "./components/ShortcutsPanel.jsx";
+import MatchStatsModal from "./components/MatchStatsModal.jsx";
 
 // App Component
 function App() {
@@ -433,6 +434,7 @@ function App() {
             <InsertCode />
             <SettingsPanel />
             <ShortcutsPanel />
+            <MatchStatsModal />
             <TooltipDisplay />
 
             <Header />

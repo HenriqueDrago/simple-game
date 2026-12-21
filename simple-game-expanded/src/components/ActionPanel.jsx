@@ -1,4 +1,5 @@
 import "./ActionPanel.css";
+import { ChartColumn } from "lucide-react";
 
 import {
     actionKeys,
@@ -135,6 +136,17 @@ function ActionPanel() {
                             Continue
                         </button>
                     )}
+                <button
+                    className="action-panel-icon-button"
+                    onClick={() => {
+                        setUIElements((prev) => ({
+                            ...prev,
+                            matchStats: true,
+                        }));
+                    }}
+                >
+                    <ChartColumn size={24} />
+                </button>
             </div>
         );
     }

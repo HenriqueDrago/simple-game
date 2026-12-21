@@ -38,7 +38,7 @@ import {
     getActionInfo,
     simulatePreview,
     startGame,
-    stepTurn,
+    getNextTick,
     DEFAULT_TARGET,
     getDefaultTarget,
     projectTimeline,
@@ -754,100 +754,84 @@ export default function GameProvider({ children }) {
             return;
         }
 
-        const step = stepTurn(game);
-        if (!step) {
+        const tick = getNextTick(game);
+        if (!tick) {
             return;
         }
 
-        const timer = setTimeout(() => {
-            setGame((prev) => ({
-                ...step.state,
-                speed: prev.speed,
-                paused: prev.paused,
-                simSpecs: prev.simSpecs,
-            }));
-        }, step.delay * gameSpeeds[game.speed].mod);
+        if (tick.step) {
+            const timer = setTimeout(() => {
+                setGame((prev) => ({
+                    ...tick.step.state,
+                    speed: prev.speed,
+                    paused: prev.paused,
+                    simSpecs: prev.simSpecs,
+                }));
+            }, tick.step.delay * gameSpeeds[game.speed].mod);
 
-        return () => clearTimeout(timer);
+            return () => clearTimeout(timer);
+        }
+
+        const targetKey = tick.aiKey;
+        const nonTargetKey = getOtherEntity(targetKey);
+        const activePlayer = game.entities[targetKey];
+        const delay = getCommandDelay(activePlayer, game?.aiQueue?.[0]);
+
+        const aiTimer = setTimeout(() => {
+            // Replace only a busy worker
+            if (aiBusyRef.current || !aiWorkerRef.current) {
+                aiWorkerRef.current?.terminate();
+                aiWorkerRef.current = new Worker(
+                    new URL("../workers/ai.worker.js", import.meta.url),
+                    { type: "module" },
+                );
+            }
+
+            const worker = aiWorkerRef.current;
+            const requestId = ++aiRequestRef.current;
+            aiBusyRef.current = true;
+
+            worker.onmessage = (event) => {
+                const { success, updatedGame, error } = event.data;
+                if (event.data.requestId !== aiRequestRef.current) {
+                    return;
+                }
+
+                aiBusyRef.current = false;
+                if (success) {
+                    setGame((prev) => ({
+                        ...updatedGame,
+                        speed: prev.speed,
+                        paused: prev.paused,
+                    }));
+                } else {
+                    console.error("AI Worker Error:", error);
+                }
+            };
+
+            worker.postMessage({
+                game,
+                targetKey,
+                nonTargetKey,
+                requestId,
+            });
+        }, delay * gameSpeeds[game.speed].mod);
+
+        return () => {
+            clearTimeout(aiTimer);
+            // Invalidate the pending request
+            aiRequestRef.current++;
+        };
     }, [
         game.status,
         game.roundIndex,
+        game.roundQueue,
         game.playerQueue,
         game.starQueue,
         game.paused,
-    ]);
-
-    // AI Controller
-    // AI Controller Effect
-    useEffect(() => {
-        if (game.paused || !getCurrActivePlayer(game)) {
-            return;
-        }
-
-        const targetKey = getCurrActivePlayer(game);
-        const nonTargetKey = getOtherEntity(targetKey);
-        const activePlayer = game.entities[targetKey];
-
-        if (
-            canUseCombatInteractions(game, targetKey, true, false) &&
-            activePlayer.controller !== aiKeys.HUMAN
-        ) {
-            const delay = getCommandDelay(activePlayer, game?.aiQueue?.[0]);
-
-            const aiTimer = setTimeout(() => {
-                // Replace only a busy worker
-                if (aiBusyRef.current || !aiWorkerRef.current) {
-                    aiWorkerRef.current?.terminate();
-                    aiWorkerRef.current = new Worker(
-                        new URL("../workers/ai.worker.js", import.meta.url),
-                        { type: "module" },
-                    );
-                }
-
-                const worker = aiWorkerRef.current;
-                const requestId = ++aiRequestRef.current;
-                aiBusyRef.current = true;
-
-                worker.onmessage = (event) => {
-                    const { success, updatedGame, error } = event.data;
-                    if (event.data.requestId !== aiRequestRef.current) {
-                        return;
-                    }
-
-                    aiBusyRef.current = false;
-                    if (success) {
-                        setGame((prev) => ({
-                            ...updatedGame,
-                            speed: prev.speed,
-                            paused: prev.paused,
-                        }));
-                    } else {
-                        console.error("AI Worker Error:", error);
-                    }
-                };
-
-                worker.postMessage({
-                    game,
-                    targetKey,
-                    nonTargetKey,
-                    requestId,
-                });
-            }, delay * gameSpeeds[game.speed].mod);
-
-            return () => {
-                clearTimeout(aiTimer);
-                // Invalidates the pending request, if any
-                aiRequestRef.current++;
-            };
-        }
-    }, [
-        game.status,
-        game.roundIndex,
-        game.paused,
         game.aiQueue,
-        game.playerQueue,
         game.entities,
-        game.roundQueue,
+        game.history,
     ]);
 
     // Save Game

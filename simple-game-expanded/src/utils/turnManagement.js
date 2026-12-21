@@ -1611,6 +1611,39 @@ function isSlowCommit(entity) {
     );
 }
 
+// Next automatic step or AI command
+export function getNextTick(prev) {
+    const step = () => {
+        const next = stepTurn(prev);
+        return next ? { step: next } : null;
+    };
+
+    // Transitions and finished matches
+    if (prev.status !== turnStatus.ONGOING) {
+        return step();
+    }
+
+    // Log Extra Turns first
+    const agentKey = getCurrActivePlayer(prev);
+    const currPhase = prev.roundQueue?.[prev.roundIndex];
+    if (agentKey && playerMap[agentKey].extra.includes(currPhase)) {
+        const extra = step();
+        if (extra) {
+            return extra;
+        }
+    }
+
+    if (
+        agentKey &&
+        canUseCombatInteractions(prev, agentKey, true, false) &&
+        prev.entities[agentKey].controller !== aiKeys.HUMAN
+    ) {
+        return { aiKey: agentKey };
+    }
+
+    return step();
+}
+
 // Single turn processor
 export function stepTurn(prev, options) {
     const step = processStep(prev, options);

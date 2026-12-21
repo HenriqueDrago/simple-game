@@ -512,7 +512,7 @@ export const GENERAL_DESCRIPTIONS = {
         title: "Damage Modifiers",
         type: entryTypes.CATEGORY,
         description:
-            "A set of special values that affect the final PHYSICAL DAMAGE and PIERCING DAMAGE dealt by a player. Includes DAMAGE REDUCTION, DAMAGE BONUS, WEAKNESS, and FRAGILITY.",
+            "A set of special values that affect the final PHYSICAL DAMAGE and PIERCING DAMAGE dealt by a player. Includes DAMAGE REDUCTION, DAMAGE BONUS, WEAKNESS, and FRAGILITY. All different source types of DAMAGE MODIFIERS stack multiplicatively.",
     },
 
     [effectKeys.WEAKNESS]: {
@@ -2025,7 +2025,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Spiritual Ordinances",
         type: entryTypes.CATEGORY,
         description:
-            "Includes MALEDICTION, BENEDICTION, GRACE, and DISGRACE. All sources of SPIRITUAL ORDINANCES stack multiplicatively.",
+            "Includes MALEDICTION, BENEDICTION, GRACE, and DISGRACE. All different source types of SPIRITUAL ORDINANCES stack multiplicatively.",
     },
 
     [effectKeys.MALEDICTION]: {

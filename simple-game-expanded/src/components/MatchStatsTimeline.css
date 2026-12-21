@@ -1,0 +1,74 @@
+.stats-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.stats-timeline-tabs {
+    display: flex;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.stats-timeline-tab {
+    padding: 6px 16px;
+    background-color: transparent;
+    color: #9ca3af;
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    font-size: 0.8rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.stats-timeline-tab:hover {
+    color: #ffffff;
+}
+
+.stats-timeline-tab.is-active {
+    color: #ffffff;
+    border-bottom-color: #ffffff;
+}
+
+.stats-timeline-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.stats-timeline-row-name {
+    flex: 0 0 50px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    color: #9ca3af;
+}
+
+.stats-timeline-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.stats-timeline-chip {
+    padding: 3px 10px;
+    background-color: #000000;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 0;
+    font-size: 0.75rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.stats-timeline-chip:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.stats-timeline-chip.is-active {
+    background-color: #ffffff;
+    color: #000000;
+    border-color: #ffffff;
+}

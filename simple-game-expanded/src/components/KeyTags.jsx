@@ -2,9 +2,7 @@ import "./KeyTags.css";
 import { useGame } from "../contexts/GameContext.js";
 import { turnStatus } from "../utils/enums.js";
 
-const CTRL_LABEL = /Mac|iPhone|iPad/.test(navigator.userAgent)
-    ? "Cmd"
-    : "Ctrl";
+const CTRL_LABEL = /Mac|iPhone|iPad/.test(navigator.userAgent) ? "Cmd" : "Ctrl";
 
 // Active modifier keys
 export default function KeyTags() {

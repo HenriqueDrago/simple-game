@@ -318,10 +318,11 @@ function expungeAtRaw(prev, entityKey, index) {
     );
 }
 
-function enactCelestialRaw(prev, entityKey, starKey, amount = Infinity) {
+function enactCelestialRaw(prev, entityKey, starKey, amount = null) {
     const entity = extractEntity(prev, entityKey);
 
-    let starsUsed = Math.min(amount, entity?.[starKey] ?? 0);
+    // Use every star by default
+    let starsUsed = Math.min(amount ?? Infinity, entity?.[starKey] ?? 0);
     if (starKey === effectKeys.STARS_OF_APOCALYPSE) {
         starsUsed = Math.max(0, Math.min(starsUsed, getTotalEnlit(entity) - 1));
     }

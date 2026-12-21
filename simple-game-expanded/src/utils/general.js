@@ -73,3 +73,8 @@ export function sampleGradient(stops, t) {
         Math.round(((a >> shift) & 255) * (1 - f) + ((b >> shift) & 255) * f);
     return `rgb(${channel(16)}, ${channel(8)}, ${channel(0)})`;
 }
+
+// Statistic rounded to one decimal
+export function formatStat(value) {
+    return Math.round(value * 10) / 10;
+}

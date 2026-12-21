@@ -1,11 +1,9 @@
 /* global process */
 import { centralAIManagement } from "../utils/aiControllers";
-import { ATTRIBUTE_NAMES, constants, playerMap } from "../utils/constants";
+import { ATTRIBUTE_NAMES, constants } from "../utils/constants";
 import {
-    canUseCombatInteractions,
     createInitialGameState,
     extractEntity,
-    getCurrActivePlayer,
     getOtherEntity,
     replaceEntity,
 } from "../utils/entities";
@@ -16,7 +14,7 @@ import {
     turnStatus,
     whoStartsKeys,
 } from "../utils/enums";
-import { startGame, stepTurn } from "../utils/turnManagement";
+import { getNextTick, startGame } from "../utils/turnManagement";
 import { fork } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -128,38 +126,20 @@ const MAX_MATCH_LENGTH_MS = 30000;
 const MAX_MATCH_LENGTH_ROUNDS = 50;
 const MAX_STALLED_TICKS = 3;
 
-// One tick of the simulation (replaces all the effects + timers)
+// One tick of the simulation
 async function stepSimulation(sim) {
-    // Transitions and finished matches
-    if (sim.status !== turnStatus.ONGOING) {
-        return stepTurn(sim)?.state ?? sim;
+    const tick = getNextTick(sim);
+    if (!tick) {
+        return null;
     }
-
-    // Extra phases: the turn loop logs the phase before the AI acts (its timer has no delay)
-    const targetKey = getCurrActivePlayer(sim);
-    const currPhase = sim?.roundQueue?.[sim?.roundIndex];
-    if (targetKey && playerMap[targetKey].extra.includes(currPhase)) {
-        const next = stepTurn(sim);
-        if (next) {
-            return next.state;
-        }
-    }
-
-    // AI controller (same gate as the AI effect)
-    if (
-        targetKey &&
-        canUseCombatInteractions(sim, targetKey, true, false) &&
-        sim.entities[targetKey].controller !== aiKeys.HUMAN
-    ) {
+    if (tick.aiKey) {
         return await centralAIManagement(
             sim,
-            targetKey,
-            getOtherEntity(targetKey),
+            tick.aiKey,
+            getOtherEntity(tick.aiKey),
         );
     }
-
-    // Otherwise, the game advances on its own
-    return stepTurn(sim)?.state ?? null;
+    return tick.step.state;
 }
 
 async function simulateMatch(matchInit) {

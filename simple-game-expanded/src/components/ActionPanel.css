@@ -435,6 +435,11 @@ button:disabled:hover {
         color 0.2s ease;
 }
 
+.action-panel-end-match-buttons button.action-panel-icon-button {
+    width: 52px;
+    padding: 0;
+}
+
 .action-panel-end-match-buttons button:hover {
     background-color: #ffffff;
     color: #000000;
