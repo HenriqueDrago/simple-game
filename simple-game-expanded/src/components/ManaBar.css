@@ -46,6 +46,30 @@
     z-index: 1;
 }
 
+.past-memories-mana {
+    color: #b39ddb;
+    text-shadow: 0 0 3px rgba(179, 157, 219, 0.4);
+}
+
+.memories-fill {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    background-color: #7e57c2;
+    transition:
+        left 0.3s ease-in-out,
+        width 0.3s ease-in-out;
+}
+
+.memories-fill.base-memories {
+    z-index: 2;
+}
+
+.memories-fill.sim-memories {
+    z-index: 2;
+    opacity: 0.75;
+}
+
 .mana-overflow-fill {
     position: absolute;
     top: 0;

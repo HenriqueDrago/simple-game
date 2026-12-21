@@ -235,7 +235,6 @@ export default function MatchStatsTimeline({ stats, players, owners }) {
                     points={stats.replayValid ? charts.damage.perStep : []}
                     tracks={stats.tracks}
                     owners={owners}
-                    turnColors={turnColors}
                 />
             ) : (
                 <StatsChart

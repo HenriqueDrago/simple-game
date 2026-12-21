@@ -1,9 +1,5 @@
 import { useState } from "react";
-import {
-    getRoundLabelIndices,
-    getRoundStartIndices,
-    getTurnRuns,
-} from "../utils/planner";
+import { getRoundLabelIndices, getRoundStartIndices } from "../utils/planner";
 import "./StatsStrips.css";
 
 const WIDTH = 640;
@@ -59,12 +55,7 @@ function getTrackRuns(track, onColor) {
 }
 
 // Strips of the match choices
-export default function StatsStrips({
-    points,
-    tracks,
-    owners,
-    turnColors = {},
-}) {
+export default function StatsStrips({ points, tracks, owners }) {
     const [hoverIndex, setHoverIndex] = useState(null);
 
     if (points.length === 0 || tracks.length === 0) {
@@ -97,7 +88,6 @@ export default function StatsStrips({
         i === points.length - 1 ? WIDTH - PAD_RIGHT : x(i) + step / 2;
     const labelled = getRoundLabelIndices(points);
     const roundStarts = getRoundStartIndices(points).filter((i) => i > 0);
-    const turnRuns = getTurnRuns(points);
     const hovered = hoverIndex !== null ? points[hoverIndex] : null;
 
     return (
@@ -106,18 +96,6 @@ export default function StatsStrips({
                 viewBox={`0 0 ${WIDTH} ${height}`}
                 onMouseLeave={() => setHoverIndex(null)}
             >
-                {turnRuns.map((run) => (
-                    <rect
-                        key={run.start}
-                        className="stats-strips-turn"
-                        x={runStart(run.start)}
-                        y={0}
-                        width={runEnd(run.end) - runStart(run.start)}
-                        height={plotBottom}
-                        fill={turnColors[run.turn]}
-                    />
-                ))}
-
                 {groups.map((group, g) => (
                     <g key={group.owner.key}>
                         {g > 0 && (

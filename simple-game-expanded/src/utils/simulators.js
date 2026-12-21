@@ -225,7 +225,7 @@ function simulateAttack({ prev, agent, agentKey, nonAgentKey }) {
 
     post = newDealDmg(
         post,
-        getEntityStr(agent),
+        getEntityStr(agent) + (agent[effectKeys.PAST_MEMORIES] ?? 0),
         nonAgentKey,
         dmgTypes.PHYSICAL,
         agentKey,
@@ -271,9 +271,10 @@ function simulateSpecialAttack({ prev, agentKey, nonAgentKey }) {
         getEntityTotalMana(extractEntity(post, agentKey)) -
         getEntityTotalMana(extractEntity(post, nonAgentKey));
 
+    const postAgent = extractEntity(post, agentKey);
     post = newDealDmg(
         post,
-        getEntityStr(extractEntity(post, agentKey)),
+        getEntityStr(postAgent) + (postAgent[effectKeys.PAST_MEMORIES] ?? 0),
         [nonAgentKey],
         dmgTypes.PIERCING,
         agentKey,

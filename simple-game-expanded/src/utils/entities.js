@@ -582,7 +582,7 @@ export function gainMana(entity, amount) {
     const missingMana = getMissingMana(draftEntity);
 
     const newMana = Math.min(
-        getMaxMana(draftEntity),
+        getMaxMana(draftEntity) - (draftEntity[effectKeys.PAST_MEMORIES] ?? 0),
         draftEntity.currMana + amount,
     );
     const newManaOverflow =
@@ -611,10 +611,16 @@ export function loseMana(entity, amount) {
         amount - overflowConsumed,
         draftEntity[effectKeys.MANA],
     );
+    const memoriesConsumed = Math.min(
+        amount - overflowConsumed - manaConsumed,
+        draftEntity[effectKeys.PAST_MEMORIES] ?? 0,
+    );
 
     draftEntity = {
         ...draftEntity,
         [effectKeys.MANA]: draftEntity[effectKeys.MANA] - manaConsumed,
+        [effectKeys.PAST_MEMORIES]:
+            (draftEntity[effectKeys.PAST_MEMORIES] ?? 0) - memoriesConsumed,
         resources: {
             ...draftEntity.resources,
             [effectKeys.MANA_OVERFLOW]:
@@ -722,7 +728,7 @@ export function processExitVisionary(prev, targetKey, nonTargetKey) {
         );
     }
 
-    // Past Memories -> Precognition
+    // Past Memories -> Mana
     const draftTarget = newGameState.entities[targetKey];
     const memories = draftTarget[effectKeys.PAST_MEMORIES] ?? 0;
 
@@ -733,12 +739,7 @@ export function processExitVisionary(prev, targetKey, nonTargetKey) {
             [targetKey]: {
                 ...draftTarget,
                 [effectKeys.PAST_MEMORIES]: 0,
-                resources: {
-                    ...draftTarget.resources,
-                    [effectKeys.PRECOGNITION]:
-                        draftTarget.resources[effectKeys.PRECOGNITION] +
-                        memories,
-                },
+                [effectKeys.MANA]: draftTarget[effectKeys.MANA] + memories,
                 states: {
                     ...draftTarget.states,
                     [effectKeys.VISIONARY]: false,
@@ -1083,6 +1084,22 @@ export function processEntityDeathStates(prev, entityKey) {
     // Process Max Health Alterations
     draftEntity = processHealth(draftEntity);
 
+    // Trim Mana, then Past Memories, down to Max Mana
+    const manaExcess =
+        draftEntity[effectKeys.MANA] +
+        (draftEntity[effectKeys.PAST_MEMORIES] ?? 0) -
+        getMaxMana(draftEntity);
+    if (manaExcess > 0) {
+        const manaTrimmed = Math.min(manaExcess, draftEntity[effectKeys.MANA]);
+        draftEntity = {
+            ...draftEntity,
+            [effectKeys.MANA]: draftEntity[effectKeys.MANA] - manaTrimmed,
+            [effectKeys.PAST_MEMORIES]:
+                draftEntity[effectKeys.PAST_MEMORIES] -
+                (manaExcess - manaTrimmed),
+        };
+    }
+
     // Profecy of Doom
     if (draftEntity.resources[effectKeys.PROPHECY_OF_DOOM] > 0) {
         // Consume Precognition
@@ -1333,13 +1350,6 @@ export function getEntityDef(entity) {
         );
     }
 
-    if (draftEntity[effectKeys.PAST_MEMORIES] > 0) {
-        draftEntity = raiseStats(
-            draftEntity,
-            draftEntity[effectKeys.PAST_MEMORIES],
-        );
-    }
-
     if (isElementActive(draftEntity, elementalKeys.SCORCH)) {
         draftEntity = raiseStats(
             draftEntity,
@@ -1387,13 +1397,6 @@ export function getEntityStr(entity) {
         draftEntity = raiseStats(
             draftEntity,
             draftEntity[effectKeys.BLOOD_SACRIFICE],
-        );
-    }
-
-    if (draftEntity[effectKeys.PAST_MEMORIES] > 0) {
-        draftEntity = raiseStats(
-            draftEntity,
-            draftEntity[effectKeys.PAST_MEMORIES],
         );
     }
 
@@ -1454,7 +1457,11 @@ export function getEntityMaxHealth(entity) {
 }
 
 export function getEntityTotalMana(entity) {
-    return entity[effectKeys.MANA] + entity.resources[effectKeys.MANA_OVERFLOW];
+    return (
+        entity[effectKeys.MANA] +
+        (entity[effectKeys.PAST_MEMORIES] ?? 0) +
+        entity.resources[effectKeys.MANA_OVERFLOW]
+    );
 }
 
 export function raiseDivineSpark(entity, amount) {
@@ -2667,19 +2674,8 @@ export function addRune(prev, targetKey, nonTargetKey, newRune) {
             break;
         }
         case runeKeys.SKULD: {
-            // Gain Precog
-            draftTarget = {
-                ...draftTarget,
-                resources: {
-                    ...draftTarget.resources,
-                    [effectKeys.PRECOGNITION]:
-                        draftTarget.resources[effectKeys.PRECOGNITION] +
-                        Math.floor(
-                            getMaxMana(draftTarget) *
-                                constants.SKULD_MANA_REGEN,
-                        ),
-                },
-            };
+            // Replenish missing Mana
+            draftTarget = gainMana(draftTarget, getMissingMana(draftTarget));
 
             break;
         }
@@ -2722,27 +2718,18 @@ export function detonateUrd(prev, targetKey, nonTargetKey) {
         ...prev.entities[nonTargetKey],
     };
 
-    // Precognition -> Mana Overflow -> Mana into Past Memories
-    const precog = draftTarget.resources[effectKeys.PRECOGNITION];
-    const overflow = draftTarget.resources[effectKeys.MANA_OVERFLOW];
+    // Mana into Past Memories
     const mana = draftTarget[effectKeys.MANA];
-    const memories = Math.floor(
-        (precog + overflow + mana) * constants.URD_MEMORY_RATE,
+    const memories = Math.min(
+        mana,
+        Math.floor(getMaxMana(draftTarget) * constants.URD_MEMORY_RATE),
     );
-    const precogSpent = Math.min(precog, memories);
-    const overflowSpent = Math.min(overflow, memories - precogSpent);
-    const manaSpent = memories - precogSpent - overflowSpent;
 
     draftTarget = {
         ...draftTarget,
-        [effectKeys.MANA]: mana - manaSpent,
+        [effectKeys.MANA]: mana - memories,
         [effectKeys.PAST_MEMORIES]:
             (draftTarget[effectKeys.PAST_MEMORIES] ?? 0) + memories,
-        resources: {
-            ...draftTarget.resources,
-            [effectKeys.PRECOGNITION]: precog - precogSpent,
-            [effectKeys.MANA_OVERFLOW]: overflow - overflowSpent,
-        },
     };
 
     return {

@@ -591,7 +591,7 @@ export const GENERAL_DESCRIPTIONS = {
         title: "Limited Resources",
         type: entryTypes.CATEGORY,
         description:
-            "A subset of RESOURCES that have a variable upper cap. Includes HEALTH, PERMAFROST, BLOOD SACRIFICE, UNRELENTING SHADOWS, MANA, and ENLIGHTENMENT. When LIMITED RESOURCES are restored, they are restored in this order. When LIMITED RESOURCES are consumed, they are consumed in reverse order. When consuming LIMITED RESOURCES, consumes their corresponding OVERFLOWN RESOURCES first. When restoring LIMITED RESOURCES above the limit, if they have an overflow rule, follows that rule; otherwise, continues to the following RESOURCES on the list. When LIMITED RESOURCES are capped at 0, does not restore them; instead, continues to the following RESOURCES on the list.",
+            "A subset of RESOURCES that have a variable upper cap. Includes HEALTH, PERMAFROST, BLOOD SACRIFICE, UNRELENTING SHADOWS, PAST MEMORIES, MANA, and ENLIGHTENMENT. When LIMITED RESOURCES are restored, they are restored in this order. When LIMITED RESOURCES are consumed, they are consumed in reverse order. When consuming LIMITED RESOURCES, consumes their corresponding OVERFLOWN RESOURCES first. When restoring LIMITED RESOURCES above the limit, if they have an overflow rule, follows that rule; otherwise, continues to the following RESOURCES on the list. When LIMITED RESOURCES are capped at 0, does not restore them; instead, continues to the following RESOURCES on the list.",
     },
 
     [entryTypes.OVERFLOWN_RESOURCE]: {
@@ -623,7 +623,7 @@ export const GENERAL_DESCRIPTIONS = {
         title: "Ranked Resources",
         type: entryTypes.CATEGORY,
         description:
-            "A subset of RESOURCES that are rank-based and displayed as Roman numerals. Includes STARGATE, CONSTELLATION, AZURE CONSTELLATION, CRIMSON CONSTELLATION, BURDEN OF STIGMA, and PAST MEMORIES.",
+            "A subset of RESOURCES that are rank-based and displayed as Roman numerals. Includes STARGATE, CONSTELLATION, AZURE CONSTELLATION, CRIMSON CONSTELLATION, and BURDEN OF STIGMA.",
     },
 
     [entryTypes.JOINT_RESOURCE]: {
@@ -1103,7 +1103,7 @@ export const AUGUR_DESCRIPTIONS = {
         title: "Visionary",
         type: entryTypes.STATE,
         description:
-            "Enables RUNIC ARRAY. When using GUARD, HEAL, or SPECIAL ATTACK, adds RUNE OF URD, RUNE OF VERDANDI, or RUNE OF SKULD to the RUNIC ARRAY, respectively. When using GUARD, gains PRECOGNITION equal to 30% of the user's MAX MANA instead of replenishing missing MANA. Upon exiting this state, detonates all RUNES, starting from the oldest, then converts all PAST MEMORIES into PRECOGNITION.",
+            "Enables RUNIC ARRAY. When using GUARD, HEAL, or SPECIAL ATTACK, adds RUNE OF URD, RUNE OF VERDANDI, or RUNE OF SKULD to the RUNIC ARRAY, respectively. When using GUARD, gains PRECOGNITION equal to 30% of the user's MAX MANA instead of replenishing missing MANA. Upon exiting this state, detonates all RUNES, starting from the oldest, then converts all PAST MEMORIES into MANA.",
     },
 
     [effectKeys.RUNIC_ARRAY]: {
@@ -1127,7 +1127,7 @@ export const AUGUR_DESCRIPTIONS = {
         title: "Rune of Urd",
         type: entryTypes.RUNES,
         description:
-            "Gained from GUARD. Upon acquisition: Raises RECOLLECTION by 50%. While on RUNIC ARRAY: Lowers DEFENSE by 30% of itself. Upon detonation: Spends PRECOGNITION, MANA OVERFLOW, and MANA, in this order, totaling 60% of their sum, to raise PAST MEMORIES rank by the amount spent.",
+            "Gained from GUARD. Upon acquisition: Raises RECOLLECTION by 50%. While on RUNIC ARRAY: Lowers DEFENSE by 30% of itself. Upon detonation: Converts MANA equal to 30% of the user's MAX MANA into PAST MEMORIES.",
     },
 
     [effectKeys.RECOLLECTION]: {
@@ -1149,9 +1149,9 @@ export const AUGUR_DESCRIPTIONS = {
     [effectKeys.PAST_MEMORIES]: {
         name: "PAST MEMORIES",
         title: "Past Memories",
-        type: entryTypes.RANKED_RESOURCE,
+        type: entryTypes.LIMITED_RESOURCE,
         description:
-            "Raises ATTRIBUTES equal to the entity's PAST MEMORIES rank.",
+            "Capped by MAX MANA. Cannot be replenished. Clogs the MANA bar, preventing further MANA replenishment. Counts as MANA. When consuming MANA, consumes PAST MEMORIES last. Raises the base damage of ATTACK and SPECIAL ATTACK by the entity's PAST MEMORIES.",
     },
 
     [runeKeys.VERDANDI]: {
@@ -1175,7 +1175,7 @@ export const AUGUR_DESCRIPTIONS = {
         title: "Rune of Skuld",
         type: entryTypes.RUNES,
         description:
-            "Gained from SPECIAL ATTACK. Upon acquisition: Gains PRECOGNITION equal to 40% of MAX MANA. While on RUNIC ARRAY: Raises WEAKNESS and DAMAGE REDUCTION by 30%. Upon detonation: Raises the opponent's BAD OMEN by 30%.",
+            "Gained from SPECIAL ATTACK. Upon acquisition: Replenishes all missing MANA. While on RUNIC ARRAY: Raises WEAKNESS and DAMAGE REDUCTION by 30%. Upon detonation: Raises the opponent's BAD OMEN by 30%.",
     },
 
     [effectKeys.BAD_OMEN]: {

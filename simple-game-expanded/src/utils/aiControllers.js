@@ -5,6 +5,7 @@ import {
     consumeMitigationResources,
     consumeResources,
     countBlasphemies,
+    countRunes,
     createBaseEntity,
     extractEntity,
     getBenediction,
@@ -51,6 +52,7 @@ import {
     entryTypes,
     eyeKeys,
     moonKeys,
+    runeKeys,
 } from "./enums.js";
 import { simulateFullStarfall } from "./starfall.js";
 import { applyCommand, setConstellation } from "./interactions.js";
@@ -1286,7 +1288,29 @@ export function maestroAI(context) {
         agent[effectKeys.SONORITY] > constants.SONORITY_LOWER_LIMIT &&
         agent.states[effectKeys.WEAPONS_DEPLOYED]
     ) {
-        return actionKeys.LASER;
+        // At 7 or less STR (without Overheat) and DEF, not against Deployment or Selenian, Sacrifice instead of entering Thermal Overload
+        const wouldOverload = extractEntity(
+            simulate(actionKeys.LASER),
+            agentKey,
+        ).states[effectKeys.THERMAL_OVERLOAD];
+        const isSacrificeTurn =
+            getEntityStr({ ...agent, [effectKeys.OVERHEAT]: 0 }) <= 7 &&
+            getEntityDef(agent) <= 7 &&
+            !nonAgent.states[effectKeys.ARMORED_DEPLOYMENT] &&
+            !nonAgent.states[effectKeys.WEAPONS_DEPLOYED] &&
+            !nonAgent.states[effectKeys.SELENIAN];
+
+        if (!wouldOverload || !isSacrificeTurn) {
+            return actionKeys.LASER;
+        }
+
+        if (
+            agent[effectKeys.BLOOD_SACRIFICE] <= 0 &&
+            agent[effectKeys.HEALTH] >= 15 &&
+            isActionAvailable(actionKeys.SACRIFICE)
+        ) {
+            return actionKeys.SACRIFICE;
+        }
     }
 
     if (
@@ -1470,6 +1494,33 @@ export function augurAI(context) {
     }
 
     // === Engine ===
+
+    // Survives turn end and an opponent Attack after their turn start
+    const isSpAtkSafe = (sim) => {
+        let simNext = commitTurn(sim, agentKey, nonAgentKey);
+        if (willEntityEffectivelyDie(extractEntity(simNext, agentKey))) {
+            return false;
+        }
+
+        if (simNext.startingPlayer !== agentKey) {
+            simNext = processMoonPhase(simNext);
+            if (simNext.btt[effectKeys.EYE_OF_HEAVENS] !== eyeKeys.DORMANT) {
+                simNext = processReckoning(simNext);
+            }
+        }
+
+        simNext = processUpkeep(simNext, nonAgentKey, agentKey);
+        if (canUseAction(simNext, nonAgentKey, actionKeys.ATTACK)) {
+            simNext = createSimulator({
+                agentKey: nonAgentKey,
+                nonAgentKey: agentKey,
+                prev: simNext,
+            })(actionKeys.ATTACK);
+        }
+
+        return !willEntityEffectivelyDie(extractEntity(simNext, agentKey));
+    };
+
     const evalSpAtk = () => {
         const simSpAtk = simulate(actionKeys.SPECIAL_ATTACK);
         const simCurse = simulate(actionKeys.CURSE);
@@ -1488,14 +1539,16 @@ export function augurAI(context) {
             spAtkDmg >= curseDmg &&
             getAugurMana(extractEntity(simSpAtk, agentKey)) >=
                 getAugurMana(extractEntity(simCurseSpAtk, agentKey)) &&
-            canUseAction(prev, agentKey, actionKeys.SPECIAL_ATTACK)
+            canUseAction(prev, agentKey, actionKeys.SPECIAL_ATTACK) &&
+            isSpAtkSafe(simSpAtk)
         ) {
             return [actionKeys.SPECIAL_ATTACK];
         }
 
         if (
             canUseAction(prev, agentKey, actionKeys.CURSE) &&
-            canUseAction(simCurse, agentKey, actionKeys.SPECIAL_ATTACK)
+            canUseAction(simCurse, agentKey, actionKeys.SPECIAL_ATTACK) &&
+            isSpAtkSafe(simCurseSpAtk)
         ) {
             return [actionKeys.CURSE, actionKeys.SPECIAL_ATTACK];
         }
@@ -1610,6 +1663,14 @@ export function augurAI(context) {
     };
 
     const selectBuff = () => {
+        // Sound of Silence at -30% Sonority or less
+        if (
+            agent[effectKeys.SONORITY] <= -30 &&
+            canUseAction(prev, agentKey, actionKeys.SOUND_OF_SILENCE)
+        ) {
+            return [actionKeys.SOUND_OF_SILENCE];
+        }
+
         const simSac = simulate(actionKeys.SACRIFICE);
         if (
             willSurvive(simSac) &&
@@ -1649,6 +1710,22 @@ export function augurAI(context) {
                 return canCurse
                     ? [actionKeys.CURSE, actionKeys.AEGIS]
                     : [actionKeys.AEGIS];
+            }
+        }
+
+        // Past Memories at 8 or less STR after Curse: Guard without Urd, Mana regen with it
+        const pastMemoriesStr = canUseAction(prev, agentKey, actionKeys.CURSE)
+            ? getEntityStr(extractEntity(simulate(actionKeys.CURSE), agentKey))
+            : getEntityStr(agent);
+
+        if (pastMemoriesStr <= 8) {
+            if (countRunes(agent[effectKeys.RUNIC_ARRAY], runeKeys.URD) <= 0) {
+                return [actionKeys.GUARD];
+            }
+
+            const pastMemoriesRegen = evalManaRegen();
+            if (pastMemoriesRegen.length > 0) {
+                return pastMemoriesRegen;
             }
         }
 
@@ -3332,6 +3409,18 @@ export function lunaticAI(context) {
         if (bestSteps) {
             return bestSteps;
         }
+    }
+
+    // Chalk at 100% Lunacy while Shattered
+    if (
+        agent[effectKeys.LUNACY] >= constants.MAX_LUNACY &&
+        isActionElementAvailable(
+            prev,
+            actionKeys.CHALK,
+            elementalKeys.SHATTERED,
+        )
+    ) {
+        return buildElementAction(elementalKeys.SHATTERED, actionKeys.CHALK);
     }
 
     const orderedEntries = [

@@ -15,17 +15,25 @@ function ManaBar({ entity, simEntity }) {
 
     const baseMana = entity.currMana;
     const overflowMana = entity.resources?.manaOverflow ?? 0;
+    const baseMemories = entity[effectKeys.PAST_MEMORIES] ?? 0;
 
     const simMana = simEntity ? simEntity.currMana : baseMana;
     const simOverflow = simEntity
         ? (simEntity.resources?.manaOverflow ?? 0)
         : overflowMana;
+    const simMemories = simEntity
+        ? (simEntity[effectKeys.PAST_MEMORIES] ?? 0)
+        : baseMemories;
 
     const isManaSimulating =
-        simEntity && (simMana !== baseMana || simOverflow !== overflowMana);
+        simEntity &&
+        (simMana !== baseMana ||
+            simOverflow !== overflowMana ||
+            simMemories !== baseMemories);
 
     const displayMana = isManaSimulating ? simMana : baseMana;
     const displayOverflow = isManaSimulating ? simOverflow : overflowMana;
+    const displayMemories = isManaSimulating ? simMemories : baseMemories;
     const displayHasOverflow = displayOverflow > 0;
     const displayTotal = displayMana + displayOverflow;
 
@@ -40,6 +48,18 @@ function ManaBar({ entity, simEntity }) {
         maxMana > 0
             ? Math.min(100, (Math.max(0, simMana - baseMana) / maxMana) * 100)
             : 0;
+
+    // Mana -> Past Memories
+    const memoriesSegment = (mana, memories) => {
+        const left = maxMana > 0 ? Math.min(100, (mana / maxMana) * 100) : 0;
+        const width =
+            maxMana > 0
+                ? Math.min(Math.max(0, 100 - left), (memories / maxMana) * 100)
+                : 0;
+        return { left, width };
+    };
+    const baseMemoriesSeg = memoriesSegment(baseMana, baseMemories);
+    const simMemoriesSeg = memoriesSegment(simMana, simMemories);
 
     const overflowPercentage =
         maxMana > 0 ? Math.min(100, (overflowMana / maxMana) * 100) : 0;
@@ -73,6 +93,19 @@ function ManaBar({ entity, simEntity }) {
                         }`}
                     >
                         <span style={{ color: textColor }}>{displayTotal}</span>
+                        {displayMemories > 0 && (
+                            <span
+                                className="past-memories-mana"
+                                onMouseDown={(e) =>
+                                    handleSpawnTooltip(
+                                        e,
+                                        effectKeys.PAST_MEMORIES,
+                                    )
+                                }
+                            >
+                                {` (+${displayMemories})`}
+                            </span>
+                        )}
                     </span>
                     <span> / </span>
                     <span className={isMaxManaSimulating ? "is-preview" : ""}>
@@ -104,6 +137,29 @@ function ManaBar({ entity, simEntity }) {
                         style={{
                             left: `${manaGainLeft}%`,
                             width: `${manaGainWidth}%`,
+                        }}
+                    />
+                )}
+
+                {baseMemoriesSeg.width > 0 && (
+                    <div
+                        className="memories-fill base-memories"
+                        style={{
+                            left: `${baseMemoriesSeg.left}%`,
+                            width: `${baseMemoriesSeg.width}%`,
+                        }}
+                        onMouseDown={(e) =>
+                            handleSpawnTooltip(e, effectKeys.PAST_MEMORIES)
+                        }
+                    />
+                )}
+
+                {isManaSimulating && simMemoriesSeg.width > 0 && (
+                    <div
+                        className="memories-fill sim-memories"
+                        style={{
+                            left: `${simMemoriesSeg.left}%`,
+                            width: `${simMemoriesSeg.width}%`,
                         }}
                     />
                 )}
