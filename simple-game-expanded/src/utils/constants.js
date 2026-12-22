@@ -40,7 +40,6 @@ export const constants = Object.freeze({
     PACT_DEF_GAIN: 1,
     PACT_STR_GAIN: 1,
     MAYHEM_CINDERS: 1,
-    PROMISE_MULT: 1,
     EMBER_DECAY: 0.5,
 
     // Lunatic

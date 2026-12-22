@@ -826,7 +826,7 @@ export const SHADOW_SORCERER_DESCRIPTIONS = {
         title: "Umbral Core",
         type: entryTypes.STATE,
         description:
-            "Replaces all ACTIONS with BLACK MAYHEM, SHADOW MANTLE, RITUAL OF ASH, and DARK PROMISE. Upon exiting this state, extinguishes all SHADOWFLAME, LINGERING EMBER, UNRELENTING SHADOWS and CINDERS and sets MAX UNRELENTING SHADOWS to 0. When losing all SHADOWFLAME and LINGERING EMBER due to external effects, exits UMBRAL CORE and enters BLEAK DECEPTION.",
+            "Replaces all ACTIONS with BLACK MAYHEM, SHADOW MANTLE, RITUAL OF ASH, and DARK PROMISE. Upon exiting this state, consumes all UNRELENTING SHADOWS on self, extinguishes all SHADOWFLAME, LINGERING EMBER and CINDERS, sets MAX UNRELENTING SHADOWS to 0, then restores RESOURCES on self equal to the UNRELENTING SHADOWS consumed plus the SHADOWFLAME and half of the LINGERING EMBER extinguished. When losing all SHADOWFLAME and LINGERING EMBER due to external effects, exits UMBRAL CORE and enters BLEAK DECEPTION.",
     },
 
     [effectKeys.BLEAK_DECEPTION]: {
@@ -911,7 +911,7 @@ export const SHADOW_SORCERER_DESCRIPTIONS = {
         title: "Dark Promise",
         type: entryTypes.TRANSFORMATIVE_ACTION,
         description:
-            "Restores RESOURCES to all entities equal to the user's SHADOWFLAME. Then, exits UMBRAL CORE and enters DIMMING DARKNESS.",
+            "Exits UMBRAL CORE. Then, enters DIMMING DARKNESS. Then, consumes all RESOURCES on all entities and restores RESOURCES on each entity equal to the amount consumed on it.",
     },
 
     [effectKeys.DIMMING_DARKNESS]: {

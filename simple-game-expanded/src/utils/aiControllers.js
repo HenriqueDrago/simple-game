@@ -870,6 +870,16 @@ export function shadowSorcererAI(context) {
         return commitDeathPrevention(prev, agentKey);
     }
 
+    // Sacrifice before entering Umbral Core at 0 STR
+    if (
+        getEntityStr(agent) <= 0 &&
+        agent[effectKeys.BLOOD_SACRIFICE] <= 0 &&
+        agent[effectKeys.HEALTH] >= 15 &&
+        canUseAction(prev, agentKey, actionKeys.SACRIFICE)
+    ) {
+        return actionKeys.SACRIFICE;
+    }
+
     // Umbral Entry
     return actionKeys.SHADOW_PACT;
 }
@@ -3553,7 +3563,7 @@ export async function seraphAI(context) {
                 return buildAction(actionKeys.ASCEND);
             }
 
-            return commitDeathPrevention(prev, agentKey);
+            return buildAction(commitDeathPrevention(prev, agentKey));
         }
 
         // Sacrifice logic (boost attr), only once

@@ -3322,6 +3322,12 @@ export function processExitUmbral(prev, targetKey) {
         ...prev.entities[targetKey],
     };
 
+    const shadowsConsumed = draftTarget[effectKeys.UNRELENTING_SHADOWS];
+    const toBeRestored =
+        shadowsConsumed +
+        draftTarget.resources[effectKeys.SHADOWFLAME] +
+        Math.floor(draftTarget.resources[effectKeys.LINGERING_EMBER] / 2);
+
     draftTarget = {
         ...draftTarget,
         [effectKeys.UNRELENTING_SHADOWS]: 0,
@@ -3337,6 +3343,9 @@ export function processExitUmbral(prev, targetKey) {
             [effectKeys.LINGERING_EMBER]: 0,
         },
     };
+
+    // Restores resources equal to the Unrelenting Shadows consumed, Shadowflame and half of Lingering Ember
+    draftTarget = restoreResources(draftTarget, toBeRestored);
 
     return replaceEntity(prev, draftTarget, targetKey);
 }

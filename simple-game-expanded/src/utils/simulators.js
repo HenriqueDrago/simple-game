@@ -446,16 +446,9 @@ function simulateDarkPromise({ prev, agentKey, nonAgentKey }) {
         ...prev,
     };
 
+    post = processExitUmbral(post, agentKey);
+
     let draftAgent = extractEntity(post, agentKey);
-    let draftNonAgent = extractEntity(post, nonAgentKey);
-
-    const toBeRestored = Math.floor(
-        draftAgent.resources[effectKeys.SHADOWFLAME] * constants.PROMISE_MULT,
-    );
-
-    draftAgent = restoreResources(draftAgent, toBeRestored);
-    draftNonAgent = restoreResources(draftNonAgent, toBeRestored);
-
     draftAgent = {
         ...draftAgent,
         states: {
@@ -463,11 +456,24 @@ function simulateDarkPromise({ prev, agentKey, nonAgentKey }) {
             [effectKeys.DIMMING_DARKNESS]: true,
         },
     };
-
     post = replaceEntity(post, draftAgent, agentKey);
-    post = replaceEntity(post, draftNonAgent, nonAgentKey);
 
-    post = processExitUmbral(post, agentKey);
+    // Consume all resources on each entity, then restore the amount consumed on it
+    for (const entityKey of [agentKey, nonAgentKey]) {
+        const result = consumeResources(
+            post,
+            entityKey,
+            Infinity,
+            actionKeys.DARK_PROMISE,
+        );
+        post = result.post;
+
+        const draftEntity = restoreResources(
+            extractEntity(post, entityKey),
+            result.resourcesConsumed.totalConsumption,
+        );
+        post = replaceEntity(post, draftEntity, entityKey);
+    }
 
     return post;
 }
