@@ -79,6 +79,11 @@ export function formatStat(value) {
     return Math.round(value * 10) / 10;
 }
 
+// Deathmatch penalty value with sign and unit
+export function formatPenalty({ unit, isNegative }, value) {
+    return `${isNegative ? "-" : ""}${value}${unit}`;
+}
+
 // Milliseconds as m:ss, rounded up
 export function formatClock(ms) {
     const total = Math.ceil(Math.max(0, ms ?? 0) / 1000);

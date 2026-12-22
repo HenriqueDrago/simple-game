@@ -16,6 +16,7 @@ import { GameContext, useGame } from "./contexts/GameContext.js";
 import { useUI } from "./contexts/UIContext.js";
 import { INITIAL_GLOSSARY_SPECS } from "./utils/constants.js";
 import { speedKeys, turnStatus } from "./utils/enums.js";
+import { isDeathmatchOn } from "./utils/entities.js";
 import { releaseKeys } from "./utils/cells.js";
 import { useEffect } from "react";
 import NewcomerModal from "./components/NewcomerModal.jsx";
@@ -25,6 +26,7 @@ import CompletionModal from "./components/CompletionModal.jsx";
 import SettingsPanel from "./components/SettingsPanel.jsx";
 import ShortcutsPanel from "./components/ShortcutsPanel.jsx";
 import TimerPanel from "./components/TimerPanel.jsx";
+import DeathmatchPanel from "./components/DeathmatchPanel.jsx";
 import MatchStatsModal from "./components/MatchStatsModal.jsx";
 
 // App Component
@@ -43,6 +45,7 @@ function App() {
         handleResetGame,
         handleWhoStartsToggle,
         handleTurnTimerToggle,
+        handleDeathmatchToggle,
         handleResetProgression,
         handleTimelineStep,
         plan,
@@ -316,6 +319,25 @@ function App() {
                 }
             }
 
+            // Deathmatch: D toggles it, Shift + D or D in a match its panel
+            if (
+                (e.code === "KeyD" || e.key === "d" || e.key === "D") &&
+                !isAnyOverlayOpen(["history", "deathmatchPanel"])
+            ) {
+                if (!e.shiftKey && game.status === turnStatus.SETUP) {
+                    handleDeathmatchToggle();
+                } else if (
+                    game.status === turnStatus.SETUP
+                        ? !game.progressMode
+                        : isDeathmatchOn(game)
+                ) {
+                    setUIElements((prev) => ({
+                        ...prev,
+                        deathmatchPanel: !prev.deathmatchPanel,
+                    }));
+                }
+            }
+
             // Shortcuts
             if (
                 (e.code === "KeyK" || e.key === "k" || e.key === "K") &&
@@ -479,6 +501,7 @@ function App() {
             <SettingsPanel />
             <ShortcutsPanel />
             <TimerPanel />
+            <DeathmatchPanel />
             <MatchStatsModal />
             <TooltipDisplay />
 

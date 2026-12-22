@@ -4,6 +4,7 @@ import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import Backdrop from "./Backdrop";
 import Switch from "./Switch";
+import { INITIAL_TURN_TIMER } from "../utils/constants";
 import "./TimerPanel.css";
 
 export default function TimerPanel() {
@@ -72,6 +73,17 @@ export default function TimerPanel() {
             >
                 <div className="timer-panel-header">
                     <span>Turn Timer</span>
+                    <button
+                        className="timer-panel-reset-button"
+                        onClick={() =>
+                            handleTurnTimerChange({
+                                ...INITIAL_TURN_TIMER,
+                                enabled: config.enabled,
+                            })
+                        }
+                    >
+                        Reset to defaults
+                    </button>
                     <button
                         className="timer-panel-close-button"
                         onClick={handleClose}

@@ -218,15 +218,21 @@
 
 /* Match options */
 .hdr-btn.hdr-option-btn {
+    position: relative;
     align-self: center;
 }
 
-.hdr-btn.hdr-option-btn.is-off:not(:disabled) {
-    opacity: 0.4;
-}
-
-.hdr-btn.hdr-option-btn.is-off:not(:disabled):hover {
-    opacity: 1;
+/* Slash over the icon while off */
+.hdr-btn.hdr-option-btn.is-off::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 26px;
+    height: 2px;
+    background-color: currentColor;
+    transform: translate(-50%, -50%) rotate(45deg);
+    pointer-events: none;
 }
 
 .hdr-btn.hdr-option-btn:disabled {
@@ -270,4 +276,29 @@
 
 .hdr-turn-clock.is-idle {
     opacity: 0.4;
+}
+
+.hdr-deathmatch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background-color: transparent;
+    border: 2px solid #ffffff;
+    border-radius: 0;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 1.15rem;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+.hdr-deathmatch:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.hdr-deathmatch.is-active {
+    border-color: #ec1414;
+    color: #ec1414;
 }

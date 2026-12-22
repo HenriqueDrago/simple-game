@@ -446,9 +446,11 @@ export function getStatTitle(key) {
 export function isPercentStat(key) {
     return (
         key === JOINT_KEY ||
-        [entryTypes.DAMAGE_MODIFIERS, entryTypes.JOINT_RESOURCE].includes(
-            DESCRIPTIONS[key]?.type,
-        )
+        [
+            entryTypes.DAMAGE_MODIFIERS,
+            entryTypes.FIXED_RESOURCE,
+            entryTypes.JOINT_RESOURCE,
+        ].includes(DESCRIPTIONS[key]?.type)
     );
 }
 

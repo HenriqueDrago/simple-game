@@ -1,6 +1,7 @@
 import "./HistoryEvent.css";
 import {
     blasphemyKeys,
+    deathmatchKeys,
     effectKeys,
     elementalKeys,
     entityKeys,
@@ -8,7 +9,12 @@ import {
     runeKeys,
     turnStatus,
 } from "../utils/enums";
-import { actionsClass, coloredStars } from "../utils/constants";
+import {
+    actionsClass,
+    coloredStars,
+    DEATHMATCH_PENALTIES,
+} from "../utils/constants";
+import { formatPenalty } from "../utils/general";
 import { DESCRIPTIONS } from "../utils/descriptions";
 
 const elementClassMap = {
@@ -243,6 +249,23 @@ function buildHistory(event) {
                     </span>
                 </span>
             );
+
+        case eventKeys.DEATHMATCH: {
+            const changes = (event?.changes ?? []).map(({ key, value }) => {
+                const penalty = DEATHMATCH_PENALTIES.find((p) => p.key === key);
+                return key === deathmatchKeys.BANK_INCREMENT
+                    ? penalty.label
+                    : `${penalty.label} ${formatPenalty(penalty, value)}`;
+            });
+            return (
+                <span>
+                    <span className="history-deathmatch">
+                        {DESCRIPTIONS[effectKeys.DEATHMATCH].title}
+                    </span>
+                    {changes.length > 0 && `: ${changes.join(", ")}`}
+                </span>
+            );
+        }
 
         case eventKeys.GAME_OVER:
             return event?.status === turnStatus.DRAW ? (

@@ -10,6 +10,8 @@ import {
     getActions,
     getOtherEntity,
     isMatchOver,
+    getPenaltyValue,
+    isPenaltyActive,
     isTurnTimerOn,
     replaceEntity,
     resetPlayerEntity,
@@ -26,11 +28,13 @@ import {
     speedKeys,
     turnStatus,
     whoStartsKeys,
+    deathmatchKeys,
 } from "../utils/enums";
 import {
     CHECKPOINT_STATES,
     EXTRA_TURN_MIN_TIME,
     gameSpeeds,
+    INITIAL_DEATHMATCH,
     INITIAL_GAME_SETTINGS,
     MAX_UNDO_DEPTH,
     playerMap,
@@ -111,6 +115,15 @@ function resetGameState(prev) {
             ...createInitialGameState().btt,
         },
     };
+}
+
+// Fill options missing from a saved config
+function mergeDeathmatch(saved) {
+    const merged = { ...INITIAL_DEATHMATCH, ...saved };
+    for (let key of Object.values(deathmatchKeys)) {
+        merged[key] = { ...INITIAL_DEATHMATCH[key], ...saved?.[key] };
+    }
+    return merged;
 }
 
 function loadProgress() {
@@ -565,19 +578,38 @@ const CLOCKS_STORAGE_KEY = "turnClocks";
 const CLOCK_TICK_MS = 100;
 
 // Milliseconds, null when the limit is off
-function getLimits(config) {
-    const toMs = (seconds) => (seconds > 0 ? seconds * 1000 : null);
+function toMs(seconds) {
+    return seconds > 0 ? seconds * 1000 : null;
+}
+
+function getLimits(game) {
+    const config = game.turnTimer;
     const bank = toMs(config?.bank);
+
+    // Deathmatch
+    const cut = getPenaltyValue(game, deathmatchKeys.TURN_TIME);
+    const minTime = game.deathmatch?.[deathmatchKeys.TURN_TIME]?.minTime ?? 0;
+    const perTurn = toMs(config?.perTurn);
+    const hasIncrement =
+        bank && !isPenaltyActive(game, deathmatchKeys.BANK_INCREMENT);
+
     return {
-        perTurn: toMs(config?.perTurn),
+        perTurn:
+            perTurn === null
+                ? null
+                : Math.max(
+                      Math.min(perTurn, Math.max(1, minTime) * 1000),
+                      perTurn * (1 - cut / 100),
+                  ),
         bank,
-        increment: bank ? toMs(config?.increment) : null,
+        increment: hasIncrement ? toMs(config?.increment) : null,
     };
 }
 
 function createClocks(config) {
-    const { bank } = getLimits(config);
+    const bank = toMs(config?.bank);
     return {
+        round: 0,
         [entityKeys.PLAYER_ONE]: { bank },
         [entityKeys.PLAYER_TWO]: { bank },
         turn: null,
@@ -594,6 +626,21 @@ function loadClocks() {
         console.error("Failed to load turn clocks:", error);
     }
     return createClocks(null);
+}
+
+// Deathmatch bank penalty of a new round
+function startRound(prev, game) {
+    const lost = getPenaltyValue(game, deathmatchKeys.TIME_BANK) * 1000;
+    const next = { ...prev, round: game.roundCount };
+
+    for (let key of Object.values(entityKeys)) {
+        const bank = prev[key]?.bank ?? null;
+        if (bank !== null && game.entities[key].controller === aiKeys.HUMAN) {
+            next[key] = { bank: Math.max(0, bank - lost) };
+        }
+    }
+
+    return next;
 }
 
 function startTurn(prev, key, player, isExtraTurn, limits) {
@@ -623,7 +670,7 @@ function startTurn(prev, key, player, isExtraTurn, limits) {
 function useTurnTimer(game, { stopped, onTimeout, onFullTimeout }) {
     const [clocks, setClocks] = useState(loadClocks);
     const firedRef = useRef(null);
-    const limits = getLimits(game.turnTimer);
+    const limits = getLimits(game);
 
     // Human player waiting for input
     const player = useMemo(() => {
@@ -645,9 +692,26 @@ function useTurnTimer(game, { stopped, onTimeout, onFullTimeout }) {
         !!player &&
         playerMap[player].extra.includes(game.roundQueue?.[game.roundIndex]);
 
+    let nextClocks = clocks;
+
+    // Start a new round
+    if (isTurnTimerOn(game) && game.roundCount > (clocks.round ?? 0)) {
+        nextClocks = startRound(nextClocks, game);
+    }
+
     // Start the countdown of a new turn
     if (turnKey && clocks.turn?.key !== turnKey) {
-        setClocks(startTurn(clocks, turnKey, player, isExtraTurn, limits));
+        nextClocks = startTurn(
+            nextClocks,
+            turnKey,
+            player,
+            isExtraTurn,
+            limits,
+        );
+    }
+
+    if (nextClocks !== clocks) {
+        setClocks(nextClocks);
     }
 
     const isCounting = !!turnKey && clocks.turn?.key === turnKey;
@@ -749,6 +813,7 @@ export default function GameProvider({ children }) {
                 let savedGame = {
                     ...createInitialGameState(),
                     ...parsed,
+                    deathmatch: mergeDeathmatch(parsed?.deathmatch),
                     progressStatus: playerProgress,
                 };
 
@@ -1036,6 +1101,49 @@ export default function GameProvider({ children }) {
                       turnTimer: {
                           ...prev.turnTimer,
                           enabled: !prev.turnTimer?.enabled,
+                      },
+                  },
+        );
+    }
+
+    function handleDeathmatchToggle() {
+        setGame((prev) =>
+            prev.status !== turnStatus.SETUP || prev.progressMode
+                ? prev
+                : {
+                      ...prev,
+                      deathmatch: {
+                          ...prev.deathmatch,
+                          enabled: !prev.deathmatch?.enabled,
+                      },
+                  },
+        );
+    }
+
+    // Resets keep the master switch
+    function handleDeathmatchReset() {
+        setGame((prev) =>
+            prev.status !== turnStatus.SETUP || prev.progressMode
+                ? prev
+                : {
+                      ...prev,
+                      deathmatch: {
+                          ...INITIAL_DEATHMATCH,
+                          enabled: prev.deathmatch.enabled,
+                      },
+                  },
+        );
+    }
+
+    function handleDeathmatchChange(key, changes) {
+        setGame((prev) =>
+            prev.status !== turnStatus.SETUP || prev.progressMode
+                ? prev
+                : {
+                      ...prev,
+                      deathmatch: {
+                          ...prev.deathmatch,
+                          [key]: { ...prev.deathmatch[key], ...changes },
                       },
                   },
         );
@@ -1770,6 +1878,9 @@ export default function GameProvider({ children }) {
             handleResetProgression,
             handleTurnTimerChange,
             handleTurnTimerToggle,
+            handleDeathmatchChange,
+            handleDeathmatchToggle,
+            handleDeathmatchReset,
             clocks: turnTimer.clocks,
             timerLimits: turnTimer.timerLimits,
             timedPlayer: turnTimer.timedPlayer,

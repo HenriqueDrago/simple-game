@@ -300,6 +300,14 @@ export const GENERAL_DESCRIPTIONS = {
             "Happens when a player under the TURN TIMER spends all their time bank. That player loses the MATCH.",
     },
 
+    [effectKeys.DEATHMATCH]: {
+        name: "DEATHMATCH",
+        title: "Deathmatch",
+        type: entryTypes.MECHANIC,
+        description:
+            "An optional MATCH setting, chosen during SETUP and unavailable in PROGRESSION MODE, that applies penalties to all players. Each enabled penalty applies at every ROUND START from its starting ROUND, and its value begins at its starting amount and increases by its step every time its gap in ROUNDS passes, up to its maximum. The penalties deal TRUE DAMAGE, deal LUNIC DAMAGE equal to a percentage of MAX HEALTH, raise FRAGILITY, and lower DAMAGE REDUCTION. While on ASCENDANCE OF SPIRIT, the LUNIC DAMAGE is based on MAX ENLIGHTENMENT, DISGRACE is raised instead of FRAGILITY, and GRACE is lowered instead of DAMAGE REDUCTION. While the TURN TIMER is enabled, penalties also lower the time per TURN, take time from the time bank, and disable the bank increment.",
+    },
+
     [effectKeys.SHORTCUTS]: {
         name: "SHORTCUTS",
         title: "Shortcuts",

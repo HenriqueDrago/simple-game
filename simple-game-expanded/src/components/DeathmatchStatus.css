@@ -1,0 +1,11 @@
+.deathmatch-status-table {
+    font-size: 0.9rem;
+}
+
+.deathmatch-status-value {
+    font-weight: bold;
+}
+
+.deathmatch-status-value.is-active {
+    color: #ec1414;
+}

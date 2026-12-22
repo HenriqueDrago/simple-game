@@ -26,11 +26,13 @@ import {
     isEdictActive,
     isElementActive,
     isEntityDead,
+    isPenaltyActive,
     isPhaseLogged,
     defile,
     newDealDmg,
     processActionTypeUsed,
     processDeathCheck,
+    processDeathmatch,
     raiseDivineSpark,
     raiseDynamo,
     raiseLunacy,
@@ -56,6 +58,7 @@ import {
     aiKeys,
     progKeys,
     speedKeys,
+    deathmatchKeys,
 } from "./enums.js";
 import { simulators } from "./simulators.js";
 import { processROYGBIVStar } from "./starfall.js";
@@ -1718,12 +1721,30 @@ function processStep(prev, { skipInput = false } = {}) {
 
     switch (currPhase) {
         case roundPhases.ROUND_START: {
+            const roundCount = gameState.roundCount + 1;
+            nextState = processDeathmatch(
+                addToHistory(
+                    { ...gameState, roundCount },
+                    { event: historyKey, player: null, roundCount },
+                ),
+            );
+            historyKey = null;
+
+            // Queue phases added by the damage
             nextState = {
-                ...gameState,
-                roundCount: gameState.roundCount + 1,
+                ...buildRoundQueue(nextState),
                 roundIndex: gameState.roundIndex + 1,
             };
             delay = gameState.roundCount > 0 ? 600 : 0;
+
+            // Deathmatch
+            if (
+                Object.values(deathmatchKeys).some((key) =>
+                    isPenaltyActive(nextState, key),
+                )
+            ) {
+                delay = 1200;
+            }
             break;
         }
 

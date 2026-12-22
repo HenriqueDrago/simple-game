@@ -266,6 +266,7 @@ export const effectKeys = Object.freeze({
     TURN_TIMER: "turnTimer",
     TIMEOUT: "timeout",
     FULL_TIMEOUT: "fullTimeout",
+    DEATHMATCH: "deathmatch",
 
     IRRADIATION: "irradiation",
 
@@ -417,6 +418,7 @@ export const eventKeys = Object.freeze({
     ADD_BLASPHEMY: "addBlasphemy",
     TIMEOUT: "timeout",
     FULL_TIMEOUT: "fullTimeout",
+    DEATHMATCH: "deathmatch",
 });
 
 export const simSourceKeys = Object.freeze({
@@ -489,4 +491,14 @@ export const commandKeys = Object.freeze({
     EXPUNGE_BLAS: "expunge",
     SET_CONSTELLATION: "constellation",
     TOGGLE_EDICT: "toggleEdict",
+});
+
+export const deathmatchKeys = Object.freeze({
+    TRUE_DMG: "trueDmg",
+    MAX_HEALTH: "maxHealth",
+    FRAGILITY: "fragility",
+    DAMAGE_REDUCTION: "damageReduction",
+    TURN_TIME: "turnTime",
+    TIME_BANK: "timeBank",
+    BANK_INCREMENT: "bankIncrement",
 });

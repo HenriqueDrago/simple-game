@@ -44,7 +44,7 @@
     opacity: 0.25;
     border-color: white;
     color: white;
-    cursor: not-allowed;
+    cursor: default;
 }
 
 .changeable-status {

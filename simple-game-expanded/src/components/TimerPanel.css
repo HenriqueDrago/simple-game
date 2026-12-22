@@ -26,6 +26,27 @@
     text-transform: uppercase;
 }
 
+.timer-panel-reset-button {
+    height: 34px;
+    margin-left: auto;
+    margin-right: 10px;
+    padding: 0 12px;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 0;
+    color: #9ca3af;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.timer-panel-reset-button:hover {
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.5);
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
 .timer-panel-close-button {
     width: 34px;
     height: 34px;
@@ -113,7 +134,7 @@
 }
 
 .timer-panel-input:disabled {
-    cursor: not-allowed;
+    cursor: default;
 }
 
 /* Below the panel, so the panel keeps its size */

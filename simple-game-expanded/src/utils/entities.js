@@ -5,6 +5,9 @@ import {
     constants,
     edictChoirMap,
     FREE_RESOURCES,
+    DEATHMATCH_CAPPED,
+    DEATHMATCH_TIMED,
+    INITIAL_DEATHMATCH,
     INITIAL_TURN_TIMER,
     MITIGATION_RESOURCES,
     playerMap,
@@ -32,6 +35,7 @@ import {
     eyeKeys,
     speedKeys,
     whoStartsKeys,
+    deathmatchKeys,
 } from "./enums.js";
 import { getCell } from "./cells.js";
 import { roundNumber } from "./general.js";
@@ -3146,7 +3150,12 @@ export function getEntityDR(prev, entityKey) {
                 constants.SKULD_WEAK;
     }
 
-    return Math.min(1, Math.max(0, drMult));
+    drMult = Math.min(1, Math.max(0, drMult));
+
+    // Deathmatch lowers Grace instead during Ascendance
+    return entity.states[effectKeys.ASCENDANCE_OF_SPIRIT]
+        ? drMult
+        : applyReductionPenalty(prev, drMult);
 }
 
 export function getEntityDamageBonus(prev, entityKey) {
@@ -3211,7 +3220,12 @@ export function getEntityFragility(prev, entityKey) {
         frail *= 1 + entity[effectKeys.OVERHEAT] / 100;
     }
 
-    return Math.max(0, frail);
+    frail = Math.max(0, frail);
+
+    // Deathmatch raises Disgrace instead during Ascendance
+    return entity.states[effectKeys.ASCENDANCE_OF_SPIRIT]
+        ? frail
+        : applyFragilityPenalty(prev, frail);
 }
 
 export function getEntityWeakness(prev, entityKey) {
@@ -3783,6 +3797,7 @@ export function getGrace(prev, entityKey) {
     // Ascendance: Damage Reduction raises Grace instead
     if (entity.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
         grace *= getEntityDR(prev, entityKey);
+        grace = applyReductionPenalty(prev, grace);
     }
 
     return grace;
@@ -3838,6 +3853,7 @@ export function getDisgrace(prev, entityKey) {
     // Ascendance: Fragility raises Disgrace instead
     if (entity.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
         disgrace *= getEntityFragility(prev, entityKey);
+        disgrace = applyFragilityPenalty(prev, disgrace);
     }
 
     return disgrace;
@@ -4586,6 +4602,150 @@ export function isTurnTimerOn(game) {
     return !!game?.turnTimer?.enabled && !game?.progressMode;
 }
 
+// === Deathmatch ===
+export function isDeathmatchOn(game) {
+    return !!game?.deathmatch?.enabled && !game?.progressMode;
+}
+
+export function isPenaltyEnabled(game, key) {
+    return (
+        !!game?.deathmatch?.[key]?.enabled &&
+        (!DEATHMATCH_TIMED.includes(key) || isTurnTimerOn(game))
+    );
+}
+
+export function isPenaltyActive(game, key) {
+    return (
+        isDeathmatchOn(game) &&
+        isPenaltyEnabled(game, key) &&
+        game.roundCount >= Math.max(1, game.deathmatch[key].start)
+    );
+}
+
+// Penalty value on the current round
+export function getPenaltyValue(game, key) {
+    if (!isPenaltyActive(game, key)) {
+        return 0;
+    }
+
+    const {
+        start,
+        amount = 0,
+        step = 0,
+        gap = 0,
+        max = 0,
+    } = game.deathmatch[key];
+    const steps =
+        gap > 0 ? Math.floor((game.roundCount - Math.max(1, start)) / gap) : 0;
+
+    return Math.min(
+        amount + step * steps,
+        max > 0 ? max : Infinity,
+        DEATHMATCH_CAPPED.includes(key) ? 100 : Infinity,
+    );
+}
+
+// Current value and next increase of a penalty
+export function getPenaltyOutlook(game, key) {
+    const { start, gap } = game.deathmatch[key];
+    const firstRound = Math.max(1, start);
+    const isActive = isPenaltyActive(game, key);
+    const current = getPenaltyValue(game, key);
+
+    let roundsLeft = null;
+    if (!isActive) {
+        roundsLeft = firstRound - game.roundCount;
+    } else if (gap > 0) {
+        roundsLeft = gap - ((game.roundCount - firstRound) % gap);
+    }
+
+    const increase =
+        roundsLeft === null
+            ? 0
+            : getPenaltyValue(
+                  { ...game, roundCount: game.roundCount + roundsLeft },
+                  key,
+              ) - current;
+
+    // Already at its final value
+    if (isActive && increase <= 0) {
+        roundsLeft = null;
+    }
+
+    return { isActive, current, roundsLeft, increase };
+}
+
+function applyFragilityPenalty(prev, mult) {
+    const key = deathmatchKeys.FRAGILITY;
+    const value = getPenaltyValue(prev, key) / 100;
+
+    return prev.deathmatch?.[key]?.multiplier
+        ? mult * (1 + value)
+        : mult + value;
+}
+
+function applyReductionPenalty(prev, mult) {
+    const key = deathmatchKeys.DAMAGE_REDUCTION;
+    const value = getPenaltyValue(prev, key) / 100;
+
+    return prev.deathmatch?.[key]?.multiplier
+        ? 1 - (1 - mult) * (1 - value)
+        : Math.min(1, mult + value);
+}
+
+// Round start history and damage
+export function processDeathmatch(prev) {
+    const keys = [entityKeys.PLAYER_ONE, entityKeys.PLAYER_TWO];
+    const percent = getPenaltyValue(prev, deathmatchKeys.MAX_HEALTH);
+    const trueDmg = getPenaltyValue(prev, deathmatchKeys.TRUE_DMG);
+
+    const hasDmg = percent > 0 || trueDmg > 0;
+
+    // Penalties started or changed this round
+    const last = { ...prev, roundCount: prev.roundCount - 1 };
+    const changes = Object.values(deathmatchKeys)
+        .filter((key) =>
+            key === deathmatchKeys.BANK_INCREMENT
+                ? isPenaltyActive(prev, key) && !isPenaltyActive(last, key)
+                : getPenaltyValue(prev, key) !== getPenaltyValue(last, key),
+        )
+        .map((key) => ({ key, value: getPenaltyValue(prev, key) }));
+
+    if (!hasDmg && changes.length === 0) {
+        return prev;
+    }
+
+    let post = addToHistory(prev, { event: eventKeys.DEATHMATCH, changes });
+
+    if (!hasDmg) {
+        return post;
+    }
+
+    // Max Health
+    if (percent > 0) {
+        for (let key of keys) {
+            const entity = extractEntity(post, key);
+            const max = entity.states[effectKeys.ASCENDANCE_OF_SPIRIT]
+                ? entity[effectKeys.MAX_ENLIGHTENMENT]
+                : entity[effectKeys.MAX_HEALTH];
+
+            post = newDealDmg(
+                post,
+                Math.floor((max * percent) / 100),
+                key,
+                dmgTypes.LUNIC,
+            );
+        }
+    }
+
+    // True Damage
+    if (trueDmg > 0) {
+        post = newDealDmg(post, trueDmg, keys, dmgTypes.TRUE);
+    }
+
+    return processDeathCheck(post);
+}
+
 export function createInitialGameState() {
     return {
         // turn logic
@@ -4607,6 +4767,7 @@ export function createInitialGameState() {
         startingPlayer: entityKeys.PLAYER_ONE,
         progressMode: false,
         turnTimer: { ...INITIAL_TURN_TIMER },
+        deathmatch: { ...INITIAL_DEATHMATCH },
         simGame: null,
         paused: false,
         undoPile: [],

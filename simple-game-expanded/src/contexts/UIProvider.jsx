@@ -78,6 +78,7 @@ export default function UIProvider({ children }) {
         settingsPanel: false,
         shortcutsPanel: false,
         timerPanel: false,
+        deathmatchPanel: false,
         matchStats: false,
 
         glossary: false,

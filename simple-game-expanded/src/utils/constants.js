@@ -28,6 +28,7 @@ import {
     blasphemyKeys,
     commandKeys,
     eventKeys,
+    deathmatchKeys,
 } from "./enums.js";
 
 export const ATTRIBUTE_NAMES = [effectKeys.STR, effectKeys.DEF];
@@ -575,6 +576,7 @@ export const entryTypesMap = {
 };
 export const FIXED_RESOURCES = [
     effectKeys.DIVINE_SPARK,
+    effectKeys.FLAME_OF_DIVINITY,
     effectKeys.OVERHEAT,
     effectKeys.DYNAMO,
     effectKeys.SONORITY,
@@ -664,10 +666,23 @@ export const shortcutList = Object.freeze([
     { keys: "Alt + R", description: "Reset the match to setup" },
     { keys: "P", description: "Toggle the Planner" },
     { keys: "W", description: "Toggle who starts (setup)" },
+    {
+        keys: "Right click (header)",
+        description: "Toggle the turn timer or deathmatch (setup)",
+    },
     { keys: "T", description: "Toggle the turn timer (setup)" },
     {
         keys: "Shift + T",
         description: "Toggle the turn timer settings (setup)",
+    },
+    {
+        keys: "D",
+        description:
+            "Toggle deathmatch (setup) or the deathmatch penalties (match)",
+    },
+    {
+        keys: "Shift + D",
+        description: "Toggle the deathmatch settings (setup)",
     },
 ]);
 
@@ -697,6 +712,129 @@ export const INITIAL_TURN_TIMER = {
 };
 
 export const EXTRA_TURN_MIN_TIME = 10;
+
+// Step or gap 0 never grows, max 0 has no limit
+export const INITIAL_DEATHMATCH = {
+    enabled: false,
+    [deathmatchKeys.TRUE_DMG]: {
+        enabled: false,
+        start: 15,
+        amount: 1,
+        step: 1,
+        gap: 1,
+        max: 0,
+    },
+    [deathmatchKeys.MAX_HEALTH]: {
+        enabled: false,
+        start: 15,
+        amount: 5,
+        step: 5,
+        gap: 1,
+        max: 50,
+    },
+    [deathmatchKeys.FRAGILITY]: {
+        enabled: true,
+        start: 15,
+        amount: 10,
+        step: 10,
+        gap: 1,
+        max: 0,
+        multiplier: false,
+    },
+    [deathmatchKeys.DAMAGE_REDUCTION]: {
+        enabled: true,
+        start: 15,
+        amount: 10,
+        step: 10,
+        gap: 1,
+        max: 100,
+        multiplier: false,
+    },
+    [deathmatchKeys.TURN_TIME]: {
+        enabled: true,
+        start: 15,
+        amount: 50,
+        step: 0,
+        gap: 1,
+        max: 50,
+        minTime: 5,
+    },
+    [deathmatchKeys.TIME_BANK]: {
+        enabled: false,
+        start: 15,
+        amount: 10,
+        step: 10,
+        gap: 1,
+        max: 60,
+    },
+    [deathmatchKeys.BANK_INCREMENT]: {
+        enabled: false,
+        start: 15,
+    },
+};
+
+// Display data of the deathmatch penalties
+export const DEATHMATCH_PENALTIES = [
+    {
+        key: deathmatchKeys.TRUE_DMG,
+        label: "True Damage",
+        desc: "Dealt to both players",
+        unit: "",
+    },
+    {
+        key: deathmatchKeys.MAX_HEALTH,
+        label: "Max Health",
+        desc: "Lunic Damage, % of current Max Health",
+        unit: "%",
+    },
+    {
+        key: deathmatchKeys.FRAGILITY,
+        label: "Fragility",
+        desc: "Raised (Disgrace while ascended)",
+        unit: "%",
+    },
+    {
+        key: deathmatchKeys.DAMAGE_REDUCTION,
+        label: "Damage Reduction",
+        desc: "Lowered (Grace while ascended)",
+        unit: "%",
+        isNegative: true,
+    },
+    {
+        key: deathmatchKeys.TURN_TIME,
+        label: "Time per turn",
+        desc: "Lowered, needs the turn timer",
+        unit: "%",
+        isNegative: true,
+    },
+    {
+        key: deathmatchKeys.TIME_BANK,
+        label: "Time bank",
+        desc: "Seconds lost, needs the turn timer",
+        unit: "s",
+        isNegative: true,
+    },
+    {
+        key: deathmatchKeys.BANK_INCREMENT,
+        label: "No bank increment",
+        desc: "Disabled, needs the turn timer",
+        unit: "",
+    },
+];
+
+// Penalties that need the turn timer
+export const DEATHMATCH_TIMED = Object.freeze([
+    deathmatchKeys.TURN_TIME,
+    deathmatchKeys.TIME_BANK,
+    deathmatchKeys.BANK_INCREMENT,
+]);
+
+// Penalties that never go above 100%
+export const DEATHMATCH_CAPPED = Object.freeze([
+    deathmatchKeys.MAX_HEALTH,
+    deathmatchKeys.DAMAGE_REDUCTION,
+    deathmatchKeys.TURN_TIME,
+]);
 
 export const playerMap = Object.freeze({
     [entityKeys.PLAYER_ONE]: {

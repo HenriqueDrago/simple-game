@@ -1,0 +1,158 @@
+.deathmatch-panel-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 1000px;
+    max-width: 95vw;
+    background-color: #000000;
+    border: 2px solid #ffffff;
+    border-radius: 0;
+    color: #ffffff;
+    box-sizing: border-box;
+}
+
+.deathmatch-panel-container.is-status {
+    width: 720px;
+}
+
+.deathmatch-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.deathmatch-panel-header > span {
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.deathmatch-panel-reset-button {
+    height: 34px;
+    margin-left: auto;
+    margin-right: 10px;
+    padding: 0 12px;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 0;
+    color: #9ca3af;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.deathmatch-panel-reset-button:hover {
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.5);
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.deathmatch-panel-close-button {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 0;
+    color: #9ca3af;
+    font-size: 1.6rem;
+    font-weight: bold;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+        color 0.2s ease,
+        border-color 0.2s ease,
+        background-color 0.2s ease;
+}
+
+.deathmatch-panel-close-button:hover {
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.5);
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.deathmatch-panel-master {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.deathmatch-panel-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.deathmatch-panel-label {
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.deathmatch-panel-desc {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.deathmatch-panel-table {
+    margin: 8px 20px 16px;
+    border-collapse: collapse;
+}
+
+.deathmatch-panel-table th {
+    padding: 6px 8px;
+    font-size: 0.8rem;
+    text-align: left;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.deathmatch-panel-table td {
+    height: 50px;
+    padding: 4px 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.deathmatch-panel-table th:first-child,
+.deathmatch-panel-table td:first-child {
+    padding-left: 0;
+}
+
+.deathmatch-panel-input {
+    box-sizing: border-box;
+    width: 64px;
+    padding: 4px 6px;
+    background-color: #000000;
+    color: #ffffff;
+    border: 1px solid #ffffff;
+    border-radius: 0;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: bold;
+    outline: none;
+}
+
+select.deathmatch-panel-input {
+    width: 120px;
+}
+
+.deathmatch-panel-input:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.deathmatch-panel-min-time {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+}

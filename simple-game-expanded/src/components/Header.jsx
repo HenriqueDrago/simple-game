@@ -12,12 +12,23 @@ import {
     Timer,
     Undo2,
 } from "lucide-react";
-import { effectKeys, turnStatus, whoStartsKeys } from "../utils/enums";
+import {
+    deathmatchKeys,
+    effectKeys,
+    turnStatus,
+    whoStartsKeys,
+} from "../utils/enums";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import { DESCRIPTIONS } from "../utils/descriptions";
 import { gameSpeeds, INITIAL_GLOSSARY_SPECS } from "../utils/constants";
-import { isMatchOver, isTurnTimerOn } from "../utils/entities";
+import {
+    isDeathmatchOn,
+    isMatchOver,
+    isPenaltyActive,
+    isPenaltyEnabled,
+    isTurnTimerOn,
+} from "../utils/entities";
 import { formatClock } from "../utils/general";
 
 function Header() {
@@ -28,6 +39,8 @@ function Header() {
         handlePause,
         handleWhoStartsChange,
         handleProgressToggle,
+        handleTurnTimerToggle,
+        handleDeathmatchToggle,
         handleSpeed,
         handleUndo,
         handleRedo,
@@ -63,6 +76,23 @@ function Header() {
     const turnSecondsLeft = Math.ceil((turnTimeLeft ?? 0) / 1000);
     const showTurnClock =
         !isSetup && isTurnTimerOn(realGame) && timerLimits.perTurn !== null;
+
+    // Rounds until the first penalty
+    const penaltyKeys = Object.values(deathmatchKeys).filter((key) =>
+        isPenaltyEnabled(game, key),
+    );
+    const showDeathmatch =
+        !isSetup && isDeathmatchOn(game) && penaltyKeys.length > 0;
+    const isDeathmatchActive = penaltyKeys.some((key) =>
+        isPenaltyActive(game, key),
+    );
+    const roundsLeft =
+        Math.min(...penaltyKeys.map((key) => game.deathmatch[key].start)) -
+        game.roundCount;
+
+    const openDeathmatchPanel = () => {
+        setUIElements((prev) => ({ ...prev, deathmatchPanel: true }));
+    };
 
     return (
         <header className="hdr-scoreboard-bar">
@@ -156,13 +186,30 @@ function Header() {
                                     timerPanel: true,
                                 }));
                             }}
+                            onContextMenu={(e) => {
+                                e.preventDefault();
+                                handleTurnTimerToggle();
+                            }}
+                            onMouseDown={(e) =>
+                                handleSpawnTooltip(e, effectKeys.TURN_TIMER)
+                            }
                         >
                             <Timer size={18} />
                         </button>
 
                         <button
-                            className="hdr-btn hdr-icon-btn hdr-option-btn is-off"
-                            disabled
+                            className={`hdr-btn hdr-icon-btn hdr-option-btn${
+                                game.deathmatch?.enabled ? "" : " is-off"
+                            }`}
+                            disabled={game.progressMode}
+                            onClick={openDeathmatchPanel}
+                            onContextMenu={(e) => {
+                                e.preventDefault();
+                                handleDeathmatchToggle();
+                            }}
+                            onMouseDown={(e) =>
+                                handleSpawnTooltip(e, effectKeys.DEATHMATCH)
+                            }
                         >
                             <Skull size={18} />
                         </button>
@@ -197,6 +244,22 @@ function Header() {
                                     )}
                                 </span>
                             </div>
+                        )}
+                        {showDeathmatch && (
+                            <button
+                                className={`hdr-deathmatch${
+                                    isDeathmatchActive ? " is-active" : ""
+                                }`}
+                                onClick={openDeathmatchPanel}
+                                onMouseDown={(e) =>
+                                    handleSpawnTooltip(e, effectKeys.DEATHMATCH)
+                                }
+                            >
+                                <Skull size={16} />
+                                {!isDeathmatchActive && (
+                                    <span>{roundsLeft}</span>
+                                )}
+                            </button>
                         )}
                     </div>
                 )}

@@ -95,6 +95,6 @@
 
 .sharp-btn-icon:disabled {
     opacity: 0.3;
-    cursor: not-allowed;
+    cursor: default;
     border-color: rgba(255, 255, 255, 0.1);
 }
