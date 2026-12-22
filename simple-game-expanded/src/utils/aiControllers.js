@@ -1075,8 +1075,14 @@ export function cyborgAI(context) {
             return actionKeys.HEAL;
         }
 
+        // Aegis gains value with Defense
+        const guardThreshold =
+            postCommitGuardHp === Infinity
+                ? Infinity
+                : postCommitGuardHp * ((10 - getEntityDef(agent)) / 5);
+
         if (
-            postCommitAegisHp >= postCommitGuardHp &&
+            postCommitAegisHp >= guardThreshold &&
             postCommitAegisHp > 0 &&
             isActionUsable(actionKeys.AEGIS)
         ) {
@@ -3310,8 +3316,9 @@ export function lunaticAI(context) {
             .map((entry) => entry.action);
 
         const offensiveActions = [
-            // Sacrifice first only with at least half Health
-            ...(agent[effectKeys.HEALTH] >= getEntityMaxHealth(agent) / 2
+            // Sacrifice first only with at least half Health and no Defense
+            ...(agent[effectKeys.HEALTH] >= getEntityMaxHealth(agent) / 2 &&
+            getEntityDef(baseAgent) <= 0
                 ? [actionKeys.SACRIFICE]
                 : []),
             // Shed first with enough Health

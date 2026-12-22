@@ -1424,6 +1424,10 @@ export function getEntityStr(entity) {
         totalStr += draftEntity[effectKeys.CRIMSON_CONSTELLATION];
     }
 
+    if (draftEntity[effectKeys.PAST_MEMORIES] > 0) {
+        totalStr += draftEntity[effectKeys.PAST_MEMORIES];
+    }
+
     // === Percent Decreases ===
     if (
         draftEntity.states[effectKeys.VISIONARY] &&

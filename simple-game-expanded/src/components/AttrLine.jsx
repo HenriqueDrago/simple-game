@@ -28,6 +28,7 @@ const EFFECT_COLORS = {
     CONSTELLATION: "#DAA520",
     DIVINE_SPARK: "#ffd93b",
     BLOOD_SACRIFICE: "#da291c",
+    PAST_MEMORIES: "#b39ddb",
 };
 
 const gettersMap = {
@@ -48,6 +49,9 @@ function getStatColors(attr, entity) {
         }
         if (entity[effectKeys.BLOOD_SACRIFICE] > 0) {
             colors.push(EFFECT_COLORS.BLOOD_SACRIFICE);
+        }
+        if (entity[effectKeys.PAST_MEMORIES] > 0) {
+            colors.push(EFFECT_COLORS.PAST_MEMORIES);
         }
         if (
             isElementActive(entity, elementalKeys.SCORCH) &&

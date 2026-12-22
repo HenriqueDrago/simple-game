@@ -1151,7 +1151,7 @@ export const AUGUR_DESCRIPTIONS = {
         title: "Past Memories",
         type: entryTypes.LIMITED_RESOURCE,
         description:
-            "Capped by MAX MANA. Cannot be replenished. Clogs the MANA bar, preventing further MANA replenishment. Counts as MANA. When consuming MANA, consumes PAST MEMORIES last. Raises the base damage of ATTACK and SPECIAL ATTACK by the entity's PAST MEMORIES.",
+            "Capped by MAX MANA. Cannot be replenished. Clogs the MANA bar, preventing further MANA replenishment. Counts as MANA. When consuming MANA, consumes PAST MEMORIES last. Raises STRENGTH by the entity's PAST MEMORIES.",
     },
 
     [runeKeys.VERDANDI]: {
