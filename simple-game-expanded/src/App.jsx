@@ -14,9 +14,40 @@ import "./App.css";
 
 import { GameContext, useGame } from "./contexts/GameContext.js";
 import { useUI } from "./contexts/UIContext.js";
-import { INITIAL_GLOSSARY_SPECS } from "./utils/constants.js";
-import { speedKeys, turnStatus } from "./utils/enums.js";
-import { isDeathmatchOn } from "./utils/entities.js";
+import {
+    CELESTIAL_KEYS,
+    FREE_ACTIONS,
+    INITIAL_GLOSSARY_SPECS,
+    NUMBER_ROW,
+    coloredStars,
+    presetAi,
+    ATTRIBUTE_NAMES,
+} from "./utils/constants.js";
+import {
+    actionKeys,
+    effectKeys,
+    entityKeys,
+    numberModeKeys,
+    sdmKeys,
+    setupOptionKeys,
+    turnStatus,
+} from "./utils/enums.js";
+import {
+    canUseAction,
+    canUseCombatInteractions,
+    canUseNumberTarget,
+    extractEntity,
+    getCurrActivePlayer,
+    getNumberMode,
+    getNumberModes,
+    getNumberTargets,
+    getOtherEntity,
+    getSetupCursor,
+    getSetupOptions,
+    getSetupValues,
+    isDeathmatchOn,
+    isMatchOver,
+} from "./utils/entities.js";
 import { releaseKeys } from "./utils/cells.js";
 import { useEffect } from "react";
 import NewcomerModal from "./components/NewcomerModal.jsx";
@@ -37,19 +68,35 @@ function App() {
         setGame,
         handleHardResetGame,
         handleSpeed,
-        handleSpeedAbs,
+        handleInfSpeed,
+        handleAction,
+        handleElementChange,
+        handleStarChange,
+        handleConstellation,
+        handleEdict,
+        handleBlasphemy,
+        handleCelestialStars,
+        handleKeySim,
         handleUndo,
         handleRedo,
         handleStart,
         handleRetry,
         handleResetGame,
         handleWhoStartsToggle,
+        handleAiChange,
+        handleDistributionModeChange,
+        handleRandomizeStats,
+        handleUpdateStatsPoints,
         handleTurnTimerToggle,
         handleDeathmatchToggle,
         handleResetProgression,
         handleTimelineStep,
         plan,
         handlePlanStart,
+        handlePlanSelect,
+        handleStepBrowse,
+        handleContinue,
+        handleProgressToggle,
         isStateView,
         timelineSwapped,
     } = gameContext;
@@ -62,8 +109,22 @@ function App() {
         isAnyOverlayOpen,
         persistentUI,
         setPersistentUI,
+        numberModes,
+        handleNumberMode,
+        selectedStars,
+        handleStarSelect,
+        setupCursor,
+        setSetupCursor,
+        heldKeys,
     } = useUI();
-    const { shiftToggle, ctrlToggle, pauseOnBlur } = persistentUI;
+    const {
+        shiftToggle,
+        ctrlToggle,
+        pauseOnBlur,
+        numberShortcuts,
+        actionShortcuts,
+        ascendShortcut,
+    } = persistentUI;
     const realGame = gameContext.realGame;
     const shiftOn = !!realGame?.simSpecs?.shift;
     const ctrlOn = !!realGame?.simSpecs?.ctrl;
@@ -84,6 +145,67 @@ function App() {
         }
     }, [turnStamp]);
 
+    // Held Alt or Ctrl simulates batches of celestial stars
+    const batchOn = !!realGame?.simSpecs?.batch;
+    const batchHeld = heldKeys.alt || heldKeys.ctrl;
+    useEffect(() => {
+        if (batchOn !== batchHeld) {
+            setGame((prev) => ({
+                ...prev,
+                simSpecs: { ...prev.simSpecs, batch: batchHeld },
+            }));
+        }
+    }, [batchOn, batchHeld]);
+
+    // Unavailable number modes are replaced
+    useEffect(() => {
+        const entityKey = getCurrActivePlayer(realGame);
+        if (!entityKey || !canUseCombatInteractions(realGame, entityKey)) {
+            return;
+        }
+
+        const selected = numberModes[entityKey];
+        const mode = getNumberMode(
+            realGame,
+            entityKey,
+            selected,
+            actionShortcuts,
+        );
+        if (mode && mode !== selected) {
+            handleNumberMode(entityKey, mode);
+        }
+    }, [realGame, numberModes, actionShortcuts]);
+
+    // Continue after a victory in Progression Mode
+    function handleNextOpponent() {
+        const { controller } = extractEntity(realGame, entityKeys.PLAYER_TWO);
+        const isLast = Object.keys(presetAi).at(-1) === controller;
+
+        setUIElements((prev) => ({
+            ...prev,
+            continueModal: false,
+            ...(isLast ? { completionModal: true } : {}),
+        }));
+
+        if (isLast) {
+            handleResetGame();
+        } else {
+            handleContinue(entityKeys.PLAYER_TWO);
+        }
+    }
+
+    // Focusing a select hides the setup cursor
+    useEffect(() => {
+        function handleFocusIn(e) {
+            if (e.target.tagName === "SELECT") {
+                setSetupCursor(null);
+            }
+        }
+
+        window.addEventListener("focusin", handleFocusIn);
+        return () => window.removeEventListener("focusin", handleFocusIn);
+    }, []);
+
     // Event Listeners
     useEffect(() => {
         // Release held keys whose keyup was missed (context menu, other window)
@@ -98,6 +220,246 @@ function App() {
             };
             if (Object.keys(released).length > 0) {
                 setGame((prev) => releaseKeys(prev, released));
+            }
+        }
+
+        function playAction(action, entityKey) {
+            if (!canUseAction(game, entityKey, action)) {
+                return;
+            }
+
+            handleAction(action, entityKey);
+            setGame((prev) => ({
+                ...prev,
+                simSpecs: {
+                    ...prev.simSpecs,
+                    ...(FREE_ACTIONS.includes(action) ? {} : { action: null }),
+                    blasphemy: null,
+                    celestialStar: null,
+                },
+            }));
+        }
+
+        function handleStarsKey(e, index, target, entityKey) {
+            const label = NUMBER_ROW[index].label;
+
+            // Add or subtract the selected color
+            if (label === "-" || label === "=") {
+                const starKey = selectedStars[entityKey];
+                const { stars } = extractEntity(game, entityKey);
+                const isAdding = label === "=";
+                const source = isAdding ? effectKeys.WHITE_STAR : starKey;
+
+                if (
+                    stars[source] > 0 &&
+                    canUseCombatInteractions(game, entityKey, false)
+                ) {
+                    const amount = e.altKey ? 10 : 1;
+                    handleStarChange(
+                        entityKey,
+                        starKey,
+                        isAdding ? amount : -amount,
+                    );
+                }
+                return;
+            }
+
+            if (e.repeat || !target) {
+                return;
+            }
+
+            if (coloredStars.some(({ star }) => star === target)) {
+                handleStarSelect(entityKey, target);
+            } else {
+                handleConstellation(entityKey, target);
+            }
+        }
+
+        function handleCombatKey(e) {
+            const entityKey = getCurrActivePlayer(game);
+            if (
+                !numberShortcuts ||
+                !entityKey ||
+                !canUseCombatInteractions(game, entityKey)
+            ) {
+                return;
+            }
+
+            const mode = getNumberMode(
+                game,
+                entityKey,
+                numberModes[entityKey],
+                actionShortcuts,
+            );
+            const index = NUMBER_ROW.findIndex(({ codes }) =>
+                codes.includes(e.code),
+            );
+            const target = getNumberTargets(
+                game,
+                entityKey,
+                mode,
+                actionShortcuts,
+            )[index];
+
+            // Alt only makes star batches
+            const isStarStep =
+                mode === numberModeKeys.STARS &&
+                ["-", "="].includes(NUMBER_ROW[index]?.label);
+            const isCelestial = CELESTIAL_KEYS.includes(target);
+
+            // Windows hides Shift from the numpad numbers
+            const isNumpadShift =
+                /^Numpad\d$/.test(e.code) &&
+                !/^\d$/.test(e.key) &&
+                e.getModifierState("NumLock");
+            const isSimulating =
+                (shiftToggle ? shiftOn : e.shiftKey || isNumpadShift) &&
+                mode === numberModeKeys.ACTIONS;
+            if (
+                (e.altKey && !isStarStep && !isCelestial) ||
+                (e.repeat && !isStarStep)
+            ) {
+                return;
+            }
+
+            // Cycle Modes
+            if (e.key.toLowerCase() === "e") {
+                const modes = getNumberModes(game, entityKey, actionShortcuts);
+                if (modes.length > 0) {
+                    const step = e.shiftKey ? modes.length - 1 : 1;
+                    handleNumberMode(
+                        entityKey,
+                        modes[(modes.indexOf(mode) + step) % modes.length],
+                    );
+                }
+                return;
+            }
+
+            // Ascend
+            if (e.key.toLowerCase() === "a") {
+                if (ascendShortcut) {
+                    playAction(actionKeys.ASCEND, entityKey);
+                }
+                return;
+            }
+
+            if (index === -1 || !mode) {
+                return;
+            }
+
+            e.preventDefault();
+
+            if (mode === numberModeKeys.STARS) {
+                handleStarsKey(e, index, target, entityKey);
+                return;
+            }
+
+            if (target === undefined) {
+                return;
+            }
+
+            if (isSimulating) {
+                if (canUseNumberTarget(game, entityKey, target)) {
+                    handleKeySim(entityKey, target);
+                }
+                return;
+            }
+
+            if (mode === numberModeKeys.ELEMENTS) {
+                handleElementChange(entityKey, target);
+            } else if (mode === numberModeKeys.EDICTS) {
+                handleEdict(entityKey, target);
+            } else if (isCelestial) {
+                handleCelestialStars(entityKey, e.altKey ? 10 : 1, target);
+            } else if (typeof target === "number") {
+                handleBlasphemy(entityKey, getOtherEntity(entityKey), target);
+            } else {
+                playAction(target, entityKey);
+            }
+        }
+
+        function changeSetupOption({ entityKey, option }, direction) {
+            if (ATTRIBUTE_NAMES.includes(option)) {
+                handleUpdateStatsPoints(entityKey, option, direction);
+                return;
+            }
+
+            const isController = option === setupOptionKeys.CONTROLLER;
+            const { controller, statDistributionMode } = extractEntity(
+                game,
+                entityKey,
+            );
+            const values = getSetupValues(game, entityKey, option);
+            const index = values.indexOf(
+                isController ? controller : statDistributionMode,
+            );
+            const value =
+                values[(index + direction + values.length) % values.length];
+
+            if (isController) {
+                handleAiChange(value, entityKey);
+            } else {
+                handleDistributionModeChange(value, entityKey);
+            }
+        }
+
+        function handleSetupKey(e) {
+            const key = e.key.toLowerCase();
+            const isArrow = key.startsWith("arrow");
+            // A select focused by the mouse keeps its own arrows
+            if (
+                e.shiftKey ||
+                e.altKey ||
+                !(isArrow || key === "e" || key === "r") ||
+                (isArrow && e.target.tagName === "SELECT")
+            ) {
+                return;
+            }
+
+            const cursor = getSetupCursor(game, setupCursor);
+            if (key === "r" && !cursor) {
+                return;
+            }
+
+            e.preventDefault();
+            if (e.target.tagName === "SELECT") {
+                e.target.blur();
+            }
+
+            // The first press only shows the cursor
+            if (!cursor) {
+                setSetupCursor({
+                    entityKey: entityKeys.PLAYER_ONE,
+                    option: null,
+                });
+                return;
+            }
+
+            const { entityKey, option } = cursor;
+            const options = getSetupOptions(game, entityKey);
+
+            if (key === "e") {
+                if (!e.repeat) {
+                    setSetupCursor({
+                        entityKey: getOtherEntity(entityKey),
+                        option,
+                    });
+                }
+            } else if (key === "r") {
+                if (
+                    extractEntity(game, entityKey).statDistributionMode ===
+                    sdmKeys.CUSTOM
+                ) {
+                    handleRandomizeStats(entityKey);
+                }
+            } else if (key === "arrowup" || key === "arrowdown") {
+                const index =
+                    options.indexOf(option) + (key === "arrowup" ? -1 : 1);
+                if (options[index]) {
+                    setSetupCursor({ entityKey, option: options[index] });
+                }
+            } else {
+                changeSetupOption(cursor, key === "arrowleft" ? -1 : 1);
             }
         }
 
@@ -132,13 +494,39 @@ function App() {
                 return;
             }
 
+            // Leave the selected step, then the key simulation
+            if (e.key === "Escape" && !isAnyOverlayOpen(["history"])) {
+                if (getSetupCursor(game, setupCursor)) {
+                    setSetupCursor(null);
+                } else if (timelineSwapped) {
+                    handlePlanSelect(null);
+                } else if (realGame.simSpecs?.keySim) {
+                    setGame((prev) => ({
+                        ...prev,
+                        simSpecs: { ...prev.simSpecs, keySim: null },
+                    }));
+                }
+                return;
+            }
+
             // Enable Game Shortcuts only when all overlays are disabled
             if (!isAnyOverlayOpen(["history"])) {
-                // Pause / Unpause & Start
+                // Start, Pause / Unpause & Continue
                 if (e.code === "Space" || e.key === " ") {
                     e.preventDefault();
-                    if (game.status === turnStatus.SETUP) {
+                    if (e.repeat) {
+                        return;
+                    }
+
+                    if (realGame.status === turnStatus.SETUP) {
                         handleStart();
+                    } else if (isMatchOver(realGame)) {
+                        if (
+                            realGame.progressMode &&
+                            realGame.status === turnStatus.VICTORY
+                        ) {
+                            handleNextOpponent();
+                        }
                     } else {
                         setGame((prev) => {
                             return {
@@ -157,47 +545,22 @@ function App() {
                     }
                 }
 
+                // Setup Options
+                if (game.status === turnStatus.SETUP) {
+                    handleSetupKey(e);
+                }
+
                 // Speed Controls
                 if (game.status !== turnStatus.SETUP) {
                     if (e.code === "KeyF" || e.key === "f" || e.key === "F") {
-                        handleSpeed(1);
-                    } else if (
-                        e.key === "1" ||
-                        e.code === "Digit1" ||
-                        e.code === "Numpad1"
-                    ) {
-                        e.preventDefault();
-                        handleSpeedAbs(speedKeys.ONE);
-                    } else if (
-                        e.key === "2" ||
-                        e.code === "Digit2" ||
-                        e.code === "Numpad2"
-                    ) {
-                        e.preventDefault();
-                        handleSpeedAbs(speedKeys.ONE_AND_HALF);
-                    } else if (
-                        e.key === "3" ||
-                        e.code === "Digit3" ||
-                        e.code === "Numpad3"
-                    ) {
-                        e.preventDefault();
-                        handleSpeedAbs(speedKeys.TWO);
-                    } else if (
-                        e.key === "4" ||
-                        e.code === "Digit4" ||
-                        e.code === "Numpad4"
-                    ) {
-                        e.preventDefault();
-                        handleSpeedAbs(speedKeys.FOUR);
-                    } else if (
-                        e.key === "5" ||
-                        e.code === "Digit5" ||
-                        e.code === "Numpad5"
-                    ) {
-                        e.preventDefault();
-                        handleSpeedAbs(speedKeys.INF);
+                        handleSpeed(e.shiftKey ? -1 : 1);
+                    } else if (e.key.toLowerCase() === "v" && !e.repeat) {
+                        handleInfSpeed();
                     }
                 }
+
+                // Number Modes & Ascend
+                handleCombatKey(e);
 
                 // Undo / Redo
                 if (game.status !== turnStatus.SETUP) {
@@ -241,6 +604,22 @@ function App() {
                                   simSpecs: { ...prev.simSpecs, shift: true },
                               },
                     );
+                }
+
+                // Browse the Planner or History steps
+                if (
+                    (e.key === "ArrowUp" || e.key === "ArrowDown") &&
+                    !e.shiftKey &&
+                    !e.altKey &&
+                    e.target.tagName !== "SELECT" &&
+                    realGame.status !== turnStatus.SETUP &&
+                    (persistentUI.planner || persistentUI.history)
+                ) {
+                    e.preventDefault();
+                    handleStepBrowse(e.key === "ArrowUp" ? -1 : 1, {
+                        plannerOpen: persistentUI.planner,
+                        historyOpen: persistentUI.history,
+                    });
                 }
 
                 // Move the Shift target
@@ -300,6 +679,29 @@ function App() {
                 setUIElements((prev) => ({
                     ...prev,
                     settingsPanel: !prev.settingsPanel,
+                }));
+            }
+
+            // Progression Mode
+            if (
+                e.key.toLowerCase() === "m" &&
+                !e.repeat &&
+                game.status === turnStatus.SETUP &&
+                !isAnyOverlayOpen(["history"])
+            ) {
+                handleProgressToggle();
+            }
+
+            // Match Statistics
+            if (
+                e.key.toLowerCase() === "s" &&
+                !e.repeat &&
+                isMatchOver(realGame) &&
+                !isAnyOverlayOpen(["history", "matchStats"])
+            ) {
+                setUIElements((prev) => ({
+                    ...prev,
+                    matchStats: !prev.matchStats,
                 }));
             }
 
@@ -392,6 +794,7 @@ function App() {
                     hoverCell: null,
                     action: null,
                     blasphemy: null,
+                    celestialStar: null,
                 },
             }));
         }
@@ -411,9 +814,14 @@ function App() {
             window.removeEventListener("mousedown", syncHeldKeys);
         };
     }, [
-        game.status,
-        game.speed,
-        game.progressMode,
+        game,
+        numberModes,
+        selectedStars,
+        numberShortcuts,
+        actionShortcuts,
+        ascendShortcut,
+        persistentUI,
+        gameContext,
         setGame,
         setUIElements,
         isAnyOverlayOpen,
@@ -425,6 +833,7 @@ function App() {
         pauseOnBlur,
         shiftOn,
         ctrlOn,
+        setupCursor,
     ]);
 
     // Early Return
@@ -489,6 +898,7 @@ function App() {
                         setUIElements((prev) => ({
                             ...prev,
                             hardResetModal: false,
+                            settingsPanel: false,
                         }));
                     }}
                     confirmText="Continue"
@@ -528,7 +938,9 @@ function App() {
                                     : gameContext
                             }
                         >
-                            <ActionPanel />
+                            <ActionPanel
+                                handleNextOpponent={handleNextOpponent}
+                            />
                         </GameContext.Provider>
                     </div>
                     <Footer />

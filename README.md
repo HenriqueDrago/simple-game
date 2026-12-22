@@ -58,20 +58,35 @@ Abilities that consume resources draw from **Mitigation Resources**, **Free Reso
 
 ## Controls & Shortcuts
 
-* **Spacebar:** Starts a match, or pauses/resumes automatic turn progression timers during a match.
+* **Spacebar:** Starts a match, pauses/resumes automatic turn progression timers during a match, or continues to the next opponent after a win in Progression Mode.
+* **Welcome, continue, and completion screens:** Spacebar presses the main button. M plays Custom on the welcome screen, and Alt + R resets the match on the continue screen.
 * **Middle Mouse Click (Wheel):** Click on any term or UI element to open a tooltip; clicking highlighted terms inside opens nested tooltips.
 * **Hover Over Actions:** Simulates the immediate outcome of an action (can be combined with Shift). Can be turned off in the settings.
 * **Shift (Hold):** Simulates turn-end effects and upcoming Starfall resolutions. Can be set to toggle in the settings.
 * **Ctrl / Cmd (Hold):** Shows the next round on the timeline. Can be set to toggle in the settings.
-* **F** Cycle through game speed settings (1x, 1.5x, 2x, or 4x).
-* **1 / 2 / 3 / 4 / 5** Set the game speed directly (1x, 1.5x, 2x, 4x, or Inf).
+* **F / Shift + F:** Cycle through game speed settings (1x, 1.5x, 2x, or 4x) forwards or backwards.
+* **V:** Toggle Inf speed.
+* **E / Shift + E:** Switch to the next or previous number mode available (Actions, Elements, Stars, or Edicts).
+* **1 to 9, 0, -, =:** Use the action or interaction of the current number mode. The keys are shown on the buttons, and can be configured in the settings.
+* **Stars mode:** 1 to 7 select a color, - / = subtract or add a star (Alt for batches of 10), and 8 / 9 toggle the Crimson or Azure Constellation.
+* **Actions mode while ascended:** 1 to 4 use an action, 5 to 7 expunge a blasphemy, and 8 / 9 use a Star of Apocalypse or Genesis (Alt for batches of 10).
+* **Shift + number key (Actions mode):** Simulate it instead. The simulation stays after releasing Shift, and pressing the same keys again ends it.
+* **A:** Ascend, in any number mode.
 * **Z / X:** Undo or redo the previous action on the current turn.
 * **G / H / C:** Toggle the Glossary, History, or Code Insert panels.
 * **Q / K:** Toggle the Settings or the Shortcuts list.
+* **S:** Toggle the match statistics (after a match).
+* **M:** Toggle Progression Mode (setup screen).
+* **Esc:** Close the open tooltip or panel, leave the selected Planner or History step, hide the setup selection, or end the simulation of a number key.
 * **P:** Toggle the Planner, where you build a plan step by step (by hand or by an AI) and see the result of each step.
+* **↑ / ↓:** Browse the steps of the open Planner or History (the one with a selected step, if both are open).
 * **Shift + R:** Restart the current match.
 * **Alt + R:** Reset the match and return to the setup screen.
 * **W:** Toggle which player starts a match (setup screen).
+* **E (setup screen):** Switch the selected player.
+* **↑ / ↓ (setup screen):** Move between the options of the selected player (Attributes, Controller, STR, and DEF).
+* **← / → (setup screen):** Change the selected option.
+* **R (setup screen):** Randomize the attributes of the selected player (Custom attributes only).
 
 ## Getting Started
 

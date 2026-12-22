@@ -8,7 +8,8 @@ import {
     extractEntity,
     getCurrActivePlayer,
     getOtherEntity,
-    getTotalEnlit,
+    getUsableCelestialStars,
+    isAscendedChoirActive,
     isEdictUnlocked,
     isElementActive,
     processDeathCheck,
@@ -18,6 +19,7 @@ import {
 } from "./entities.js";
 import {
     blasphemyKeys,
+    choirKeys,
     commandKeys,
     effectKeys,
     elementalKeys,
@@ -298,7 +300,11 @@ function expungeAtRaw(prev, entityKey, index) {
     const oldCodex = draftEntity?.[effectKeys.CODEX_OF_BLASPHEMY] || [];
     const blas = oldCodex[index];
 
-    if (!blas || blas === blasphemyKeys.NONE) {
+    if (
+        !blas ||
+        blas === blasphemyKeys.NONE ||
+        !isAscendedChoirActive(draftEntity, choirKeys.SEVENTH)
+    ) {
         return prev;
     }
 
@@ -329,10 +335,10 @@ function enactCelestialRaw(prev, entityKey, starKey, amount = null) {
     const entity = extractEntity(prev, entityKey);
 
     // Use every star by default
-    let starsUsed = Math.min(amount ?? Infinity, entity?.[starKey] ?? 0);
-    if (starKey === effectKeys.STARS_OF_APOCALYPSE) {
-        starsUsed = Math.max(0, Math.min(starsUsed, getTotalEnlit(entity) - 1));
-    }
+    const starsUsed = Math.min(
+        amount ?? Infinity,
+        getUsableCelestialStars(entity, starKey),
+    );
 
     if (starsUsed <= 0) {
         return prev;

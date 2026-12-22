@@ -46,6 +46,7 @@
 }
 
 .colored-star-row button {
+    position: relative;
     width: 23px;
     height: 23px;
     padding: 0;
@@ -61,6 +62,13 @@
     transition:
         all 0.2s ease,
         opacity 0.4s ease;
+}
+
+/* Amount used while Alt or Ctrl is held */
+.star-row-batch {
+    font-size: 0.7rem;
+    font-weight: 900;
+    line-height: 1;
 }
 
 .colored-star-row button:not(:disabled):hover {
@@ -97,4 +105,15 @@
 .star-row-augmented {
     bottom: 0;
     color: #d291ff;
+}
+
+/* Left side, opposite to the split numbers */
+.star-row-icon .key-hint {
+    top: 0;
+    left: -5px;
+}
+
+.colored-star-row button .key-hint {
+    top: -2px;
+    left: 1px;
 }

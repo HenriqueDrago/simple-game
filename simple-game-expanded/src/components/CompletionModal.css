@@ -87,6 +87,7 @@
 
 /* Button Base Style */
 .completion-sharp-btn {
+    position: relative;
     width: 100%;
     background-color: #000000;
     color: #ffffff;

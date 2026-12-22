@@ -9,6 +9,8 @@ import {
     getCurrActivePlayer,
     getActions,
     getOtherEntity,
+    getKeySim,
+    getTargetSpecs,
     isMatchOver,
     getPenaltyValue,
     isPenaltyActive,
@@ -68,6 +70,7 @@ import {
     getTimelineCells,
     isSameCell,
     resolveTarget,
+    getHistoryTargets,
 } from "../utils/cells";
 import { GameContext } from "./GameContext";
 import {
@@ -381,6 +384,21 @@ function usePlanner(game, setGame, applyRealCommand) {
         );
     }
 
+    // Selectable steps in the order the panel shows them
+    function getPlanTargets() {
+        const items = (planTimeline ?? []).flatMap((group) => group.items);
+        return [
+            -1,
+            ...items
+                .filter(
+                    (item) =>
+                        item.kind === "auto" ||
+                        planRun.results[item.index]?.status === "valid",
+                )
+                .map((item) => (item.kind === "auto" ? item.id : item.index)),
+        ];
+    }
+
     function handlePlanAutoPlay(autoPlay) {
         setPlan((prev) =>
             prev
@@ -528,6 +546,7 @@ function usePlanner(game, setGame, applyRealCommand) {
         handlePlanEdit,
         handlePlanRemove,
         handlePlanSelect,
+        getPlanTargets,
         handlePlanAutoPlay,
         handlePlanSuggest,
     };
@@ -884,6 +903,7 @@ export default function GameProvider({ children }) {
 
             return {
                 ...post,
+                simSpecs: { ...post.simSpecs, keySim: null },
                 paused: false,
             };
         });
@@ -941,6 +961,8 @@ export default function GameProvider({ children }) {
                           ...prev.simSpecs,
                           action: null,
                           blasphemy: null,
+                          celestialStar: null,
+                          keySim: null,
                       }
                     : null,
                 speed: prev.speed,
@@ -973,6 +995,8 @@ export default function GameProvider({ children }) {
                           ...prev.simSpecs,
                           action: null,
                           blasphemy: null,
+                          celestialStar: null,
+                          keySim: null,
                       }
                     : null,
                 speed: prev.speed,
@@ -1012,11 +1036,15 @@ export default function GameProvider({ children }) {
     }
 
     function handleHardResetGame() {
-        localStorage.removeItem("gameProgression");
-        localStorage.removeItem("gameCheckpoint");
-        localStorage.removeItem("gameSettings");
+        // Never render a broken match while leaving
         setGame(createInitialGameState());
-        setGameSettings({ ...INITIAL_GAME_SETTINGS });
+
+        // Clear again on exit, after any late save
+        window.addEventListener("pagehide", () => localStorage.clear());
+        localStorage.clear();
+
+        // Reload clears everything kept in memory
+        window.location.reload();
     }
 
     function handleStart() {
@@ -1317,6 +1345,17 @@ export default function GameProvider({ children }) {
         });
     }
 
+    const speedBeforeInf = useRef(speedKeys.ONE);
+
+    function handleInfSpeed() {
+        if (game.speed === speedKeys.INF) {
+            handleSpeedAbs(speedBeforeInf.current);
+        } else {
+            speedBeforeInf.current = game.speed;
+            handleSpeedAbs(speedKeys.INF);
+        }
+    }
+
     function handleCelestialStars(entityKey, amount, starKey) {
         setGame((prev) => {
             let post = enactCelestial(prev, entityKey, starKey, amount);
@@ -1345,8 +1384,29 @@ export default function GameProvider({ children }) {
                 post = addToUndoPile(prev, post);
             }
 
-            return post;
+            return {
+                ...post,
+                simSpecs: { ...post.simSpecs, keySim: null },
+            };
         });
+    }
+
+    function handleKeySim(entityKey, target) {
+        setGame((prev) => ({
+            ...prev,
+            simSpecs: {
+                ...prev.simSpecs,
+                // The same key again ends the simulation
+                keySim:
+                    getKeySim(prev, entityKey) === target
+                        ? null
+                        : {
+                              entityKey,
+                              target,
+                              setAt: `${prev.roundCount}|${prev.roundIndex}`,
+                          },
+            },
+        }));
     }
 
     function handleBlasphemy(agentKey, nonAgentKey, index) {
@@ -1363,6 +1423,8 @@ export default function GameProvider({ children }) {
                           ...post.simSpecs,
                           action: null,
                           blasphemy: null,
+                          celestialStar: null,
+                          keySim: null,
                       }
                     : null,
             };
@@ -1537,6 +1599,25 @@ export default function GameProvider({ children }) {
         canPreview && hoverSims ? (game.simSpecs?.hoverCell ?? null) : null;
     const hoverAction = hoverSims ? game.simSpecs?.action : null;
     const hoverBlasphemy = hoverSims ? game.simSpecs?.blasphemy : null;
+    const hoverStar =
+        hoverSims &&
+        game.simSpecs?.celestialStar?.entityKey === getCurrActivePlayer(game)
+            ? game.simSpecs?.celestialStar?.starKey
+            : null;
+    const keySim = getKeySim(game, getCurrActivePlayer(game));
+
+    // Hovers are shown over the key simulation
+    const shownSim =
+        hoverAction || hoverBlasphemy || hoverStar || keySim === null
+            ? {
+                  action: hoverAction,
+                  blasphemy: hoverBlasphemy,
+                  celestialStar: hoverStar,
+                  celestialAmount: hoverStar
+                      ? game.simSpecs.celestialStar.amount
+                      : null,
+              }
+            : getTargetSpecs(game, getCurrActivePlayer(game), keySim);
 
     const timelineLines = useMemo(() => {
         if (game.status === turnStatus.SETUP || !game.roundQueue) {
@@ -1690,6 +1771,50 @@ export default function GameProvider({ children }) {
     });
     const historyPreview = useHistoryPreview(game);
 
+    // Select the previous or next step of an open panel
+    function handleStepBrowse(direction, { plannerOpen, historyOpen }) {
+        const { plan } = planner;
+        const { historySelected } = historyPreview;
+        const canPlan = plannerOpen && !!plan;
+        const planSelected = canPlan && plan.selected !== null;
+
+        // The panel with a selected step goes first
+        const usesPlanner =
+            canPlan && (planSelected || !(historyOpen && historySelected));
+        if (!usesPlanner && !historyOpen) {
+            return;
+        }
+
+        const targets = usesPlanner
+            ? planner.getPlanTargets()
+            : getHistoryTargets(game);
+        const index = usesPlanner
+            ? targets.indexOf(plan.selected)
+            : targets.findIndex(
+                  (target) =>
+                      target.kind === historySelected?.kind &&
+                      target.index === historySelected?.index,
+              );
+        const next =
+            index === -1
+                ? direction < 0
+                    ? targets.length - 1
+                    : 0
+                : index + direction;
+
+        if (targets[next] === undefined) {
+            return;
+        }
+
+        if (usesPlanner) {
+            historyPreview.handleHistorySelect(null);
+            planner.handlePlanSelect(targets[next]);
+        } else {
+            planner.handlePlanSelect(null);
+            historyPreview.handleHistorySelect(targets[next]);
+        }
+    }
+
     // Update simulation
     const simGame = useMemo(() => {
         if (planner.planSelectedState) {
@@ -1722,8 +1847,7 @@ export default function GameProvider({ children }) {
         }
 
         return simulatePreview(game, agentKey, nonAgentKey, {
-            action: hoverAction,
-            blasphemy: hoverBlasphemy,
+            ...shownSim,
             target: hoverCell ?? (game.simSpecs?.shift ? shiftSpec : null),
         });
     }, [
@@ -1741,7 +1865,7 @@ export default function GameProvider({ children }) {
             ? null
             : hoverCell
               ? simSourceKeys.TIMELINE
-              : hoverAction || hoverBlasphemy
+              : Object.values(shownSim).some(Boolean)
                 ? simSourceKeys.ACTION
                 : simSourceKeys.SHIFT;
 
@@ -1865,12 +1989,13 @@ export default function GameProvider({ children }) {
             handleWhoStartsChange,
             handlePause,
             handleSpeed,
-            handleSpeedAbs,
+            handleInfSpeed,
             handleUndo,
             handleRedo,
             handleCelestialStars: unlessShown(handleCelestialStars),
             handleBlasphemy: unlessShown(handleBlasphemy),
             handleEdict: unlessShown(handleEdict),
+            handleKeySim: unlessShown(handleKeySim),
             handleSetupProgression,
             handleRetry,
             handleContinue,
@@ -1887,6 +2012,7 @@ export default function GameProvider({ children }) {
             turnTimeLeft: turnTimer.turnTimeLeft,
             ...planner,
             ...historyPreview,
+            handleStepBrowse,
             handlePlanSelect: (index) => {
                 historyPreview.handleHistorySelect(null);
                 planner.handlePlanSelect(index);

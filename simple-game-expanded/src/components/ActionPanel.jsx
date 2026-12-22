@@ -5,29 +5,27 @@ import {
     actionKeys,
     aiKeys,
     effectKeys,
-    entityKeys,
+    numberModeKeys,
     roundPhases,
     runeKeys,
     turnStatus,
 } from "../utils/enums";
-import {
-    FREE_ACTIONS,
-    OVERHEAT_GRADIENT,
-    constants,
-    presetAi,
-} from "../utils/constants";
+import { FREE_ACTIONS, OVERHEAT_GRADIENT, constants } from "../utils/constants";
 import { sampleGradient } from "../utils/general";
 import {
     getActions,
+    getKeySim,
     canUseAction,
     canUseCombatInteractions,
     getEntityLabel,
     getCurrActivePlayer,
     getOtherEntity,
-    extractEntity,
 } from "../utils/entities";
 import { DESCRIPTIONS } from "../utils/descriptions";
 import FlameBar from "./FlameBar";
+import KeyHint from "./KeyHint";
+import MenuKeyHint from "./MenuKeyHint";
+import NumberModeDisplay from "./NumberModeDisplay";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 
@@ -53,13 +51,12 @@ const actionClassMap = {
     [actionKeys.JUDGEMENT]: "action-judgement",
 };
 
-function ActionPanel() {
+function ActionPanel({ handleNextOpponent }) {
     const {
         game,
         actionWarnings,
         handleAction,
         setGame,
-        handleContinue,
         handleRetry,
         handleResetGame,
     } = useGame();
@@ -85,6 +82,7 @@ function ActionPanel() {
                     }}
                 >
                     Reset
+                    <MenuKeyHint label="Alt+R" />
                 </button>
                 {game?.progressMode &&
                     [turnStatus.DEFEAT, turnStatus.DRAW].includes(
@@ -100,40 +98,14 @@ function ActionPanel() {
                             }}
                         >
                             Retry
+                            <MenuKeyHint label="Shift+R" />
                         </button>
                     )}
                 {game?.progressMode &&
                     [turnStatus.VICTORY].includes(battleState) && (
-                        <button
-                            onClick={() => {
-                                const oldController = extractEntity(
-                                    game,
-                                    entityKeys.PLAYER_TWO,
-                                ).controller;
-                                const keys = Object.keys(presetAi);
-                                const index = keys.indexOf(oldController);
-
-                                console.log(keys.length - 1);
-
-                                if (index >= keys.length - 1) {
-                                    setUIElements((prev) => ({
-                                        ...prev,
-
-                                        continueModal: false,
-                                        completionModal: true,
-                                    }));
-                                    handleResetGame();
-                                } else {
-                                    setUIElements((prev) => ({
-                                        ...prev,
-
-                                        continueModal: false,
-                                    }));
-                                    handleContinue(entityKeys.PLAYER_TWO);
-                                }
-                            }}
-                        >
+                        <button onClick={handleNextOpponent}>
                             Continue
+                            <MenuKeyHint label="Space" />
                         </button>
                     )}
                 <button
@@ -146,6 +118,7 @@ function ActionPanel() {
                     }}
                 >
                     <ChartColumn size={24} />
+                    <MenuKeyHint label="S" />
                 </button>
             </div>
         );
@@ -195,6 +168,7 @@ function ActionPanel() {
     let containerClass = "button-grid";
 
     if (showButtons) {
+        const keySim = getKeySim(game, currPlayerKey);
         currentActions = getActions(game, currPlayerKey).map((key) => {
             const mapInfo = {
                 name: DESCRIPTIONS[key]?.title ?? key,
@@ -253,6 +227,7 @@ function ActionPanel() {
                     mapInfo.specialClass,
                     warning ? `action-${warning}` : "",
                     isFree ? "action-free" : "",
+                    keySim === key ? "key-simulated" : "",
                 ]
                     .filter(Boolean)
                     .join(" "),
@@ -281,6 +256,7 @@ function ActionPanel() {
             {showButtons && (
                 <div className="action-panel-turn-announcer">
                     <span>{currActorLabel}</span>
+                    <NumberModeDisplay entityKey={currPlayerKey} />
                 </div>
             )}
 
@@ -371,6 +347,11 @@ function ActionPanel() {
                                 style={action.style}
                             >
                                 {action.label}
+                                <KeyHint
+                                    entityKey={currPlayerKey}
+                                    mode={numberModeKeys.ACTIONS}
+                                    target={action.key}
+                                />
                             </button>
                         ))}
                     </div>

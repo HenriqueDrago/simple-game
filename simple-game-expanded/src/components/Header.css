@@ -68,6 +68,7 @@
 }
 
 .hdr-setting-box {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -167,6 +168,7 @@
 }
 
 .hdr-btn {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -218,8 +220,33 @@
 
 /* Match options */
 .hdr-btn.hdr-option-btn {
-    position: relative;
     align-self: center;
+}
+
+/* Both texts share one cell, so the button keeps its width */
+.hdr-reset-labels {
+    display: grid;
+}
+
+.hdr-reset-labels > span {
+    grid-area: 1 / 1;
+}
+
+.hdr-reset-labels > .is-hidden {
+    visibility: hidden;
+}
+
+/* What Shift changes, set into the bottom border */
+.hdr-shift-badge {
+    position: absolute;
+    bottom: -7px;
+    left: 50%;
+    display: flex;
+    padding: 0 2px;
+    background-color: #000000;
+    color: #ffffff;
+    transform: translateX(-50%);
+    pointer-events: none;
 }
 
 /* Slash over the icon while off */
@@ -279,6 +306,7 @@
 }
 
 .hdr-deathmatch {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 8px;

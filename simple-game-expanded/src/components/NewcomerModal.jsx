@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import MenuKeyHint from "./MenuKeyHint";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import "./NewcomerModal.css";
@@ -5,6 +7,54 @@ import "./NewcomerModal.css";
 export default function NewcomerModal() {
     const { handleSetupProgression, setGame } = useGame();
     const { setUIElements } = useUI();
+
+    function handlePlayProgression() {
+        setUIElements((prev) => ({
+            ...prev,
+            newcomerModal: false,
+        }));
+        handleSetupProgression();
+    }
+
+    function handlePlayCustom() {
+        setUIElements((prev) => ({
+            ...prev,
+            newcomerModal: false,
+        }));
+        setGame((prev) => ({
+            ...prev,
+            newcomer: false,
+            progressMode: false,
+        }));
+    }
+
+    // Keys of the buttons
+    useEffect(() => {
+        function handleKeyDown(e) {
+            // A focused button keeps its own Space
+            if (
+                e.repeat ||
+                e.ctrlKey ||
+                e.metaKey ||
+                (e.code === "Space" && e.target.tagName === "BUTTON")
+            ) {
+                return;
+            }
+
+            if (e.code === "Space") {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                handlePlayProgression();
+            } else if (!e.altKey && e.key.toLowerCase() === "m") {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                handlePlayCustom();
+            }
+        }
+
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    });
 
     return (
         <div className="newcomer-modal-overlay">
@@ -34,15 +84,10 @@ export default function NewcomerModal() {
                         </p>
                         <button
                             className="newcomer-sharp-btn newcomer-primary-btn"
-                            onClick={() => {
-                                setUIElements((prev) => ({
-                                    ...prev,
-                                    newcomerModal: false,
-                                }));
-                                handleSetupProgression();
-                            }}
+                            onClick={handlePlayProgression}
                         >
                             Play Progression
+                            <MenuKeyHint label="Space" />
                         </button>
                     </div>
 
@@ -54,19 +99,10 @@ export default function NewcomerModal() {
                         </p>
                         <button
                             className="newcomer-sharp-btn"
-                            onClick={() => {
-                                setUIElements((prev) => ({
-                                    ...prev,
-                                    newcomerModal: false,
-                                }));
-                                setGame((prev) => ({
-                                    ...prev,
-                                    newcomer: false,
-                                    progressMode: false,
-                                }));
-                            }}
+                            onClick={handlePlayCustom}
                         >
                             Play Custom
+                            <MenuKeyHint label="M" />
                         </button>
                     </div>
                 </div>

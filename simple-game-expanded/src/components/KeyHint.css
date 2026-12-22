@@ -1,0 +1,18 @@
+/* Drawn over the parent's corner, so nothing shifts */
+.key-hint {
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    font-size: 0.65rem;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0;
+    opacity: 0.75;
+    pointer-events: none;
+}
+
+/* Simulated by its key */
+.key-simulated {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+}

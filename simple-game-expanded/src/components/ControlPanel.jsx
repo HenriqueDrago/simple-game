@@ -1,14 +1,16 @@
 import "./ControlPanel.css";
+import MenuKeyHint from "./MenuKeyHint";
 import { presetAi } from "../utils/constants";
 import {
     sdmKeys,
     entityKeys,
-    progKeys,
-    aiKeys,
+    setupOptionKeys,
     turnStatus,
 } from "../utils/enums";
 import { RotateCcw } from "lucide-react";
 import { useGame } from "../contexts/GameContext";
+import { useUI } from "../contexts/UIContext";
+import { getSetupCursor, getSetupValues } from "../utils/entities";
 
 function ControlPanel({ entityKey }) {
     const {
@@ -17,17 +19,36 @@ function ControlPanel({ entityKey }) {
         handleRandomizeStats,
         handleAiChange,
     } = useGame();
+    const { setupCursor } = useUI();
 
     if (game.status !== turnStatus.SETUP) {
         return null;
     }
 
     const entity = game.entities[entityKey];
+    const cursor = getSetupCursor(game, setupCursor);
+    const isPlayerSelected = cursor?.entityKey === entityKey;
+    const boxClass = (option) =>
+        `control-box${
+            isPlayerSelected && cursor.option === option
+                ? " setup-selected"
+                : ""
+        }`;
+    const distributions = getSetupValues(
+        game,
+        entityKey,
+        setupOptionKeys.DISTRIBUTION,
+    );
+    const controllers = getSetupValues(
+        game,
+        entityKey,
+        setupOptionKeys.CONTROLLER,
+    );
 
     return (
         <div className="control-panel-container">
             {!(game.progressMode && entityKey === entityKeys.PLAYER_TWO) && (
-                <div className="control-box">
+                <div className={boxClass(setupOptionKeys.DISTRIBUTION)}>
                     <label
                         className="control-box-label"
                         htmlFor={`distribution-mode-${entityKey}`}
@@ -48,7 +69,7 @@ function ControlPanel({ entityKey }) {
                             <option value={sdmKeys.CUSTOM}>Custom</option>
                             <option
                                 value={sdmKeys.BEST}
-                                disabled={entity.controller === aiKeys.HUMAN}
+                                disabled={!distributions.includes(sdmKeys.BEST)}
                             >
                                 "Challenge"
                             </option>
@@ -66,13 +87,14 @@ function ControlPanel({ entityKey }) {
                             title="Randomize Stats"
                         >
                             <RotateCcw size={16} strokeWidth={2.5} />
+                            {isPlayerSelected && <MenuKeyHint label="R" />}
                         </button>
                     </div>
                 </div>
             )}
 
             {!(game.progressMode && entityKey === entityKeys.PLAYER_ONE) && (
-                <div className="control-box">
+                <div className={boxClass(setupOptionKeys.CONTROLLER)}>
                     <label
                         className="control-box-label"
                         htmlFor={`player-ai-${entityKey}`}
@@ -91,15 +113,7 @@ function ControlPanel({ entityKey }) {
                                 <option
                                     key={aiKey}
                                     value={aiKey}
-                                    disabled={
-                                        (game.progressMode &&
-                                            game.progressStatus[aiKey] ===
-                                                progKeys.LOCKED) ||
-                                        (game.progressMode &&
-                                            entityKey ===
-                                                entityKeys.PLAYER_TWO &&
-                                            aiKey === aiKeys.HUMAN)
-                                    }
+                                    disabled={!controllers.includes(aiKey)}
                                 >
                                     {aiData.name}
                                 </option>

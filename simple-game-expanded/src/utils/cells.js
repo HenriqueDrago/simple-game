@@ -159,6 +159,44 @@ export function groupHistory(items, marks = []) {
     return groups;
 }
 
+// Selection target of a history block, null when it has none
+export function getHistoryTarget(game, block) {
+    if (block.isPreview) {
+        return null;
+    }
+    if (block.kind === "input") {
+        const index = (game.inputLog ?? []).findLastIndex(
+            (input) => input.historyAt === block.items[0].key,
+        );
+        return index === -1 ? null : { kind: "input", index };
+    }
+    return block.markIndex === undefined ||
+        block.markIndex >= (game.phaseLog?.length ?? 0)
+        ? null
+        : { kind: "cell", index: block.markIndex };
+}
+
+// Selectable steps in the order the panel shows them
+export function getHistoryTargets(game) {
+    const items = (game.history ?? []).map((entry, index) => ({
+        entry,
+        key: index,
+    }));
+
+    return groupHistory(items, game.phaseLog ?? [])
+        .flatMap((group) => group.blocks)
+        .map((block) => getHistoryTarget(game, block))
+        .filter(
+            (target, i, all) =>
+                target &&
+                all.findIndex(
+                    (other) =>
+                        other?.kind === target.kind &&
+                        other.index === target.index,
+                ) === i,
+        );
+}
+
 export const STARFALL_COLORS = Object.values(starfallPhases).filter(
     (sub) =>
         sub !== starfallPhases.STARFALL_INIT &&

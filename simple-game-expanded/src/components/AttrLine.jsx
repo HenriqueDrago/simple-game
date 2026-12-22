@@ -11,6 +11,7 @@ import {
     countRunes,
     getEntityDef,
     getEntityStr,
+    getSetupCursor,
     isElementActive,
 } from "../utils/entities";
 
@@ -102,7 +103,7 @@ function getStatColors(attr, entity) {
 
 export default function AttrLine({ attr, entityKey }) {
     const { game, handleUpdateStatsPoints } = useGame();
-    const { handleSpawnTooltip } = useUI();
+    const { handleSpawnTooltip, setupCursor } = useUI();
 
     const entity = game.entities[entityKey];
     const simEntity = game?.simGame?.entities?.[entityKey];
@@ -132,8 +133,16 @@ export default function AttrLine({ attr, entityKey }) {
         entity.statDistributionMode === sdmKeys.CUSTOM &&
         battleState === turnStatus.SETUP;
 
+    const cursor = getSetupCursor(game, setupCursor);
+    const isSelected =
+        cursor?.entityKey === entityKey && cursor.option === attr;
+
     return (
-        <div className="status-line-container">
+        <div
+            className={`status-line-container${
+                isSelected ? " setup-selected" : ""
+            }`}
+        >
             {showControls ? (
                 <p
                     className="changeable-status"

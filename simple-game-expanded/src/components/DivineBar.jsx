@@ -5,6 +5,7 @@ import { canUseAction, canUseCombatInteractions } from "../utils/entities";
 import { actionKeys, effectKeys, entityKeys } from "../utils/enums";
 import "./DivineBar.css";
 import GradientBar from "./GradientBar";
+import KeyHint from "./KeyHint";
 
 export default function DivineBar({ entityKey }) {
     const { game, actionWarnings, handleAction } = useGame();
@@ -67,6 +68,7 @@ export default function DivineBar({ entityKey }) {
                 }
             >
                 Ascend
+                {canUseAscend && <KeyHint entityKey={entityKey} label="A" />}
             </button>
         </div>
     );

@@ -3,10 +3,18 @@ import { useUI } from "../contexts/UIContext";
 import {
     canUseCombatInteractions,
     extractEntity,
+    getKeySim,
     getOtherEntity,
+    isAscendedChoirActive,
     isChoirActive,
 } from "../utils/entities";
-import { blasphemyKeys, choirKeys, effectKeys } from "../utils/enums";
+import {
+    blasphemyKeys,
+    choirKeys,
+    effectKeys,
+    numberModeKeys,
+} from "../utils/enums";
+import KeyHint from "./KeyHint";
 import "./CodexOfBlasphemy.css";
 import { blasphemySymbolMap } from "../utils/constants";
 
@@ -20,6 +28,7 @@ export default function CodexOfBlasphemy({ entityKey }) {
     const { game, handleBlasphemy, setGame } = useGame();
     const { handleSpawnTooltip } = useUI();
 
+    const keySim = getKeySim(game, entityKey);
     const otherEntity = getOtherEntity(entityKey);
 
     const entity = extractEntity(game, entityKey);
@@ -28,6 +37,10 @@ export default function CodexOfBlasphemy({ entityKey }) {
     if (!isChoirActive(entity, choirKeys.SEVENTH)) {
         return null;
     }
+
+    const canInteract =
+        canUseCombatInteractions(game, entityKey) &&
+        isAscendedChoirActive(entity, choirKeys.SEVENTH);
 
     const realCodex = entity?.[effectKeys.CODEX_OF_BLASPHEMY] || [];
     const simCodex = simEntity
@@ -66,7 +79,7 @@ export default function CodexOfBlasphemy({ entityKey }) {
                 return (
                     <div
                         key={index}
-                        className={`blasphemy-slot ${
+                        className={`blasphemy-slot ${keySim === ogIndex ? "key-simulated" : ""} ${
                             displayBlasphemy === blasphemyKeys.NONE
                                 ? "empty"
                                 : "active"
@@ -86,14 +99,14 @@ export default function CodexOfBlasphemy({ entityKey }) {
                             )
                         }
                         onClick={() => {
-                            if (!canUseCombatInteractions(game, entityKey)) {
+                            if (!canInteract) {
                                 return;
                             }
 
                             handleBlasphemy(entityKey, otherEntity, ogIndex);
                         }}
                         onMouseEnter={() => {
-                            if (!canUseCombatInteractions(game, entityKey)) {
+                            if (!canInteract) {
                                 return;
                             }
 
@@ -113,7 +126,7 @@ export default function CodexOfBlasphemy({ entityKey }) {
                             }
                         }}
                         onMouseLeave={() => {
-                            if (!canUseCombatInteractions(game, entityKey)) {
+                            if (!canInteract) {
                                 return;
                             }
 
@@ -132,9 +145,16 @@ export default function CodexOfBlasphemy({ entityKey }) {
                                 });
                             }
                         }}
-                        disabled={!canUseCombatInteractions(game, entityKey)}
+                        disabled={!canInteract}
                     >
                         {blasphemySymbolMap[displayBlasphemy]}
+                        {realBlasphemy !== blasphemyKeys.NONE && (
+                            <KeyHint
+                                entityKey={entityKey}
+                                mode={numberModeKeys.ACTIONS}
+                                target={ogIndex}
+                            />
+                        )}
                     </div>
                 );
             })}

@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import "./History.css";
-import { groupHistory } from "../utils/cells";
+import { getHistoryTarget, groupHistory } from "../utils/cells";
 import { getEntityLabel } from "../utils/entities";
 import { entityKeys } from "../utils/enums";
 import HistoryBlock from "./HistoryBlock";
@@ -35,10 +35,24 @@ export default function History() {
     };
 
     useEffect(() => {
-        if (listRef.current && wasAtBottomRef.current) {
+        if (listRef.current && wasAtBottomRef.current && !historySelected) {
             listRef.current.scrollTop = listRef.current.scrollHeight;
         }
-    }, [history, previewEntries.length, game.phaseLog?.length]);
+    }, [
+        history,
+        previewEntries.length,
+        game.phaseLog?.length,
+        historySelected,
+    ]);
+
+    // Keep the selected step visible
+    useEffect(() => {
+        if (historySelected) {
+            listRef.current
+                ?.querySelector(".is-selected")
+                ?.scrollIntoView({ block: "nearest" });
+        }
+    }, [historySelected]);
 
     if (!history || history.length <= 0 || !persistentUI.history) {
         return null;
@@ -70,23 +84,6 @@ export default function History() {
             isPreview: index >= realLog.length,
         })),
     );
-    const inputAt = new Map(
-        (game.inputLog ?? []).map((input, index) => [input.historyAt, index]),
-    );
-    const getTarget = (block) => {
-        if (block.isPreview) {
-            return null;
-        }
-        if (block.kind === "input") {
-            const index = inputAt.get(block.items[0].key);
-            return index === undefined ? null : { kind: "input", index };
-        }
-        return block.markIndex === undefined ||
-            block.markIndex >= realLog.length
-            ? null
-            : { kind: "cell", index: block.markIndex };
-    };
-
     const playerLabels = {
         [entityKeys.PLAYER_ONE]: getEntityLabel(game, entityKeys.PLAYER_ONE),
         [entityKeys.PLAYER_TWO]: getEntityLabel(game, entityKeys.PLAYER_TWO),
@@ -138,7 +135,7 @@ export default function History() {
                 {groups.map((group) => (
                     <TurnGroup key={group.key} cell={group.cell}>
                         {group.blocks.map((block) => {
-                            const target = getTarget(block);
+                            const target = getHistoryTarget(game, block);
                             return (
                                 <HistoryBlock
                                     key={block.key}

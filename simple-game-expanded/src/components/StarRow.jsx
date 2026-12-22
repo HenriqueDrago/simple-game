@@ -1,7 +1,9 @@
 import { Minus, Plus } from "lucide-react";
 import StarIcon from "./StarIcon";
+import KeyHint from "./KeyHint";
 import "./StarRow.css";
-import { effectKeys } from "../utils/enums";
+import { effectKeys, keyHintKeys, numberModeKeys } from "../utils/enums";
+import { getNumberMode } from "../utils/entities";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 
@@ -19,9 +21,36 @@ function StarRow({
     realSplit,
 }) {
     const { game, handleStarChange } = useGame();
-    const { handleSpawnTooltip } = useUI();
+    const {
+        handleSpawnTooltip,
+        persistentUI,
+        numberModes,
+        selectedStars,
+        heldKeys,
+    } = useUI();
 
-    const isStarGlowing = currentPhase === starPhase && isPlayerStarfall;
+    // Color selected by the number keys
+    const isSelected =
+        showButton &&
+        persistentUI.numberShortcuts &&
+        selectedStars[entityKey] === starKey &&
+        getNumberMode(
+            game,
+            entityKey,
+            numberModes[entityKey],
+            persistentUI.actionShortcuts,
+        ) === numberModeKeys.STARS;
+
+    // Clicks take batches with Alt or Ctrl, the keys only with Alt
+    const isBatch = heldKeys.alt || heldKeys.ctrl;
+    const isBatchClick = (e) => e.altKey || e.ctrlKey || e.metaKey;
+    const showStepKeys =
+        isSelected &&
+        (!heldKeys.ctrl ||
+            persistentUI.interactionKeyHints === keyHintKeys.CTRL);
+
+    const isStarGlowing =
+        isSelected || (currentPhase === starPhase && isPlayerStarfall);
 
     const realStars = entity.stars[starKey];
     const simEntity = game?.simGame?.entities?.[entityKey];
@@ -44,8 +73,12 @@ function StarRow({
         >
             <div className="star-row-buttons">
                 <button
-                    onClick={() => {
-                        handleStarChange(entityKey, starKey, -1);
+                    onClick={(e) => {
+                        handleStarChange(
+                            entityKey,
+                            starKey,
+                            isBatchClick(e) ? -10 : -1,
+                        );
                     }}
                     onContextMenu={(e) => {
                         e.preventDefault();
@@ -55,7 +88,18 @@ function StarRow({
                     }}
                     disabled={isMinusDisabled}
                 >
-                    <Minus size={18} strokeWidth={3} />
+                    {isBatch ? (
+                        <span className="star-row-batch">-10</span>
+                    ) : (
+                        <Minus size={18} strokeWidth={3} />
+                    )}
+                    {showStepKeys && (
+                        <KeyHint
+                            entityKey={entityKey}
+                            mode={numberModeKeys.STARS}
+                            label="-"
+                        />
+                    )}
                 </button>
 
                 <span
@@ -65,8 +109,12 @@ function StarRow({
                 </span>
 
                 <button
-                    onClick={() => {
-                        handleStarChange(entityKey, starKey, 1);
+                    onClick={(e) => {
+                        handleStarChange(
+                            entityKey,
+                            starKey,
+                            isBatchClick(e) ? 10 : 1,
+                        );
                     }}
                     onContextMenu={(e) => {
                         e.preventDefault();
@@ -76,7 +124,18 @@ function StarRow({
                     }}
                     disabled={isPlusDisabled}
                 >
-                    <Plus size={18} strokeWidth={3} />
+                    {isBatch ? (
+                        <span className="star-row-batch">+10</span>
+                    ) : (
+                        <Plus size={18} strokeWidth={3} />
+                    )}
+                    {showStepKeys && (
+                        <KeyHint
+                            entityKey={entityKey}
+                            mode={numberModeKeys.STARS}
+                            label="="
+                        />
+                    )}
                 </button>
             </div>
 
@@ -92,6 +151,13 @@ function StarRow({
                     opacity={1.0}
                     glowing={isStarGlowing}
                 />
+                {showButton && (
+                    <KeyHint
+                        entityKey={entityKey}
+                        mode={numberModeKeys.STARS}
+                        target={starKey}
+                    />
+                )}
                 {split.normal > 0 && (
                     <span
                         className={`star-row-split star-row-normal ${split.normal !== realSplit.normal ? "is-preview" : ""}`}

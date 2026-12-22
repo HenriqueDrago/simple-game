@@ -194,7 +194,6 @@ function buildHistory(event) {
             );
 
         case eventKeys.SET_EDICT:
-            console.log(event);
             return (
                 <span>
                     {playerName ?? fallback}{" "}

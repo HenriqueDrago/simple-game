@@ -26,6 +26,8 @@ import {
     choirKeys,
     playerTurnPhases,
     blasphemyKeys,
+    keyHintKeys,
+    numberModeKeys,
     commandKeys,
     eventKeys,
     deathmatchKeys,
@@ -607,6 +609,23 @@ export const FREE_ACTIONS = [
     actionKeys.ATTUNE,
 ];
 
+// Number row keys in order, with their numpad equivalents
+export const NUMBER_ROW = Object.freeze([
+    ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => ({
+        label: `${n}`,
+        codes: [`Digit${n}`, `Numpad${n}`],
+    })),
+    { label: "-", codes: ["Minus", "NumpadSubtract"] },
+    { label: "=", codes: ["Equal", "NumpadAdd"] },
+]);
+
+export const NUMBER_MODE_LABELS = Object.freeze({
+    [numberModeKeys.ACTIONS]: "Actions",
+    [numberModeKeys.ELEMENTS]: "Elements",
+    [numberModeKeys.STARS]: "Stars",
+    [numberModeKeys.EDICTS]: "Edicts",
+});
+
 export const ALL_CATEGORY_KEY = "ALL";
 
 export const INITIAL_GLOSSARY_SPECS = {
@@ -617,7 +636,11 @@ export const INITIAL_GLOSSARY_SPECS = {
 };
 
 export const shortcutList = Object.freeze([
-    { keys: "Space", description: "Start a match, or pause/resume a match" },
+    {
+        keys: "Space",
+        description:
+            "Start or pause/resume a match, or continue after a win (Progression Mode)",
+    },
     {
         keys: "Middle Click",
         description: "Open a tooltip on a term or element",
@@ -628,11 +651,15 @@ export const shortcutList = Object.freeze([
         description: "Simulate the blasphemy's outcome",
     },
     {
-        keys: "Right Click (Stars)",
+        keys: "Hover Celestial",
+        description: "Simulate the use of a celestial star",
+    },
+    {
+        keys: "Right / Alt / Ctrl + Click (Stars)",
         description: "Add or subtract stars in batches of 10",
     },
     {
-        keys: "Right Click (Celestial)",
+        keys: "Right / Alt / Ctrl + Click (Celestial)",
         description: "Use celestial stars in batches of 10",
     },
     { keys: "Hover Timeline", description: "Simulate up to the hovered phase" },
@@ -652,20 +679,60 @@ export const shortcutList = Object.freeze([
         description: "Show the next round",
     },
     { keys: "F", description: "Cycle game speed" },
+    { keys: "Shift + F / Click", description: "Cycle game speed backwards" },
+    { keys: "V", description: "Toggle Inf speed" },
+    { keys: "E", description: "Next number mode" },
+    { keys: "Shift + E", description: "Previous number mode" },
+    { keys: "1 to =", description: "Use the current number mode" },
+    { keys: "1 to 7 (Stars)", description: "Select a star color" },
     {
-        keys: "1 / 2 / 3 / 4 / 5",
-        description: "Set game speed (1x, 1.5x, 2x, 4x, Inf)",
+        keys: "- / = (Stars)",
+        description: "Subtract or add a star of the selected color",
     },
+    {
+        keys: "Alt + - / = (Stars)",
+        description: "Subtract or add stars in batches of 10",
+    },
+    {
+        keys: "Alt + 8 / 9 (Celestial)",
+        description: "Use celestial stars in batches of 10",
+    },
+    {
+        keys: "Shift + 1 to =",
+        description: "Simulate an action, a blasphemy or a celestial star",
+    },
+    { keys: "A", description: "Ascend" },
     { keys: "Z / X", description: "Undo or redo on the current turn" },
     { keys: "G", description: "Toggle the Glossary" },
     { keys: "H", description: "Toggle the History" },
     { keys: "C", description: "Toggle the Code panel (setup)" },
     { keys: "Q", description: "Toggle the Settings" },
+    { keys: "S", description: "Toggle the match statistics (match over)" },
+    { keys: "M", description: "Toggle Progression Mode (setup)" },
+    {
+        keys: "Esc",
+        description:
+            "Close a tooltip or panel, leave a step or setup option, or end a key simulation",
+    },
     { keys: "K", description: "Toggle this panel" },
-    { keys: "Shift + R", description: "Restart the current match" },
+    { keys: "Shift + R / Click", description: "Restart the current match" },
     { keys: "Alt + R", description: "Reset the match to setup" },
     { keys: "P", description: "Toggle the Planner" },
+    { keys: "↑ / ↓", description: "Browse the Planner or History steps" },
+    {
+        keys: "Space (screens)",
+        description:
+            "Press the main button of the welcome, continue and completion screens",
+    },
+    { keys: "M (welcome)", description: "Play Custom" },
     { keys: "W", description: "Toggle who starts (setup)" },
+    { keys: "E (setup)", description: "Switch the selected player" },
+    { keys: "↑ / ↓ (setup)", description: "Select an option of the player" },
+    { keys: "← / → (setup)", description: "Change the selected option" },
+    {
+        keys: "R (setup)",
+        description: "Randomize the attributes of the selected player",
+    },
     {
         keys: "Right click (header)",
         description: "Toggle the turn timer or deathmatch (setup)",
@@ -694,6 +761,12 @@ export const INITIAL_PERSISTENT_UI = {
     pauseOnBlur: true,
     shiftToggle: false,
     ctrlToggle: false,
+    numberShortcuts: true,
+    actionShortcuts: true,
+    ascendShortcut: true,
+    actionKeyHints: keyHintKeys.MODE,
+    interactionKeyHints: keyHintKeys.MODE,
+    menuKeyHints: true,
     showGithub: true,
     showVersion: true,
 };

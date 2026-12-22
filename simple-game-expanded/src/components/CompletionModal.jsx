@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import MenuKeyHint from "./MenuKeyHint";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import "./CompletionModal.css";
@@ -5,6 +7,42 @@ import "./CompletionModal.css";
 export default function CompletionModal() {
     const { setGame, handleResetProgression } = useGame();
     const { setUIElements } = useUI();
+
+    function handlePlayCustom() {
+        setUIElements((prev) => ({
+            ...prev,
+            completionModal: false,
+        }));
+
+        setGame((prev) => ({
+            ...prev,
+            progressMode: false,
+        }));
+    }
+
+    // Keys of the buttons
+    useEffect(() => {
+        function handleKeyDown(e) {
+            // A focused button keeps its own Space
+            if (
+                e.repeat ||
+                e.ctrlKey ||
+                e.metaKey ||
+                (e.code === "Space" && e.target.tagName === "BUTTON")
+            ) {
+                return;
+            }
+
+            if (e.code === "Space") {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                handlePlayCustom();
+            }
+        }
+
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    });
 
     return (
         <div className="completion-modal-overlay">
@@ -27,19 +65,10 @@ export default function CompletionModal() {
                 <div className="completion-actions">
                     <button
                         className="completion-sharp-btn completion-primary-btn"
-                        onClick={() => {
-                            setUIElements((prev) => ({
-                                ...prev,
-                                completionModal: false,
-                            }));
-
-                            setGame((prev) => ({
-                                ...prev,
-                                progressMode: false,
-                            }));
-                        }}
+                        onClick={handlePlayCustom}
                     >
                         Play Custom
+                        <MenuKeyHint label="Space" />
                     </button>
                     <button
                         className="completion-sharp-btn"

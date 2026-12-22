@@ -2,7 +2,13 @@ import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 
 import { canUseCombatInteractions, getEntityElement } from "../utils/entities";
-import { effectKeys, elementalKeys, moonKeys } from "../utils/enums";
+import {
+    effectKeys,
+    elementalKeys,
+    moonKeys,
+    numberModeKeys,
+} from "../utils/enums";
+import KeyHint from "./KeyHint";
 import "./SelenianTracker.css";
 import { DESCRIPTIONS } from "../utils/descriptions";
 
@@ -133,21 +139,39 @@ function SelenianTracker({ entityKey }) {
                                     elementalKeys.NATURE,
                                 );
                         }}
-                    />
+                    >
+                        <KeyHint
+                            entityKey={entityKey}
+                            mode={numberModeKeys.ELEMENTS}
+                            target={elementalKeys.NATURE}
+                        />
+                    </button>
                     <button
                         className={`box box-cyan ${crystalClass(elementalKeys.FROST)}`}
                         onClick={() =>
                             clickable &&
                             handleElementChange(entityKey, elementalKeys.FROST)
                         }
-                    />
+                    >
+                        <KeyHint
+                            entityKey={entityKey}
+                            mode={numberModeKeys.ELEMENTS}
+                            target={elementalKeys.FROST}
+                        />
+                    </button>
                     <button
                         className={`box box-red ${crystalClass(elementalKeys.SCORCH)}`}
                         onClick={() =>
                             clickable &&
                             handleElementChange(entityKey, elementalKeys.SCORCH)
                         }
-                    />
+                    >
+                        <KeyHint
+                            entityKey={entityKey}
+                            mode={numberModeKeys.ELEMENTS}
+                            target={elementalKeys.SCORCH}
+                        />
+                    </button>
                 </div>
             </div>
             <span

@@ -8,7 +8,8 @@ import {
     isEdictActive,
     isEdictUnlocked,
 } from "../utils/entities";
-import { edictKeys, effectKeys } from "../utils/enums";
+import { edictKeys, effectKeys, numberModeKeys } from "../utils/enums";
+import KeyHint from "./KeyHint";
 import "./EdictTracker.css";
 
 const edictArray = {
@@ -60,6 +61,13 @@ export default function EdictTracker({ entityKey }) {
                         key={key}
                     >
                         {letter}
+                        {unlocked && (
+                            <KeyHint
+                                entityKey={entityKey}
+                                mode={numberModeKeys.EDICTS}
+                                target={key}
+                            />
+                        )}
                         {key === edictKeys.VIRTUES && simVirtues > 0 && (
                             <span
                                 className={`edict-use-count ${simVirtues !== realVirtues ? "is-simulating-count" : ""}`}

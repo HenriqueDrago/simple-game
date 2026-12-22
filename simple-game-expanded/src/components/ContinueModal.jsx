@@ -1,14 +1,67 @@
+import { useEffect } from "react";
+import MenuKeyHint from "./MenuKeyHint";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import "./ContinueModal.css";
 
 export default function ContinueModal() {
     const { handleResetGame, handleHardResetGame, setGame } = useGame();
-    const { UIElements, setUIElements } = useUI();
+    const { setUIElements } = useUI();
 
-    if (!UIElements.continueModal) {
-        return null;
+    function handleContinueMatch() {
+        setUIElements((prev) => {
+            return {
+                ...prev,
+                continueModal: false,
+            };
+        });
+
+        setGame((prev) => {
+            return {
+                ...prev,
+                paused: false,
+            };
+        });
     }
+
+    function handleReset() {
+        setUIElements((prev) => {
+            return {
+                ...prev,
+                continueModal: false,
+            };
+        });
+
+        handleResetGame();
+    }
+
+    // Keys of the buttons
+    useEffect(() => {
+        function handleKeyDown(e) {
+            // A focused button keeps its own Space
+            if (
+                e.repeat ||
+                e.ctrlKey ||
+                e.metaKey ||
+                (e.code === "Space" && e.target.tagName === "BUTTON")
+            ) {
+                return;
+            }
+
+            if (e.code === "Space") {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                handleContinueMatch();
+            } else if (e.altKey && e.key.toLowerCase() === "r") {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                handleReset();
+            }
+        }
+
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    });
 
     return (
         <div className="continue-modal-container">
@@ -20,38 +73,17 @@ export default function ContinueModal() {
                 <div className="continue-modal-buttons">
                     <button
                         className="continue-modal-btn"
-                        onClick={() => {
-                            setUIElements((prev) => {
-                                return {
-                                    ...prev,
-                                    continueModal: false,
-                                };
-                            });
-
-                            setGame((prev) => {
-                                return {
-                                    ...prev,
-                                    paused: false,
-                                };
-                            });
-                        }}
+                        onClick={handleContinueMatch}
                     >
                         Continue
+                        <MenuKeyHint label="Space" />
                     </button>
                     <button
                         className="continue-modal-btn"
-                        onClick={() => {
-                            setUIElements((prev) => {
-                                return {
-                                    ...prev,
-                                    continueModal: false,
-                                };
-                            });
-
-                            handleResetGame();
-                        }}
+                        onClick={handleReset}
                     >
                         Reset
+                        <MenuKeyHint label="Alt+R" />
                     </button>
                 </div>
             </div>

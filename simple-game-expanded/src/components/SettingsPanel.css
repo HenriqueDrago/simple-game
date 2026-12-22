@@ -55,6 +55,14 @@
     background-color: rgba(255, 255, 255, 0.1);
 }
 
+.settings-body {
+    overflow-y: auto;
+}
+
+.settings-row.settings-sub-row {
+    padding-left: 20px;
+}
+
 .settings-section {
     display: flex;
     flex-direction: column;

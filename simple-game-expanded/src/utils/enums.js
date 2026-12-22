@@ -437,6 +437,25 @@ export const speedKeys = Object.freeze({
     INF: "inf",
 });
 
+export const numberModeKeys = Object.freeze({
+    ACTIONS: "actions",
+    ELEMENTS: "elements",
+    STARS: "stars",
+    EDICTS: "edicts",
+});
+
+// Attributes are setup options too, under their own keys
+export const setupOptionKeys = Object.freeze({
+    DISTRIBUTION: "distribution",
+    CONTROLLER: "controller",
+});
+
+export const keyHintKeys = Object.freeze({
+    OFF: "off",
+    CTRL: "ctrl",
+    MODE: "mode",
+});
+
 export const edictKeys = Object.freeze({
     ANGELS: "angels",
     ARCHANGELS: "archangels",

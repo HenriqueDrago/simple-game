@@ -39,6 +39,8 @@ import {
     consecrate,
     replaceEntity,
     restoreResources,
+    enactCelestialStars,
+    getUsableCelestialStars,
 } from "./entities.js";
 import {
     turnStatus,
@@ -1203,6 +1205,28 @@ export function simulatePreview(prev, agentKey, nonAgentKey, specs) {
         sim = processDeathCheck(
             buildRoundQueue(
                 expungeBlas(prev, agentKey, nonAgentKey, specs.blasphemy),
+            ),
+        );
+    }
+
+    const starsUsed = specs?.celestialStar
+        ? Math.min(
+              specs.celestialAmount ?? 1,
+              getUsableCelestialStars(
+                  extractEntity(prev, agentKey),
+                  specs.celestialStar,
+              ),
+          )
+        : 0;
+    if (starsUsed > 0) {
+        sim = processDeathCheck(
+            buildRoundQueue(
+                enactCelestialStars(
+                    prev,
+                    starsUsed,
+                    specs.celestialStar,
+                    agentKey,
+                ),
             ),
         );
     }

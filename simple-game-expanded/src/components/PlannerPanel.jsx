@@ -38,6 +38,13 @@ export default function PlannerPanel() {
         }
     }, [stepCount]);
 
+    // Keep the selected step visible
+    useEffect(() => {
+        timelineRef.current
+            ?.querySelector(".planner-step-selected, .planner-auto-selected")
+            ?.scrollIntoView({ block: "nearest" });
+    }, [plan?.selected]);
+
     if (!persistentUI.planner || game.status === turnStatus.SETUP) {
         return null;
     }

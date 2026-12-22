@@ -1,8 +1,9 @@
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import { canUseCombatInteractions } from "../utils/entities";
-import { effectKeys } from "../utils/enums";
+import { effectKeys, numberModeKeys } from "../utils/enums";
 import { toRoman } from "../utils/general";
+import KeyHint from "./KeyHint";
 import "./ConstellationTracker.css";
 
 export default function ConstellationTracker({ entityKey }) {
@@ -53,6 +54,11 @@ export default function ConstellationTracker({ entityKey }) {
                     disabled={!buttonActive}
                 >
                     Crimson
+                    <KeyHint
+                        entityKey={entityKey}
+                        mode={numberModeKeys.STARS}
+                        target={effectKeys.CRIMSON_CONSTELLATION}
+                    />
                 </button>
                 <button
                     className="constellation-azure-button"
@@ -68,6 +74,11 @@ export default function ConstellationTracker({ entityKey }) {
                     disabled={!buttonActive}
                 >
                     Azure
+                    <KeyHint
+                        entityKey={entityKey}
+                        mode={numberModeKeys.STARS}
+                        target={effectKeys.AZURE_CONSTELLATION}
+                    />
                 </button>
             </div>
         </div>

@@ -17,6 +17,12 @@
     box-sizing: border-box;
 }
 
+/* Selected by keys, also on attribute lines */
+.setup-selected {
+    outline: 2px solid #ffffff;
+    outline-offset: 1px;
+}
+
 .control-box-label {
     font-size: 0.75rem;
     font-weight: 800;
@@ -60,6 +66,7 @@
 }
 
 .sharp-btn-icon {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;

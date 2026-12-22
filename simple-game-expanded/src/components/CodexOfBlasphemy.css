@@ -20,6 +20,7 @@
 }
 
 .blasphemy-slot {
+    position: relative;
     width: 36px;
     height: 36px;
     display: flex;
@@ -127,4 +128,9 @@
 
 .blasphemy-slot[disabled] {
     filter: brightness(0.8) saturate(0.7);
+}
+
+.blasphemy-slot .key-hint {
+    top: 1px;
+    left: 2px;
 }

@@ -413,3 +413,27 @@
         box-shadow: 0 0 16px 4px var(--scorch-color);
     }
 }
+
+/* Beside each crystal, undoing its rotation */
+.box .key-hint {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-45deg)
+        translate(var(--hint-x), var(--hint-y));
+    color: #ffffff;
+}
+
+.box-green .key-hint {
+    --hint-x: -14px;
+    --hint-y: -3px;
+}
+
+.box-cyan .key-hint {
+    --hint-x: -14px;
+    --hint-y: 0px;
+}
+
+.box-red .key-hint {
+    --hint-x: 14px;
+    --hint-y: 0px;
+}

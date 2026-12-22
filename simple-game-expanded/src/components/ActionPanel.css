@@ -136,6 +136,14 @@ button:disabled:hover {
     }
 }
 
+.action-panel-turn-announcer {
+    position: relative;
+}
+
+.actions-buttons-text-container button {
+    position: relative;
+}
+
 .action-panel-turn-announcer span {
     font-weight: bold;
     font-size: 1.2rem;
@@ -415,6 +423,7 @@ button:disabled:hover {
 }
 
 .action-panel-end-match-buttons button {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;

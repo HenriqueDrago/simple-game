@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
 import { DESCRIPTIONS } from "../utils/descriptions";
 import { UIContext } from "./UIContext";
-import { turnStatus } from "../utils/enums";
+import {
+    effectKeys,
+    entityKeys,
+    numberModeKeys,
+    turnStatus,
+} from "../utils/enums";
 import { isSaveCompatible } from "../utils/general";
 import { createInitialGameState } from "../utils/entities";
 import {
@@ -87,7 +92,34 @@ export default function UIProvider({ children }) {
     const [glossarySpecs, setGlossarySpecs] = useState(INITIAL_GLOSSARY_SPECS);
     const [persistentUI, setPersistentUI] = useState(loadPersistentUI());
 
+    const [numberModes, setNumberModes] = useState({
+        [entityKeys.PLAYER_ONE]: numberModeKeys.ACTIONS,
+        [entityKeys.PLAYER_TWO]: numberModeKeys.ACTIONS,
+    });
+    const [selectedStars, setSelectedStars] = useState({
+        [entityKeys.PLAYER_ONE]: effectKeys.RED_STAR,
+        [entityKeys.PLAYER_TWO]: effectKeys.RED_STAR,
+    });
+
+    // Option selected by keys on the setup screen: { entityKey, option }
+    const [setupCursor, setSetupCursor] = useState(null);
+
+    // Modifiers physically held, whatever the toggle settings
+    const [heldKeys, setHeldKeys] = useState({
+        shift: false,
+        alt: false,
+        ctrl: false,
+    });
+
     // === Handles ===
+    function handleNumberMode(entityKey, mode) {
+        setNumberModes((prev) => ({ ...prev, [entityKey]: mode }));
+    }
+
+    function handleStarSelect(entityKey, starKey) {
+        setSelectedStars((prev) => ({ ...prev, [entityKey]: starKey }));
+    }
+
     function handleSetTooltip(tooltipData, depth = 0) {
         setTooltipStack((prev) => {
             const newStack = depth === 0 ? [] : [...prev];
@@ -143,8 +175,6 @@ export default function UIProvider({ children }) {
             e.stopPropagation(); // Prevents the event from trigerring other effects
 
             const entry = DESCRIPTIONS[itemKey];
-            console.log(itemKey);
-            console.log(entry);
             if (itemKey && entry) {
                 handleSetTooltip({
                     keyword: entry.name,
@@ -158,6 +188,57 @@ export default function UIProvider({ children }) {
             }
         }
     }
+
+    // Track the held modifiers, also when their keyup was missed
+    useEffect(() => {
+        function updateHeld(shift, alt, ctrl) {
+            setHeldKeys((prev) =>
+                prev.shift === shift && prev.alt === alt && prev.ctrl === ctrl
+                    ? prev
+                    : { shift, alt, ctrl },
+            );
+        }
+        // The event of a modifier itself may not count it yet
+        const isHeld = (e, key, flag) =>
+            e.key === key ? e.type === "keydown" : flag;
+        const handleEvent = (e) =>
+            updateHeld(
+                isHeld(e, "Shift", e.shiftKey),
+                isHeld(e, "Alt", e.altKey),
+                isHeld(e, "Control", e.ctrlKey) || isHeld(e, "Meta", e.metaKey),
+            );
+        const handleBlur = () => updateHeld(false, false, false);
+        const events = ["keydown", "keyup", "mousemove", "mousedown"];
+
+        events.forEach((name) =>
+            window.addEventListener(name, handleEvent, true),
+        );
+        window.addEventListener("blur", handleBlur);
+        return () => {
+            events.forEach((name) =>
+                window.removeEventListener(name, handleEvent, true),
+            );
+            window.removeEventListener("blur", handleBlur);
+        };
+    }, []);
+
+    // Escape closes tooltips before anything else
+    useEffect(() => {
+        function handleKeyDown(e) {
+            if (e.key === "Escape") {
+                e.stopImmediatePropagation();
+                handleClearTooltip();
+            }
+        }
+
+        if (tooltipStack.length > 0) {
+            window.addEventListener("keydown", handleKeyDown, true);
+        }
+
+        return () => {
+            window.removeEventListener("keydown", handleKeyDown, true);
+        };
+    }, [tooltipStack.length]);
 
     // Auxiliary Functions
     function isAnyOverlayOpen(exceptions = null) {
@@ -197,6 +278,14 @@ export default function UIProvider({ children }) {
                 setTooltipStack,
                 persistentUI,
                 setPersistentUI,
+
+                numberModes,
+                handleNumberMode,
+                selectedStars,
+                handleStarSelect,
+                setupCursor,
+                setSetupCursor,
+                heldKeys,
 
                 handleClearTooltip,
                 handleSetTooltip,

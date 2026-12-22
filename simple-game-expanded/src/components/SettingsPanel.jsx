@@ -2,9 +2,17 @@ import { useEffect } from "react";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import Backdrop from "./Backdrop";
+import OptionSwitch from "./OptionSwitch";
 import Switch from "./Switch";
 import { createInitialGameState } from "../utils/entities";
+import { keyHintKeys } from "../utils/enums";
 import "./SettingsPanel.css";
+
+const KEY_HINT_OPTIONS = [
+    { key: keyHintKeys.OFF, label: "Off" },
+    { key: keyHintKeys.CTRL, label: "On Ctrl" },
+    { key: keyHintKeys.MODE, label: "On mode" },
+];
 
 export default function SettingsPanel() {
     const { UIElements, setUIElements, persistentUI, setPersistentUI } =
@@ -13,6 +21,8 @@ export default function SettingsPanel() {
 
     const toggleUI = (key) => () =>
         setPersistentUI((prev) => ({ ...prev, [key]: !prev[key] }));
+    const setUI = (key) => (value) =>
+        setPersistentUI((prev) => ({ ...prev, [key]: value }));
     const toggleGame = (key) => () =>
         setGameSettings((prev) => ({ ...prev, [key]: !prev[key] }));
 
@@ -22,7 +32,7 @@ export default function SettingsPanel() {
             rows: [
                 {
                     label: "Hover simulations",
-                    desc: "Hovering an action, a blasphemy or a Timeline phase simulates it",
+                    desc: "Hovering an action, a blasphemy, a celestial star or a Timeline phase simulates it",
                     checked: gameSettings.hoverSimulations,
                     toggle: toggleGame("hoverSimulations"),
                 },
@@ -37,6 +47,57 @@ export default function SettingsPanel() {
                     desc: "Ctrl / Cmd turns the next round on and off instead of being held",
                     checked: persistentUI.ctrlToggle,
                     toggle: toggleUI("ctrlToggle"),
+                },
+            ],
+        },
+        {
+            title: "Shortcuts",
+            rows: [
+                {
+                    label: "Number shortcuts",
+                    desc: "The number keys act on the current mode, and E changes the mode",
+                    checked: persistentUI.numberShortcuts,
+                    toggle: toggleUI("numberShortcuts"),
+                },
+                {
+                    label: "Action shortcuts",
+                    desc: "The number keys have a mode for actions",
+                    checked: persistentUI.actionShortcuts,
+                    toggle: toggleUI("actionShortcuts"),
+                    isSub: true,
+                    disabled: !persistentUI.numberShortcuts,
+                },
+                {
+                    label: "Ascend shortcut",
+                    desc: "A uses Ascend in any mode",
+                    checked: persistentUI.ascendShortcut,
+                    toggle: toggleUI("ascendShortcut"),
+                    isSub: true,
+                    disabled: !persistentUI.numberShortcuts,
+                },
+                {
+                    label: "Keys on actions",
+                    desc: "Actions show their keys",
+                    value: persistentUI.actionKeyHints,
+                    options: KEY_HINT_OPTIONS,
+                    select: setUI("actionKeyHints"),
+                    isSub: true,
+                    disabled: !persistentUI.numberShortcuts,
+                },
+                {
+                    label: "Keys on other interactions",
+                    desc: "Elements, stars, edicts and other interactions show their keys",
+                    value: persistentUI.interactionKeyHints,
+                    options: KEY_HINT_OPTIONS,
+                    select: setUI("interactionKeyHints"),
+                    isSub: true,
+                    disabled: !persistentUI.numberShortcuts,
+                },
+                {
+                    label: "Keys on menu buttons",
+                    desc: "The buttons outside of the combat show their keys",
+                    checked: persistentUI.menuKeyHints,
+                    toggle: toggleUI("menuKeyHints"),
                 },
             ],
         },
@@ -121,45 +182,60 @@ export default function SettingsPanel() {
                     </button>
                 </div>
 
-                {sections.map((section) => (
-                    <div key={section.title} className="settings-section">
-                        <span className="settings-section-title">
-                            {section.title}
-                        </span>
-                        {section.rows.map((row) => (
-                            <div key={row.label} className="settings-row">
-                                <div className="settings-row-text">
-                                    <span className="settings-row-label">
-                                        {row.label}
-                                    </span>
-                                    <span className="settings-row-desc">
-                                        {row.desc}
-                                    </span>
+                <div className="settings-body">
+                    {sections.map((section) => (
+                        <div key={section.title} className="settings-section">
+                            <span className="settings-section-title">
+                                {section.title}
+                            </span>
+                            {section.rows.map((row) => (
+                                <div
+                                    key={row.label}
+                                    className={`settings-row ${row.isSub ? "settings-sub-row" : ""}`}
+                                >
+                                    <div className="settings-row-text">
+                                        <span className="settings-row-label">
+                                            {row.label}
+                                        </span>
+                                        <span className="settings-row-desc">
+                                            {row.desc}
+                                        </span>
+                                    </div>
+                                    {row.options ? (
+                                        <OptionSwitch
+                                            value={row.value}
+                                            options={row.options}
+                                            handleSelect={row.select}
+                                            disabled={row.disabled}
+                                        />
+                                    ) : (
+                                        <Switch
+                                            checked={row.checked}
+                                            handleToggle={row.toggle}
+                                            disabled={row.disabled}
+                                        />
+                                    )}
                                 </div>
-                                <Switch
-                                    checked={row.checked}
-                                    handleToggle={row.toggle}
-                                />
-                            </div>
-                        ))}
-                    </div>
-                ))}
+                            ))}
+                        </div>
+                    ))}
 
-                <div className="settings-section">
-                    <span className="settings-version">
-                        Version {createInitialGameState().ivn}
-                    </span>
-                    <button
-                        className="settings-hard-reset-button"
-                        onClick={() => {
-                            setUIElements((prev) => ({
-                                ...prev,
-                                hardResetModal: true,
-                            }));
-                        }}
-                    >
-                        Hard Reset
-                    </button>
+                    <div className="settings-section">
+                        <span className="settings-version">
+                            Version {createInitialGameState().ivn}
+                        </span>
+                        <button
+                            className="settings-hard-reset-button"
+                            onClick={() => {
+                                setUIElements((prev) => ({
+                                    ...prev,
+                                    hardResetModal: true,
+                                }));
+                            }}
+                        >
+                            Hard Reset
+                        </button>
+                    </div>
                 </div>
             </div>
         </Backdrop>

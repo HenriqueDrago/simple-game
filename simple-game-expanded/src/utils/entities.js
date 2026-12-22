@@ -12,6 +12,7 @@ import {
     MITIGATION_RESOURCES,
     playerMap,
     presetAi,
+    CELESTIAL_KEYS,
 } from "./constants.js";
 import {
     sdmKeys,
@@ -36,6 +37,8 @@ import {
     speedKeys,
     whoStartsKeys,
     deathmatchKeys,
+    numberModeKeys,
+    setupOptionKeys,
 } from "./enums.js";
 import { getCell } from "./cells.js";
 import { roundNumber } from "./general.js";
@@ -379,6 +382,56 @@ export function createBaseEntity() {
         unspentPoints: constants.INITIAL_POINTS_AVAILABLE,
         attributes: baseAttributes,
     };
+}
+
+// Options of a player shown on the setup screen, in order
+export function getSetupOptions(game, entityKey) {
+    if (game.status !== turnStatus.SETUP) {
+        return [];
+    }
+
+    const isPlayerOne = entityKey === entityKeys.PLAYER_ONE;
+    const { statDistributionMode } = extractEntity(game, entityKey);
+
+    return [
+        ...(!game.progressMode || isPlayerOne
+            ? [setupOptionKeys.DISTRIBUTION]
+            : []),
+        ...(!game.progressMode || !isPlayerOne
+            ? [setupOptionKeys.CONTROLLER]
+            : []),
+        ...(statDistributionMode === sdmKeys.CUSTOM ? ATTRIBUTE_NAMES : []),
+    ];
+}
+
+// Values that can be picked for a distribution or controller option
+export function getSetupValues(game, entityKey, option) {
+    if (option === setupOptionKeys.DISTRIBUTION) {
+        const { controller } = extractEntity(game, entityKey);
+
+        return Object.values(sdmKeys).filter(
+            (key) => key !== sdmKeys.BEST || controller !== aiKeys.HUMAN,
+        );
+    }
+
+    return Object.keys(presetAi).filter(
+        (key) =>
+            !game.progressMode ||
+            (game.progressStatus[key] !== progKeys.LOCKED &&
+                (entityKey !== entityKeys.PLAYER_TWO || key !== aiKeys.HUMAN)),
+    );
+}
+
+// Selected setup option, moved to the first one when it is not shown
+export function getSetupCursor(game, cursor) {
+    const options = cursor ? getSetupOptions(game, cursor.entityKey) : [];
+    if (options.length === 0) {
+        return null;
+    }
+
+    return options.includes(cursor.option)
+        ? cursor
+        : { ...cursor, option: options[0] };
 }
 
 export function resetPlayerEntity(prev, entityKey) {
@@ -2520,6 +2573,145 @@ export function getActions(prev, entityKey) {
     return actions;
 }
 
+function hasConstellation(entity) {
+    return (
+        entity[effectKeys.CONSTELLATION] > 0 ||
+        entity[effectKeys.AZURE_CONSTELLATION] > 0 ||
+        entity[effectKeys.CRIMSON_CONSTELLATION] > 0
+    );
+}
+
+// Boundary of Self keeps the choir, but not its interactions
+export function isAscendedChoirActive(entity, choir) {
+    return (
+        entity.states[effectKeys.ASCENDANCE_OF_SPIRIT] &&
+        isChoirActive(entity, choir)
+    );
+}
+
+// Number modes the player can switch to
+export function getNumberModes(prev, entityKey, actionsEnabled) {
+    const entity = extractEntity(prev, entityKey);
+    if (!entity) {
+        return [];
+    }
+
+    const available = {
+        [numberModeKeys.ACTIONS]:
+            actionsEnabled || isAscendedChoirActive(entity, choirKeys.SEVENTH),
+        [numberModeKeys.ELEMENTS]:
+            entity.states[effectKeys.SELENIAN] &&
+            !isElementActive(entity, elementalKeys.SHATTERED),
+        [numberModeKeys.STARS]: entity.states[effectKeys.STARGAZER],
+        [numberModeKeys.EDICTS]: Object.values(edictKeys).some((edict) =>
+            isEdictUnlocked(entity, edict),
+        ),
+    };
+
+    return Object.values(numberModeKeys).filter((mode) => available[mode]);
+}
+
+export function canUseNumberTarget(prev, entityKey, target) {
+    const entity = extractEntity(prev, entityKey);
+
+    // Codex slot
+    if (typeof target === "number") {
+        const blas = entity?.[effectKeys.CODEX_OF_BLASPHEMY]?.[target];
+        return (
+            !!blas &&
+            blas !== blasphemyKeys.NONE &&
+            isAscendedChoirActive(entity, choirKeys.SEVENTH)
+        );
+    }
+
+    return CELESTIAL_KEYS.includes(target)
+        ? getUsableCelestialStars(entity, target) > 0
+        : canUseAction(prev, entityKey, target);
+}
+
+// Preview specs of a number key target
+export function getTargetSpecs(prev, entityKey, target) {
+    if (typeof target === "number") {
+        const codex = extractEntity(prev, entityKey)[
+            effectKeys.CODEX_OF_BLASPHEMY
+        ];
+        return { blasphemy: codex[target] };
+    }
+
+    return CELESTIAL_KEYS.includes(target)
+        ? {
+              celestialStar: target,
+              celestialAmount: prev.simSpecs?.batch ? 10 : 1,
+          }
+        : { action: target };
+}
+
+// Target simulated by a key, only in the turn it was set
+export function getKeySim(prev, entityKey) {
+    const keySim = prev?.simSpecs?.keySim;
+
+    return keySim?.entityKey === entityKey &&
+        keySim?.setAt === `${prev.roundCount}|${prev.roundIndex}` &&
+        canUseCombatInteractions(prev, entityKey) &&
+        canUseNumberTarget(prev, entityKey, keySim.target)
+        ? keySim.target
+        : null;
+}
+
+// Selected mode, or the first available one
+export function getNumberMode(prev, entityKey, selected, actionsEnabled) {
+    const modes = getNumberModes(prev, entityKey, actionsEnabled);
+    return modes.includes(selected) ? selected : (modes[0] ?? null);
+}
+
+// Target of each number row key, in order
+export function getNumberTargets(prev, entityKey, mode, actionsEnabled) {
+    switch (mode) {
+        case numberModeKeys.ACTIONS: {
+            const actions = actionsEnabled ? getActions(prev, entityKey) : [];
+            const entity = extractEntity(prev, entityKey);
+
+            if (!isAscendedChoirActive(entity, choirKeys.SEVENTH)) {
+                return actions;
+            }
+
+            // Codex slots are shown in reverse
+            return [
+                ...Array.from({ length: 4 }, (_, i) => actions[i]),
+                2,
+                1,
+                0,
+                ...(isAscendedChoirActive(entity, choirKeys.EIGHTH)
+                    ? [
+                          effectKeys.STARS_OF_APOCALYPSE,
+                          effectKeys.STARS_OF_GENESIS,
+                      ]
+                    : []),
+            ];
+        }
+        case numberModeKeys.ELEMENTS:
+            return [
+                elementalKeys.FROST,
+                elementalKeys.NATURE,
+                elementalKeys.SCORCH,
+            ];
+        case numberModeKeys.STARS:
+            return [
+                ...coloredStars.map(({ star }) => star),
+                ...(hasConstellation(extractEntity(prev, entityKey))
+                    ? [
+                          effectKeys.CRIMSON_CONSTELLATION,
+                          effectKeys.AZURE_CONSTELLATION,
+                      ]
+                    : []),
+            ];
+        case numberModeKeys.EDICTS:
+            return Object.values(edictKeys);
+        default:
+            return [];
+    }
+}
+
 export function canUseCombatInteractions(
     prev,
     entityKey,
@@ -4522,6 +4714,18 @@ export function isPhaseLogged(prev, event, player) {
     }
 
     return false;
+}
+
+// Stars of Apocalypse never use the last Enlightenment
+export function getUsableCelestialStars(entity, starKey) {
+    if (!entity || !isAscendedChoirActive(entity, choirKeys.EIGHTH)) {
+        return 0;
+    }
+
+    const stars = entity[starKey] ?? 0;
+    return starKey === effectKeys.STARS_OF_APOCALYPSE
+        ? Math.max(0, Math.min(stars, getTotalEnlit(entity) - 1))
+        : stars;
 }
 
 export function enactCelestialStars(prev, amount, starKey, entityKey) {

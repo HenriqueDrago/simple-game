@@ -23,6 +23,8 @@
 }
 
 .star-icon-btn {
+    position: relative;
+    padding: 4px 5px 4px 11px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -40,8 +42,12 @@
         color 0.2s ease;
 }
 
+/* Fixed width, so the stars never move with the digits */
 .apoc-stars-number,
 .gen-stars-number {
+    flex-shrink: 0;
+    width: 2ch;
+    white-space: nowrap;
     font-size: 0.9rem;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
@@ -95,4 +101,27 @@
 
 .star-icon-btn[disabled] {
     filter: brightness(0.8) saturate(0.7);
+}
+
+/* Amount used while Alt or Ctrl is held */
+.celestial-batch {
+    position: absolute;
+    bottom: -3px;
+    left: -5px;
+    font-size: 0.6rem;
+    font-weight: 900;
+    line-height: 1;
+    color: #ffffff;
+    text-shadow: 0 0 3px #000000;
+    pointer-events: none;
+}
+
+/* Kept inside the button, so the outline goes around it */
+.star-icon-btn .key-hint {
+    top: 2px;
+    left: 3px;
+}
+
+.star-icon-btn.key-simulated {
+    outline-offset: 0;
 }

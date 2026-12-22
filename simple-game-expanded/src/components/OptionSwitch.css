@@ -1,0 +1,26 @@
+.option-switch {
+    display: flex;
+    flex-shrink: 0;
+    border: 2px solid #ffffff;
+}
+
+.option-switch button {
+    padding: 4px 8px;
+    background: #000000;
+    color: #ffffff;
+    border: none;
+    border-radius: 0;
+    font-size: 0.75rem;
+    font-weight: bold;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.option-switch button.selected {
+    background: #ffffff;
+    color: #000000;
+}
+
+.option-switch button:disabled {
+    cursor: default;
+}

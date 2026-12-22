@@ -1,5 +1,6 @@
 import "./Header.css";
 import Switch from "./Switch";
+import MenuKeyHint from "./MenuKeyHint";
 import KeyTags from "./KeyTags";
 import {
     Keyboard,
@@ -8,6 +9,7 @@ import {
     Redo2,
     RotateCcw,
     Settings,
+    ChevronsLeft,
     Skull,
     Timer,
     Undo2,
@@ -36,6 +38,7 @@ function Header() {
         game,
         handleStart,
         handleResetGame,
+        handleRetry,
         handlePause,
         handleWhoStartsChange,
         handleProgressToggle,
@@ -56,6 +59,7 @@ function Header() {
         handleSpawnTooltip,
         setGlossarySpecs,
         setPersistentUI,
+        heldKeys,
     } = useUI();
 
     const battleState = game.status;
@@ -109,6 +113,7 @@ function Header() {
                                 game.progressMode ? "disabled" : ""
                             }`}
                         >
+                            <MenuKeyHint label="W" />
                             <label htmlFor="who-starts-select">
                                 Who goes first:
                             </label>
@@ -141,6 +146,7 @@ function Header() {
                                 );
                             }}
                         >
+                            <MenuKeyHint label="M" />
                             <label>Progression Mode:</label>
                             <div className="hdr-switch-help-container">
                                 <Switch
@@ -195,6 +201,12 @@ function Header() {
                             }
                         >
                             <Timer size={18} />
+                            <MenuKeyHint label="T" />
+                            {heldKeys.shift && !game.progressMode && (
+                                <span className="hdr-shift-badge">
+                                    <Settings size={10} strokeWidth={3} />
+                                </span>
+                            )}
                         </button>
 
                         <button
@@ -212,6 +224,12 @@ function Header() {
                             }
                         >
                             <Skull size={18} />
+                            <MenuKeyHint label="D" />
+                            {heldKeys.shift && !game.progressMode && (
+                                <span className="hdr-shift-badge">
+                                    <Settings size={10} strokeWidth={3} />
+                                </span>
+                            )}
                         </button>
                     </div>
                 ) : (
@@ -256,6 +274,7 @@ function Header() {
                                 }
                             >
                                 <Skull size={16} />
+                                <MenuKeyHint label="D" />
                                 {!isDeathmatchActive && (
                                     <span>{roundsLeft}</span>
                                 )}
@@ -271,6 +290,7 @@ function Header() {
                         className="hdr-btn hdr-icon-btn"
                         onClick={handlePause}
                     >
+                        <MenuKeyHint label="Space" />
                         {game?.paused ? (
                             <Play size={18} />
                         ) : (
@@ -292,6 +312,7 @@ function Header() {
                         }
                     >
                         <Undo2 size={18} />
+                        <MenuKeyHint label="Z" />
                     </button>
                 )}
 
@@ -308,37 +329,59 @@ function Header() {
                         }
                     >
                         <Redo2 size={18} />
+                        <MenuKeyHint label="X" />
                     </button>
                 )}
 
                 {!isSetup && (
                     <button
                         className="hdr-btn hdr-icon-btn hdr-speed-btn"
-                        onClick={() => {
-                            handleSpeed(1);
+                        onClick={(e) => {
+                            handleSpeed(e.shiftKey ? -1 : 1);
                         }}
                     >
                         {gameSpeeds?.[game?.speed]?.label ?? "SPD"}
+                        <MenuKeyHint label="F" />
+                        {heldKeys.shift && (
+                            <span className="hdr-shift-badge">
+                                <ChevronsLeft size={10} strokeWidth={3} />
+                            </span>
+                        )}
                     </button>
                 )}
 
                 {isSetup ? (
                     <button className="hdr-btn" onClick={handleStart}>
                         Start
+                        <MenuKeyHint label="Space" />
                     </button>
                 ) : (
                     <button
                         className="hdr-btn"
-                        onClick={() => {
+                        onClick={(e) => {
                             setUIElements((prev) => ({
                                 ...prev,
 
                                 continueModal: false,
                             }));
-                            handleResetGame();
+                            if (e.shiftKey) {
+                                handleRetry();
+                            } else {
+                                handleResetGame();
+                            }
                         }}
                     >
-                        Reset
+                        <span className="hdr-reset-labels">
+                            <span className={heldKeys.shift ? "is-hidden" : ""}>
+                                Reset
+                            </span>
+                            <span className={heldKeys.shift ? "" : "is-hidden"}>
+                                Retry
+                            </span>
+                        </span>
+                        <MenuKeyHint
+                            label={heldKeys.shift ? "Shift+R" : "Alt+R"}
+                        />
                     </button>
                 )}
 
@@ -353,6 +396,7 @@ function Header() {
                     }}
                 >
                     Glossary
+                    <MenuKeyHint label="G" />
                 </button>
 
                 {!isSetup && (
@@ -369,6 +413,7 @@ function Header() {
                         }}
                     >
                         Planner
+                        <MenuKeyHint label="P" />
                     </button>
                 )}
 
@@ -383,6 +428,7 @@ function Header() {
                         }}
                     >
                         History
+                        <MenuKeyHint label="H" />
                     </button>
                 )}
 
@@ -397,6 +443,7 @@ function Header() {
                         }}
                     >
                         Code
+                        <MenuKeyHint label="C" />
                     </button>
                 )}
 
@@ -410,6 +457,7 @@ function Header() {
                     }}
                 >
                     <Keyboard size={18} />
+                    <MenuKeyHint label="K" />
                 </button>
 
                 <button
@@ -422,6 +470,7 @@ function Header() {
                     }}
                 >
                     <Settings size={18} />
+                    <MenuKeyHint label="Q" />
                 </button>
             </div>
         </header>
