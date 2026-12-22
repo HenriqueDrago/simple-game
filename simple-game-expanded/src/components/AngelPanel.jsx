@@ -1,9 +1,5 @@
 import { useGame } from "../contexts/GameContext";
-import {
-    canUseCombatInteractions,
-    isChoirActive,
-    isEntityDead,
-} from "../utils/entities";
+import { isChoirActive } from "../utils/entities";
 
 import StateBadges from "./StateBadges";
 import "./AngelPanel.css";
@@ -21,9 +17,6 @@ export default function AngelPanel({ entityKey }) {
 
     const entity = game.entities[entityKey];
     const simEntity = game?.simGame?.entities?.[entityKey];
-
-    const showWarning =
-        canUseCombatInteractions(game, entityKey) && isEntityDead(entity);
 
     return (
         <div className="angel-panel-container">
@@ -46,12 +39,6 @@ export default function AngelPanel({ entityKey }) {
             <HallowedEchoesBar entityKey={entityKey} />
 
             <ChoirTracker entityKey={entityKey} />
-
-            {showWarning && (
-                <div className="stats-panel-warning">
-                    Warning: You will die upon selecting an action!
-                </div>
-            )}
         </div>
     );
 }

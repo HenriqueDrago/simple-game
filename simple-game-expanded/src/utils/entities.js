@@ -5,6 +5,7 @@ import {
     constants,
     edictChoirMap,
     FREE_RESOURCES,
+    INITIAL_TURN_TIMER,
     MITIGATION_RESOURCES,
     playerMap,
     presetAi,
@@ -4575,6 +4576,16 @@ export function enactCelestialStars(prev, amount, starKey, entityKey) {
     return post;
 }
 
+export function isMatchOver(game) {
+    return [turnStatus.VICTORY, turnStatus.DEFEAT, turnStatus.DRAW].includes(
+        game?.status,
+    );
+}
+
+export function isTurnTimerOn(game) {
+    return !!game?.turnTimer?.enabled && !game?.progressMode;
+}
+
 export function createInitialGameState() {
     return {
         // turn logic
@@ -4595,6 +4606,7 @@ export function createInitialGameState() {
         whoStarts: whoStartsKeys.PLAYER_ONE,
         startingPlayer: entityKeys.PLAYER_ONE,
         progressMode: false,
+        turnTimer: { ...INITIAL_TURN_TIMER },
         simGame: null,
         paused: false,
         undoPile: [],

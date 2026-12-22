@@ -1,0 +1,138 @@
+.timer-panel-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 520px;
+    max-width: 95vw;
+    background-color: #000000;
+    border: 2px solid #ffffff;
+    border-radius: 0;
+    color: #ffffff;
+    box-sizing: border-box;
+}
+
+.timer-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.timer-panel-header > span {
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.timer-panel-close-button {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 0;
+    color: #9ca3af;
+    font-size: 1.6rem;
+    font-weight: bold;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+        color 0.2s ease,
+        border-color 0.2s ease,
+        background-color 0.2s ease;
+}
+
+.timer-panel-close-button:hover {
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.5);
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.timer-panel-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 20px;
+}
+
+.timer-panel-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.timer-panel-row:last-child {
+    border-bottom: none;
+}
+
+.timer-panel-row.is-disabled {
+    opacity: 0.4;
+}
+
+.timer-panel-row-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.timer-panel-row-label {
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.timer-panel-row-desc {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.timer-panel-input {
+    width: 80px;
+    flex-shrink: 0;
+    padding: 4px 6px;
+    background-color: #000000;
+    color: #ffffff;
+    border: 1px solid #ffffff;
+    border-radius: 0;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: bold;
+    text-align: left;
+    outline: none;
+}
+
+.timer-panel-input::-webkit-inner-spin-button {
+    margin-left: 8px;
+}
+
+.timer-panel-input:disabled {
+    cursor: not-allowed;
+}
+
+/* Below the panel, so the panel keeps its size */
+.timer-panel-warning {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: -2px;
+    right: -2px;
+    box-sizing: border-box;
+    background-color: #000000;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid #ff8c00;
+    color: #ff8c00;
+    font-size: 0.8rem;
+}
+
+.timer-panel-warning svg {
+    flex-shrink: 0;
+}

@@ -77,6 +77,7 @@ export default function UIProvider({ children }) {
         completionModal: false,
         settingsPanel: false,
         shortcutsPanel: false,
+        timerPanel: false,
         matchStats: false,
 
         glossary: false,

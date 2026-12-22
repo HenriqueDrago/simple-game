@@ -189,9 +189,14 @@
         color 0.2s ease;
 }
 
-.hdr-btn:hover {
+.hdr-btn:not(:disabled):hover {
     background-color: #ffffff;
     color: #000000;
+}
+
+.hdr-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
 }
 
 .hdr-btn.hdr-icon-btn {
@@ -209,4 +214,60 @@
 
 .hdr-scoreboard-badge.is-state-view {
     opacity: 0.75;
+}
+
+/* Match options */
+.hdr-btn.hdr-option-btn {
+    align-self: center;
+}
+
+.hdr-btn.hdr-option-btn.is-off:not(:disabled) {
+    opacity: 0.4;
+}
+
+.hdr-btn.hdr-option-btn.is-off:not(:disabled):hover {
+    opacity: 1;
+}
+
+.hdr-btn.hdr-option-btn:disabled {
+    opacity: 0.15;
+}
+
+/* Match info */
+.hdr-match-info {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+}
+
+.hdr-turn-clock {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border: 2px solid #ffffff;
+    color: #ffffff;
+    font-size: 1.15rem;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 1px;
+}
+
+.hdr-turn-clock.is-warning {
+    border-color: #ffe600;
+    color: #ffe600;
+}
+
+.hdr-turn-clock.is-low {
+    border-color: #ff8c00;
+    color: #ff8c00;
+}
+
+.hdr-turn-clock.is-critical {
+    border-color: #ec1414;
+    color: #ec1414;
+}
+
+.hdr-turn-clock.is-idle {
+    opacity: 0.4;
 }

@@ -7,14 +7,6 @@
     box-sizing: border-box;
 }
 
-.stats-panel-warning {
-    color: #ff4d4d;
-    font-size: 0.85rem;
-    font-weight: bold;
-    text-align: center;
-    margin-top: 8px;
-}
-
 .stars-codex-container {
     display: flex;
     flex-direction: row;

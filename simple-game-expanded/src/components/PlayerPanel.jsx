@@ -2,6 +2,7 @@ import { useGame } from "../contexts/GameContext";
 import { effectKeys } from "../utils/enums";
 
 import ControlPanel from "./ControlPanel";
+import PlayerClock from "./PlayerClock";
 import LeftPanel from "./LeftPanel";
 import RightPanel from "./RightPanel";
 import StarsPanel from "./StarsPanel";
@@ -60,6 +61,7 @@ export default function PlayerPanel({ entityKey, reversed = false }) {
                 }`}
             >
                 <ControlPanel entityKey={entityKey} />
+                <PlayerClock entityKey={entityKey} reversed={reversed} />
 
                 <div className="player-panel-secondary-container">
                     <LeftPanel entityKey={entityKey} />

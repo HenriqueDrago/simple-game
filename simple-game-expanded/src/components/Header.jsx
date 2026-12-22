@@ -8,6 +8,8 @@ import {
     Redo2,
     RotateCcw,
     Settings,
+    Skull,
+    Timer,
     Undo2,
 } from "lucide-react";
 import { effectKeys, turnStatus, whoStartsKeys } from "../utils/enums";
@@ -15,6 +17,8 @@ import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import { DESCRIPTIONS } from "../utils/descriptions";
 import { gameSpeeds, INITIAL_GLOSSARY_SPECS } from "../utils/constants";
+import { isMatchOver, isTurnTimerOn } from "../utils/entities";
+import { formatClock } from "../utils/general";
 
 function Header() {
     const {
@@ -30,6 +34,9 @@ function Header() {
         plan,
         handlePlanStart,
         isStateView,
+        realGame,
+        timerLimits,
+        turnTimeLeft,
     } = useGame();
     const {
         setUIElements,
@@ -51,6 +58,11 @@ function Header() {
     } else if (!isSetup) {
         announcement = `ROUND ${game.roundCount}`;
     }
+
+    const matchOver = isMatchOver(realGame);
+    const turnSecondsLeft = Math.ceil((turnTimeLeft ?? 0) / 1000);
+    const showTurnClock =
+        !isSetup && isTurnTimerOn(realGame) && timerLimits.perTurn !== null;
 
     return (
         <header className="hdr-scoreboard-bar">
@@ -132,15 +144,61 @@ function Header() {
                                 <RotateCcw size={16} strokeWidth={2.5} />
                             </button>
                         </div>
+
+                        <button
+                            className={`hdr-btn hdr-icon-btn hdr-option-btn${
+                                game.turnTimer?.enabled ? "" : " is-off"
+                            }`}
+                            disabled={game.progressMode}
+                            onClick={() => {
+                                setUIElements((prev) => ({
+                                    ...prev,
+                                    timerPanel: true,
+                                }));
+                            }}
+                        >
+                            <Timer size={18} />
+                        </button>
+
+                        <button
+                            className="hdr-btn hdr-icon-btn hdr-option-btn is-off"
+                            disabled
+                        >
+                            <Skull size={18} />
+                        </button>
                     </div>
                 ) : (
-                    announcement && (
-                        <div
-                            className={`hdr-scoreboard-badge${isStateView ? " is-state-view" : ""}`}
-                        >
-                            <span>{announcement}</span>
-                        </div>
-                    )
+                    <div className="hdr-match-info">
+                        {announcement && (
+                            <div
+                                className={`hdr-scoreboard-badge${isStateView ? " is-state-view" : ""}`}
+                            >
+                                <span>{announcement}</span>
+                            </div>
+                        )}
+                        {showTurnClock && (
+                            <div
+                                className={`hdr-turn-clock${
+                                    turnTimeLeft === null
+                                        ? " is-idle"
+                                        : turnSecondsLeft <= 5
+                                          ? " is-critical"
+                                          : turnSecondsLeft <= 15
+                                            ? " is-low"
+                                            : turnSecondsLeft <= 30
+                                              ? " is-warning"
+                                              : ""
+                                }`}
+                            >
+                                <Timer size={16} />
+                                <span>
+                                    {formatClock(
+                                        turnTimeLeft ?? timerLimits.perTurn,
+                                    )}
+                                </span>
+                            </div>
+                        )}
+                    </div>
                 )}
             </div>
 
@@ -164,7 +222,11 @@ function Header() {
                         onClick={() => {
                             handleUndo();
                         }}
-                        disabled={!game?.undoPile || game.undoPile.length <= 0}
+                        disabled={
+                            matchOver ||
+                            !game?.undoPile ||
+                            game.undoPile.length <= 0
+                        }
                     >
                         <Undo2 size={18} />
                     </button>
@@ -176,7 +238,11 @@ function Header() {
                         onClick={() => {
                             handleRedo();
                         }}
-                        disabled={!game?.redoPile || game.redoPile.length <= 0}
+                        disabled={
+                            matchOver ||
+                            !game?.redoPile ||
+                            game.redoPile.length <= 0
+                        }
                     >
                         <Redo2 size={18} />
                     </button>

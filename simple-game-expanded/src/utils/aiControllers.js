@@ -162,12 +162,10 @@ export async function centralAIManagement(
         }
     }
 
-    post = {
+    return {
         ...post,
         aiQueue: newQueue,
     };
-
-    return processDeathCheck(post);
 }
 
 // Auxiliary Functions

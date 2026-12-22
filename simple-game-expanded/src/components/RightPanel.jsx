@@ -1,6 +1,5 @@
 import { useGame } from "../contexts/GameContext";
 import { ATTRIBUTE_NAMES } from "../utils/constants";
-import { canUseCombatInteractions, isEntityDead } from "../utils/entities";
 
 import AttrLine from "./AttrLine";
 import ConstellationTracker from "./ConstellationTracker";
@@ -21,9 +20,6 @@ export default function RightPanel({ entityKey }) {
 
     const entity = game.entities[entityKey];
     const simEntity = game?.simGame?.entities?.[entityKey];
-
-    const showWarning =
-        canUseCombatInteractions(game, entityKey) && isEntityDead(entity);
 
     return (
         <div className="player-panel-right">
@@ -48,12 +44,6 @@ export default function RightPanel({ entityKey }) {
             </div>
 
             <SonorityCounter entityKey={entityKey} />
-
-            {showWarning && (
-                <div className="stats-panel-warning">
-                    Warning: You will die upon selecting an action!
-                </div>
-            )}
         </div>
     );
 }

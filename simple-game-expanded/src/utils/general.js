@@ -78,3 +78,11 @@ export function sampleGradient(stops, t) {
 export function formatStat(value) {
     return Math.round(value * 10) / 10;
 }
+
+// Milliseconds as m:ss, rounded up
+export function formatClock(ms) {
+    const total = Math.ceil(Math.max(0, ms ?? 0) / 1000);
+    const minutes = Math.floor(total / 60);
+    const seconds = String(total % 60).padStart(2, "0");
+    return `${minutes}:${seconds}`;
+}

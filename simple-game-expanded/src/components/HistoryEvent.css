@@ -114,3 +114,7 @@
 .history-colorful .history-edict-disabled {
     color: #8b6508;
 }
+
+.history-colorful .history-timeout {
+    color: #f87171;
+}

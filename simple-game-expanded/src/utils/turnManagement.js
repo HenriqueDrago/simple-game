@@ -989,10 +989,10 @@ export function buildRoundQueue(prev) {
         newQueue.push(roundPhases.ROUND_END);
     }
 
-    return processDeathCheck({
+    return {
         ...prev,
         roundQueue: newQueue,
-    });
+    };
 }
 
 export function processStarfallTurn(prev, masterKey, nonMasterKey) {
@@ -1264,7 +1264,7 @@ export function getActionInfo(prev, agentKey, nonAgentKey, action, specs = {}) {
     const after = extractEntity(sim, agentKey);
 
     let warning = null;
-    if (!isEntityDead(before) && isEntityDead(after)) {
+    if (isEntityDead(after)) {
         warning = "lethal";
     } else if (after.states[effectKeys.ABANDONED_BY_GRACE]) {
         warning = "abandoned";
@@ -1376,10 +1376,12 @@ export function processExtraTurn(prev, agentKey, action) {
             ? turnStatus.ONGOING
             : turnStatus.ROUND_TRANSITION;
 
-    return buildRoundQueue({
-        ...post,
-        status: newStatus,
-    });
+    return processDeathCheck(
+        buildRoundQueue({
+            ...post,
+            status: newStatus,
+        }),
+    );
 }
 
 export function processPlan(prev, agentKey, action) {
@@ -1433,11 +1435,13 @@ export function processPlan(prev, agentKey, action) {
             ? turnStatus.ONGOING
             : post.status;
 
-    return buildRoundQueue({
-        ...post,
-        status: newStatus,
-        playerQueue: newQueue,
-    });
+    return processDeathCheck(
+        buildRoundQueue({
+            ...post,
+            status: newStatus,
+            playerQueue: newQueue,
+        }),
+    );
 }
 
 export function processReckoning(prev) {

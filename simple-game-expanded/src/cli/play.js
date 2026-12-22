@@ -453,8 +453,7 @@ switch (cmd) {
         const n =
             E.extractEntity(doc.game, key)[starKey] -
             E.extractEntity(enacted, key)[starKey];
-        const post = E.processDeathCheck(enacted);
-        commit(doc, doc.game, post, `${args[0]} enacted ${n} ${args[1]}`);
+        commit(doc, doc.game, enacted, `${args[0]} enacted ${n} ${args[1]}`);
         break;
     }
 

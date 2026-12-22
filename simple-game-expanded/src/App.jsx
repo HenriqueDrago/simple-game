@@ -24,6 +24,7 @@ import Footer from "./components/Footer.jsx";
 import CompletionModal from "./components/CompletionModal.jsx";
 import SettingsPanel from "./components/SettingsPanel.jsx";
 import ShortcutsPanel from "./components/ShortcutsPanel.jsx";
+import TimerPanel from "./components/TimerPanel.jsx";
 import MatchStatsModal from "./components/MatchStatsModal.jsx";
 
 // App Component
@@ -41,6 +42,7 @@ function App() {
         handleRetry,
         handleResetGame,
         handleWhoStartsToggle,
+        handleTurnTimerToggle,
         handleResetProgression,
         handleTimelineStep,
         plan,
@@ -61,6 +63,7 @@ function App() {
     const { shiftToggle, ctrlToggle, pauseOnBlur } = persistentUI;
     const realGame = gameContext.realGame;
     const shiftOn = !!realGame?.simSpecs?.shift;
+    const ctrlOn = !!realGame?.simSpecs?.ctrl;
     const turnStamp = `${realGame?.roundCount}|${realGame?.roundIndex}`;
 
     // Toggled Shift and Ctrl end with the turn
@@ -80,7 +83,24 @@ function App() {
 
     // Event Listeners
     useEffect(() => {
+        // Release held keys whose keyup was missed (context menu, other window)
+        function syncHeldKeys(e) {
+            const released = {
+                ...(!shiftToggle && shiftOn && !e.shiftKey
+                    ? { shift: false }
+                    : {}),
+                ...(!ctrlToggle && ctrlOn && !e.ctrlKey && !e.metaKey
+                    ? { ctrl: false }
+                    : {}),
+            };
+            if (Object.keys(released).length > 0) {
+                setGame((prev) => releaseKeys(prev, released));
+            }
+        }
+
         function handleKeyDown(e) {
+            syncHeldKeys(e);
+
             // Disable shortcuts when typing inside input/textarea bars
             const isInputFocused =
                 e.target.tagName === "INPUT" ||
@@ -280,6 +300,22 @@ function App() {
                 }));
             }
 
+            // Turn timer: T toggles it, Shift + T opens or closes its panel
+            if (
+                (e.code === "KeyT" || e.key === "t" || e.key === "T") &&
+                game.status === turnStatus.SETUP &&
+                !isAnyOverlayOpen(["history", "timerPanel"])
+            ) {
+                if (!e.shiftKey) {
+                    handleTurnTimerToggle();
+                } else if (!game.progressMode) {
+                    setUIElements((prev) => ({
+                        ...prev,
+                        timerPanel: !prev.timerPanel,
+                    }));
+                }
+            }
+
             // Shortcuts
             if (
                 (e.code === "KeyK" || e.key === "k" || e.key === "K") &&
@@ -332,6 +368,8 @@ function App() {
                     ...(shiftToggle ? {} : { shift: false }),
                     ...(ctrlToggle ? {} : { ctrl: false }),
                     hoverCell: null,
+                    action: null,
+                    blasphemy: null,
                 },
             }));
         }
@@ -340,15 +378,20 @@ function App() {
         window.addEventListener("keydown", handleKeyDown);
         window.addEventListener("keyup", handleKeyUp);
         window.addEventListener("blur", handleBlur);
+        window.addEventListener("mousemove", syncHeldKeys);
+        window.addEventListener("mousedown", syncHeldKeys);
 
         return () => {
             window.removeEventListener("keydown", handleKeyDown);
             window.removeEventListener("keyup", handleKeyUp);
             window.removeEventListener("blur", handleBlur);
+            window.removeEventListener("mousemove", syncHeldKeys);
+            window.removeEventListener("mousedown", syncHeldKeys);
         };
     }, [
         game.status,
         game.speed,
+        game.progressMode,
         setGame,
         setUIElements,
         isAnyOverlayOpen,
@@ -359,6 +402,7 @@ function App() {
         ctrlToggle,
         pauseOnBlur,
         shiftOn,
+        ctrlOn,
     ]);
 
     // Early Return
@@ -434,6 +478,7 @@ function App() {
             <InsertCode />
             <SettingsPanel />
             <ShortcutsPanel />
+            <TimerPanel />
             <MatchStatsModal />
             <TooltipDisplay />
 

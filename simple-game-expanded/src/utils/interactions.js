@@ -1,14 +1,17 @@
 import { coloredStars, playerMap } from "./constants.js";
 import {
     addToHistory,
+    canUseCombatInteractions,
     createBaseEntity,
     enactCelestialStars,
     expungeBlas,
     extractEntity,
+    getCurrActivePlayer,
     getOtherEntity,
     getTotalEnlit,
     isEdictUnlocked,
     isElementActive,
+    processDeathCheck,
     processHealth,
     replaceEntity,
     translateElementIntoCrystals,
@@ -18,7 +21,9 @@ import {
     commandKeys,
     effectKeys,
     elementalKeys,
+    entityKeys,
     eventKeys,
+    turnStatus,
 } from "./enums.js";
 import {
     buildRoundQueue,
@@ -310,11 +315,13 @@ function expungeAtRaw(prev, entityKey, index) {
         ],
     };
 
-    return expungeBlas(
-        replaceEntity(prev, draftEntity, entityKey),
-        entityKey,
-        getOtherEntity(entityKey),
-        blas,
+    return processDeathCheck(
+        expungeBlas(
+            replaceEntity(prev, draftEntity, entityKey),
+            entityKey,
+            getOtherEntity(entityKey),
+            blas,
+        ),
     );
 }
 
@@ -331,7 +338,51 @@ function enactCelestialRaw(prev, entityKey, starKey, amount = null) {
         return prev;
     }
 
-    return enactCelestialStars(prev, starsUsed, starKey, entityKey);
+    return processDeathCheck(
+        enactCelestialStars(prev, starsUsed, starKey, entityKey),
+    );
+}
+
+function isAwaitingInput(prev, player) {
+    return (
+        prev.status === turnStatus.ONGOING &&
+        getCurrActivePlayer(prev) === player &&
+        canUseCombatInteractions(prev, player, true, false)
+    );
+}
+
+// Turn time ran out: the action phase ends with no action
+function timeoutRaw(prev, player) {
+    if (!isAwaitingInput(prev, player)) {
+        return prev;
+    }
+
+    const currPhase = prev.roundQueue?.[prev.roundIndex];
+    const post = addToHistory(prev, { event: eventKeys.TIMEOUT, player });
+
+    return playerMap[player].extra.includes(currPhase)
+        ? processExtraTurn(post, player, null)
+        : processPlan(post, player, null);
+}
+
+// Bank time ran out: the player loses
+function fullTimeoutRaw(prev, player) {
+    if (!isAwaitingInput(prev, player)) {
+        return prev;
+    }
+
+    const isPlayerOne = player === entityKeys.PLAYER_ONE;
+    const status = isPlayerOne ? turnStatus.DEFEAT : turnStatus.VICTORY;
+    const post = addToHistory(
+        { ...prev, status },
+        { event: eventKeys.FULL_TIMEOUT, player },
+    );
+
+    return addToHistory(post, {
+        event: eventKeys.GAME_OVER,
+        status,
+        player: isPlayerOne ? entityKeys.PLAYER_TWO : entityKeys.PLAYER_ONE,
+    });
 }
 
 export const takeAction = logged(takeActionRaw, "takeAction", 1);
@@ -353,6 +404,8 @@ export const toggleEdict = logged(toggleEdictRaw, "toggleEdict", 1);
 export const setEdicts = logged(setEdictsRaw, "setEdicts", 1);
 export const expungeAt = logged(expungeAtRaw, "expungeAt", 1);
 export const enactCelestial = logged(enactCelestialRaw, "enactCelestial", 2);
+export const timeout = logged(timeoutRaw, "timeout", 0);
+export const fullTimeout = logged(fullTimeoutRaw, "fullTimeout", 0);
 
 export const REPLAYERS = {
     takeAction,
@@ -366,6 +419,8 @@ export const REPLAYERS = {
     setEdicts,
     expungeAt,
     enactCelestial,
+    timeout,
+    fullTimeout,
 };
 
 export function applyCommand(prev, agentKey, command, log = false) {

@@ -49,6 +49,12 @@ export default function SettingsPanel() {
                     checked: persistentUI.pauseOnBlur,
                     toggle: toggleUI("pauseOnBlur"),
                 },
+                {
+                    label: "Pause stops the turn timer",
+                    desc: "The turn timer stops while the match is paused",
+                    checked: gameSettings.pauseStopsTimer,
+                    toggle: toggleGame("pauseStopsTimer"),
+                },
             ],
         },
         {

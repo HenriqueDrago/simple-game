@@ -23,7 +23,6 @@ import {
     getVirtue,
     isEdictUnlocked,
     isElementActive,
-    processDeathCheck,
     replaceEntity,
 } from "./entities.js";
 import {
@@ -126,7 +125,7 @@ export function canApplyCommand(state, key, command) {
 }
 
 export function applyStep(state, key, command) {
-    return advanceToInput(processDeathCheck(applyCommand(state, key, command)));
+    return advanceToInput(applyCommand(state, key, command));
 }
 
 export function advanceBySegment(state) {
@@ -182,9 +181,7 @@ export function runPlan(base, steps) {
         }
 
         const historyStart = sim.history?.length ?? 0;
-        const applied = processDeathCheck(
-            applyCommand(sim, player, step.command),
-        );
+        const applied = applyCommand(sim, player, step.command);
         const { state: after, segments } = advanceBySegment(applied);
         const own = isSameCell(segments[0]?.cell, cell)
             ? segments.shift()
@@ -345,7 +342,7 @@ export function replayMatch(game) {
             return { valid: false, cellEnds, inputStates, timeline };
         }
         const cell = getCell(sim);
-        sim = processDeathCheck(replay(sim, input.player, ...input.args));
+        sim = replay(sim, input.player, ...input.args);
         inputStates.push(sim);
         timeline.push({ state: sim, input, cell });
     }

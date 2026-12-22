@@ -233,6 +233,17 @@ function buildHistory(event) {
                 </span>
             );
 
+        case eventKeys.TIMEOUT:
+        case eventKeys.FULL_TIMEOUT:
+            return (
+                <span>
+                    {playerName ?? fallback} reached{" "}
+                    <span className="history-timeout">
+                        {DESCRIPTIONS[eventKey]?.title ?? fallback}
+                    </span>
+                </span>
+            );
+
         case eventKeys.GAME_OVER:
             return event?.status === turnStatus.DRAW ? (
                 <span>Draw!</span>

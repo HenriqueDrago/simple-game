@@ -664,6 +664,11 @@ export const shortcutList = Object.freeze([
     { keys: "Alt + R", description: "Reset the match to setup" },
     { keys: "P", description: "Toggle the Planner" },
     { keys: "W", description: "Toggle who starts (setup)" },
+    { keys: "T", description: "Toggle the turn timer (setup)" },
+    {
+        keys: "Shift + T",
+        description: "Toggle the turn timer settings (setup)",
+    },
 ]);
 
 export const INITIAL_PERSISTENT_UI = {
@@ -680,7 +685,18 @@ export const INITIAL_PERSISTENT_UI = {
 
 export const INITIAL_GAME_SETTINGS = {
     hoverSimulations: true,
+    pauseStopsTimer: true,
 };
+
+// Seconds; 0 turns the limit off
+export const INITIAL_TURN_TIMER = {
+    enabled: false,
+    perTurn: 60,
+    bank: 600,
+    increment: 10,
+};
+
+export const EXTRA_TURN_MIN_TIME = 10;
 
 export const playerMap = Object.freeze({
     [entityKeys.PLAYER_ONE]: {

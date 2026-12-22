@@ -263,6 +263,9 @@ export const effectKeys = Object.freeze({
     MATCH: "match",
     CONDITION: "condition",
     SHORTCUTS: "shorcuts",
+    TURN_TIMER: "turnTimer",
+    TIMEOUT: "timeout",
+    FULL_TIMEOUT: "fullTimeout",
 
     IRRADIATION: "irradiation",
 
@@ -412,6 +415,8 @@ export const eventKeys = Object.freeze({
     ADD_RUNE: "addRune",
     DETONATE_RUNE: "detonateRune",
     ADD_BLASPHEMY: "addBlasphemy",
+    TIMEOUT: "timeout",
+    FULL_TIMEOUT: "fullTimeout",
 });
 
 export const simSourceKeys = Object.freeze({

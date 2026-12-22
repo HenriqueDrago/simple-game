@@ -233,6 +233,12 @@
  *      Bad:  "Raises STARGATE rank by 1.", "Raises BURDEN OF STIGMA rank by 3."
  *      Good: "Raises STARGATE rank by I.", "Raises BURDEN OF STIGMA rank by III.",
  *            "Sets STARGATE rank to 0."
+ *
+ * 19. Never put a clause or condition in parentheses; fold it into the sentence instead.
+ *     Parentheses only hold a short gloss of a single term or a list of values.
+ *      Bad:  "With a minimum of 10 seconds (or the time per TURN, if lower)."
+ *      Good: "With a minimum of 10 seconds or the time per TURN, whichever is lower.",
+ *            "HUMAN (manual) control", "game speed settings (1x/1.5x/2x/4x)"
  */
 
 import {
@@ -270,12 +276,36 @@ export const GENERAL_DESCRIPTIONS = {
             "In this mode, the player faces a series of battles against SIMPLE GAME's autonomous AIs. While enabled, Player One is forced into HUMAN (manual) control, while Player Two is blocked from utilizing a non-AI CONTROLLER. Furthermore, Player Two always starts and always has its ATTRIBUTES distribution mode set to Challenge. Additionally, most base ACTIONS are locked until defeating the corresponding enemy, save for ATTACK, GUARD, HEAL, and SPECIAL ATTACK. Lastly, a new enemy AI, its Glossary entry, and related tooltips can only be unlocked upon defeating the preceding enemy.",
     },
 
+    [effectKeys.TURN_TIMER]: {
+        name: "TURN TIMER",
+        title: "Turn Timer",
+        type: entryTypes.MECHANIC,
+        description:
+            "An optional MATCH setting, chosen during SETUP and unavailable in PROGRESSION MODE, that times HUMAN players. Each TURN lasts up to the time per TURN, and every second spent is also taken from the player's time bank, which gains the bank increment at TURN START. Running out of time per TURN causes a TIMEOUT, while running out of time bank causes a FULL TIMEOUT. EXTRA TURNS share the time left from the TURN they follow, with a minimum of 10 seconds or the time per TURN, whichever is lower, and grant no bank increment.",
+    },
+
+    [effectKeys.TIMEOUT]: {
+        name: "TIMEOUT",
+        title: "Timeout",
+        type: entryTypes.MECHANIC,
+        description:
+            "Happens when a player under the TURN TIMER spends all their time per TURN. Their ACTION PHASE, or EXTRA TURN, ends with no ACTION.",
+    },
+
+    [effectKeys.FULL_TIMEOUT]: {
+        name: "FULL TIMEOUT",
+        title: "Full Timeout",
+        type: entryTypes.MECHANIC,
+        description:
+            "Happens when a player under the TURN TIMER spends all their time bank. That player loses the MATCH.",
+    },
+
     [effectKeys.SHORTCUTS]: {
         name: "SHORTCUTS",
         title: "Shortcuts",
         type: entryTypes.MECHANIC,
         description:
-            "SIMPLE GAME comes equipped with a few shortcuts for an improved game experience. Pressing P during SETUP switches Who Starts the MATCH. Pressing Space starts a MATCH. While inside a MATCH, pressing Space pauses or unpauses the MATCH instead, which puts automatic phases on hold. Clicking with the Mouse Wheel on nearly anything spawns a tooltip containing its description. Hovering over any ACTIONS simulates its effects. Holding Shift simulates TURN END and STARFALL effects, which can be combined with hover simulations. Pressing F during a MATCH cycles through game speed settings (1x/1.5x/2x/4x), increasing the speed of animations and transitions. Pressing 1/2/3/4/5 directly sets speed settings to 1x/1.5x/2x/4x/Inf. Pressing Z/X undoes or redoes the previous action on the current TURN; with a max of 99 undoable actions or combat interactions. Pressing G/H/C opens or closes Glossary / History / Code Insert. Pressing R while holding Shift restarts a MATCH. Pressing R while holding Alt resets a MATCH and returns to the SETUP screen.",
+            "SIMPLE GAME comes equipped with a few shortcuts for an improved game experience. The full list is found in the Shortcuts panel, opened by the keyboard button at the top right of the screen or by pressing K.",
     },
 
     [turnStatus.SETUP]: {
@@ -1813,7 +1843,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Ascend",
         type: entryTypes.TRANSFORMATIVE_ACTION,
         description:
-            "Exits all STATES. Consumes all RESOURCES on self. Sets MAX ENLIGHTENMENT to the sum of the user's MAX MANA and MAX HEALTH. Then, sets MAX MANA and MAX HEALTH to 0. Replenishes ENLIGHTENMENT equal to the LIMITED RESOURCES consumed. Taints the user's TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 2.5% into TAINTED SOUL for every RESOURCES consumed other than LIMITED RESOURCES and RADIANCE. Then, tarnishes half of the user's EMPYREAN VIRTUE. Converts all DIVINE SPARK on self into FLAME OF DIVINITY. Raises FLAME OF DIVINITY by an additional 2.5% for every RADIANCE consumed. Raises REVELATION by the user's STRENGTH. Raises FORTITUDE by the user's DEFENSE. Then, sets all BASE ATTRIBUTES to 0. Enters BOUNDARY OF SELF and initiates the HEAVENLY CHOIRS. This is a FREE ACTION.",
+            "Exits all STATES. Consumes all RESOURCES on self. Sets MAX ENLIGHTENMENT to the sum of the user's MAX MANA and MAX HEALTH. Then, sets MAX MANA and MAX HEALTH to 0. Replenishes ENLIGHTENMENT equal to the LIMITED RESOURCES consumed. Taints the user's TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 2.5% into TAINTED SOUL for every RESOURCES consumed other than LIMITED RESOURCES and RADIANCE. Then, tarnishes half of the user's EMPYREAN VIRTUE. Converts all DIVINE SPARK on self into FLAME OF DIVINITY. Raises FLAME OF DIVINITY by an additional 2.5% for every RADIANCE consumed. Raises REVELATION by the user's STRENGTH. Raises FORTITUDE by the user's DEFENSE. Then, sets all BASE ATTRIBUTES to 0. Enters BOUNDARY OF SELF and initiates the HEAVENLY CHOIRS. This is a FREE ACTION. Cannot be used while on STATES that replace all ACTIONS.",
     },
 
     [effectKeys.FLAME_OF_DIVINITY]: {

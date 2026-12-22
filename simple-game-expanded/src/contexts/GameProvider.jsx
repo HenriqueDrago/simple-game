@@ -9,7 +9,8 @@ import {
     getCurrActivePlayer,
     getActions,
     getOtherEntity,
-    processDeathCheck,
+    isMatchOver,
+    isTurnTimerOn,
     replaceEntity,
     resetPlayerEntity,
 } from "../utils/entities";
@@ -28,6 +29,7 @@ import {
 } from "../utils/enums";
 import {
     CHECKPOINT_STATES,
+    EXTRA_TURN_MIN_TIME,
     gameSpeeds,
     INITIAL_GAME_SETTINGS,
     MAX_UNDO_DEPTH,
@@ -48,8 +50,10 @@ import {
     changeStars,
     enactCelestial,
     expungeAt,
+    fullTimeout,
     getCommandDelay,
     takeAction,
+    timeout,
     toggleConstellation,
     toggleEdict,
     toggleElement,
@@ -62,8 +66,14 @@ import {
     resolveTarget,
 } from "../utils/cells";
 import { GameContext } from "./GameContext";
-import { useHistoryPreview } from "./useHistoryPreview";
-import { usePlanner } from "./usePlanner";
+import {
+    advanceToInput,
+    buildTimeline,
+    getInputPlayer,
+    isSamePoint,
+    replayMatch,
+    runPlan,
+} from "../utils/planner";
 import { isSaveCompatible } from "../utils/general";
 
 // Auxiliary Functions
@@ -233,6 +243,497 @@ function resetUndoRedoPile(post) {
     };
 }
 
+// === Planner ===
+function usePlanner(game, setGame, applyRealCommand) {
+    const [plan, setPlan] = useState(null);
+    const [planBusy, setPlanBusy] = useState(false);
+    const workerRef = useRef(null);
+    const requestRef = useRef(0);
+    const nextIdRef = useRef(1);
+    const gameRef = useRef(game);
+    useEffect(() => {
+        gameRef.current = game;
+    }, [game]);
+
+    const isMatch = game.status !== turnStatus.SETUP && !!game.roundQueue;
+
+    useEffect(() => {
+        return () => workerRef.current?.terminate();
+    }, []);
+
+    const planRun = useMemo(
+        () => (plan && isMatch ? runPlan(plan.base, plan.steps) : null),
+        [plan?.base, plan?.steps, isMatch],
+    );
+
+    const planInSync = useMemo(
+        () => !!planRun && isSamePoint(planRun.start, advanceToInput(game)),
+        [planRun, game],
+    );
+
+    const planTimeline = useMemo(
+        () => (planRun ? buildTimeline(planRun, plan.steps) : null),
+        [planRun],
+    );
+
+    function getSelectedState() {
+        if (!planRun || plan.selected === null) {
+            return null;
+        }
+        if (plan.selected === -1) {
+            return planRun.start;
+        }
+        if (typeof plan.selected === "number") {
+            return planRun.results[plan.selected]?.state ?? null;
+        }
+        for (const group of planTimeline) {
+            const item = group.items.find(
+                (entry) => entry.kind === "auto" && entry.id === plan.selected,
+            );
+            if (item) {
+                return item.state;
+            }
+        }
+        return null;
+    }
+    const selectedState = getSelectedState();
+
+    function newStep(player, command, source = null) {
+        return { id: nextIdRef.current++, player, command, source };
+    }
+
+    function handlePlanStart() {
+        setPlan((prev) => ({
+            base: gameRef.current,
+            steps: prev?.steps ?? [],
+            selected: null,
+            autoPlay: false,
+        }));
+    }
+
+    function handlePlanClear() {
+        requestRef.current++;
+        setPlanBusy(false);
+        setPlan({
+            base: gameRef.current,
+            steps: [],
+            selected: null,
+            autoPlay: false,
+        });
+    }
+
+    function handlePlanRebase() {
+        setPlan((prev) => (prev ? { ...prev, base: gameRef.current } : prev));
+    }
+
+    function handlePlanAdd(player, command, source = null) {
+        setPlan((prev) =>
+            prev
+                ? {
+                      ...prev,
+                      steps: [...prev.steps, newStep(player, command, source)],
+                      selected: prev.steps.length,
+                  }
+                : prev,
+        );
+    }
+
+    function handlePlanEdit(index, command) {
+        setPlan((prev) => ({
+            ...prev,
+            steps: prev.steps.map((step, i) =>
+                i === index ? { ...step, command, source: null } : step,
+            ),
+        }));
+    }
+
+    function handlePlanRemove(index) {
+        setPlan((prev) => ({
+            ...prev,
+            steps: prev.steps.filter((_, i) => i !== index),
+            selected:
+                typeof prev.selected !== "number" || prev.selected < index
+                    ? prev.selected
+                    : prev.selected === index
+                      ? null
+                      : prev.selected - 1,
+        }));
+    }
+
+    function handlePlanSelect(index) {
+        setPlan((prev) =>
+            prev
+                ? { ...prev, selected: prev.selected === index ? null : index }
+                : prev,
+        );
+    }
+
+    function handlePlanAutoPlay(autoPlay) {
+        setPlan((prev) =>
+            prev
+                ? {
+                      ...prev,
+                      autoPlay,
+                      notice: null,
+                      selected: autoPlay ? null : prev.selected,
+                  }
+                : prev,
+        );
+    }
+
+    function handlePlanSuggest(controller) {
+        if (!planRun?.nextPlayer || planBusy || gameRef.current.progressMode) {
+            return;
+        }
+
+        if (!workerRef.current) {
+            workerRef.current = new Worker(
+                new URL("../workers/planner.worker.js", import.meta.url),
+                { type: "module" },
+            );
+        }
+
+        const requestId = ++requestRef.current;
+        const key = planRun.nextPlayer;
+        const stepCount = plan.steps.length;
+        setPlanBusy(true);
+
+        workerRef.current.onmessage = (event) => {
+            if (event.data.requestId !== requestRef.current) {
+                return;
+            }
+            setPlanBusy(false);
+            if (!event.data.success) {
+                console.error("Planner AI failed:", event.data.error);
+                return;
+            }
+
+            setPlan((prev) =>
+                prev && prev.steps.length === stepCount
+                    ? {
+                          ...prev,
+                          steps: [
+                              ...prev.steps,
+                              ...event.data.commands.map((command) =>
+                                  newStep(key, command, controller),
+                              ),
+                          ],
+                          selected:
+                              event.data.commands.length > 0
+                                  ? stepCount + event.data.commands.length - 1
+                                  : prev.selected,
+                      }
+                    : prev,
+            );
+        };
+
+        workerRef.current.postMessage({
+            state: planRun.end,
+            key,
+            controller,
+            requestId,
+        });
+    }
+
+    function consumeSteps(count, base) {
+        setPlan((prev) => ({
+            ...prev,
+            base,
+            steps: prev.steps.slice(count),
+            selected:
+                typeof prev.selected !== "number" || prev.selected < count
+                    ? null
+                    : prev.selected - count,
+        }));
+    }
+
+    function stopAutoPlay(notice) {
+        setPlan((prev) => (prev ? { ...prev, autoPlay: false, notice } : prev));
+    }
+
+    useEffect(() => {
+        if (!plan?.autoPlay || !planRun || game.paused) {
+            return;
+        }
+
+        const later = (fn, delay = 0) => {
+            const timer = setTimeout(fn, delay);
+            return () => clearTimeout(timer);
+        };
+
+        if (!planInSync) {
+            const real = advanceToInput(game);
+            const reached = planRun.results.findIndex(
+                (result) =>
+                    result.status === "valid" &&
+                    isSamePoint(result.state, real),
+            );
+            return reached !== -1
+                ? later(() =>
+                      consumeSteps(reached + 1, planRun.results[reached].state),
+                  )
+                : later(() => stopAutoPlay("The game left the plan"));
+        }
+
+        const player = getInputPlayer(game);
+        if (!player || game.entities[player].controller !== aiKeys.HUMAN) {
+            return;
+        }
+
+        const first = plan.steps[0];
+        const result = planRun.results[0];
+        if (!first) {
+            return later(() => stopAutoPlay("The plan is done"));
+        }
+        if (result?.status !== "valid" || first.player !== player) {
+            return later(() => stopAutoPlay("The next step can't be played"));
+        }
+
+        return later(
+            () => {
+                setGame((prev) =>
+                    applyRealCommand(prev, player, first.command),
+                );
+                consumeSteps(1, result.state);
+            },
+            getCommandDelay(game.entities[player], first.command) *
+                gameSpeeds[game.speed].mod,
+        );
+    }, [plan, planRun, planInSync, game]);
+
+    return {
+        plan,
+        planRun,
+        planTimeline,
+        planInSync,
+        planBusy,
+        planSelectedState: selectedState,
+        handlePlanStart,
+        handlePlanRebase,
+        handlePlanClear,
+        handlePlanAdd,
+        handlePlanEdit,
+        handlePlanRemove,
+        handlePlanSelect,
+        handlePlanAutoPlay,
+        handlePlanSuggest,
+    };
+}
+
+// === History preview ===
+function useHistoryPreview(game) {
+    const [stored, setStored] = useState(null);
+    const selected =
+        game.matchStart && stored?.matchStart === game.matchStart
+            ? stored
+            : null;
+    const isSelected = selected !== null;
+
+    const replay = useMemo(
+        () => (isSelected ? replayMatch(game) : null),
+        [isSelected, game.matchStart, game.inputLog],
+    );
+
+    const selectedState =
+        replay?.valid && selected
+            ? ((selected.kind === "cell"
+                  ? replay.cellEnds[selected.index]
+                  : replay.inputStates[selected.index]) ?? null)
+            : null;
+
+    function handleHistorySelect(target) {
+        setStored((prev) =>
+            !target ||
+            (prev?.matchStart === game.matchStart &&
+                prev?.kind === target.kind &&
+                prev?.index === target.index)
+                ? null
+                : { ...target, matchStart: game.matchStart },
+        );
+    }
+
+    return {
+        historySelected: selected,
+        historySelectedState: selectedState,
+        historyReplayFailed: !!replay && !replay.valid,
+        handleHistorySelect,
+    };
+}
+
+// === Turn timer ===
+const CLOCKS_STORAGE_KEY = "turnClocks";
+const CLOCK_TICK_MS = 100;
+
+// Milliseconds, null when the limit is off
+function getLimits(config) {
+    const toMs = (seconds) => (seconds > 0 ? seconds * 1000 : null);
+    const bank = toMs(config?.bank);
+    return {
+        perTurn: toMs(config?.perTurn),
+        bank,
+        increment: bank ? toMs(config?.increment) : null,
+    };
+}
+
+function createClocks(config) {
+    const { bank } = getLimits(config);
+    return {
+        [entityKeys.PLAYER_ONE]: { bank },
+        [entityKeys.PLAYER_TWO]: { bank },
+        turn: null,
+    };
+}
+
+function loadClocks() {
+    try {
+        const saved = localStorage.getItem(CLOCKS_STORAGE_KEY);
+        if (saved) {
+            return JSON.parse(saved);
+        }
+    } catch (error) {
+        console.error("Failed to load turn clocks:", error);
+    }
+    return createClocks(null);
+}
+
+function startTurn(prev, key, player, isExtraTurn, limits) {
+    const { perTurn, increment } = limits;
+
+    if (isExtraTurn) {
+        const remaining =
+            prev.turn?.player === player ? (prev.turn.left ?? 0) : 0;
+        const left =
+            perTurn === null
+                ? null
+                : Math.max(
+                      remaining,
+                      Math.min(EXTRA_TURN_MIN_TIME * 1000, perTurn),
+                  );
+        return { ...prev, turn: { key, player, left } };
+    }
+
+    const bank = prev[player]?.bank ?? null;
+    return {
+        ...prev,
+        [player]: { bank: bank === null ? null : bank + (increment ?? 0) },
+        turn: { key, player, left: perTurn },
+    };
+}
+
+function useTurnTimer(game, { stopped, onTimeout, onFullTimeout }) {
+    const [clocks, setClocks] = useState(loadClocks);
+    const firedRef = useRef(null);
+    const limits = getLimits(game.turnTimer);
+
+    // Human player waiting for input
+    const player = useMemo(() => {
+        if (!isTurnTimerOn(game)) {
+            return null;
+        }
+        const inputPlayer = getInputPlayer(game);
+        if (
+            !inputPlayer ||
+            game.entities[inputPlayer].controller !== aiKeys.HUMAN
+        ) {
+            return null;
+        }
+        return getNextTick(game) ? null : inputPlayer;
+    }, [game]);
+
+    const turnKey = player ? `${game.roundCount}|${game.roundIndex}` : null;
+    const isExtraTurn =
+        !!player &&
+        playerMap[player].extra.includes(game.roundQueue?.[game.roundIndex]);
+
+    // Start the countdown of a new turn
+    if (turnKey && clocks.turn?.key !== turnKey) {
+        setClocks(startTurn(clocks, turnKey, player, isExtraTurn, limits));
+    }
+
+    const isCounting = !!turnKey && clocks.turn?.key === turnKey;
+    const running = isCounting && !stopped;
+
+    useEffect(() => {
+        if (!running) {
+            return;
+        }
+
+        let last = Date.now();
+        const interval = setInterval(() => {
+            const now = Date.now();
+            const elapsed = now - last;
+            last = now;
+
+            setClocks((prev) => {
+                const owner = prev.turn?.player;
+                if (!owner) {
+                    return prev;
+                }
+                const bank = prev[owner].bank;
+                const left = prev.turn.left;
+                return {
+                    ...prev,
+                    [owner]: {
+                        bank:
+                            bank === null ? null : Math.max(0, bank - elapsed),
+                    },
+                    turn: {
+                        ...prev.turn,
+                        left:
+                            left === null ? null : Math.max(0, left - elapsed),
+                    },
+                };
+            });
+        }, CLOCK_TICK_MS);
+
+        return () => clearInterval(interval);
+    }, [running, turnKey]);
+
+    // Bank first: running out of it loses the match
+    useEffect(() => {
+        if (!running) {
+            return;
+        }
+
+        const bank = clocks[player]?.bank;
+        const left = clocks.turn?.left;
+        const fired = firedRef.current;
+
+        if (bank !== null && bank <= 0) {
+            if (fired !== `${turnKey}|full`) {
+                firedRef.current = `${turnKey}|full`;
+                onFullTimeout(player);
+            }
+        } else if (left !== null && left <= 0) {
+            if (fired !== `${turnKey}|turn`) {
+                firedRef.current = `${turnKey}|turn`;
+                onTimeout(player);
+            }
+        }
+    }, [clocks, running]);
+
+    useEffect(() => {
+        try {
+            localStorage.setItem(CLOCKS_STORAGE_KEY, JSON.stringify(clocks));
+        } catch (error) {
+            console.error("Failed to save turn clocks:", error);
+        }
+    }, [clocks]);
+
+    function resetClocks(config) {
+        firedRef.current = null;
+        setClocks(createClocks(config));
+    }
+
+    return {
+        clocks,
+        timerLimits: limits,
+        timedPlayer: isCounting ? player : null,
+        turnTimeLeft: isCounting ? clocks.turn.left : null,
+        resetClocks,
+    };
+}
+
 export default function GameProvider({ children }) {
     const [gameSettings, setGameSettings] = useState(loadGameSettings);
 
@@ -353,7 +854,11 @@ export default function GameProvider({ children }) {
 
     function handleUndo() {
         setGame((prev) => {
-            if (!prev?.undoPile || prev.undoPile.length <= 0) {
+            if (
+                isMatchOver(prev) ||
+                !prev?.undoPile ||
+                prev.undoPile.length <= 0
+            ) {
                 return prev;
             }
 
@@ -381,7 +886,11 @@ export default function GameProvider({ children }) {
 
     function handleRedo() {
         setGame((prev) => {
-            if (!prev?.redoPile || prev.redoPile.length <= 0) {
+            if (
+                isMatchOver(prev) ||
+                !prev?.redoPile ||
+                prev.redoPile.length <= 0
+            ) {
                 return prev;
             }
 
@@ -446,12 +955,14 @@ export default function GameProvider({ children }) {
     }
 
     function handleStart() {
+        turnTimer.resetClocks(game.turnTimer);
         setGame((prev) => {
             return startGame(prev);
         });
     }
 
     function handleRetry() {
+        turnTimer.resetClocks(game.turnTimer);
         setGame((prev) => {
             const post = resetGameState(prev);
 
@@ -506,6 +1017,28 @@ export default function GameProvider({ children }) {
                 whoStarts: values[nextIndex],
             };
         });
+    }
+
+    function handleTurnTimerChange(changes) {
+        setGame((prev) =>
+            prev.status !== turnStatus.SETUP || prev.progressMode
+                ? prev
+                : { ...prev, turnTimer: { ...prev.turnTimer, ...changes } },
+        );
+    }
+
+    function handleTurnTimerToggle() {
+        setGame((prev) =>
+            prev.status !== turnStatus.SETUP || prev.progressMode
+                ? prev
+                : {
+                      ...prev,
+                      turnTimer: {
+                          ...prev.turnTimer,
+                          enabled: !prev.turnTimer?.enabled,
+                      },
+                  },
+        );
     }
 
     function handleStarChange(targetKey, starKey, value) {
@@ -682,7 +1215,6 @@ export default function GameProvider({ children }) {
             if (post === prev) {
                 return prev;
             }
-            post = processDeathCheck(post);
 
             // Undo/Redo logic
 
@@ -1022,7 +1554,7 @@ export default function GameProvider({ children }) {
 
     function applyRealCommand(prev, player, command) {
         const post = {
-            ...processDeathCheck(applyCommand(prev, player, command)),
+            ...applyCommand(prev, player, command),
             simGame: null,
         };
 
@@ -1032,6 +1564,22 @@ export default function GameProvider({ children }) {
     }
 
     const planner = usePlanner(game, setGame, applyRealCommand);
+    const turnTimer = useTurnTimer(game, {
+        stopped:
+            (gameSettings.pauseStopsTimer && game.paused) ||
+            !!planner.plan?.autoPlay,
+        onTimeout: (player) =>
+            setGame((prev) =>
+                resetUndoRedoPile({ ...timeout(prev, player), simGame: null }),
+            ),
+        onFullTimeout: (player) =>
+            setGame((prev) =>
+                resetUndoRedoPile({
+                    ...fullTimeout(prev, player),
+                    simGame: null,
+                }),
+            ),
+    });
     const historyPreview = useHistoryPreview(game);
 
     // Update simulation
@@ -1220,6 +1768,12 @@ export default function GameProvider({ children }) {
             handleContinue,
             handleWhoStartsToggle,
             handleResetProgression,
+            handleTurnTimerChange,
+            handleTurnTimerToggle,
+            clocks: turnTimer.clocks,
+            timerLimits: turnTimer.timerLimits,
+            timedPlayer: turnTimer.timedPlayer,
+            turnTimeLeft: turnTimer.turnTimeLeft,
             ...planner,
             ...historyPreview,
             handlePlanSelect: (index) => {
@@ -1240,6 +1794,8 @@ export default function GameProvider({ children }) {
             timeline,
             planner,
             historyPreview,
+            turnTimer.clocks,
+            turnTimer.timedPlayer,
         ],
     );
 
