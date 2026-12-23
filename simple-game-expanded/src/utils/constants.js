@@ -775,6 +775,9 @@ export const INITIAL_PERSISTENT_UI = {
 
 export const INITIAL_GAME_SETTINGS = {
     hoverSimulations: true,
+    timelineSimulations: true,
+    shiftSimulations: true,
+    nextRound: true,
     pauseStopsTimer: true,
     planner: true,
     plannerAutoPlay: true,

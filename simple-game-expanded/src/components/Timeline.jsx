@@ -8,6 +8,7 @@ export default function Timeline() {
     const {
         game,
         realGame,
+        gameSettings,
         timeline,
         handleTimelineHover,
         handleTimelineTarget,
@@ -27,7 +28,7 @@ export default function Timeline() {
     const hoverPos = indexOf(timeline.hoverCell);
     const specs = realGame.simSpecs;
     const showNextRound =
-        !!specs?.ctrl ||
+        (gameSettings.nextRound && !!specs?.ctrl) ||
         (!!specs?.shift && shiftTarget?.round === lines[1]?.round);
 
     const renderLine = (line, isHidden, isNext) => (

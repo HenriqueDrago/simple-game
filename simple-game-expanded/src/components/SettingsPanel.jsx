@@ -4,6 +4,7 @@ import { useUI } from "../contexts/UIContext";
 import Backdrop from "./Backdrop";
 import OptionSwitch from "./OptionSwitch";
 import Switch from "./Switch";
+import { releaseKeys } from "../utils/cells";
 import { createInitialGameState } from "../utils/entities";
 import { keyHintKeys } from "../utils/enums";
 import "./SettingsPanel.css";
@@ -17,7 +18,8 @@ const KEY_HINT_OPTIONS = [
 export default function SettingsPanel() {
     const { UIElements, setUIElements, persistentUI, setPersistentUI } =
         useUI();
-    const { gameSettings, setGameSettings, handlePlanDisable } = useGame();
+    const { setGame, gameSettings, setGameSettings, handlePlanDisable } =
+        useGame();
 
     const toggleUI = (key) => () =>
         setPersistentUI((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -25,6 +27,14 @@ export default function SettingsPanel() {
         setPersistentUI((prev) => ({ ...prev, [key]: value }));
     const toggleGame = (key) => () =>
         setGameSettings((prev) => ({ ...prev, [key]: !prev[key] }));
+    const toggleShift = () => {
+        if (gameSettings.shiftSimulations) {
+            setGame((prev) =>
+                releaseKeys(prev, { shift: false, keySim: null }),
+            );
+        }
+        toggleGame("shiftSimulations")();
+    };
     const togglePlanner = (key) => () => {
         if (gameSettings[key]) {
             handlePlanDisable(key);
@@ -32,27 +42,57 @@ export default function SettingsPanel() {
         toggleGame(key)();
     };
 
+    // Ctrl also shows the keys set to On Ctrl
+    const hasCtrlHints =
+        persistentUI.numberShortcuts &&
+        [
+            persistentUI.actionKeyHints,
+            persistentUI.interactionKeyHints,
+        ].includes(keyHintKeys.CTRL);
+
     const sections = [
         {
             title: "Previews",
             rows: [
                 {
                     label: "Hover simulations",
-                    desc: "Hovering an action, a blasphemy, a celestial star or a Timeline phase simulates it",
+                    desc: "Hovering an action, a blasphemy or a celestial star simulates it",
                     checked: gameSettings.hoverSimulations,
                     toggle: toggleGame("hoverSimulations"),
+                },
+                {
+                    label: "Timeline simulations",
+                    desc: "Hovering a Timeline phase simulates up to it",
+                    checked: gameSettings.timelineSimulations,
+                    toggle: toggleGame("timelineSimulations"),
+                },
+                {
+                    label: "Shift simulations",
+                    desc: "Shift simulates up to the selected phase, and Shift + a number key simulates its action",
+                    checked: gameSettings.shiftSimulations,
+                    toggle: toggleShift,
                 },
                 {
                     label: "Toggle Shift",
                     desc: "Shift turns its simulation on and off instead of being held",
                     checked: persistentUI.shiftToggle,
                     toggle: toggleUI("shiftToggle"),
+                    isSub: true,
+                    disabled: !gameSettings.shiftSimulations,
+                },
+                {
+                    label: "Next round",
+                    desc: "Ctrl / Cmd shows the next round on the Timeline",
+                    checked: gameSettings.nextRound,
+                    toggle: toggleGame("nextRound"),
                 },
                 {
                     label: "Toggle Ctrl / Cmd",
-                    desc: "Ctrl / Cmd turns the next round on and off instead of being held",
+                    desc: "Ctrl / Cmd turns on and off instead of being held",
                     checked: persistentUI.ctrlToggle,
                     toggle: toggleUI("ctrlToggle"),
+                    isSub: true,
+                    disabled: !gameSettings.nextRound && !hasCtrlHints,
                 },
             ],
         },

@@ -62,8 +62,8 @@ Abilities that consume resources draw from **Mitigation Resources**, **Free Reso
 * **Welcome, continue, and completion screens:** Spacebar presses the main button. M plays Custom on the welcome screen, and Alt + R resets the match on the continue screen.
 * **Middle Mouse Click (Wheel):** Click on any term or UI element to open a tooltip; clicking highlighted terms inside opens nested tooltips.
 * **Hover Over Actions:** Simulates the immediate outcome of an action (can be combined with Shift). Can be turned off in the settings.
-* **Shift (Hold):** Simulates turn-end effects and upcoming Starfall resolutions. Can be set to toggle in the settings.
-* **Ctrl / Cmd (Hold):** Shows the next round on the timeline. Can be set to toggle in the settings.
+* **Shift (Hold):** Simulates turn-end effects and upcoming Starfall resolutions. Can be set to toggle or turned off in the settings.
+* **Ctrl / Cmd (Hold):** Shows the next round on the timeline. Can be set to toggle or turned off in the settings.
 * **F / Shift + F:** Cycle through game speed settings (1x, 1.5x, 2x, or 4x) forwards or backwards.
 * **V:** Toggle Inf speed.
 * **E / Shift + E:** Switch to the next or previous number mode available (Actions, Elements, Stars, or Edicts).

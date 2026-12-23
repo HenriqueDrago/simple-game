@@ -1610,8 +1610,10 @@ export default function GameProvider({ children }) {
         !!previewAgentKey && canUseCombatInteractions(game, previewAgentKey);
     const turnStamp = `${game.roundCount}|${game.roundIndex}`;
     const hoverSims = gameSettings.hoverSimulations;
+    const timelineSims = gameSettings.timelineSimulations;
+    const shiftSims = gameSettings.shiftSimulations;
     const hoverCell =
-        canPreview && hoverSims ? (game.simSpecs?.hoverCell ?? null) : null;
+        canPreview && timelineSims ? (game.simSpecs?.hoverCell ?? null) : null;
     const hoverAction = hoverSims ? game.simSpecs?.action : null;
     const hoverBlasphemy = hoverSims ? game.simSpecs?.blasphemy : null;
     const hoverStar =
@@ -1671,9 +1673,10 @@ export default function GameProvider({ children }) {
         }
 
         const cells = timelineCells;
-        const shiftTarget = canPreview
-            ? (storedTarget ?? getDefaultTarget(game, previewAgentKey))
-            : null;
+        const shiftTarget =
+            canPreview && shiftSims
+                ? (storedTarget ?? getDefaultTarget(game, previewAgentKey))
+                : null;
         const previewTarget =
             hoverCell ?? (game.simSpecs?.shift ? shiftTarget : null);
 
@@ -1684,7 +1687,7 @@ export default function GameProvider({ children }) {
             shiftTarget,
             previewTarget,
             hoverCell,
-            canPreview,
+            canPreview: canPreview && (timelineSims || shiftSims),
         };
     }, [
         timelineLines,
@@ -1699,11 +1702,12 @@ export default function GameProvider({ children }) {
         game.simSpecs?.shift,
         game.simSpecs?.hoverCell,
         canPreview,
-        hoverSims,
+        timelineSims,
+        shiftSims,
     ]);
 
     function handleTimelineHover(cell) {
-        if (!hoverSims) {
+        if (!timelineSims) {
             return;
         }
 
@@ -1721,6 +1725,10 @@ export default function GameProvider({ children }) {
     }
 
     function handleTimelineTarget(cell) {
+        if (!shiftSims) {
+            return;
+        }
+
         const cells = timeline?.cells ?? [];
         const index = cells.findIndex((c) => isSameCell(c, cell));
         const trail = index === -1 ? [cell] : cells.slice(0, index + 1);
@@ -1870,6 +1878,7 @@ export default function GameProvider({ children }) {
         planner.planSelectedState,
         historyPreview.historySelectedState,
         hoverSims,
+        timelineSims,
     ]);
 
     const simSource = planner.planSelectedState

@@ -313,9 +313,11 @@ function App() {
                 /^Numpad\d$/.test(e.code) &&
                 !/^\d$/.test(e.key) &&
                 e.getModifierState("NumLock");
+            const isShiftHeld = e.shiftKey || isNumpadShift;
             const isSimulating =
-                (shiftToggle ? shiftOn : e.shiftKey || isNumpadShift) &&
-                mode === numberModeKeys.ACTIONS;
+                (shiftToggle && gameSettings.shiftSimulations
+                    ? shiftOn
+                    : isShiftHeld) && mode === numberModeKeys.ACTIONS;
             if (
                 (e.altKey && !isStarStep && !isCelestial) ||
                 (e.repeat && !isStarStep)
@@ -360,7 +362,10 @@ function App() {
             }
 
             if (isSimulating) {
-                if (canUseNumberTarget(game, entityKey, target)) {
+                if (
+                    gameSettings.shiftSimulations &&
+                    canUseNumberTarget(game, entityKey, target)
+                ) {
                     handleKeySim(entityKey, target);
                 }
                 return;
@@ -591,7 +596,11 @@ function App() {
                 }
 
                 // Simulate up to the Shift target
-                if (e.key === "Shift" && !timelineSwapped) {
+                if (
+                    e.key === "Shift" &&
+                    gameSettings.shiftSimulations &&
+                    !timelineSwapped
+                ) {
                     if (e.repeat) {
                         return;
                     }
