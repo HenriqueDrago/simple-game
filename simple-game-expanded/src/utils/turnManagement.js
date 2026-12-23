@@ -17,6 +17,7 @@ import {
     extractEntity,
     gainHp,
     loseEnlit,
+    refillEnlit,
     tarnish,
     getEntityColoredStars,
     getCurrActivePlayer,
@@ -438,6 +439,9 @@ export function processUpkeep(prev, targetKey, nonTargetKey) {
         post = consecrate(post, provGained);
         draftTarget = extractEntity(post, targetKey);
     }
+
+    // Refill Enlightenment
+    draftTarget = refillEnlit(draftTarget);
 
     // Motes of Creation
     if (
@@ -1980,9 +1984,23 @@ export function getDefaultTarget(prev, agentKey) {
     };
 }
 
-// Current and next round queues
+// Current and next round queues, without a predicted Anointment or Prosecution
 export function projectTimeline(prev) {
     const startRound = getCell(prev).round;
+    const isTriggered = (round, phase) => {
+        if (round === startRound && prev.roundQueue?.includes(phase)) {
+            return true;
+        }
+        const owner = {
+            [roundPhases.P1_PROSECUTION]: entityKeys.PLAYER_ONE,
+            [roundPhases.P2_PROSECUTION]: entityKeys.PLAYER_TWO,
+        }[phase];
+        return owner
+            ? !!extractEntity(prev, owner).states[effectKeys.ANOINTED_PROXY]
+            : phase !== roundPhases.ANOINTMENT;
+    };
+    const getPhases = (round) =>
+        (queues[round] ?? []).filter((phase) => isTriggered(round, phase));
     const queues = { [startRound]: prev.roundQueue ?? [] };
 
     simulateUntil(prev, (sim) => {
@@ -1996,7 +2014,7 @@ export function projectTimeline(prev) {
     });
 
     return [
-        { round: startRound, phases: queues[startRound] },
-        { round: startRound + 1, phases: queues[startRound + 1] ?? [] },
+        { round: startRound, phases: getPhases(startRound) },
+        { round: startRound + 1, phases: getPhases(startRound + 1) },
     ];
 }

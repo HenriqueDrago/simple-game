@@ -2032,7 +2032,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Enlightenment",
         type: entryTypes.LIMITED_RESOURCE,
         description:
-            "Capped by MAX ENLIGHTENMENT. When replenishing ENLIGHTENMENT above the limit, gains INSIGHT instead. When ENLIGHTENMENT reaches 0, replenishes {missing} ENLIGHTENMENT, then taints TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 0.75% into TAINTED SOUL for every ENLIGHTENMENT replenished. Cannot replenish more than the remaining TARNISHED SIN and EMPYREAN VIRTUE can be tainted for.",
+            "Capped by MAX ENLIGHTENMENT. When replenishing ENLIGHTENMENT above the limit, gains INSIGHT instead. At TURN START, when ENLIGHTENMENT is 0, replenishes {missing} ENLIGHTENMENT, then taints TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 0.75% into TAINTED SOUL for every ENLIGHTENMENT replenished. Cannot replenish more than the remaining TARNISHED SIN and EMPYREAN VIRTUE can be tainted for.",
     },
 
     [effectKeys.MAX_ENLIGHTENMENT]: {

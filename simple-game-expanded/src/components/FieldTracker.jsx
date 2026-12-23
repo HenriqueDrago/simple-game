@@ -1,7 +1,7 @@
 import { useGame } from "../contexts/GameContext";
 import { constants } from "../utils/constants";
-import { extractEntity, getDefilement } from "../utils/entities";
-import { effectKeys, entityKeys, eyeKeys } from "../utils/enums";
+import { extractEntity, getDefilement, getVirtue } from "../utils/entities";
+import { effectKeys, entityKeys } from "../utils/enums";
 import EyeOfHeavens from "./EyeOfHeavens";
 import DualTrack from "./DualTrack";
 import "./FieldTracker.css";
@@ -17,12 +17,11 @@ export default function FieldTracker() {
     const p1 = extractEntity(game, entityKeys.PLAYER_ONE);
     const p2 = extractEntity(game, entityKeys.PLAYER_TWO);
 
+    // Hidden while Providence and both Virtues are full
     if (
-        btt[effectKeys.EYE_OF_HEAVENS] === eyeKeys.DORMANT &&
-        !p1.states[effectKeys.ASCENDANCE_OF_SPIRIT] &&
-        !p1.states[effectKeys.BOUNDARY_OF_SELF] &&
-        !p2.states[effectKeys.ASCENDANCE_OF_SPIRIT] &&
-        !p2.states[effectKeys.BOUNDARY_OF_SELF]
+        [btt[effectKeys.PROVIDENCE], getVirtue(p1), getVirtue(p2)].every(
+            (value) => roundNumber(value, 2) >= 100,
+        )
     ) {
         return null;
     }

@@ -1817,7 +1817,7 @@ export function consumeLimitedResources(prev, entityKey, amount) {
 
     // Enlightenment
     const enlitConsumed = Math.min(
-        getTotalEnlit(draftEntity) + getEnlitRefillRoom(draftEntity),
+        getTotalEnlit(draftEntity),
         amount,
     );
     draftEntity = loseEnlit(draftEntity, enlitConsumed);
@@ -3794,28 +3794,6 @@ export function loseEnlit(entity, amount) {
             draftEntity[effectKeys.ENLIGHTENMENT] - enlitLost,
     };
 
-    // Refill Enlightenment at 0 by tainting, then keep losing it
-    while (draftEntity[effectKeys.ENLIGHTENMENT] <= 0) {
-        const refill = Math.min(
-            getMaxEnlit(draftEntity),
-            getEnlitRefillRoom(draftEntity),
-        );
-
-        if (refill <= 0) {
-            break;
-        }
-
-        draftEntity = taint(draftEntity, refill * constants.ENLIT_REFILL_TAINT);
-
-        const refillLost = Math.min(amount - insightLost - enlitLost, refill);
-        enlitLost += refillLost;
-
-        draftEntity = {
-            ...draftEntity,
-            [effectKeys.ENLIGHTENMENT]: refill - refillLost,
-        };
-    }
-
     // Gain Martyr
     if (isEdictActive(draftEntity, edictKeys.ARCHANGELS)) {
         draftEntity = {
@@ -3836,6 +3814,23 @@ export function loseEnlit(entity, amount) {
     draftEntity = tarnish(draftEntity, sinGain);
 
     return draftEntity;
+}
+
+// Refill Enlightenment at 0 by tainting
+export function refillEnlit(entity) {
+    if (entity[effectKeys.ENLIGHTENMENT] > 0) {
+        return entity;
+    }
+
+    const refill = Math.min(getMaxEnlit(entity), getEnlitRefillRoom(entity));
+    if (refill <= 0) {
+        return entity;
+    }
+
+    return {
+        ...taint(entity, refill * constants.ENLIT_REFILL_TAINT),
+        [effectKeys.ENLIGHTENMENT]: refill,
+    };
 }
 
 export function gainEnlit(entity, amount) {
