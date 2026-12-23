@@ -5,12 +5,10 @@ import { effectKeys, entityKeys, eyeKeys } from "../utils/enums";
 import EyeOfHeavens from "./EyeOfHeavens";
 import DualTrack from "./DualTrack";
 import "./FieldTracker.css";
-import { useUI } from "../contexts/UIContext";
 import { roundNumber } from "../utils/general";
 
 export default function FieldTracker() {
     const { game } = useGame();
-    const { handleSpawnTooltip } = useUI();
 
     const simGame = game?.simGame;
     const btt = game.btt;
@@ -45,9 +43,7 @@ export default function FieldTracker() {
             <div className="btt-header">
                 <div
                     className="btt-readout btt-readout-left"
-                    onMouseDown={(e) =>
-                        handleSpawnTooltip(e, effectKeys.PROVIDENCE)
-                    }
+                    data-tooltip={effectKeys.PROVIDENCE}
                 >
                     <span className="btt-label">Providence</span>
                     <span
@@ -60,9 +56,7 @@ export default function FieldTracker() {
                 </div>
                 <div
                     className="btt-readout btt-readout-right"
-                    onMouseDown={(e) =>
-                        handleSpawnTooltip(e, effectKeys.DEFILEMENT)
-                    }
+                    data-tooltip={effectKeys.DEFILEMENT}
                 >
                     <span
                         className={`btt-numeric-value ${
@@ -84,12 +78,8 @@ export default function FieldTracker() {
                     simLeftPct={toPct(simProv)}
                     leftFillClass="btt-fill-providence"
                     rightFillClass="btt-fill-defilement"
-                    onLeftMouseDown={(e) =>
-                        handleSpawnTooltip(e, effectKeys.PROVIDENCE)
-                    }
-                    onRightMouseDown={(e) =>
-                        handleSpawnTooltip(e, effectKeys.DEFILEMENT)
-                    }
+                    leftTooltip={effectKeys.PROVIDENCE}
+                    rightTooltip={effectKeys.DEFILEMENT}
                 />
 
                 <div className="btt-center">

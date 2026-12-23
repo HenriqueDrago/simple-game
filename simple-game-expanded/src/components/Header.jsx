@@ -22,7 +22,6 @@ import {
 } from "../utils/enums";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
-import { DESCRIPTIONS } from "../utils/descriptions";
 import { gameSpeeds, INITIAL_GLOSSARY_SPECS } from "../utils/constants";
 import {
     isDeathmatchOn,
@@ -55,13 +54,8 @@ function Header() {
         timerLimits,
         turnTimeLeft,
     } = useGame();
-    const {
-        setUIElements,
-        handleSpawnTooltip,
-        setGlossarySpecs,
-        setPersistentUI,
-        heldKeys,
-    } = useUI();
+    const { setUIElements, setGlossarySpecs, setPersistentUI, heldKeys } =
+        useUI();
 
     const battleState = game.status;
     const isSetup = battleState === turnStatus.SETUP;
@@ -104,9 +98,7 @@ function Header() {
             <div className="hdr-left">
                 <span
                     className="hdr-main-title"
-                    onMouseDown={(e) =>
-                        handleSpawnTooltip(e, effectKeys.SIMPLE_GAME)
-                    }
+                    data-tooltip={effectKeys.SIMPLE_GAME}
                 >
                     Simple Game
                 </span>
@@ -147,31 +139,17 @@ function Header() {
 
                         <div
                             className="hdr-setting-box"
-                            onMouseDown={(e) => {
-                                handleSpawnTooltip(
-                                    e,
-                                    effectKeys.PROGRESSION_MODE,
-                                );
-                            }}
+                            data-tooltip={effectKeys.PROGRESSION_MODE}
                         >
                             <MenuKeyHint label="M" />
                             <label>Progression Mode:</label>
                             <div className="hdr-switch-help-container">
                                 <Switch
+                                    label="Progression Mode"
                                     checked={game.progressMode}
                                     handleToggle={handleProgressToggle}
                                     disabled={game.status !== turnStatus.SETUP}
                                 />
-                                <span
-                                    className="hdr-hover-help"
-                                    title={
-                                        DESCRIPTIONS[
-                                            effectKeys.PROGRESSION_MODE
-                                        ].description
-                                    }
-                                >
-                                    [?]
-                                </span>
                             </div>
                             <button
                                 className="btn-main hdr-btn-icon"
@@ -183,13 +161,15 @@ function Header() {
                                         };
                                     });
                                 }}
-                                title={"Reset Progression Data"}
+                                aria-label="Reset Progression Data"
+                                data-hover-name
                             >
                                 <RotateCcw size={16} strokeWidth={2.5} />
                             </button>
                         </div>
 
                         <button
+                            aria-label="Turn Timer"
                             className={`btn-main hdr-btn hdr-icon-btn hdr-option-btn${
                                 game.turnTimer?.enabled ? "" : " is-off"
                             }`}
@@ -204,9 +184,7 @@ function Header() {
                                 e.preventDefault();
                                 handleTurnTimerToggle();
                             }}
-                            onMouseDown={(e) =>
-                                handleSpawnTooltip(e, effectKeys.TURN_TIMER)
-                            }
+                            data-tooltip={effectKeys.TURN_TIMER}
                         >
                             <Timer size={18} />
                             <MenuKeyHint label="T" />
@@ -218,6 +196,7 @@ function Header() {
                         </button>
 
                         <button
+                            aria-label="Deathmatch"
                             className={`btn-main hdr-btn hdr-icon-btn hdr-option-btn${
                                 game.deathmatch?.enabled ? "" : " is-off"
                             }`}
@@ -227,9 +206,7 @@ function Header() {
                                 e.preventDefault();
                                 handleDeathmatchToggle();
                             }}
-                            onMouseDown={(e) =>
-                                handleSpawnTooltip(e, effectKeys.DEATHMATCH)
-                            }
+                            data-tooltip={effectKeys.DEATHMATCH}
                         >
                             <Skull size={18} />
                             <MenuKeyHint label="D" />
@@ -245,11 +222,11 @@ function Header() {
                         {announcement && (
                             <div
                                 className={`hdr-scoreboard-badge${isStateView ? " is-state-view" : ""}`}
-                                onMouseDown={(e) => {
-                                    if (!isMatchOver(game)) {
-                                        handleSpawnTooltip(e, effectKeys.ROUND);
-                                    }
-                                }}
+                                data-tooltip={
+                                    isMatchOver(game)
+                                        ? undefined
+                                        : effectKeys.ROUND
+                                }
                             >
                                 <span>{announcement}</span>
                             </div>
@@ -267,9 +244,7 @@ function Header() {
                                               ? " is-warning"
                                               : ""
                                 }`}
-                                onMouseDown={(e) =>
-                                    handleSpawnTooltip(e, effectKeys.TURN_TIMER)
-                                }
+                                data-tooltip={effectKeys.TURN_TIMER}
                             >
                                 <Timer size={16} />
                                 <span>
@@ -281,13 +256,12 @@ function Header() {
                         )}
                         {showDeathmatch && (
                             <button
+                                aria-label="Deathmatch Penalties"
                                 className={`btn-main hdr-deathmatch${
                                     isDeathmatchActive ? " is-active" : ""
                                 }`}
                                 onClick={openDeathmatchPanel}
-                                onMouseDown={(e) =>
-                                    handleSpawnTooltip(e, effectKeys.DEATHMATCH)
-                                }
+                                data-tooltip={effectKeys.DEATHMATCH}
                             >
                                 <Skull size={16} />
                                 <MenuKeyHint label="D" />
@@ -303,6 +277,8 @@ function Header() {
             <div className="hdr-right">
                 {!isSetup && (
                     <button
+                        aria-label={game?.paused ? "Resume" : "Pause"}
+                        data-hover-name
                         className="btn-main hdr-btn hdr-icon-btn"
                         onClick={handlePause}
                     >
@@ -317,6 +293,8 @@ function Header() {
 
                 {!isSetup && (
                     <button
+                        aria-label="Undo"
+                        data-hover-name
                         className="btn-main hdr-btn hdr-icon-btn"
                         onClick={() => {
                             handleUndo();
@@ -334,6 +312,8 @@ function Header() {
 
                 {!isSetup && (
                     <button
+                        aria-label="Redo"
+                        data-hover-name
                         className="btn-main hdr-btn hdr-icon-btn"
                         onClick={() => {
                             handleRedo();
@@ -351,6 +331,8 @@ function Header() {
 
                 {!isSetup && (
                     <button
+                        aria-label={`Game Speed: ${gameSpeeds?.[game?.speed]?.label ?? ""}`}
+                        data-hover-name
                         className="btn-main hdr-btn hdr-icon-btn hdr-speed-btn"
                         onClick={(e) => {
                             handleSpeed(e.shiftKey ? -1 : 1);
@@ -465,6 +447,7 @@ function Header() {
                 )}
 
                 <button
+                    aria-label="Shortcuts"
                     className="btn-main hdr-btn hdr-icon-btn"
                     onClick={() => {
                         setUIElements((prev) => ({
@@ -472,15 +455,15 @@ function Header() {
                             shortcutsPanel: true,
                         }));
                     }}
-                    onMouseDown={(e) =>
-                        handleSpawnTooltip(e, effectKeys.SHORTCUTS)
-                    }
+                    data-tooltip={effectKeys.SHORTCUTS}
                 >
                     <Keyboard size={18} />
                     <MenuKeyHint label="K" />
                 </button>
 
                 <button
+                    aria-label="Settings"
+                    data-hover-name
                     className="btn-main hdr-btn hdr-icon-btn"
                     onClick={() => {
                         setUIElements((prev) => ({

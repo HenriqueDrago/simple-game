@@ -1,5 +1,4 @@
 import { useGame } from "../contexts/GameContext";
-import { useUI } from "../contexts/UIContext";
 import { constants } from "../utils/constants";
 import { extractEntity, getVirtue } from "../utils/entities";
 import { effectKeys, entityKeys } from "../utils/enums";
@@ -9,7 +8,6 @@ import "./VirtueSinBar.css";
 
 export default function VirtueSinBar({ entityKey }) {
     const { game } = useGame();
-    const { handleSpawnTooltip } = useUI();
 
     const entity = game?.entities?.[entityKey];
     const simEntity = game?.simGame?.entities?.[entityKey];
@@ -44,9 +42,7 @@ export default function VirtueSinBar({ entityKey }) {
             <div className="virtue-sin-header">
                 <div
                     className="virtue-sin-readout"
-                    onMouseDown={(e) =>
-                        handleSpawnTooltip(e, effectKeys.EMPYREAN_VIRTUE)
-                    }
+                    data-tooltip={effectKeys.EMPYREAN_VIRTUE}
                 >
                     <span className="virtue-sin-label virtue-sin-label-virtue">
                         Empyrean Virtue
@@ -63,9 +59,7 @@ export default function VirtueSinBar({ entityKey }) {
                     className={`virtue-sin-readout virtue-sin-readout-center ${
                         realTaint > 0 || simTaint > 0 ? "" : "is-hidden"
                     }`}
-                    onMouseDown={(e) =>
-                        handleSpawnTooltip(e, effectKeys.TAINTED_SOUL)
-                    }
+                    data-tooltip={effectKeys.TAINTED_SOUL}
                 >
                     <span className="virtue-sin-label virtue-sin-label-taint">
                         Tainted Soul
@@ -80,9 +74,7 @@ export default function VirtueSinBar({ entityKey }) {
                 </div>
                 <div
                     className="virtue-sin-readout virtue-sin-readout-right"
-                    onMouseDown={(e) =>
-                        handleSpawnTooltip(e, effectKeys.TARNISHED_SIN)
-                    }
+                    data-tooltip={effectKeys.TARNISHED_SIN}
                 >
                     <span className="virtue-sin-label virtue-sin-label-sin">
                         Tarnished Sin
@@ -103,20 +95,14 @@ export default function VirtueSinBar({ entityKey }) {
                 simLeftPct={toPct(simVirtue)}
                 leftFillClass="virtue-sin-fill-virtue"
                 rightFillClass="virtue-sin-fill-sin"
-                onLeftMouseDown={(e) =>
-                    handleSpawnTooltip(e, effectKeys.EMPYREAN_VIRTUE)
-                }
-                onRightMouseDown={(e) =>
-                    handleSpawnTooltip(e, effectKeys.TARNISHED_SIN)
-                }
+                leftTooltip={effectKeys.EMPYREAN_VIRTUE}
+                rightTooltip={effectKeys.TARNISHED_SIN}
                 leftExtraPct={toPct(realTaint) / 2}
                 simLeftExtraPct={toPct(simTaint) / 2}
                 rightExtraPct={toPct(realTaint) / 2}
                 simRightExtraPct={toPct(simTaint) / 2}
                 extraFillClass="virtue-sin-fill-taint"
-                onExtraMouseDown={(e) =>
-                    handleSpawnTooltip(e, effectKeys.TAINTED_SOUL)
-                }
+                extraTooltip={effectKeys.TAINTED_SOUL}
             />
         </div>
     );

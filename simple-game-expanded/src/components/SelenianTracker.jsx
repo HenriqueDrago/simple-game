@@ -1,5 +1,4 @@
 import { useGame } from "../contexts/GameContext";
-import { useUI } from "../contexts/UIContext";
 
 import { canUseCombatInteractions, getEntityElement } from "../utils/entities";
 import {
@@ -34,7 +33,6 @@ const labelClassMap = {
 
 function SelenianTracker({ entityKey }) {
     const { game, handleElementChange } = useGame();
-    const { handleSpawnTooltip } = useUI();
 
     const entity = game?.entities?.[entityKey];
     const simEntity = game?.simGame?.entities?.[entityKey];
@@ -93,9 +91,7 @@ function SelenianTracker({ entityKey }) {
         <div className="selenian-grid-container">
             <div
                 className="graphic-column-cell"
-                onMouseDown={(e) =>
-                    handleSpawnTooltip(e, effectKeys.MIRRORED_MOON)
-                }
+                data-tooltip={effectKeys.MIRRORED_MOON}
             >
                 <div className={`moon-orb ${moonClass}`}>
                     <div className="moon-corona" />
@@ -110,7 +106,7 @@ function SelenianTracker({ entityKey }) {
                 className={`panel-text-label label-default ${
                     isPhaseChanged ? "is-preview" : ""
                 }`}
-                onMouseDown={(e) => handleSpawnTooltip(e, displayPhase)}
+                data-tooltip={displayPhase}
             >
                 {moonLabel}
             </span>
@@ -118,20 +114,20 @@ function SelenianTracker({ entityKey }) {
                 className={`moonlight-panel-value ${
                     isNumberChanged ? "is-preview" : ""
                 }`}
-                onMouseDown={(e) => handleSpawnTooltip(e, effectKeys.MOONLIGHT)}
+                data-tooltip={effectKeys.MOONLIGHT}
             >
                 {displayAmount}
             </span>
 
             <div
                 className="graphic-column-cell"
-                onMouseDown={(e) =>
-                    handleSpawnTooltip(e, effectKeys.ELEMENTAL_CRYSTALS)
-                }
+                data-tooltip={effectKeys.ELEMENTAL_CRYSTALS}
             >
                 <div className="canvas-container">
                     <button
                         className={`box box-green ${crystalClass(elementalKeys.NATURE)}`}
+                        aria-label={DESCRIPTIONS[elementalKeys.NATURE].title}
+                        data-tooltip={elementalKeys.NATURE}
                         onClick={() => {
                             clickable &&
                                 handleElementChange(
@@ -148,6 +144,8 @@ function SelenianTracker({ entityKey }) {
                     </button>
                     <button
                         className={`box box-cyan ${crystalClass(elementalKeys.FROST)}`}
+                        aria-label={DESCRIPTIONS[elementalKeys.FROST].title}
+                        data-tooltip={elementalKeys.FROST}
                         onClick={() =>
                             clickable &&
                             handleElementChange(entityKey, elementalKeys.FROST)
@@ -161,6 +159,8 @@ function SelenianTracker({ entityKey }) {
                     </button>
                     <button
                         className={`box box-red ${crystalClass(elementalKeys.SCORCH)}`}
+                        aria-label={DESCRIPTIONS[elementalKeys.SCORCH].title}
+                        data-tooltip={elementalKeys.SCORCH}
                         onClick={() =>
                             clickable &&
                             handleElementChange(entityKey, elementalKeys.SCORCH)
@@ -176,7 +176,7 @@ function SelenianTracker({ entityKey }) {
             </div>
             <span
                 className={`panel-text-label ${labelClass}`}
-                onMouseDown={(e) => handleSpawnTooltip(e, currElement)}
+                data-tooltip={currElement}
             >
                 {crystalLabel}
             </span>

@@ -1,5 +1,4 @@
 import { useGame } from "../contexts/GameContext";
-import { useUI } from "../contexts/UIContext";
 import { constants } from "../utils/constants";
 import { effectKeys } from "../utils/enums";
 import "./SonorityCounter.css";
@@ -7,7 +6,6 @@ import { roundNumber } from "../utils/general";
 
 function SonorityCounter({ entityKey }) {
     const { game } = useGame();
-    const { handleSpawnTooltip } = useUI();
 
     const entity = game?.entities?.[entityKey];
     const simEntity = game?.simGame?.entities?.[entityKey];
@@ -42,7 +40,7 @@ function SonorityCounter({ entityKey }) {
     return (
         <div
             className={`sonority-counter-container`}
-            onMouseDown={(e) => handleSpawnTooltip(e, effectKeys.SONORITY)}
+            data-tooltip={effectKeys.SONORITY}
         >
             <div className="sonority-counter-upper-labels">
                 <span className={`${isNumberChanged ? "is-preview" : ""}`}>

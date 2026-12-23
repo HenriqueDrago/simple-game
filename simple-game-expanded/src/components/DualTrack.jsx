@@ -13,14 +13,14 @@ export default function DualTrack({
     simLeftPct,
     leftFillClass,
     rightFillClass,
-    onLeftMouseDown,
-    onRightMouseDown,
+    leftTooltip,
+    rightTooltip,
     leftExtraPct = 0,
     simLeftExtraPct = 0,
     rightExtraPct = 0,
     simRightExtraPct = 0,
     extraFillClass = "",
-    onExtraMouseDown,
+    extraTooltip,
     className = "",
 }) {
     // Extra parts sit at the outer edges, outside each side
@@ -42,26 +42,26 @@ export default function DualTrack({
                 <div
                     className={`dual-fill ${extraFillClass}`}
                     style={{ width: `${leftExtraPct}%` }}
-                    onMouseDown={onExtraMouseDown}
+                    data-tooltip={extraTooltip}
                 />
             )}
             <div
                 className={`dual-fill ${leftFillClass}`}
                 style={{ width: `${leftPct}%` }}
-                onMouseDown={onLeftMouseDown}
+                data-tooltip={leftTooltip}
             />
             <div
                 className={`dual-fill ${rightFillClass}`}
                 style={{
                     width: `${Math.max(0, 100 - leftExtraPct - leftPct - rightExtraPct)}%`,
                 }}
-                onMouseDown={onRightMouseDown}
+                data-tooltip={rightTooltip}
             />
             {rightExtraPct > 0 && (
                 <div
                     className={`dual-fill ${extraFillClass}`}
                     style={{ width: `${rightExtraPct}%` }}
-                    onMouseDown={onExtraMouseDown}
+                    data-tooltip={extraTooltip}
                 />
             )}
 

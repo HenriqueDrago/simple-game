@@ -1,5 +1,4 @@
 import { useGame } from "../contexts/GameContext";
-import { useUI } from "../contexts/UIContext";
 import { canUseCombatInteractions } from "../utils/entities";
 import { effectKeys, numberModeKeys } from "../utils/enums";
 import { toRoman } from "../utils/general";
@@ -8,7 +7,6 @@ import "./ConstellationTracker.css";
 
 export default function ConstellationTracker({ entityKey }) {
     const { game, handleConstellation } = useGame();
-    const { handleSpawnTooltip } = useUI();
 
     const entity = game.entities[entityKey];
     const totalConstellation =
@@ -33,18 +31,14 @@ export default function ConstellationTracker({ entityKey }) {
         <div className={`constellation-tracker-container ${activeClass}`}>
             <span
                 className="constellation-display"
-                onMouseDown={(e) =>
-                    handleSpawnTooltip(e, effectKeys.CONSTELLATION)
-                }
+                data-tooltip={effectKeys.CONSTELLATION}
             >
                 Constellation: {toRoman(totalConstellation)}
             </span>
             <div>
                 <button
                     className="constellation-crimson-button"
-                    onMouseDown={(e) =>
-                        handleSpawnTooltip(e, effectKeys.CRIMSON_CONSTELLATION)
-                    }
+                    data-tooltip={effectKeys.CRIMSON_CONSTELLATION}
                     onClick={() =>
                         handleConstellation(
                             entityKey,
@@ -62,9 +56,7 @@ export default function ConstellationTracker({ entityKey }) {
                 </button>
                 <button
                     className="constellation-azure-button"
-                    onMouseDown={(e) =>
-                        handleSpawnTooltip(e, effectKeys.AZURE_CONSTELLATION)
-                    }
+                    data-tooltip={effectKeys.AZURE_CONSTELLATION}
                     onClick={() =>
                         handleConstellation(
                             entityKey,

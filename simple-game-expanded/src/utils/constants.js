@@ -32,6 +32,7 @@ import {
     eventKeys,
     deathmatchKeys,
     dmgTypes,
+    runeKeys,
 } from "./enums.js";
 
 export const ATTRIBUTE_NAMES = [effectKeys.STR, effectKeys.DEF];
@@ -757,10 +758,120 @@ export const shortcutList = Object.freeze([
     },
 ]);
 
+// Color class of the actions with their own style
+export const actionClassMap = {
+    [actionKeys.HEAL]: "action-verdandi",
+    [actionKeys.GUARD]: "action-urd",
+    [actionKeys.SPECIAL_ATTACK]: "action-skuld",
+    [actionKeys.DA_CAPO]: "action-sonority",
+    [actionKeys.SOUND_OF_SILENCE]: "action-sonority",
+    [actionKeys.LASER]: "action-overheat",
+    [actionKeys.MELTDOWN]: "meltdown-button",
+    [actionKeys.BABEL]: "action-sonority",
+    [actionKeys.LUNAR_STRIKE]: "action-lunar lunar-scorch",
+    [actionKeys.LUNAR_SHED]: "action-lunar lunar-wither",
+    [actionKeys.LUNAR_GROWTH]: "action-lunar lunar-nature",
+    [actionKeys.LUNAR_SMITE]: "action-lunar lunar-ash",
+    [actionKeys.LUNAR_TIDE]: "action-lunar lunar-ocean",
+    [actionKeys.LUNAR_SHROUD]: "action-lunar lunar-frost",
+    [actionKeys.SHATTER]: "action-lunar lunar-albedo",
+    [actionKeys.CHALK]: "action-lunar lunar-shattered",
+    [actionKeys.CURSE]: "action-runes",
+    [actionKeys.ASCEND]: "action-ascend",
+    [actionKeys.JUDGEMENT]: "action-judgement",
+};
+
+// Colors that can be turned off, isWhole groups only as a group
+export const BUTTON_COLOR_GROUPS = [
+    {
+        title: "Runes",
+        actions: [
+            actionKeys.GUARD,
+            actionKeys.HEAL,
+            actionKeys.SPECIAL_ATTACK,
+            actionKeys.CURSE,
+        ],
+    },
+    {
+        title: "Lunar",
+        actions: [
+            actionKeys.LUNAR_STRIKE,
+            actionKeys.LUNAR_SHROUD,
+            actionKeys.LUNAR_GROWTH,
+            actionKeys.LUNAR_SMITE,
+            actionKeys.LUNAR_TIDE,
+            actionKeys.LUNAR_SHED,
+            actionKeys.SHATTER,
+            actionKeys.CHALK,
+        ],
+    },
+    {
+        title: "Sonority",
+        actions: [actionKeys.BABEL, actionKeys.SOUND_OF_SILENCE],
+    },
+    {
+        title: "Cyborg",
+        actions: [actionKeys.LASER, actionKeys.MELTDOWN],
+        singles: [actionKeys.MELTDOWN],
+    },
+    {
+        title: "Seraph",
+        actions: [actionKeys.ASCEND, actionKeys.JUDGEMENT],
+        singles: [actionKeys.JUDGEMENT],
+    },
+    {
+        title: "Ascended",
+        actions: [
+            actionKeys.CHASTEN,
+            actionKeys.SUPPLICATE,
+            actionKeys.DISCERN,
+            actionKeys.ATONE,
+            actionKeys.TRANSCEND,
+            actionKeys.ATTAIN,
+        ],
+        container: "ascended-button-grid",
+        isWhole: true,
+    },
+    {
+        title: "Shadow Sorcerer",
+        actions: [
+            actionKeys.BLACK_MAYHEM,
+            actionKeys.SHADOW_MANTLE,
+            actionKeys.RITUAL_OF_ASH,
+            actionKeys.DARK_PROMISE,
+        ],
+        container: "shadow-button-grid",
+        isWhole: true,
+    },
+];
+
+// Example values for the colors that change during the match
+export const BUTTON_COLOR_SAMPLES = {
+    [actionKeys.LASER]: { [effectKeys.OVERHEAT]: constants.MAX_OVERHEAT },
+    [actionKeys.BABEL]: {
+        [effectKeys.SONORITY]: constants.SONORITY_HIGHER_LIMIT,
+    },
+    [actionKeys.SOUND_OF_SILENCE]: {
+        [effectKeys.SONORITY]: constants.SONORITY_LOWER_LIMIT,
+    },
+    [actionKeys.CURSE]: {
+        [effectKeys.RUNIC_ARRAY]: [
+            runeKeys.URD,
+            runeKeys.VERDANDI,
+            runeKeys.SKULD,
+        ],
+    },
+};
+
 export const INITIAL_PERSISTENT_UI = {
     history: false,
     planner: false,
     colorfulText: true,
+    coloredButtons: true,
+    lethalColors: true,
+    graceColors: true,
+    plainActions: [],
+    hoverNames: true,
     pauseOnBlur: true,
     shiftToggle: false,
     ctrlToggle: false,

@@ -20,7 +20,7 @@ import { useGame } from "../contexts/GameContext";
 
 export default function CelestialStars({ entityKey }) {
     const { game, handleCelestialStars, setGame } = useGame();
-    const { handleSpawnTooltip, heldKeys, persistentUI } = useUI();
+    const { heldKeys, persistentUI } = useUI();
 
     // Clicks take batches with Alt or Ctrl, the keys only with Alt
     const isBatch = heldKeys.alt || heldKeys.ctrl;
@@ -89,9 +89,8 @@ export default function CelestialStars({ entityKey }) {
         <div className="celestial-star-container">
             <div
                 className="apoc-stars-container"
-                onMouseDown={(e) =>
-                    handleSpawnTooltip(e, effectKeys.STARS_OF_APOCALYPSE)
-                }
+                data-tooltip={effectKeys.STARS_OF_APOCALYPSE}
+                data-quiet
             >
                 <div
                     className={`star-icon-btn ${keySim === effectKeys.STARS_OF_APOCALYPSE ? "key-simulated" : ""}`}
@@ -145,9 +144,8 @@ export default function CelestialStars({ entityKey }) {
 
             <div
                 className="gen-stars-container"
-                onMouseDown={(e) =>
-                    handleSpawnTooltip(e, effectKeys.STARS_OF_GENESIS)
-                }
+                data-tooltip={effectKeys.STARS_OF_GENESIS}
+                data-quiet
             >
                 <div
                     className={`star-icon-btn ${keySim === effectKeys.STARS_OF_GENESIS ? "key-simulated" : ""}`}

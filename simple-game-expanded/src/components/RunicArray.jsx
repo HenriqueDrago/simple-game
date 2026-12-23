@@ -5,7 +5,6 @@ import "./RunicArray.css";
 import othala from "../assets/Runic_letter_othalan.svg";
 import jera from "../assets/Runic_letter_jeran.svg";
 import naudiz from "../assets/Runic_letter_naudiz.svg";
-import { useUI } from "../contexts/UIContext";
 
 const runeClassMap = {
     [runeKeys.URD]: "rune-urd",
@@ -27,8 +26,6 @@ const runeMap = {
 };
 
 export default function RunicArray({ entity, simEntity }) {
-    const { handleSpawnTooltip } = useUI();
-
     if (!entity?.states?.[effectKeys.VISIONARY]) {
         return null;
     }
@@ -53,7 +50,7 @@ export default function RunicArray({ entity, simEntity }) {
     return (
         <div
             className="runic-array-container"
-            onMouseDown={(e) => handleSpawnTooltip(e, effectKeys.RUNIC_ARRAY)}
+            data-tooltip={effectKeys.RUNIC_ARRAY}
         >
             {realSlots.map((realRune, index) => {
                 const simRune = simSlots[index];
@@ -74,13 +71,10 @@ export default function RunicArray({ entity, simEntity }) {
                                   ? "is-preview"
                                   : ""
                         }`}
-                        onMouseDown={(e) =>
-                            handleSpawnTooltip(
-                                e,
-                                displayRune !== runeKeys.EMPTY
-                                    ? displayRune
-                                    : effectKeys.RUNIC_ARRAY,
-                            )
+                        data-tooltip={
+                            displayRune !== runeKeys.EMPTY
+                                ? displayRune
+                                : effectKeys.RUNIC_ARRAY
                         }
                     >
                         {runeMap[displayRune]}

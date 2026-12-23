@@ -1907,7 +1907,7 @@ export default function GameProvider({ children }) {
         const free = {};
         for (const key of [...getActions(game, agentKey), actionKeys.ASCEND]) {
             const info = getActionInfo(game, agentKey, nonAgentKey, key, specs);
-            warnings[key] = info.warning;
+            warnings[key] = info.warnings;
             free[key] = info.free;
         }
 

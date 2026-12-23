@@ -86,6 +86,7 @@ export default function TimerPanel() {
                     </button>
                     <button
                         className="btn-secondary btn-close"
+                        aria-label="Close"
                         onClick={handleClose}
                     >
                         &times;
@@ -103,6 +104,7 @@ export default function TimerPanel() {
                             </span>
                         </div>
                         <Switch
+                            label="Enabled"
                             checked={config.enabled}
                             handleToggle={handleTurnTimerToggle}
                         />

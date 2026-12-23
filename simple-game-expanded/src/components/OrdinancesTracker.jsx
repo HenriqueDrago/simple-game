@@ -1,7 +1,6 @@
 import { Sword, ChevronsDown, Shield, HeartCrack } from "lucide-react";
 import "./OrdinancesTracker.css";
 import { effectKeys } from "../utils/enums";
-import { useUI } from "../contexts/UIContext";
 import { useGame } from "../contexts/GameContext";
 import {
     getMalediction,
@@ -13,7 +12,6 @@ import { roundNumber } from "../utils/general";
 
 export default function OrdinancesTracker({ entityKey }) {
     const { game } = useGame();
-    const { handleSpawnTooltip } = useUI();
 
     const simGame = game?.simGame;
 
@@ -58,32 +56,28 @@ export default function OrdinancesTracker({ entityKey }) {
         <div className="ordinances-tracker-container">
             <span
                 className={`ordinance-male ${isMaleChanged ? "is-preview" : ""}`}
-                onMouseDown={(e) =>
-                    handleSpawnTooltip(e, effectKeys.MALEDICTION)
-                }
+                data-tooltip={effectKeys.MALEDICTION}
             >
                 <Sword size={18} />
                 {displayMale}%
             </span>
             <span
                 className={`ordinance-bene ${isBeneChanged ? "is-preview" : ""}`}
-                onMouseDown={(e) =>
-                    handleSpawnTooltip(e, effectKeys.BENEDICTION)
-                }
+                data-tooltip={effectKeys.BENEDICTION}
             >
                 <ChevronsDown size={18} />
                 {displayBene}%
             </span>
             <span
                 className={`ordinance-grace ${isGraceChanged ? "is-preview" : ""}`}
-                onMouseDown={(e) => handleSpawnTooltip(e, effectKeys.GRACE)}
+                data-tooltip={effectKeys.GRACE}
             >
                 <Shield size={18} />
                 {displayGrace}%
             </span>
             <span
                 className={`ordinance-disgrace ${isDisgraceChanged ? "is-preview" : ""}`}
-                onMouseDown={(e) => handleSpawnTooltip(e, effectKeys.DISGRACE)}
+                data-tooltip={effectKeys.DISGRACE}
             >
                 <HeartCrack size={18} />
                 {displayDisgrace}%

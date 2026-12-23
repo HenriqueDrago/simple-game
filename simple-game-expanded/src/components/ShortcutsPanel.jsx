@@ -46,6 +46,7 @@ export default function ShortcutsPanel() {
                     <span>Shortcuts</span>
                     <button
                         className="btn-secondary btn-close"
+                        aria-label="Close"
                         onClick={handleClose}
                     >
                         &times;

@@ -1,0 +1,44 @@
+.color-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-left: 20px;
+}
+
+.color-picker-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.color-picker-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.color-picker .color-picker-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+/* Each cell takes the container class of its button, without its layout */
+.color-picker .color-picker-buttons .color-picker-cell {
+    display: flex;
+    width: 100%;
+    max-width: none;
+    height: 44px;
+    padding: 0;
+}
+
+.color-picker .color-picker-buttons .color-picker-cell button {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 2px 4px !important;
+    font-size: 0.75rem !important;
+    letter-spacing: 0 !important;
+}

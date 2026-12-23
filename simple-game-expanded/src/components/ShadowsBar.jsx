@@ -1,11 +1,8 @@
-import { useUI } from "../contexts/UIContext";
 import { getMaxShadows } from "../utils/entities";
 import { effectKeys } from "../utils/enums";
 import "./ShadowsBar.css";
 
 function ShadowsBar({ entity, simEntity }) {
-    const { handleSpawnTooltip } = useUI();
-
     if (
         entity[effectKeys.UNRELENTING_SHADOWS] <= 0 &&
         !entity.states[effectKeys.UMBRAL_CORE]
@@ -51,9 +48,7 @@ function ShadowsBar({ entity, simEntity }) {
     return (
         <div
             className="shadows-bar-container"
-            onMouseDown={(e) =>
-                handleSpawnTooltip(e, effectKeys.UNRELENTING_SHADOWS)
-            }
+            data-tooltip={effectKeys.UNRELENTING_SHADOWS}
         >
             <div className="shadows-text-wrapper">
                 <span>{`Unrelenting Shadows`}</span>

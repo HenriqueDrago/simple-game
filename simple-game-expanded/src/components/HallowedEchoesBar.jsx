@@ -1,5 +1,4 @@
 import { useGame } from "../contexts/GameContext";
-import { useUI } from "../contexts/UIContext";
 import { constants } from "../utils/constants";
 import { isChoirActive } from "../utils/entities";
 import { choirKeys, effectKeys } from "../utils/enums";
@@ -8,7 +7,6 @@ import { roundNumber } from "../utils/general";
 
 export default function HallowedEchoesBar({ entityKey }) {
     const { game } = useGame();
-    const { handleSpawnTooltip } = useUI();
 
     const entity = game?.entities?.[entityKey];
     const simEntity = game?.simGame?.entities?.[entityKey];
@@ -42,9 +40,7 @@ export default function HallowedEchoesBar({ entityKey }) {
     return (
         <div
             className="hallowed-echoes-container"
-            onMouseDown={(e) =>
-                handleSpawnTooltip(e, effectKeys.HALLOWED_ECHOES)
-            }
+            data-tooltip={effectKeys.HALLOWED_ECHOES}
         >
             <div className="hallowed-echoes-upper-labels">
                 <span className="hallowed-echoes-title">HALLOWED ECHOES</span>

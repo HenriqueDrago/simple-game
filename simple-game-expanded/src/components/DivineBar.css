@@ -58,6 +58,26 @@
     transform: translateY(-2px);
 }
 
+/* Without its colors, same as the other plain actions */
+.divine-bar button.is-plain {
+    background-color: #000000;
+    border-width: 1px;
+    font-size: 0.8333rem;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.divine-bar button.ascend-enabled.is-plain {
+    box-shadow: none;
+}
+
+.divine-bar button.ascend-enabled.is-plain:not(:disabled):hover {
+    color: #000000;
+    border-color: #ffffff;
+    box-shadow: none;
+    transform: none;
+}
+
 .divine-bar button.ascend-enabled.action-tainted {
     color: #c77dff;
     border-color: #7b2cbf;

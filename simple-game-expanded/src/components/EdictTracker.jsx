@@ -1,5 +1,4 @@
 import { useGame } from "../contexts/GameContext";
-import { useUI } from "../contexts/UIContext";
 import { edictChoirMap } from "../utils/constants";
 import {
     canUseCombatInteractions,
@@ -26,7 +25,6 @@ const edictArray = {
 
 export default function EdictTracker({ entityKey }) {
     const { game, handleEdict } = useGame();
-    const { handleSpawnTooltip } = useUI();
 
     const entity = extractEntity(game, entityKey);
     const simEntity = game?.simGame?.entities?.[entityKey];
@@ -56,7 +54,7 @@ export default function EdictTracker({ entityKey }) {
                                 handleEdict(entityKey, key);
                             }
                         }}
-                        onMouseDown={(e) => handleSpawnTooltip(e, key)}
+                        data-tooltip={key}
                         disabled={!unlocked || !canInteract}
                         key={key}
                     >

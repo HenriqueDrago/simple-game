@@ -7,13 +7,14 @@ import {
     effectKeys,
     numberModeKeys,
     roundPhases,
-    runeKeys,
     turnStatus,
 } from "../utils/enums";
-import { FREE_ACTIONS, OVERHEAT_GRADIENT, constants } from "../utils/constants";
-import { sampleGradient } from "../utils/general";
+import { FREE_ACTIONS, actionClassMap } from "../utils/constants";
 import {
+    getActionStyle,
     getActions,
+    getButtonColors,
+    getShownWarning,
     getKeySim,
     canUseAction,
     canUseCombatInteractions,
@@ -29,28 +30,6 @@ import NumberModeDisplay from "./NumberModeDisplay";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 
-const actionClassMap = {
-    [actionKeys.HEAL]: "action-verdandi",
-    [actionKeys.GUARD]: "action-urd",
-    [actionKeys.SPECIAL_ATTACK]: "action-skuld",
-    [actionKeys.DA_CAPO]: "action-sonority",
-    [actionKeys.SOUND_OF_SILENCE]: "action-sonority",
-    [actionKeys.LASER]: "action-overheat",
-    [actionKeys.MELTDOWN]: "meltdown-button",
-    [actionKeys.BABEL]: "action-sonority",
-    [actionKeys.LUNAR_STRIKE]: "action-lunar lunar-scorch",
-    [actionKeys.LUNAR_SHED]: "action-lunar lunar-wither",
-    [actionKeys.LUNAR_GROWTH]: "action-lunar lunar-nature",
-    [actionKeys.LUNAR_SMITE]: "action-lunar lunar-ash",
-    [actionKeys.LUNAR_TIDE]: "action-lunar lunar-ocean",
-    [actionKeys.LUNAR_SHROUD]: "action-lunar lunar-frost",
-    [actionKeys.SHATTER]: "action-lunar lunar-albedo",
-    [actionKeys.CHALK]: "action-lunar lunar-shattered",
-    [actionKeys.CURSE]: "action-runes",
-    [actionKeys.ASCEND]: "action-ascend",
-    [actionKeys.JUDGEMENT]: "action-judgement",
-};
-
 function ActionPanel({ handleNextOpponent }) {
     const {
         game,
@@ -60,7 +39,8 @@ function ActionPanel({ handleNextOpponent }) {
         handleRetry,
         handleResetGame,
     } = useGame();
-    const { handleClearTooltip, handleSetTooltip, setUIElements } = useUI();
+    const { handleClearTooltip, setUIElements, persistentUI } = useUI();
+    const colors = getButtonColors(persistentUI);
 
     const battleState = game.status;
 
@@ -115,6 +95,8 @@ function ActionPanel({ handleNextOpponent }) {
                     )}
                 <button
                     className="btn-main action-panel-icon-button"
+                    aria-label="Match Statistics"
+                    data-hover-name
                     onClick={() => {
                         setUIElements((prev) => ({
                             ...prev,
@@ -177,57 +159,21 @@ function ActionPanel({ handleNextOpponent }) {
         currentActions = getActions(game, currPlayerKey).map((key) => {
             const mapInfo = {
                 name: DESCRIPTIONS[key]?.title ?? key,
-                specialClass: actionClassMap[key] ?? "",
+                specialClass: colors.isColored(key)
+                    ? (actionClassMap[key] ?? "")
+                    : "",
             };
             const isAgentInfo = actionWarnings?.agentKey === currPlayerKey;
-            const warning = isAgentInfo ? actionWarnings.warnings[key] : null;
+            const warning = isAgentInfo
+                ? getShownWarning(actionWarnings.warnings[key], colors)
+                : null;
             const isFree = isAgentInfo && actionWarnings.free[key];
-            // Sonority tint
-            let style = undefined;
-            if (mapInfo.specialClass?.includes("action-sonority")) {
-                const sonority = currEntity[effectKeys.SONORITY] ?? 0;
-                const limit =
-                    sonority > 0
-                        ? constants.SONORITY_HIGHER_LIMIT
-                        : -constants.SONORITY_LOWER_LIMIT;
-                style = {
-                    "--sonority-target":
-                        sonority > 0
-                            ? "var(--harmony-color)"
-                            : "var(--dissonance-color)",
-                    "--sonority-pct": `${Math.min(100, (Math.abs(sonority) * 100) / limit)}%`,
-                };
-            }
-
-            // Laser tint
-            if (mapInfo.specialClass?.includes("action-overheat")) {
-                style = {
-                    "--overheat-color": sampleGradient(
-                        OVERHEAT_GRADIENT,
-                        (currEntity[effectKeys.OVERHEAT] ?? 0) /
-                            constants.MAX_OVERHEAT,
-                    ),
-                };
-            }
-
-            // Curse shows runes to detonate
-            if (mapInfo.specialClass?.includes("action-runes")) {
-                const runes = currEntity[effectKeys.RUNIC_ARRAY] || [];
-                const slots = [0, 1, 2].map((i) => runes[i] || runeKeys.EMPTY);
-                style = Object.fromEntries(
-                    slots.map((rune, i) => [
-                        `--rune-${i + 1}`,
-                        rune === runeKeys.EMPTY
-                            ? "var(--color-rune-empty)"
-                            : `var(--color-rune-${rune})`,
-                    ]),
-                );
-            }
-
             return {
                 key: key,
                 label: mapInfo.name,
-                style,
+                style: colors.isColored(key)
+                    ? getActionStyle(key, currEntity)
+                    : undefined,
                 specialClass: [
                     mapInfo.specialClass,
                     warning ? `action-${warning}` : "",
@@ -244,13 +190,21 @@ function ActionPanel({ handleNextOpponent }) {
             currEntity.states[effectKeys.THERMAL_OVERLOAD] ||
             currEntity.states[effectKeys.ANOINTED_PROXY]
         ) {
-            containerClass = "single-button-container";
+            containerClass = colors.isColored(currentActions[0]?.key)
+                ? "single-button-container"
+                : "button-grid is-single";
         } else if (currEntity.states[effectKeys.UMBRAL_CORE]) {
-            containerClass = "shadow-button-grid";
+            containerClass = colors.isColored(actionKeys.BLACK_MAYHEM)
+                ? "shadow-button-grid"
+                : "button-grid is-shadow";
         } else if (currEntity.states[effectKeys.BOUNDARY_OF_SELF]) {
-            containerClass = "ascended-button-grid boundary-button-grid";
+            containerClass = colors.isColored(actionKeys.TRANSCEND)
+                ? "ascended-button-grid boundary-button-grid"
+                : "button-grid is-boundary";
         } else if (currEntity.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
-            containerClass = "ascended-button-grid";
+            containerClass = colors.isColored(actionKeys.CHASTEN)
+                ? "ascended-button-grid"
+                : "button-grid is-ascended";
         } else {
             showHelperText = true;
         }
@@ -309,22 +263,8 @@ function ActionPanel({ handleNextOpponent }) {
                                         });
                                     }
                                 }}
-                                onMouseDown={(e) => {
-                                    if (e.button === 1) {
-                                        e.preventDefault();
-                                        const entry =
-                                            DESCRIPTIONS?.[action.key];
-                                        if (entry) {
-                                            handleSetTooltip({
-                                                keyword: entry.name,
-                                                type: entry.type,
-                                                description: entry.description,
-                                                x: e.clientX,
-                                                y: e.clientY - 30,
-                                            });
-                                        }
-                                    }
-                                }}
+                                data-tooltip={action.key}
+                                data-quiet
                                 onMouseEnter={() => {
                                     setGame((prev) => {
                                         return {

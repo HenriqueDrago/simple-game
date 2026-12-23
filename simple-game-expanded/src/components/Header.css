@@ -117,16 +117,6 @@
     filter: grayscale(80%);
 }
 
-.hdr-hover-help {
-    color: white;
-    opacity: 0.6;
-    font-size: 0.85rem;
-    margin-left: auto;
-    align-self: center;
-    cursor: help;
-    white-space: nowrap;
-}
-
 .hdr-switch-help-container {
     display: flex;
     flex-direction: row;

@@ -1,5 +1,4 @@
 import { useGame } from "../contexts/GameContext";
-import { useUI } from "../contexts/UIContext";
 import { constants, OVERHEAT_GRADIENT } from "../utils/constants";
 import { effectKeys } from "../utils/enums";
 import "./CyborgTracker.css";
@@ -7,7 +6,6 @@ import GradientBar from "./GradientBar";
 
 export default function CyborgTracker({ entityKey }) {
     const { game } = useGame();
-    const { handleSpawnTooltip } = useUI();
 
     const entity = game?.entities?.[entityKey];
     const simEntity = game?.simGame?.entities?.[entityKey];
@@ -33,11 +31,7 @@ export default function CyborgTracker({ entityKey }) {
 
     return (
         <div className="cyborg-tracker-container">
-            <div
-                onMouseDown={(e) =>
-                    handleSpawnTooltip(e, effectKeys.ENERGY_LEVEL)
-                }
-            >
+            <div data-tooltip={effectKeys.ENERGY_LEVEL}>
                 <div className="energy-line-row">
                     <span className="energy-line-label">
                         ENERGY LEVEL

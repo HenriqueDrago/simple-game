@@ -66,6 +66,7 @@ export default function PlannerPanel() {
                 <span>Planner</span>
                 <button
                     className="btn-secondary"
+                    aria-label="Close"
                     onClick={() => {
                         handlePlanSelect(null);
                         setPersistentUI((prev) => ({

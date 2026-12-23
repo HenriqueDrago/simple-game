@@ -1,5 +1,4 @@
 import { useGame } from "../contexts/GameContext";
-import { useUI } from "../contexts/UIContext";
 import {
     FIXED_RESOURCES,
     FREE_RESOURCES,
@@ -233,7 +232,6 @@ const FREE_STACKS_CONFIG = {
 
 export default function LeftPanel({ entityKey }) {
     const { game } = useGame();
-    const { handleSpawnTooltip } = useUI();
 
     const entity = game.entities[entityKey];
     const simEntity = game?.simGame?.entities?.[entityKey];
@@ -275,9 +273,7 @@ export default function LeftPanel({ entityKey }) {
                 >
                     <span
                         className="resource-section-label"
-                        onMouseDown={(e) =>
-                            handleSpawnTooltip(e, entryTypes.FIXED_RESOURCE)
-                        }
+                        data-tooltip={entryTypes.FIXED_RESOURCE}
                     >
                         Fixed Resources
                     </span>
@@ -305,9 +301,7 @@ export default function LeftPanel({ entityKey }) {
                 >
                     <span
                         className="resource-section-label"
-                        onMouseDown={(e) =>
-                            handleSpawnTooltip(e, entryTypes.RANKED_RESOURCE)
-                        }
+                        data-tooltip={entryTypes.RANKED_RESOURCE}
                     >
                         Ranked Resources
                     </span>
@@ -335,9 +329,7 @@ export default function LeftPanel({ entityKey }) {
                 >
                     <span
                         className="resource-section-label"
-                        onMouseDown={(e) =>
-                            handleSpawnTooltip(e, entryTypes.FREE_RESOURCE)
-                        }
+                        data-tooltip={entryTypes.FREE_RESOURCE}
                     >
                         Free Resources
                     </span>
@@ -362,7 +354,7 @@ export default function LeftPanel({ entityKey }) {
                                         : ""
                                 }`}
                                 style={counter.style}
-                                onMouseDown={(e) => handleSpawnTooltip(e, key)}
+                                data-tooltip={key}
                             >
                                 {counter.label}
                                 <span

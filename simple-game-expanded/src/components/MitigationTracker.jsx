@@ -14,7 +14,6 @@ import {
 import { effectKeys } from "../utils/enums";
 import "./MitigationTracker.css";
 import { MITIGATION_RESOURCES } from "../utils/constants";
-import { useUI } from "../contexts/UIContext";
 
 const mitigators = {
     [effectKeys.HALO]: {
@@ -75,7 +74,6 @@ const mitigators = {
 };
 
 export default function MitigationTracker({ entity, simEntity }) {
-    const { handleSpawnTooltip } = useUI();
     const activeResources = [...MITIGATION_RESOURCES].filter((key) => {
         if (!mitigators[key]) {
             return false;
@@ -123,7 +121,7 @@ export default function MitigationTracker({ entity, simEntity }) {
                             color: mitigator.color,
                             borderColor: mitigator.borderColor,
                         }}
-                        onMouseDown={(e) => handleSpawnTooltip(e, key)}
+                        data-tooltip={key}
                     >
                         {mitigator.icon}
                         <span

@@ -1,5 +1,4 @@
 import { useGame } from "../contexts/GameContext";
-import { useUI } from "../contexts/UIContext";
 import {
     canUseCombatInteractions,
     extractEntity,
@@ -26,7 +25,6 @@ const blasphemyClassMap = {
 
 export default function CodexOfBlasphemy({ entityKey }) {
     const { game, handleBlasphemy, setGame } = useGame();
-    const { handleSpawnTooltip } = useUI();
 
     const keySim = getKeySim(game, entityKey);
     const otherEntity = getOtherEntity(entityKey);
@@ -62,9 +60,7 @@ export default function CodexOfBlasphemy({ entityKey }) {
     return (
         <div
             className="codex-blasphemy-container"
-            onMouseDown={(e) =>
-                handleSpawnTooltip(e, effectKeys.CODEX_OF_BLASPHEMY)
-            }
+            data-tooltip={effectKeys.CODEX_OF_BLASPHEMY}
         >
             {realSlots.map((realBlasphemy, index) => {
                 const simBlas = simSlots[index];
@@ -90,13 +86,15 @@ export default function CodexOfBlasphemy({ entityKey }) {
                                   ? "is-preview"
                                   : ""
                         }`}
-                        onMouseDown={(e) =>
-                            handleSpawnTooltip(
-                                e,
-                                displayBlasphemy !== blasphemyKeys.NONE
-                                    ? displayBlasphemy
-                                    : effectKeys.CODEX_OF_BLASPHEMY,
-                            )
+                        data-tooltip={
+                            displayBlasphemy !== blasphemyKeys.NONE
+                                ? displayBlasphemy
+                                : effectKeys.CODEX_OF_BLASPHEMY
+                        }
+                        data-quiet={
+                            displayBlasphemy !== blasphemyKeys.NONE
+                                ? true
+                                : undefined
                         }
                         onClick={() => {
                             if (!canInteract) {

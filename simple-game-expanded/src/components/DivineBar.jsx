@@ -1,7 +1,12 @@
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import { constants } from "../utils/constants";
-import { canUseAction, canUseCombatInteractions } from "../utils/entities";
+import {
+    canUseAction,
+    canUseCombatInteractions,
+    getButtonColors,
+    getShownWarning,
+} from "../utils/entities";
 import { actionKeys, effectKeys, entityKeys } from "../utils/enums";
 import "./DivineBar.css";
 import GradientBar from "./GradientBar";
@@ -9,7 +14,8 @@ import KeyHint from "./KeyHint";
 
 export default function DivineBar({ entityKey }) {
     const { game, actionWarnings, handleAction } = useGame();
-    const { handleSpawnTooltip, handleClearTooltip } = useUI();
+    const { handleClearTooltip, persistentUI } = useUI();
+    const colors = getButtonColors(persistentUI);
 
     const entity = game.entities[entityKey];
     const otherEntityKey =
@@ -25,17 +31,13 @@ export default function DivineBar({ entityKey }) {
 
     const isAgentInfo = actionWarnings?.agentKey === entityKey;
     const ascendWarning = isAgentInfo
-        ? actionWarnings.warnings[actionKeys.ASCEND]
+        ? getShownWarning(actionWarnings.warnings[actionKeys.ASCEND], colors)
         : null;
     const isAscendFree = isAgentInfo && actionWarnings.free[actionKeys.ASCEND];
 
     return (
         <div className="divine-bar">
-            <div
-                onMouseDown={(e) =>
-                    handleSpawnTooltip(e, effectKeys.DIVINE_SPARK)
-                }
-            >
+            <div data-tooltip={effectKeys.DIVINE_SPARK}>
                 <GradientBar
                     label={"Divine Spark"}
                     resourceKey={effectKeys.DIVINE_SPARK}
@@ -56,12 +58,13 @@ export default function DivineBar({ entityKey }) {
                 />
             </div>
             <button
-                className={`${canUseAscend ? "ascend-enabled" : ""} ${ascendWarning ? `action-${ascendWarning}` : ""} ${isAscendFree ? "action-free" : ""}`}
+                className={`${canUseAscend ? "ascend-enabled" : ""} ${colors.isColored(actionKeys.ASCEND) ? "" : "is-plain"} ${ascendWarning ? `action-${ascendWarning}` : ""} ${isAscendFree ? "action-free" : ""}`}
                 onClick={() => {
                     handleClearTooltip();
                     handleAction(actionKeys.ASCEND, entityKey, otherEntityKey);
                 }}
-                onMouseDown={(e) => handleSpawnTooltip(e, actionKeys.ASCEND)}
+                data-tooltip={actionKeys.ASCEND}
+                data-quiet
                 disabled={
                     !canUseAscend ||
                     !canUseCombatInteractions(game, entityKey, true, true)

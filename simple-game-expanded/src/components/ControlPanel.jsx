@@ -9,7 +9,7 @@ import {
     setupOptionKeys,
     turnStatus,
 } from "../utils/enums";
-import { RotateCcw } from "lucide-react";
+import { Dices } from "lucide-react";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import { getSetupCursor, getSetupValues } from "../utils/entities";
@@ -21,7 +21,7 @@ function ControlPanel({ entityKey }) {
         handleRandomizeStats,
         handleAiChange,
     } = useGame();
-    const { setupCursor, handleSpawnTooltip } = useUI();
+    const { setupCursor } = useUI();
 
     if (game.status !== turnStatus.SETUP) {
         return null;
@@ -52,9 +52,7 @@ function ControlPanel({ entityKey }) {
             {!(game.progressMode && entityKey === entityKeys.PLAYER_TWO) && (
                 <div
                     className={boxClass(setupOptionKeys.DISTRIBUTION)}
-                    onMouseDown={(e) =>
-                        handleSpawnTooltip(e, entryTypes.BASE_ATTRIBUTES)
-                    }
+                    data-tooltip={entryTypes.BASE_ATTRIBUTES}
                 >
                     <label
                         className="control-box-label"
@@ -91,9 +89,10 @@ function ControlPanel({ entityKey }) {
                             disabled={
                                 entity.statDistributionMode !== sdmKeys.CUSTOM
                             }
-                            title="Randomize Stats"
+                            aria-label="Randomize Stats"
+                            data-hover-name
                         >
-                            <RotateCcw size={16} strokeWidth={2.5} />
+                            <Dices size={18} />
                             {isPlayerSelected && <MenuKeyHint label="R" />}
                         </button>
                     </div>
@@ -103,9 +102,7 @@ function ControlPanel({ entityKey }) {
             {!(game.progressMode && entityKey === entityKeys.PLAYER_ONE) && (
                 <div
                     className={boxClass(setupOptionKeys.CONTROLLER)}
-                    onMouseDown={(e) =>
-                        handleSpawnTooltip(e, effectKeys.CONTROLLER)
-                    }
+                    data-tooltip={effectKeys.CONTROLLER}
                 >
                     <label
                         className="control-box-label"

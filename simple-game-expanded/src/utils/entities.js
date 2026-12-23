@@ -13,6 +13,8 @@ import {
     playerMap,
     presetAi,
     CELESTIAL_KEYS,
+    actionClassMap,
+    OVERHEAT_GRADIENT,
 } from "./constants.js";
 import {
     sdmKeys,
@@ -40,6 +42,7 @@ import {
     numberModeKeys,
     setupOptionKeys,
 } from "./enums.js";
+import { sampleGradient } from "./general.js";
 import { getCell } from "./cells.js";
 
 // has Permafrost or Frigid Blood
@@ -5072,4 +5075,63 @@ export function createInitialGameState() {
             [effectKeys.PROVIDENCE]: 100,
         },
     };
+}
+
+// Which colors the action buttons use
+export function getButtonColors(persistentUI) {
+    const on = persistentUI.coloredButtons;
+    return {
+        lethal: on && persistentUI.lethalColors,
+        abandoned: on && persistentUI.graceColors,
+        tainted: on && persistentUI.graceColors,
+        isColored: (action) =>
+            on && !persistentUI.plainActions.includes(action),
+    };
+}
+
+// Colors of an action that follow its user's resources
+export function getActionStyle(action, entity) {
+    const actionClass = actionClassMap[action];
+
+    if (actionClass === "action-sonority") {
+        const sonority = entity[effectKeys.SONORITY] ?? 0;
+        const limit =
+            sonority > 0
+                ? constants.SONORITY_HIGHER_LIMIT
+                : -constants.SONORITY_LOWER_LIMIT;
+        return {
+            "--sonority-target":
+                sonority > 0
+                    ? "var(--harmony-color)"
+                    : "var(--dissonance-color)",
+            "--sonority-pct": `${Math.min(100, (Math.abs(sonority) * 100) / limit)}%`,
+        };
+    }
+
+    if (actionClass === "action-overheat") {
+        return {
+            "--overheat-color": sampleGradient(
+                OVERHEAT_GRADIENT,
+                (entity[effectKeys.OVERHEAT] ?? 0) / constants.MAX_OVERHEAT,
+            ),
+        };
+    }
+
+    // Curse shows the runes to detonate
+    if (actionClass === "action-runes") {
+        const runes = entity[effectKeys.RUNIC_ARRAY] || [];
+        return Object.fromEntries(
+            [0, 1, 2].map((i) => [
+                `--rune-${i + 1}`,
+                `var(--color-rune-${runes[i] || runeKeys.EMPTY})`,
+            ]),
+        );
+    }
+
+    return undefined;
+}
+
+// Highest priority warning whose color is on
+export function getShownWarning(warnings, colors) {
+    return warnings?.find((warning) => colors[warning]) ?? null;
 }

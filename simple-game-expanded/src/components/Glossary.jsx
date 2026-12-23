@@ -226,6 +226,7 @@ function Glossary() {
                             onClick={handleBack}
                             disabled={glossarySpecs.backStack.length === 0}
                             aria-label="Back"
+                            data-hover-name
                         >
                             <ArrowLeft size={18} />
                         </button>
@@ -234,12 +235,14 @@ function Glossary() {
                             onClick={handleForward}
                             disabled={glossarySpecs.forwardStack.length === 0}
                             aria-label="Forward"
+                            data-hover-name
                         >
                             <ArrowRight size={18} />
                         </button>
                     </div>
                     <button
                         className="btn-secondary btn-close"
+                        aria-label="Close"
                         onClick={handleClose}
                     >
                         &times;
@@ -310,6 +313,7 @@ function Glossary() {
                                     {glossarySpecs?.searchQuery && (
                                         <button
                                             className="glossary-search-clear"
+                                            aria-label="Clear Search"
                                             onClick={() =>
                                                 setGlossarySpecs((prev) => ({
                                                     ...prev,
@@ -336,7 +340,8 @@ function Glossary() {
                                                 matchCase: !prev?.matchCase,
                                             }))
                                         }
-                                        title="Match Case"
+                                        aria-label="Match Case"
+                                        data-hover-name
                                     >
                                         Aa
                                     </button>
@@ -354,7 +359,8 @@ function Glossary() {
                                                     !prev?.matchWholeWord,
                                             }))
                                         }
-                                        title="Match Whole Word"
+                                        aria-label="Match Whole Word"
+                                        data-hover-name
                                     >
                                         "W"
                                     </button>

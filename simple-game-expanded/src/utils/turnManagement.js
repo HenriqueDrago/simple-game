@@ -1275,10 +1275,10 @@ export function simulatePreview(prev, agentKey, nonAgentKey, specs) {
     return sim;
 }
 
-// Warning and whether the turn continues
+// Warnings and whether the turn continues
 export function getActionInfo(prev, agentKey, nonAgentKey, action, specs = {}) {
     if (!canUseAction(prev, agentKey, action)) {
-        return { warning: null, free: false };
+        return { warnings: [], free: false };
     }
 
     const afterAction = simulatePreview(prev, agentKey, nonAgentKey, {
@@ -1301,18 +1301,19 @@ export function getActionInfo(prev, agentKey, nonAgentKey, action, specs = {}) {
     const before = extractEntity(prev, agentKey);
     const after = extractEntity(sim, agentKey);
 
-    let warning = null;
+    // Highest priority first
+    const warnings = [];
     if (isEntityDead(after)) {
-        warning = "lethal";
-    } else if (after.states[effectKeys.ABANDONED_BY_GRACE]) {
-        warning = "abandoned";
-    } else if (
-        after[effectKeys.TAINTED_SOUL] > before[effectKeys.TAINTED_SOUL]
-    ) {
-        warning = "tainted";
+        warnings.push("lethal");
+    }
+    if (after.states[effectKeys.ABANDONED_BY_GRACE]) {
+        warnings.push("abandoned");
+    }
+    if (after[effectKeys.TAINTED_SOUL] > before[effectKeys.TAINTED_SOUL]) {
+        warnings.push("tainted");
     }
 
-    return { warning, free };
+    return { warnings, free };
 }
 
 export function processActionUse(

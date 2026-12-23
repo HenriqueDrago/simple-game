@@ -1,5 +1,4 @@
 import { useGame } from "../contexts/GameContext";
-import { useUI } from "../contexts/UIContext";
 import { constants } from "../utils/constants";
 import { effectKeys } from "../utils/enums";
 import "./FlameBar.css";
@@ -7,7 +6,6 @@ import GradientBar from "./GradientBar";
 
 export default function FlameBar({ entityKey }) {
     const { game } = useGame();
-    const { handleSpawnTooltip } = useUI();
 
     const entity = game.entities[entityKey];
 
@@ -16,12 +14,7 @@ export default function FlameBar({ entityKey }) {
     }
 
     return (
-        <div
-            className="flame-bar"
-            onMouseDown={(e) =>
-                handleSpawnTooltip(e, effectKeys.FLAME_OF_DIVINITY)
-            }
-        >
+        <div className="flame-bar" data-tooltip={effectKeys.FLAME_OF_DIVINITY}>
             <GradientBar
                 label={"Flame of Divinity"}
                 resourceKey={effectKeys.FLAME_OF_DIVINITY}

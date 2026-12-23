@@ -1,0 +1,33 @@
+.hover-name {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9998;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 5px 9px;
+    background-color: #000000;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    color: #ffffff;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: hover-name-in 0.12s ease-out;
+}
+
+.hover-name-title {
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.hover-name-hint {
+    font-size: 0.7rem;
+    color: #9ca3af;
+}
+
+@keyframes hover-name-in {
+    from {
+        opacity: 0;
+    }
+}

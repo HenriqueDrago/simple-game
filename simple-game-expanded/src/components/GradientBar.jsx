@@ -1,5 +1,4 @@
 import { useGame } from "../contexts/GameContext";
-import { useUI } from "../contexts/UIContext";
 import { roundNumber } from "../utils/general";
 import "./GradientBar.css";
 
@@ -15,7 +14,6 @@ function GradientBar({
     isAlwaysActive = false,
 }) {
     const { game } = useGame();
-    const { handleSpawnTooltip } = useUI();
 
     const entity = game?.entities?.[entityKey];
     const simEntity = game?.simGame?.entities?.[entityKey];
@@ -49,11 +47,7 @@ function GradientBar({
                     ? "is-new-preview"
                     : ""
             }`}
-            onMouseDown={(e) => {
-                if (targetTooltip) {
-                    handleSpawnTooltip(e, targetTooltip);
-                }
-            }}
+            data-tooltip={targetTooltip}
         >
             <div className="gradient-text-wrapper">
                 <span>{label}</span>

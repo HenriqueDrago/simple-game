@@ -1,9 +1,11 @@
 import "./Switch.css";
 
-function Switch({ checked, handleToggle, disabled }) {
+function Switch({ label, checked, handleToggle, disabled }) {
     return (
         <button
-            checked={checked}
+            role="switch"
+            aria-checked={!!checked}
+            aria-label={label}
             disabled={disabled}
             className={`toggle-switch ${checked ? "checked" : ""}`}
             onClick={handleToggle}

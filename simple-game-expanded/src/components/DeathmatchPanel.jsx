@@ -19,13 +19,8 @@ function getFieldLimit(key, field) {
 const FIELDS = ["start", "amount", "step", "gap", "max"];
 
 export default function DeathmatchPanel() {
-    const {
-        UIElements,
-        setUIElements,
-        tooltipStack,
-        handleSpawnTooltip,
-        handleClearTooltip,
-    } = useUI();
+    const { UIElements, setUIElements, tooltipStack, handleClearTooltip } =
+        useUI();
     const hasTooltip = tooltipStack.length > 0;
     const {
         game,
@@ -132,6 +127,7 @@ export default function DeathmatchPanel() {
                     )}
                     <button
                         className="btn-secondary btn-close"
+                        aria-label="Close"
                         onClick={handleClose}
                     >
                         &times;
@@ -154,6 +150,7 @@ export default function DeathmatchPanel() {
                                 </span>
                             </div>
                             <Switch
+                                label="Enabled"
                                 checked={config.enabled}
                                 handleToggle={handleDeathmatchToggle}
                             />
@@ -178,14 +175,7 @@ export default function DeathmatchPanel() {
 
                                     return (
                                         <tr key={key}>
-                                            <td
-                                                onMouseDown={(e) =>
-                                                    handleSpawnTooltip(
-                                                        e,
-                                                        penalty.descKey,
-                                                    )
-                                                }
-                                            >
+                                            <td data-tooltip={penalty.descKey}>
                                                 <div className="deathmatch-panel-text">
                                                     <span className="deathmatch-panel-label">
                                                         {penalty.label}
@@ -197,6 +187,7 @@ export default function DeathmatchPanel() {
                                             </td>
                                             <td>
                                                 <Switch
+                                                    label={penalty.label}
                                                     checked={
                                                         config[key].enabled
                                                     }

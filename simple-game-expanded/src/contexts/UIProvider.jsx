@@ -170,14 +170,19 @@ export default function UIProvider({ children }) {
         setTooltipStack([]);
     }
 
-    function handleSpawnTooltip(e, itemKey) {
-        // Mouse wheel opens tooltip
-        if (e.button === 1) {
-            e.preventDefault(); // Prevents the browser's auto-scroll icon from popping up
-            e.stopPropagation(); // Prevents the event from trigerring other effects
+    // Middle click opens the entry declared by the element in data-tooltip
+    useEffect(() => {
+        function handleMouseDown(e) {
+            const el = e.target.closest?.("[data-tooltip]");
+            if (e.button !== 1 || !el) {
+                return;
+            }
 
+            e.preventDefault(); // Prevents the browser's auto-scroll icon from popping up
+
+            const itemKey = el.dataset.tooltip;
             const entry = DESCRIPTIONS[itemKey];
-            if (itemKey && entry) {
+            if (entry) {
                 handleSetTooltip({
                     keyword: entry.name,
                     type: entry.type,
@@ -189,7 +194,10 @@ export default function UIProvider({ children }) {
                 console.error(`Entry [${itemKey}] not found.`);
             }
         }
-    }
+
+        window.addEventListener("mousedown", handleMouseDown);
+        return () => window.removeEventListener("mousedown", handleMouseDown);
+    }, []);
 
     // Track the held modifiers, also when their keyup was missed
     useEffect(() => {
@@ -291,7 +299,6 @@ export default function UIProvider({ children }) {
 
                 handleClearTooltip,
                 handleSetTooltip,
-                handleSpawnTooltip,
 
                 glossarySpecs,
                 setGlossarySpecs,

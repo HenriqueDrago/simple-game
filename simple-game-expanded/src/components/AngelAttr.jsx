@@ -1,5 +1,4 @@
 import { useGame } from "../contexts/GameContext";
-import { useUI } from "../contexts/UIContext";
 import { effectKeys } from "../utils/enums";
 import {
     extractEntity,
@@ -48,7 +47,6 @@ function getCountStyle(value, unpenalized) {
 
 export default function AngelAttr({ entityKey }) {
     const { game } = useGame();
-    const { handleSpawnTooltip } = useUI();
 
     const simGame = game?.simGame;
     const displayGame = simGame ?? game;
@@ -82,12 +80,7 @@ export default function AngelAttr({ entityKey }) {
 
     return (
         <div className={`angel-attr-bar ${isInspired ? "is-inspired" : ""}`}>
-            <div
-                className="attr-node"
-                onMouseDown={(e) =>
-                    handleSpawnTooltip(e, effectKeys.REVELATION)
-                }
-            >
+            <div className="attr-node" data-tooltip={effectKeys.REVELATION}>
                 <span className="attr-title">REV</span>
                 <span
                     className={`attr-count ${isRevChanged ? "is-preview" : ""}`}
@@ -103,10 +96,7 @@ export default function AngelAttr({ entityKey }) {
                 <span className="mark-line" />
             </div>
 
-            <div
-                className="attr-node"
-                onMouseDown={(e) => handleSpawnTooltip(e, effectKeys.FORTITUDE)}
-            >
+            <div className="attr-node" data-tooltip={effectKeys.FORTITUDE}>
                 <span className="attr-title">FORT</span>
                 <span
                     className={`attr-count ${isFortChanged ? "is-preview" : ""}`}

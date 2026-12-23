@@ -1,12 +1,9 @@
-import { useUI } from "../contexts/UIContext";
 import { getEntityMaxHealth, isElementActive } from "../utils/entities";
 import { effectKeys, elementalKeys } from "../utils/enums";
 import "./HpBar.css";
 import MitigationTracker from "./MitigationTracker";
 
 function HpBar({ entity, simEntity }) {
-    const { handleSpawnTooltip } = useUI();
-
     const baseMaxHp = getEntityMaxHealth(entity);
     const simMaxHp = simEntity ? getEntityMaxHealth(simEntity) : baseMaxHp;
     const isMaxHpSimulating = simEntity && simMaxHp !== baseMaxHp;
@@ -136,10 +133,7 @@ function HpBar({ entity, simEntity }) {
     const isNatureActive = isElementActive(activeEntity, elementalKeys.NATURE);
 
     return (
-        <div
-            className="hp-bar-container"
-            onMouseDown={(e) => handleSpawnTooltip(e, effectKeys.HEALTH)}
-        >
+        <div className="hp-bar-container" data-tooltip={effectKeys.HEALTH}>
             <div className="hp-text-wrapper">
                 <div className="hp-label-group">
                     <span className="hp-label">
@@ -163,9 +157,7 @@ function HpBar({ entity, simEntity }) {
                         {displayPf > 0 && (
                             <span
                                 className="permafrost-hp"
-                                onMouseDown={(e) =>
-                                    handleSpawnTooltip(e, effectKeys.PERMAFROST)
-                                }
+                                data-tooltip={effectKeys.PERMAFROST}
                             >
                                 {` (+${displayPf})`}
                             </span>
@@ -173,12 +165,7 @@ function HpBar({ entity, simEntity }) {
                         {displayFb > 0 && (
                             <span
                                 className="frigid-blood-hp"
-                                onMouseDown={(e) =>
-                                    handleSpawnTooltip(
-                                        e,
-                                        effectKeys.FRIGID_BLOOD,
-                                    )
-                                }
+                                data-tooltip={effectKeys.FRIGID_BLOOD}
                             >
                                 {` (+${displayFb})`}
                             </span>
@@ -186,12 +173,7 @@ function HpBar({ entity, simEntity }) {
                         {displayHasBs && (
                             <span
                                 className="blood-sacrifice-hp"
-                                onMouseDown={(e) =>
-                                    handleSpawnTooltip(
-                                        e,
-                                        effectKeys.BLOOD_SACRIFICE,
-                                    )
-                                }
+                                data-tooltip={effectKeys.BLOOD_SACRIFICE}
                             >
                                 {` (+${displayBs})`}
                             </span>
@@ -240,9 +222,7 @@ function HpBar({ entity, simEntity }) {
                         left: `${basePfSeg.left}%`,
                         width: `${basePfSeg.width}%`,
                     }}
-                    onMouseDown={(e) =>
-                        handleSpawnTooltip(e, effectKeys.PERMAFROST)
-                    }
+                    data-tooltip={effectKeys.PERMAFROST}
                 />
 
                 {isHpSimulating && simPfSeg.width > 0 && (
@@ -261,9 +241,7 @@ function HpBar({ entity, simEntity }) {
                         left: `${baseFbSeg.left}%`,
                         width: `${baseFbSeg.width}%`,
                     }}
-                    onMouseDown={(e) =>
-                        handleSpawnTooltip(e, effectKeys.FRIGID_BLOOD)
-                    }
+                    data-tooltip={effectKeys.FRIGID_BLOOD}
                 />
 
                 {isHpSimulating && simFbSeg.width > 0 && (
@@ -282,9 +260,7 @@ function HpBar({ entity, simEntity }) {
                         left: `${baseBsLeft}%`,
                         width: `${baseBsPercentage}%`,
                     }}
-                    onMouseDown={(e) =>
-                        handleSpawnTooltip(e, effectKeys.BLOOD_SACRIFICE)
-                    }
+                    data-tooltip={effectKeys.BLOOD_SACRIFICE}
                 />
 
                 {isHpSimulating && simBsPercentage > 0 && (
@@ -322,9 +298,7 @@ function HpBar({ entity, simEntity }) {
                     style={{
                         width: `${silverPercentage}%`,
                     }}
-                    onMouseDown={(e) =>
-                        handleSpawnTooltip(e, effectKeys.SILVER_BLOOD)
-                    }
+                    data-tooltip={effectKeys.SILVER_BLOOD}
                 >
                     {silverLossRatio > 0 && (
                         <div

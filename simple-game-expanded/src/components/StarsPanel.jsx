@@ -6,11 +6,9 @@ import { coloredStars } from "../utils/constants";
 import { canUseCombatInteractions } from "../utils/entities";
 import { getStarAugments } from "../utils/starfall";
 import { useGame } from "../contexts/GameContext";
-import { useUI } from "../contexts/UIContext";
 
 function StarsPanel({ entityKey, reversed }) {
     const { game } = useGame();
-    const { handleSpawnTooltip } = useUI();
 
     const entity = game.entities[entityKey];
     const simEntity = game?.simGame?.entities?.[entityKey];
@@ -73,9 +71,7 @@ function StarsPanel({ entityKey, reversed }) {
                 <div className="white-and-gray-container">
                     <div
                         className="special-star"
-                        onMouseDown={(e) =>
-                            handleSpawnTooltip(e, effectKeys.GRAY_STAR)
-                        }
+                        data-tooltip={effectKeys.GRAY_STAR}
                     >
                         <span className={isGraySimulating ? "is-preview" : ""}>
                             {displayGray}
@@ -91,9 +87,7 @@ function StarsPanel({ entityKey, reversed }) {
 
                     <div
                         className="special-star"
-                        onMouseDown={(e) =>
-                            handleSpawnTooltip(e, effectKeys.WHITE_STAR)
-                        }
+                        data-tooltip={effectKeys.WHITE_STAR}
                     >
                         <span className={isWhiteSimulating ? "is-preview" : ""}>
                             {displayWhite}

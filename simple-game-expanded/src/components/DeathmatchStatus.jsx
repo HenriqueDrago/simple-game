@@ -1,5 +1,4 @@
 import { useGame } from "../contexts/GameContext";
-import { useUI } from "../contexts/UIContext";
 import { DEATHMATCH_PENALTIES } from "../utils/constants";
 import { deathmatchKeys } from "../utils/enums";
 import { formatPenalty } from "../utils/general";
@@ -8,7 +7,6 @@ import "./DeathmatchStatus.css";
 
 export default function DeathmatchStatus() {
     const { game } = useGame();
-    const { handleSpawnTooltip } = useUI();
 
     const renderRow = (penalty) => {
         const { key, descKey, label, desc, isNegative } = penalty;
@@ -28,7 +26,7 @@ export default function DeathmatchStatus() {
 
         return (
             <tr key={key}>
-                <td onMouseDown={(e) => handleSpawnTooltip(e, descKey)}>
+                <td data-tooltip={descKey}>
                     <div className="deathmatch-panel-text">
                         <span className="deathmatch-panel-label">{label}</span>
                         <span className="deathmatch-panel-desc">{desc}</span>

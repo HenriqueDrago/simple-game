@@ -1,4 +1,3 @@
-import { useUI } from "../contexts/UIContext";
 import {
     coloredStars,
     roundPhasesMap,
@@ -18,8 +17,6 @@ export default function TimelineCell({
     onHover,
     onTarget,
 }) {
-    const { handleSpawnTooltip } = useUI();
-
     const lastIndex = startIndex + phaseCells.length - 1;
     const isPast = lastIndex < currentPos;
     const isCurrent = !isPast && startIndex - 0.5 <= currentPos;
@@ -58,9 +55,8 @@ export default function TimelineCell({
     return (
         <div
             className={`timeline-item-container ${cellClass} ${stateClasses} ${isFuture(lastIndex) ? "timeline-interactive" : ""}`}
-            onMouseDown={(e) =>
-                handleSpawnTooltip(e, roundPhasesMap[phase].descKey)
-            }
+            data-tooltip={roundPhasesMap[phase].descKey}
+            data-quiet
             onMouseMove={(e) => {
                 // Whole phase preview
                 if (!e.target.closest(".timeline-subphases")) {
@@ -96,12 +92,8 @@ export default function TimelineCell({
                                     "--subphase-color": starColor ?? null,
                                     "--subphase-faint": starColor ? 0.3 : null,
                                 }}
-                                onMouseDown={(e) =>
-                                    handleSpawnTooltip(
-                                        e,
-                                        subphaseDescKeys[cell.sub],
-                                    )
-                                }
+                                data-tooltip={subphaseDescKeys[cell.sub]}
+                                data-quiet
                                 onMouseEnter={() => handleEnter(index)}
                                 onClick={(e) => handleClick(e, index)}
                             />

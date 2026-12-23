@@ -2,6 +2,7 @@
 import Header from "./components/Header.jsx";
 import GamePanel from "./components/GamePanel.jsx";
 import ActionPanel from "./components/ActionPanel.jsx";
+import HoverName from "./components/HoverName.jsx";
 import TooltipDisplay from "./components/TooltipDisplay.jsx";
 import Glossary from "./components/Glossary.jsx";
 import Modal from "./components/Modal.jsx";
@@ -926,6 +927,7 @@ function App() {
                 <Backdrop onClick={handleClearTooltip} />
             )}
             <TooltipDisplay />
+            <HoverName />
 
             <Header />
             <div className="app-main-layout">

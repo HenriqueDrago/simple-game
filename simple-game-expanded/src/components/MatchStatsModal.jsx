@@ -108,6 +108,7 @@ export default function MatchStatsModal() {
                     <span>Match Statistics</span>
                     <button
                         className="btn-secondary btn-close"
+                        aria-label="Close"
                         onClick={handleClose}
                     >
                         &times;

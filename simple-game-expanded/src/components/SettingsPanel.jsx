@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import Backdrop from "./Backdrop";
+import ButtonColorPicker from "./ButtonColorPicker";
 import OptionSwitch from "./OptionSwitch";
 import Switch from "./Switch";
 import { releaseKeys } from "../utils/cells";
@@ -193,13 +194,47 @@ export default function SettingsPanel() {
             ],
         },
         {
-            title: "Display",
+            title: "Colors",
             rows: [
                 {
                     label: "Colorful text",
                     desc: "The Glossary, History and Planner show their terms in color",
                     checked: persistentUI.colorfulText,
                     toggle: toggleUI("colorfulText"),
+                },
+                {
+                    label: "Colored buttons",
+                    desc: "Actions show their colors",
+                    checked: persistentUI.coloredButtons,
+                    toggle: toggleUI("coloredButtons"),
+                },
+                {
+                    label: "Lethal",
+                    desc: "Actions that kill their user are red",
+                    checked: persistentUI.lethalColors,
+                    toggle: toggleUI("lethalColors"),
+                    isSub: true,
+                    disabled: !persistentUI.coloredButtons,
+                },
+                {
+                    label: "Abandoned and tainted",
+                    desc: "Actions that abandon or taint their user are red or purple",
+                    checked: persistentUI.graceColors,
+                    toggle: toggleUI("graceColors"),
+                    isSub: true,
+                    disabled: !persistentUI.coloredButtons,
+                },
+            ],
+            extra: <ButtonColorPicker />,
+        },
+        {
+            title: "Display",
+            rows: [
+                {
+                    label: "Hover names",
+                    desc: "Hovering an element shows its name, and if it has a tooltip",
+                    checked: persistentUI.hoverNames,
+                    toggle: toggleUI("hoverNames"),
                 },
                 {
                     label: "Show GitHub link",
@@ -256,6 +291,7 @@ export default function SettingsPanel() {
                     <span>Settings</span>
                     <button
                         className="btn-secondary btn-close"
+                        aria-label="Close"
                         onClick={handleClose}
                     >
                         &times;
@@ -278,7 +314,7 @@ export default function SettingsPanel() {
                     {sections.map((section, index) => (
                         <div
                             key={section.title}
-                            className={`settings-section${index === tab ? "" : " is-hidden"}`}
+                            className={`settings-section${index === tab ? "" : " is-hidden"}${section.extra ? " is-scrolled" : ""}`}
                         >
                             {section.rows.map((row) => (
                                 <div
@@ -302,6 +338,7 @@ export default function SettingsPanel() {
                                         />
                                     ) : (
                                         <Switch
+                                            label={row.label}
                                             checked={row.checked}
                                             handleToggle={row.toggle}
                                             disabled={row.disabled}
@@ -309,6 +346,7 @@ export default function SettingsPanel() {
                                     )}
                                 </div>
                             ))}
+                            {section.extra}
                         </div>
                     ))}
                 </div>

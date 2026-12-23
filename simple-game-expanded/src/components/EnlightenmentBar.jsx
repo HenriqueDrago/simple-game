@@ -1,12 +1,9 @@
-import { useUI } from "../contexts/UIContext";
 import { getMaxEnlit } from "../utils/entities";
 import { effectKeys } from "../utils/enums";
 import "./EnlightenmentBar.css";
 import MitigationTracker from "./MitigationTracker";
 
 function EnlightenmentBar({ entity, simEntity }) {
-    const { handleSpawnTooltip } = useUI();
-
     const baseMaxEnlit = getMaxEnlit(entity);
     const simMaxEnlit = simEntity ? getMaxEnlit(simEntity) : baseMaxEnlit;
     const isMaxEnlitSimulating = simEntity && simMaxEnlit !== baseMaxEnlit;
@@ -79,7 +76,7 @@ function EnlightenmentBar({ entity, simEntity }) {
     return (
         <div
             className="enlightenment-bar-container"
-            onMouseDown={(e) => handleSpawnTooltip(e, effectKeys.ENLIGHTENMENT)}
+            data-tooltip={effectKeys.ENLIGHTENMENT}
         >
             <div className="enlightenment-text-wrapper">
                 <div className="enlightenment-label-group">
@@ -140,9 +137,7 @@ function EnlightenmentBar({ entity, simEntity }) {
                     style={{
                         width: `${insightPercentage}%`,
                     }}
-                    onMouseDown={(e) =>
-                        handleSpawnTooltip(e, effectKeys.INSIGHT)
-                    }
+                    data-tooltip={effectKeys.INSIGHT}
                 >
                     {insightLossRatio > 0 && (
                         <div

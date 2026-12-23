@@ -97,6 +97,7 @@ export default function History() {
                 <span>History</span>
                 <button
                     className="btn-secondary"
+                    aria-label="Close"
                     onClick={() => {
                         handleHistorySelect(null);
                         setPersistentUI((prev) => ({

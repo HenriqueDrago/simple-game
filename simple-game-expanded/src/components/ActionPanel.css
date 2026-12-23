@@ -43,6 +43,33 @@
     color: #000000;
 }
 
+/* Class layouts without their colors */
+.button-grid.is-shadow {
+    grid-template-columns: repeat(4, 1fr);
+    max-width: 600px;
+}
+
+.button-grid.is-ascended {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.button-grid.is-boundary {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.button-grid.is-single {
+    grid-template-columns: auto;
+    justify-content: center;
+    padding: 20px 50px;
+}
+
+.button-grid.is-single button {
+    padding: 20px 50px;
+    font-size: 1.4rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
 .enemy-wait {
     font-size: 1.2rem;
     color: #ffffff;

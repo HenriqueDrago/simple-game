@@ -1,11 +1,8 @@
-import { useUI } from "../contexts/UIContext";
 import { getMaxMana } from "../utils/entities";
 import { effectKeys } from "../utils/enums";
 import "./ManaBar.css";
 
 function ManaBar({ entity, simEntity }) {
-    const { handleSpawnTooltip } = useUI();
-
     const baseMaxMana = getMaxMana(entity);
     const simMaxMana = simEntity ? getMaxMana(simEntity) : baseMaxMana;
     const isMaxManaSimulating = simEntity && simMaxMana !== baseMaxMana;
@@ -80,10 +77,7 @@ function ManaBar({ entity, simEntity }) {
     const textColor = displayHasOverflow ? "cyan" : "inherit";
 
     return (
-        <div
-            className="mana-bar-container"
-            onMouseDown={(e) => handleSpawnTooltip(e, effectKeys.MANA)}
-        >
+        <div className="mana-bar-container" data-tooltip={effectKeys.MANA}>
             <div className="mana-text-wrapper">
                 <span>{`Mana${overTimes > 0 ? ` x${overTimes}` : ""}`}</span>
                 <div className="mana-values">
@@ -96,12 +90,7 @@ function ManaBar({ entity, simEntity }) {
                         {displayMemories > 0 && (
                             <span
                                 className="past-memories-mana"
-                                onMouseDown={(e) =>
-                                    handleSpawnTooltip(
-                                        e,
-                                        effectKeys.PAST_MEMORIES,
-                                    )
-                                }
+                                data-tooltip={effectKeys.PAST_MEMORIES}
                             >
                                 {` (+${displayMemories})`}
                             </span>
@@ -148,9 +137,7 @@ function ManaBar({ entity, simEntity }) {
                             left: `${baseMemoriesSeg.left}%`,
                             width: `${baseMemoriesSeg.width}%`,
                         }}
-                        onMouseDown={(e) =>
-                            handleSpawnTooltip(e, effectKeys.PAST_MEMORIES)
-                        }
+                        data-tooltip={effectKeys.PAST_MEMORIES}
                     />
                 )}
 
@@ -167,9 +154,7 @@ function ManaBar({ entity, simEntity }) {
                 <div
                     className="mana-overflow-fill"
                     style={{ width: `${overflowPercentage}%` }}
-                    onMouseDown={(e) =>
-                        handleSpawnTooltip(e, effectKeys.MANA_OVERFLOW)
-                    }
+                    data-tooltip={effectKeys.MANA_OVERFLOW}
                 >
                     {overflowLossRatio > 0 && (
                         <div

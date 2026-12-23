@@ -1,6 +1,7 @@
 import { Minus, Plus } from "lucide-react";
 import StarIcon from "./StarIcon";
 import KeyHint from "./KeyHint";
+import { DESCRIPTIONS } from "../utils/descriptions";
 import "./StarRow.css";
 import { effectKeys, keyHintKeys, numberModeKeys } from "../utils/enums";
 import { getNumberMode } from "../utils/entities";
@@ -21,13 +22,7 @@ function StarRow({
     realSplit,
 }) {
     const { game, handleStarChange } = useGame();
-    const {
-        handleSpawnTooltip,
-        persistentUI,
-        numberModes,
-        selectedStars,
-        heldKeys,
-    } = useUI();
+    const { persistentUI, numberModes, selectedStars, heldKeys } = useUI();
 
     // Color selected by the number keys
     const isSelected =
@@ -73,6 +68,7 @@ function StarRow({
         >
             <div className="star-row-buttons">
                 <button
+                    aria-label={`Subtract ${DESCRIPTIONS[starKey].title}`}
                     onClick={(e) => {
                         handleStarChange(
                             entityKey,
@@ -109,6 +105,7 @@ function StarRow({
                 </span>
 
                 <button
+                    aria-label={`Add ${DESCRIPTIONS[starKey].title}`}
                     onClick={(e) => {
                         handleStarChange(
                             entityKey,
@@ -139,10 +136,7 @@ function StarRow({
                 </button>
             </div>
 
-            <div
-                className="star-row-icon"
-                onMouseDown={(e) => handleSpawnTooltip(e, starKey)}
-            >
+            <div className="star-row-icon" data-tooltip={starKey}>
                 <StarIcon
                     size={25}
                     fill={color}

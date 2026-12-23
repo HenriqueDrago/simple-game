@@ -1,7 +1,6 @@
 import { Sword, Shield, HeartCrack, ChevronsDown } from "lucide-react";
 import "./ModifiersTracker.css";
 import { effectKeys } from "../utils/enums";
-import { useUI } from "../contexts/UIContext";
 import { useGame } from "../contexts/GameContext";
 import {
     getEntityDamageBonus,
@@ -13,7 +12,6 @@ import { roundNumber } from "../utils/general";
 
 export default function ModifiersTracker({ entityKey }) {
     const { game } = useGame();
-    const { handleSpawnTooltip } = useUI();
 
     const simGame = game?.simGame;
 
@@ -58,32 +56,28 @@ export default function ModifiersTracker({ entityKey }) {
         <div className="modifiers-tracker-container">
             <span
                 className={isDmgChanged ? "is-preview" : ""}
-                onMouseDown={(e) =>
-                    handleSpawnTooltip(e, effectKeys.DAMAGE_BONUS)
-                }
+                data-tooltip={effectKeys.DAMAGE_BONUS}
             >
                 <Sword size={18} />
                 {displayDmg}%
             </span>
             <span
                 className={isWeakChanged ? "is-preview" : ""}
-                onMouseDown={(e) => handleSpawnTooltip(e, effectKeys.WEAKNESS)}
+                data-tooltip={effectKeys.WEAKNESS}
             >
                 <ChevronsDown size={18} />
                 {displayWeak}%
             </span>
             <span
                 className={isDRChanged ? "is-preview" : ""}
-                onMouseDown={(e) =>
-                    handleSpawnTooltip(e, effectKeys.DAMAGE_REDUCTION)
-                }
+                data-tooltip={effectKeys.DAMAGE_REDUCTION}
             >
                 <Shield size={18} />
                 {displayDR}%
             </span>
             <span
                 className={isFragChanged ? "is-preview" : ""}
-                onMouseDown={(e) => handleSpawnTooltip(e, effectKeys.FRAGILITY)}
+                data-tooltip={effectKeys.FRAGILITY}
             >
                 <HeartCrack size={18} />
                 {displayFrag}%

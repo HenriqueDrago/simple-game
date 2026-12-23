@@ -119,7 +119,7 @@ function getStatColors(attr, entity) {
 
 export default function AttrLine({ attr, entityKey }) {
     const { game, handleUpdateStatsPoints } = useGame();
-    const { handleSpawnTooltip, setupCursor } = useUI();
+    const { setupCursor } = useUI();
 
     const entity = game.entities[entityKey];
     const simEntity = game?.simGame?.entities?.[entityKey];
@@ -160,17 +160,11 @@ export default function AttrLine({ attr, entityKey }) {
             }`}
         >
             {showControls ? (
-                <p
-                    className="changeable-status"
-                    onMouseDown={(e) => handleSpawnTooltip(e, attr)}
-                >
+                <p className="changeable-status" data-tooltip={attr}>
                     {`${attr.toUpperCase()}: ${displayVal}`}
                 </p>
             ) : (
-                <p
-                    className="non-changeable-status"
-                    onMouseDown={(e) => handleSpawnTooltip(e, attr)}
-                >
+                <p className="non-changeable-status" data-tooltip={attr}>
                     {`${attr.toUpperCase()}: `}
                     <span
                         className={`${specialClass} ${
@@ -186,6 +180,7 @@ export default function AttrLine({ attr, entityKey }) {
             {showControls && (
                 <div className="point-assign-container">
                     <button
+                        aria-label={`Lower ${attr.toUpperCase()}`}
                         className="btn-main"
                         onClick={() => {
                             handleUpdateStatsPoints(entityKey, attr, -1);
@@ -198,6 +193,7 @@ export default function AttrLine({ attr, entityKey }) {
                     <p>{entity.attributes[attr].points}</p>
 
                     <button
+                        aria-label={`Raise ${attr.toUpperCase()}`}
                         className="btn-main"
                         onClick={() => {
                             handleUpdateStatsPoints(entityKey, attr, 1);

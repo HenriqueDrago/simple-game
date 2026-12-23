@@ -1,5 +1,4 @@
 import { useGame } from "../contexts/GameContext";
-import { useUI } from "../contexts/UIContext";
 import { toRoman } from "../utils/general";
 import "./RankedCounter.css";
 
@@ -13,7 +12,6 @@ export default function RankedCounter({
     tooltip = null,
 }) {
     const { game } = useGame();
-    const { handleSpawnTooltip } = useUI();
 
     const entity = game?.entities?.[entityKey];
     const simEntity = game?.simGame?.entities?.[entityKey];
@@ -40,11 +38,7 @@ export default function RankedCounter({
                 isNewResource || willDissapear ? "is-new-preview" : ""
             }`}
             style={style}
-            onMouseDown={(e) => {
-                if (targetTooltip) {
-                    handleSpawnTooltip(e, targetTooltip);
-                }
-            }}
+            data-tooltip={targetTooltip}
         >
             <span className="ranked-counter-label">{label}</span>
             <span className="ranked-counter-rank" style={rankStyle}>

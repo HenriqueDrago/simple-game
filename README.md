@@ -60,7 +60,7 @@ Abilities that consume resources draw from **Mitigation Resources**, **Free Reso
 
 * **Spacebar:** Starts a match, pauses/resumes automatic turn progression timers during a match, or continues to the next opponent after a win in Progression Mode.
 * **Welcome, continue, and completion screens:** Spacebar presses the main button. M plays Custom on the welcome screen, and Alt + R resets the match on the continue screen.
-* **Middle Mouse Click (Wheel):** Click on any term or UI element to open a tooltip; clicking highlighted terms inside opens nested tooltips.
+* **Middle Mouse Click (Wheel):** Click on any term or UI element to open a tooltip; clicking highlighted terms inside opens nested tooltips. Hovering an element shows its name, which can be turned off in the settings.
 * **Hover Over Actions:** Simulates the immediate outcome of an action (can be combined with Shift). Can be turned off in the settings.
 * **Shift (Hold):** Simulates turn-end effects and upcoming Starfall resolutions. Can be set to toggle or turned off in the settings.
 * **Ctrl / Cmd (Hold):** Shows the next round on the timeline. Can be set to toggle or turned off in the settings.

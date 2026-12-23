@@ -56,6 +56,7 @@ export default function PlannerStep({
                         </button>
                     )}
                     <button
+                        aria-label="Remove Step"
                         className="btn-main"
                         onClick={(e) => {
                             e.stopPropagation();
