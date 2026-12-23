@@ -1,5 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Backdrop from "./Backdrop";
+import MenuKeyHint from "./MenuKeyHint";
 import "./Modal.css";
 
 function Modal({
@@ -10,7 +11,11 @@ function Modal({
     rejectText,
     confirmAction = () => {},
     rejectAction = () => {},
+    // Space confirms, and the buttons show their keys
+    hasKeys = false,
 }) {
+    const containerRef = useRef(null);
+
     useEffect(() => {
         const handleKeyDown = (event) => {
             if (event.key === "Escape") {
@@ -19,6 +24,15 @@ function Modal({
                 } else {
                     rejectAction(event);
                 }
+            } else if (
+                hasKeys &&
+                event.code === "Space" &&
+                !event.repeat &&
+                // A focused button of the modal keeps its own Space
+                !containerRef.current?.contains(event.target)
+            ) {
+                event.preventDefault();
+                confirmAction(event);
             }
         };
 
@@ -27,7 +41,14 @@ function Modal({
         return () => {
             window.removeEventListener("keydown", handleKeyDown);
         };
-    }, [isConfirmOnly, confirmAction, rejectAction]);
+    }, [isConfirmOnly, confirmAction, rejectAction, hasKeys]);
+
+    // Space must not press the button that opened the modal
+    useEffect(() => {
+        if (hasKeys) {
+            document.activeElement?.blur();
+        }
+    }, [hasKeys]);
 
     const handleBackdropClick = (e) => {
         if (isConfirmOnly) {
@@ -41,6 +62,7 @@ function Modal({
         <Backdrop onClick={handleBackdropClick} zIndex={9999}>
             <div
                 className="modal-container"
+                ref={containerRef}
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="modal-text-container">
@@ -55,6 +77,7 @@ function Modal({
                         className="btn-main modal-confirm"
                     >
                         {confirmText}
+                        {hasKeys && <MenuKeyHint label="Space" />}
                     </button>
                     {!isConfirmOnly && (
                         <button
@@ -62,6 +85,7 @@ function Modal({
                             className="btn-main modal-reject"
                         >
                             {rejectText}
+                            {hasKeys && <MenuKeyHint label="Esc" />}
                         </button>
                     )}
                 </div>

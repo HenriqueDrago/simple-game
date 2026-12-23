@@ -4863,6 +4863,14 @@ export function isDeathmatchOn(game) {
     return !!game?.deathmatch?.enabled && !game?.progressMode;
 }
 
+// Highest value of a penalty field
+export function getDeathmatchLimit(key, field) {
+    return DEATHMATCH_CAPPED.includes(key) &&
+        ["amount", "step", "max"].includes(field)
+        ? 100
+        : Infinity;
+}
+
 export function isPenaltyEnabled(game, key) {
     return (
         !!game?.deathmatch?.[key]?.enabled &&

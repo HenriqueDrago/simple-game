@@ -51,6 +51,7 @@
 }
 
 .modal-button-container button {
+    position: relative;
     background-color: #000000;
     color: #ffffff;
     border: 2px solid #ffffff;

@@ -164,6 +164,12 @@ export default function SettingsPanel() {
                     checked: gameSettings.pauseStopsTimer,
                     toggle: toggleGame("pauseStopsTimer"),
                 },
+                {
+                    label: "Large import files",
+                    desc: "Match and plan files over 1 MB can be imported",
+                    checked: gameSettings.largeImports,
+                    toggle: toggleGame("largeImports"),
+                },
             ],
         },
         {

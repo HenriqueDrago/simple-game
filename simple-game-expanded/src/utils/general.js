@@ -91,3 +91,39 @@ export function formatClock(ms) {
     const seconds = String(total % 60).padStart(2, "0");
     return `${minutes}:${seconds}`;
 }
+
+// Local date and time for file names, as 2026-01-31-1542
+export function getFileStamp(date = new Date()) {
+    const pad = (value) => String(value).padStart(2, "0");
+    return [
+        date.getFullYear(),
+        pad(date.getMonth() + 1),
+        pad(date.getDate()),
+        `${pad(date.getHours())}${pad(date.getMinutes())}`,
+    ].join("-");
+}
+
+export function downloadJson(name, data) {
+    const url = URL.createObjectURL(
+        new Blob([JSON.stringify(data)], { type: "application/json" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Text of a file picked by the user, null when it is over the size limit
+export function pickTextFile(onText, maxSize = Infinity) {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".json,application/json";
+    input.onchange = async () => {
+        const file = input.files?.[0];
+        if (file) {
+            onText(file.size > maxSize ? null : await file.text());
+        }
+    };
+    input.click();
+}

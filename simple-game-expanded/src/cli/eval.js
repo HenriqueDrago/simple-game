@@ -14,10 +14,12 @@ import {
     turnStatus,
     whoStartsKeys,
 } from "../utils/enums";
+import { createMatchFile } from "../utils/planner";
 import { getNextTick, startGame } from "../utils/turnManagement";
 import { fork } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ATTR_DIST = [
@@ -60,6 +62,9 @@ const FILTER_ATTR_DISTS = {};
 
 // Skip matches where both players use the same controller
 const SKIP_MIRROR_MATCHES = true;
+
+// Save one file per match, importable in the game
+const SAVE_MATCH_FILES = false;
 
 function matchPassesFilter(matchConfig) {
     if (
@@ -334,6 +339,31 @@ function saveHistories(histories, path) {
     fs.writeFileSync(path, toJsonl(histories));
 }
 
+// One file per match, importable in the game
+function saveMatchFiles(matchFiles, results, dir) {
+    fs.mkdirSync(dir, { recursive: true });
+    const digits = String(results.length - 1).length;
+
+    results.forEach((result, matchId) => {
+        if (!matchFiles[matchId]) {
+            return;
+        }
+        const name = [
+            String(matchId).padStart(digits, "0"),
+            result.p1Controller,
+            result.p1AttrDist,
+            "vs",
+            result.p2Controller,
+            result.p2AttrDist,
+            result.status,
+        ].join("-");
+        fs.writeFileSync(
+            path.join(dir, `${name}.json`),
+            JSON.stringify(matchFiles[matchId]),
+        );
+    });
+}
+
 async function runMatch(matchConfig, matchId) {
     const matchInfo = {
         matchId: matchId,
@@ -351,12 +381,16 @@ async function runMatch(matchConfig, matchId) {
         return {
             result: extractMatchInfo(simMatch, matchConfig, matchId, t1 - t0),
             history: { ...matchInfo, history: simMatch?.history ?? [] },
+            matchFile: SAVE_MATCH_FILES
+                ? createMatchFile(simMatch, null).data
+                : null,
             error: null,
         };
     } catch (error) {
         return {
             result: { ...matchInfo, status: "", rounds: "", ms: "" },
             history: { ...matchInfo, history: [] },
+            matchFile: null,
             error: error?.stack ?? String(error),
         };
     }
@@ -403,6 +437,7 @@ async function simAllMatches({ onProgress = () => {} } = {}) {
     const total = matchesConfig.length;
     const results = new Array(total);
     const histories = new Array(total);
+    const matchFiles = new Array(total);
     const errors = [];
 
     // Most expensive matches first
@@ -434,9 +469,11 @@ async function simAllMatches({ onProgress = () => {} } = {}) {
         };
 
         for (let worker of workers) {
-            worker.on("message", ({ matchId, result, history, error }) => {
+            worker.on("message", (outcome) => {
+                const { matchId, result, history, matchFile, error } = outcome;
                 results[matchId] = result;
                 histories[matchId] = history;
+                matchFiles[matchId] = matchFile;
                 if (error) {
                     errors.push({ matchConfig: matchesConfig[matchId], error });
                 }
@@ -462,7 +499,7 @@ async function simAllMatches({ onProgress = () => {} } = {}) {
         }
     });
 
-    return { results, histories, errors };
+    return { results, histories, matchFiles, errors };
 }
 
 async function main() {
@@ -470,18 +507,23 @@ async function main() {
     const outPath = process.argv[2] ?? `data/sim-results-${stamp}.csv`;
     const historyPath =
         process.argv[3] ?? `${outPath.replace(/\.csv$/, "")}-history.jsonl`;
+    const matchesDir =
+        process.argv[4] ?? `${outPath.replace(/\.csv$/, "")}-matches`;
 
     const startedAt = Date.now();
 
     console.log(`Simulating matches on ${WORKER_COUNT} processes...`);
     renderProgress(0, generateMatchConfigs().length, startedAt);
 
-    const { results, histories, errors } = await simAllMatches({
+    const { results, histories, matchFiles, errors } = await simAllMatches({
         onProgress: (done, total) => renderProgress(done, total, startedAt),
     });
 
     fs.writeFileSync(outPath, toCsv(results));
     saveHistories(histories, historyPath);
+    if (SAVE_MATCH_FILES) {
+        saveMatchFiles(matchFiles, results, matchesDir);
+    }
 
     const elapsed = Date.now() - startedAt;
     const unfinished = results.filter(
@@ -499,6 +541,9 @@ async function main() {
     console.log(`Errors: ${errors.length}`);
     console.log(`Saved results to ${outPath}`);
     console.log(`Saved histories to ${historyPath}`);
+    if (SAVE_MATCH_FILES) {
+        console.log(`Saved match files to ${matchesDir}`);
+    }
 
     if (errors.length > 0) {
         const { matchConfig, error } = errors[0];

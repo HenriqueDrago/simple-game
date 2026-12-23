@@ -197,6 +197,13 @@ export function getHistoryTargets(game) {
         );
 }
 
+export function findHistoryTarget(targets, selected) {
+    return targets.findIndex(
+        (target) =>
+            target.kind === selected?.kind && target.index === selected?.index,
+    );
+}
+
 export const STARFALL_COLORS = Object.values(starfallPhases).filter(
     (sub) =>
         sub !== starfallPhases.STARFALL_INIT &&

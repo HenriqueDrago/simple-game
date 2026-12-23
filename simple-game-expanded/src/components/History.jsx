@@ -5,6 +5,7 @@ import "./History.css";
 import { getHistoryTarget, groupHistory } from "../utils/cells";
 import { getEntityLabel } from "../utils/entities";
 import { entityKeys } from "../utils/enums";
+import HistoryControls from "./HistoryControls";
 import HistoryBlock from "./HistoryBlock";
 import TurnGroup from "./TurnGroup";
 
@@ -109,6 +110,7 @@ export default function History() {
                     &times;
                 </button>
             </div>
+            <HistoryControls />
             <div
                 ref={listRef}
                 onScroll={handleScroll}

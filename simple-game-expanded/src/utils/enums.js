@@ -521,6 +521,11 @@ export const commandKeys = Object.freeze({
     TOGGLE_EDICT: "toggleEdict",
 });
 
+export const fileKeys = Object.freeze({
+    MATCH: "match",
+    PLAN: "plan",
+});
+
 export const deathmatchKeys = Object.freeze({
     MAX_HEALTH: "maxHealth",
     TRUE_DMG: "trueDmg",

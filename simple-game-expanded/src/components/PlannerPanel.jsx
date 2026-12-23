@@ -1,16 +1,18 @@
 import "./PlannerPanel.css";
+import { Download, Upload } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import { turnStatus } from "../utils/enums";
 import { getCellLabel } from "../utils/dictionary";
 import { getCell } from "../utils/cells";
+import MenuKeyHint from "./MenuKeyHint";
 import PlannerAddStep from "./PlannerAddStep";
 import PlannerAutoPhase from "./PlannerAutoPhase";
 import PlannerStep from "./PlannerStep";
 import TurnGroup from "./TurnGroup";
 
-export default function PlannerPanel() {
+export default function PlannerPanel({ handlePlanImport }) {
     const {
         game,
         gameSettings,
@@ -20,6 +22,7 @@ export default function PlannerPanel() {
         planInSync,
         planBusy,
         handlePlanStart,
+        handlePlanExport,
         handlePlanRebase,
         handlePlanClear,
         handlePlanAdd,
@@ -63,20 +66,42 @@ export default function PlannerPanel() {
             className={`planner-container${persistentUI.colorfulText ? " history-colorful" : ""}`}
         >
             <div className="planner-header">
-                <span>Planner</span>
-                <button
-                    className="btn-secondary"
-                    aria-label="Close"
-                    onClick={() => {
-                        handlePlanSelect(null);
-                        setPersistentUI((prev) => ({
-                            ...prev,
-                            planner: false,
-                        }));
-                    }}
-                >
-                    &times;
-                </button>
+                <span className="planner-title">Planner</span>
+                <div className="planner-header-buttons">
+                    <button
+                        className="btn-secondary"
+                        aria-label="Import Plan"
+                        data-hover-name
+                        disabled={game.progressMode}
+                        onClick={handlePlanImport}
+                    >
+                        <Upload size={16} />
+                        <MenuKeyHint label="Shift+I" />
+                    </button>
+                    <button
+                        className="btn-secondary"
+                        aria-label="Export Plan"
+                        data-hover-name
+                        disabled={stepCount === 0}
+                        onClick={handlePlanExport}
+                    >
+                        <Download size={16} />
+                        <MenuKeyHint label="Shift+O" />
+                    </button>
+                    <button
+                        className="btn-secondary"
+                        aria-label="Close"
+                        onClick={() => {
+                            handlePlanSelect(null);
+                            setPersistentUI((prev) => ({
+                                ...prev,
+                                planner: false,
+                            }));
+                        }}
+                    >
+                        &times;
+                    </button>
+                </div>
             </div>
 
             {!planRun ? (

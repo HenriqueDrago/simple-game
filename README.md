@@ -80,6 +80,11 @@ Abilities that consume resources draw from **Mitigation Resources**, **Free Reso
 * **Esc:** Close the open tooltip or panel, leave the selected Planner or History step, hide the setup selection, or end the simulation of a number key.
 * **P:** Toggle the Planner, where you build a plan step by step (by hand or by an AI) and see the result of each step.
 * **↑ / ↓:** Browse the steps of the open Planner or History (the one with a selected step, if both are open).
+* **Home / End:** Go to the first or last step of the open Planner or History.
+* **L:** Play or stop the steps of the open History, at the current game speed.
+* **B:** Play from the selected History step: the match goes back to it, paused. Spacebar confirms and Esc cancels. Not available in Progression Mode.
+* **O / I:** Export the match to a file (while paused or after it ends), or import one (setup screen or after a match). An imported match can be browsed in the History, and continued if it wasn't over.
+* **Shift + O / I:** Export the steps of the open Planner to a file, or import them on top of the current state. Importing is not available in Progression Mode.
 * **Shift + R:** Restart the current match.
 * **Alt + R:** Reset the match and return to the setup screen.
 * **W:** Toggle which player starts a match (setup screen).

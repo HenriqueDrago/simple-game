@@ -19,6 +19,7 @@ import {
     CELESTIAL_KEYS,
     FREE_ACTIONS,
     INITIAL_GLOSSARY_SPECS,
+    MAX_IMPORT_SIZE,
     NUMBER_ROW,
     coloredStars,
     presetAi,
@@ -47,10 +48,12 @@ import {
     getSetupOptions,
     getSetupValues,
     isDeathmatchOn,
+    isTurnTimerOn,
     isMatchOver,
 } from "./utils/entities.js";
 import { releaseKeys } from "./utils/cells.js";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { pickTextFile } from "./utils/general.js";
 import NewcomerModal from "./components/NewcomerModal.jsx";
 import InsertCode from "./components/InsertCode.jsx";
 import Footer from "./components/Footer.jsx";
@@ -101,6 +104,14 @@ function App() {
         handleProgressToggle,
         isStateView,
         timelineSwapped,
+        canImportMatch,
+        canPlayFromHere,
+        restoresTimes,
+        handleMatchExport,
+        handlePlanExport,
+        handlePlayback,
+        stopPlayback,
+        handlePlayFromHere,
     } = gameContext;
     const {
         UIElements,
@@ -194,6 +205,37 @@ function App() {
         } else {
             handleContinue(entityKeys.PLAYER_TWO);
         }
+    }
+
+    // The match can change while a file is picked
+    const gameContextRef = useRef(gameContext);
+    useEffect(() => {
+        gameContextRef.current = gameContext;
+    });
+
+    function importFile(handlerName, onLoad) {
+        const maxSize = gameSettings.largeImports ? Infinity : MAX_IMPORT_SIZE;
+        pickTextFile((text) => {
+            const error =
+                text === null
+                    ? "This file is over 1 MB. Larger files can be allowed in the settings."
+                    : gameContextRef.current[handlerName](text);
+            if (error) {
+                setUIElements((prev) => ({ ...prev, fileModal: error }));
+            } else {
+                onLoad?.();
+            }
+        }, maxSize);
+    }
+
+    function handleMatchImport() {
+        importFile("handleMatchImport", () =>
+            setPersistentUI((prev) => ({ ...prev, history: true })),
+        );
+    }
+
+    function handlePlanImport() {
+        importFile("handlePlanImport");
     }
 
     // Focusing a select hides the setup cursor
@@ -635,6 +677,68 @@ function App() {
                     });
                 }
 
+                // First or last step of the Planner or History
+                if (
+                    (e.key === "Home" || e.key === "End") &&
+                    e.target.tagName !== "SELECT" &&
+                    realGame.status !== turnStatus.SETUP &&
+                    ((gameSettings.planner && persistentUI.planner) ||
+                        persistentUI.history)
+                ) {
+                    e.preventDefault();
+                    handleStepBrowse(e.key === "Home" ? -Infinity : Infinity, {
+                        plannerOpen:
+                            gameSettings.planner && persistentUI.planner,
+                        historyOpen: persistentUI.history,
+                    });
+                }
+
+                // Playback and Play from here
+                if (
+                    !e.repeat &&
+                    !e.shiftKey &&
+                    !e.altKey &&
+                    realGame.status !== turnStatus.SETUP &&
+                    persistentUI.history
+                ) {
+                    if (e.key.toLowerCase() === "l") {
+                        handlePlayback();
+                    } else if (e.key.toLowerCase() === "b" && canPlayFromHere) {
+                        stopPlayback();
+                        setUIElements((prev) => ({
+                            ...prev,
+                            playFromHereModal: true,
+                        }));
+                    }
+                }
+
+                // Import and export matches, or plans with Shift
+                if (
+                    ["i", "o"].includes(e.key.toLowerCase()) &&
+                    !e.repeat &&
+                    !e.altKey
+                ) {
+                    const isImport = e.key.toLowerCase() === "i";
+                    const isPlannerOpen =
+                        realGame.status !== turnStatus.SETUP &&
+                        gameSettings.planner &&
+                        persistentUI.planner;
+
+                    if (!e.shiftKey) {
+                        if (!isImport) {
+                            handleMatchExport();
+                        } else if (canImportMatch) {
+                            handleMatchImport();
+                        }
+                    } else if (isPlannerOpen) {
+                        if (!isImport) {
+                            handlePlanExport();
+                        } else if (!realGame.progressMode) {
+                            handlePlanImport();
+                        }
+                    }
+                }
+
                 // Move the Shift target
                 if (
                     (e.shiftKey || (shiftToggle && shiftOn)) &&
@@ -916,6 +1020,47 @@ function App() {
                 />
             )}
 
+            {UIElements?.fileModal && (
+                <Modal
+                    mainText={"The file couldn't be imported"}
+                    subText={UIElements.fileModal}
+                    confirmAction={() => {
+                        setUIElements((prev) => ({ ...prev, fileModal: null }));
+                    }}
+                />
+            )}
+
+            {UIElements?.playFromHereModal && (
+                <Modal
+                    mainText={"Do you wish to play from this step?"}
+                    subText={`*The rest of the match will be lost unless it was exported${
+                        !isTurnTimerOn(realGame)
+                            ? "."
+                            : restoresTimes
+                              ? ", and turn timers return to this step."
+                              : ", and turn timers start full."
+                    }`}
+                    isConfirmOnly={false}
+                    rejectAction={() => {
+                        setUIElements((prev) => ({
+                            ...prev,
+                            playFromHereModal: false,
+                        }));
+                    }}
+                    confirmAction={() => {
+                        handlePlayFromHere();
+
+                        setUIElements((prev) => ({
+                            ...prev,
+                            playFromHereModal: false,
+                        }));
+                    }}
+                    confirmText="Continue"
+                    rejectText={"Cancel"}
+                    hasKeys
+                />
+            )}
+
             <Glossary />
             <InsertCode />
             <SettingsPanel />
@@ -929,9 +1074,9 @@ function App() {
             <TooltipDisplay />
             <HoverName />
 
-            <Header />
+            <Header handleMatchImport={handleMatchImport} />
             <div className="app-main-layout">
-                <PlannerPanel />
+                <PlannerPanel handlePlanImport={handlePlanImport} />
                 <div
                     className={`game-panels-container${isStateView ? " is-state-view" : ""}${timelineSwapped ? " is-timeline-swapped" : ""}`}
                 >
@@ -942,18 +1087,16 @@ function App() {
                                 isStateView
                                     ? {
                                           ...gameContext,
-                                          game: {
-                                              ...gameContext.realGame,
-                                              simGame: null,
-                                          },
+                                          game: gameContext.panelGame,
                                           actionWarnings:
-                                              gameContext.realActionWarnings,
+                                              gameContext.panelActionWarnings,
                                       }
                                     : gameContext
                             }
                         >
                             <ActionPanel
                                 handleNextOpponent={handleNextOpponent}
+                                handleMatchImport={handleMatchImport}
                             />
                         </GameContext.Provider>
                     </div>

@@ -725,6 +725,22 @@ export const shortcutList = Object.freeze([
     { keys: "P", description: "Toggle the Planner" },
     { keys: "↑ / ↓", description: "Browse the Planner or History steps" },
     {
+        keys: "Home / End",
+        description: "Go to the first or last Planner or History step",
+    },
+    { keys: "L", description: "Play or stop the History steps" },
+    {
+        keys: "B",
+        description:
+            "Play from the selected History step (Space continues, Esc cancels)",
+    },
+    { keys: "O", description: "Export the match (paused or over)" },
+    { keys: "I", description: "Import a match (setup or match over)" },
+    {
+        keys: "Shift + O / I",
+        description: "Export or import a plan (Planner open)",
+    },
+    {
         keys: "Space (screens)",
         description:
             "Press the main button of the welcome, continue and completion screens",
@@ -894,7 +910,11 @@ export const INITIAL_GAME_SETTINGS = {
     planner: true,
     plannerAutoPlay: true,
     plannerAi: true,
+    largeImports: false,
 };
+
+// Bytes, unless large imports are on
+export const MAX_IMPORT_SIZE = 1024 * 1024;
 
 // Seconds; 0 turns the limit off
 export const INITIAL_TURN_TIMER = {

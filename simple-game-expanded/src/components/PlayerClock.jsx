@@ -22,11 +22,11 @@ export default function PlayerClock({ entityKey, reversed = false }) {
         <div
             className={`player-clock${reversed ? " is-reversed" : ""}${
                 timedPlayer === entityKey ? " is-counting" : ""
-            }${bank !== null && bank <= 0 ? " is-empty" : ""}`}
+            }${bank <= 0 && bank !== null ? " is-empty" : ""}`}
             data-tooltip={effectKeys.TURN_TIMER}
         >
             <Hourglass size={14} />
-            <span>{formatClock(bank)}</span>
+            <span>{bank === undefined ? "-:--" : formatClock(bank)}</span>
         </div>
     );
 }

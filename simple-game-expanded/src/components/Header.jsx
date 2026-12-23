@@ -10,9 +10,11 @@ import {
     RotateCcw,
     Settings,
     ChevronsLeft,
+    Download,
     Skull,
     Timer,
     Undo2,
+    Upload,
 } from "lucide-react";
 import {
     deathmatchKeys,
@@ -32,7 +34,7 @@ import {
 } from "../utils/entities";
 import { formatClock } from "../utils/general";
 
-function Header() {
+function Header({ handleMatchImport }) {
     const {
         game,
         handleStart,
@@ -51,6 +53,8 @@ function Header() {
         handlePlanStart,
         isStateView,
         realGame,
+        canExportMatch,
+        handleMatchExport,
         timerLimits,
         turnTimeLeft,
     } = useGame();
@@ -443,6 +447,29 @@ function Header() {
                     >
                         Code
                         <MenuKeyHint label="C" />
+                    </button>
+                )}
+
+                {isSetup ? (
+                    <button
+                        aria-label="Import Match"
+                        data-hover-name
+                        className="btn-main hdr-btn hdr-icon-btn"
+                        onClick={handleMatchImport}
+                    >
+                        <Upload size={18} />
+                        <MenuKeyHint label="I" />
+                    </button>
+                ) : (
+                    <button
+                        aria-label="Export Match"
+                        data-hover-name
+                        className="btn-main hdr-btn hdr-icon-btn"
+                        disabled={!canExportMatch}
+                        onClick={handleMatchExport}
+                    >
+                        <Download size={18} />
+                        <MenuKeyHint label="O" />
                     </button>
                 )}
 

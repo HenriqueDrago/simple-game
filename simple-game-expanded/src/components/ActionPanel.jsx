@@ -1,5 +1,5 @@
 import "./ActionPanel.css";
-import { ChartColumn } from "lucide-react";
+import { ChartColumn, Download, Upload } from "lucide-react";
 
 import {
     actionKeys,
@@ -30,7 +30,7 @@ import NumberModeDisplay from "./NumberModeDisplay";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 
-function ActionPanel({ handleNextOpponent }) {
+function ActionPanel({ handleNextOpponent, handleMatchImport }) {
     const {
         game,
         actionWarnings,
@@ -38,6 +38,7 @@ function ActionPanel({ handleNextOpponent }) {
         setGame,
         handleRetry,
         handleResetGame,
+        handleMatchExport,
     } = useGame();
     const { handleClearTooltip, setUIElements, persistentUI } = useUI();
     const colors = getButtonColors(persistentUI);
@@ -106,6 +107,24 @@ function ActionPanel({ handleNextOpponent }) {
                 >
                     <ChartColumn size={24} />
                     <MenuKeyHint label="S" />
+                </button>
+                <button
+                    aria-label="Export Match"
+                    data-hover-name
+                    className="btn-main action-panel-icon-button"
+                    onClick={handleMatchExport}
+                >
+                    <Download size={24} />
+                    <MenuKeyHint label="O" />
+                </button>
+                <button
+                    aria-label="Import Match"
+                    data-hover-name
+                    className="btn-main action-panel-icon-button"
+                    onClick={handleMatchImport}
+                >
+                    <Upload size={24} />
+                    <MenuKeyHint label="I" />
                 </button>
             </div>
         );

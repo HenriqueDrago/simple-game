@@ -2,9 +2,13 @@ import { centralAIManagement } from "./aiControllers.js";
 import {
     canUseAction,
     canUseCombatInteractions,
+    createBaseEntity,
+    createInitialGameState,
+    distributePoints,
     extractEntity,
     getBenediction,
     getCurrActivePlayer,
+    getDeathmatchLimit,
     getDefilement,
     getDisgrace,
     getEntityDamageBonus,
@@ -23,25 +27,41 @@ import {
     getVirtue,
     isEdictUnlocked,
     isElementActive,
+    isTurnTimerOn,
     replaceEntity,
 } from "./entities.js";
 import {
     actionKeys,
+    aiKeys,
     blasphemyKeys,
     commandKeys,
+    deathmatchKeys,
+    edictKeys,
     effectKeys,
     elementalKeys,
     entityKeys,
     entryTypes,
     eventKeys,
     eyeKeys,
+    fileKeys,
     starfallPhases,
     moonKeys,
     choirKeys,
     runeKeys,
+    sdmKeys,
     turnStatus,
 } from "./enums.js";
-import { coloredStars, playerMap } from "./constants.js";
+import {
+    ATTRIBUTE_NAMES,
+    CELESTIAL_KEYS,
+    coloredStars,
+    constants,
+    INITIAL_DEATHMATCH,
+    INITIAL_TURN_TIMER,
+    playerMap,
+    presetAi,
+} from "./constants.js";
+import { getFileStamp, isSaveCompatible } from "./general.js";
 import { DESCRIPTIONS } from "./descriptions.js";
 import { describeEvent, getCellLabel, getSubphaseLabel } from "./dictionary.js";
 import { applyCommand, REPLAYERS } from "./interactions.js";
@@ -52,7 +72,7 @@ import {
     isSamePhase,
     STARFALL_PHASES,
 } from "./cells.js";
-import { stepTurn } from "./turnManagement.js";
+import { startGame, stepTurn } from "./turnManagement.js";
 
 const MAX_AUTO_STEPS = 2000;
 const MAX_AI_COMMANDS = 30;
@@ -246,6 +266,17 @@ export function buildTimeline(planRun, steps) {
     return groups;
 }
 
+// Values that identify a point of a match
+function getPoint(state) {
+    return {
+        status: state.status,
+        historyLength: state.history?.length ?? 0,
+        cell: getCell(state),
+        entities: state.entities,
+        btt: state.btt,
+    };
+}
+
 export function isSamePoint(a, b) {
     return (
         !!a &&
@@ -313,15 +344,46 @@ export async function suggestCommands(state, key, controller) {
     return commands;
 }
 
-export function replayMatch(game) {
-    if (!game?.matchStart) {
-        return null;
-    }
+// Turn clocks at the last input of a state, undefined when they weren't saved
+export function getSavedClocks(state) {
+    return state?.inputLog?.at(-1)?.clocks;
+}
 
+// Turn clocks of the inputs added after prev
+export function saveInputClocks(prev, post, clocks) {
+    const known = prev?.inputLog?.length ?? 0;
+    const inputLog = post?.inputLog ?? [];
+    if (!clocks || !isTurnTimerOn(post) || inputLog.length <= known) {
+        return post;
+    }
+    return {
+        ...post,
+        inputLog: inputLog.map((input, i) =>
+            i < known || input.clocks ? input : { ...input, clocks },
+        ),
+    };
+}
+
+export function areClocksValid(clocks) {
+    const isTime = (value) =>
+        value === null || (Number.isFinite(value) && value >= 0);
+    const turn = clocks?.turn;
+    return (
+        Number.isInteger(clocks?.round) &&
+        Object.values(entityKeys).every((key) => isTime(clocks[key]?.bank)) &&
+        (turn === null ||
+            (typeof turn?.key === "string" &&
+                isOneOf(entityKeys, turn.player) &&
+                isTime(turn.left)))
+    );
+}
+
+// Null end when an input can't be replayed
+function replayInputs(matchStart, inputLog) {
     const cellEnds = [];
     const inputStates = [];
-    const timeline = [{ state: game.matchStart }];
-    let sim = game.matchStart;
+    const timeline = [{ state: matchStart }];
+    let sim = matchStart;
 
     const advance = () => {
         for (let i = 0; i < MAX_AUTO_STEPS; i++) {
@@ -335,25 +397,417 @@ export function replayMatch(game) {
         }
     };
 
-    for (const input of game.inputLog ?? []) {
+    for (const input of inputLog) {
         advance();
         const replay = REPLAYERS[input.fn];
         if (!replay) {
-            return { valid: false, cellEnds, inputStates, timeline };
+            return { end: null, cellEnds, inputStates, timeline };
         }
         const cell = getCell(sim);
-        sim = replay(sim, input.player, ...input.args);
+        sim = saveInputClocks(
+            sim,
+            replay(sim, input.player, ...input.args),
+            input.clocks,
+        );
         inputStates.push(sim);
         timeline.push({ state: sim, input, cell });
     }
     advance();
 
+    return { end: sim, cellEnds, inputStates, timeline };
+}
+
+export function replayMatch(game) {
+    if (!game?.matchStart) {
+        return null;
+    }
+
+    const { end, ...replay } = replayInputs(
+        game.matchStart,
+        game.inputLog ?? [],
+    );
+    return { ...replay, valid: isSamePoint(end, advanceToInput(game)) };
+}
+
+// === Match and plan files ===
+
+const FILE_PREFIX = "simple-game";
+const RESULT_NAMES = {
+    [turnStatus.VICTORY]: "p1-wins",
+    [turnStatus.DEFEAT]: "p2-wins",
+    [turnStatus.DRAW]: "draw",
+};
+// Player data and values that only matter while playing
+const UNSAVED_KEYS = [
+    "progressStatus",
+    "newcomer",
+    "undoPile",
+    "redoPile",
+    "aiQueue",
+    "simGame",
+    "simSpecs",
+];
+const CONSTELLATIONS = [
+    effectKeys.CONSTELLATION,
+    effectKeys.AZURE_CONSTELLATION,
+    effectKeys.CRIMSON_CONSTELLATION,
+];
+
+const isObject = (value) =>
+    !!value && typeof value === "object" && !Array.isArray(value);
+const isOneOf = (keys, value) => Object.values(keys).includes(value);
+
+export function createMatchFile(game, clocks) {
+    const end = advanceToInput(game);
+    const matchStart = Object.fromEntries(
+        Object.entries(game.matchStart).filter(
+            ([key]) => !UNSAVED_KEYS.includes(key),
+        ),
+    );
+
+    // Progression Mode ignores both options
+    const options = game.progressMode
+        ? {
+              progressMode: false,
+              turnTimer: { ...matchStart.turnTimer, enabled: false },
+              deathmatch: { ...matchStart.deathmatch, enabled: false },
+          }
+        : {};
+
     return {
-        valid: isSamePoint(sim, advanceToInput(game)),
-        cellEnds,
-        inputStates,
-        timeline,
+        name: `${FILE_PREFIX}-${getFileStamp()}-r${game.roundCount}-${RESULT_NAMES[game.status] ?? "ongoing"}.json`,
+        data: {
+            type: fileKeys.MATCH,
+            version: createInitialGameState().ivn,
+            matchStart: { ...matchStart, ...options },
+            inputLog: game.inputLog ?? [],
+            clocks,
+            end: getPoint(end),
+        },
     };
+}
+
+export function createPlanFile(steps, round) {
+    return {
+        name: `${FILE_PREFIX}-plan-${getFileStamp()}-r${round}-${steps.length}-${steps.length === 1 ? "step" : "steps"}.json`,
+        data: {
+            type: fileKeys.PLAN,
+            version: createInitialGameState().ivn,
+            steps: steps.map(({ player, command, source }) => ({
+                player,
+                command,
+                source,
+            })),
+        },
+    };
+}
+
+function parseFile(text, type) {
+    let data;
+    try {
+        data = JSON.parse(text);
+    } catch {
+        return { error: "This is not a valid JSON file." };
+    }
+
+    if (data?.type === type) {
+        return { data };
+    }
+    if (data?.type === fileKeys.PLAN) {
+        return { error: "This is a plan file. Import it from the Planner." };
+    }
+    if (data?.type === fileKeys.MATCH) {
+        return {
+            error: "This is a match file. Import it during setup or after a match ends.",
+        };
+    }
+    return { error: "This file is not from Simple Game." };
+}
+
+// Same text for equal values, whatever the order of their keys
+function toSortedJson(value) {
+    return JSON.stringify(value, (_, item) =>
+        isObject(item)
+            ? Object.fromEntries(
+                  Object.entries(item).sort(([a], [b]) => (a < b ? -1 : 1)),
+              )
+            : item,
+    );
+}
+
+// Options of a file: missing ones take their default, null when one is invalid
+function readOptions(saved, defaults, getLimit = () => Infinity) {
+    if (saved === undefined) {
+        return defaults;
+    }
+    if (!isObject(saved)) {
+        return null;
+    }
+
+    const options = {};
+    for (const [key, base] of Object.entries(defaults)) {
+        const value = saved[key] ?? base;
+        const isValid =
+            typeof base === "number"
+                ? Number.isSafeInteger(value) &&
+                  value >= 0 &&
+                  value <= getLimit(key)
+                : typeof value === typeof base;
+        if (!isValid) {
+            return null;
+        }
+        options[key] = value;
+    }
+    return options;
+}
+
+export function readDeathmatch(saved = {}) {
+    if (!isObject(saved)) {
+        return null;
+    }
+
+    const { enabled } = INITIAL_DEATHMATCH;
+    const deathmatch = readOptions({ enabled: saved.enabled }, { enabled });
+    for (const key of Object.values(deathmatchKeys)) {
+        const penalty = readOptions(
+            saved[key],
+            INITIAL_DEATHMATCH[key],
+            (field) => getDeathmatchLimit(key, field),
+        );
+        if (!deathmatch || !penalty) {
+            return null;
+        }
+        deathmatch[key] = penalty;
+    }
+    return deathmatch;
+}
+
+// Player built from the setup choices of a file, null when one is invalid
+function readPlayer(saved, entityKey) {
+    const { controller, statDistributionMode, attributes, states } =
+        saved ?? {};
+    const points = ATTRIBUTE_NAMES.map((attr) => attributes?.[attr]?.points);
+    const unspentPoints =
+        constants.INITIAL_POINTS_AVAILABLE -
+        points.reduce((sum, value) => sum + value, 0);
+    const isTutorial = !!states?.[effectKeys.TUTORIAL];
+
+    if (
+        !Object.hasOwn(presetAi, controller ?? "") ||
+        !isOneOf(sdmKeys, statDistributionMode) ||
+        !points.every((value) => Number.isInteger(value) && value >= 0) ||
+        unspentPoints < 0 ||
+        (isTutorial &&
+            (entityKey !== entityKeys.PLAYER_TWO ||
+                controller !== aiKeys.BLOODKNIGHT))
+    ) {
+        return null;
+    }
+
+    const base = createBaseEntity();
+    const player = distributePoints(
+        {
+            ...base,
+            unspentPoints,
+            attributes: Object.fromEntries(
+                ATTRIBUTE_NAMES.map((attr, i) => [
+                    attr,
+                    { ...base.attributes[attr], points: points[i] },
+                ]),
+            ),
+        },
+        sdmKeys.CUSTOM,
+    );
+    return {
+        ...player,
+        controller,
+        statDistributionMode,
+        states: { ...player.states, [effectKeys.TUTORIAL]: isTutorial },
+    };
+}
+
+// Match start built by the game from the setup choices of a file, null when one is invalid
+function readMatchStart(saved) {
+    const playerOne = readPlayer(
+        saved?.entities?.[entityKeys.PLAYER_ONE],
+        entityKeys.PLAYER_ONE,
+    );
+    const playerTwo = readPlayer(
+        saved?.entities?.[entityKeys.PLAYER_TWO],
+        entityKeys.PLAYER_TWO,
+    );
+    const turnTimer = readOptions(saved?.turnTimer, INITIAL_TURN_TIMER);
+    const deathmatch = readDeathmatch(saved?.deathmatch);
+
+    if (
+        !playerOne ||
+        !playerTwo ||
+        !turnTimer ||
+        !deathmatch ||
+        !isOneOf(entityKeys, saved.startingPlayer)
+    ) {
+        return null;
+    }
+
+    return startGame({
+        ...createInitialGameState(),
+        // The same values as the starting player
+        whoStarts: saved.startingPlayer,
+        turnTimer,
+        deathmatch,
+        entities: {
+            [entityKeys.PLAYER_ONE]: playerOne,
+            [entityKeys.PLAYER_TWO]: playerTwo,
+        },
+    }).matchStart;
+}
+
+function areInputsValid(inputLog) {
+    return (
+        Array.isArray(inputLog) &&
+        inputLog.every(
+            (input) =>
+                Object.hasOwn(REPLAYERS, input?.fn ?? "") &&
+                isOneOf(entityKeys, input.player) &&
+                Array.isArray(input.args) &&
+                (input.clocks === undefined || areClocksValid(input.clocks)),
+        )
+    );
+}
+
+// Match rebuilt from a file on top of the player's own data: { game, clocks } or { error }
+export function readMatchFile(text, current) {
+    const { data, error } = parseFile(text, fileKeys.MATCH);
+    if (error) {
+        return { error };
+    }
+
+    const base = createInitialGameState();
+    if (!isSaveCompatible(data.version, base.ivn)) {
+        return {
+            error: `This match was played on version ${data.version ?? "unknown"}, which can't be replayed on version ${base.ivn}.`,
+        };
+    }
+
+    const start = readMatchStart(data.matchStart);
+    if (!start || !areInputsValid(data.inputLog) || !isObject(data.end)) {
+        return { error: "This match file is damaged." };
+    }
+
+    const own = {
+        progressMode: false,
+        progressStatus: current.progressStatus,
+        newcomer: current.newcomer,
+        speed: current.speed,
+        ivn: base.ivn,
+        undoPile: [],
+        redoPile: [],
+        aiQueue: [],
+        simGame: null,
+        simSpecs: null,
+        matchStart: null,
+    };
+    const matchStart = { ...start, ...own };
+
+    try {
+        const { end } = replayInputs(matchStart, data.inputLog);
+        if (!end || toSortedJson(getPoint(end)) !== toSortedJson(data.end)) {
+            return {
+                error: "This match can't be rebuilt. The file was changed, or the game rules are different now.",
+            };
+        }
+
+        return {
+            game: {
+                ...end,
+                ...own,
+                matchStart,
+                paused: end.status === turnStatus.ONGOING,
+            },
+            clocks: data.clocks,
+        };
+    } catch (err) {
+        console.error("Failed to rebuild the match:", err);
+        return { error: "This match file is damaged." };
+    }
+}
+
+// Command of a plan file with only its known values, null when invalid
+function readCommand(command) {
+    const { type, field, amount } = command ?? {};
+    const withField = (isValid) => (isValid ? { type, field } : null);
+
+    switch (type) {
+        case commandKeys.USE_ACTION:
+            return withField(isOneOf(actionKeys, field));
+        case commandKeys.SET_ELEMENT:
+            return withField(
+                isOneOf(elementalKeys, field) &&
+                    field !== elementalKeys.SHATTERED,
+            );
+        case commandKeys.SET_CONSTELLATION:
+            return withField(CONSTELLATIONS.includes(field));
+        case commandKeys.TOGGLE_EDICT:
+            return withField(isOneOf(edictKeys, field));
+        case commandKeys.EXPUNGE_BLAS:
+            return withField([0, 1, 2].includes(field));
+        case commandKeys.SET_EDICTS:
+            return withField(
+                isObject(field) &&
+                    Object.entries(field).every(
+                        ([edict, enabled]) =>
+                            isOneOf(edictKeys, edict) &&
+                            typeof enabled === "boolean",
+                    ),
+            );
+        case commandKeys.ASSIGN_STARS: {
+            const amounts = coloredStars.map(({ star }) => [
+                star,
+                field?.[star] ?? 0,
+            ]);
+            return amounts.every(
+                ([, value]) => Number.isInteger(value) && value >= 0,
+            )
+                ? { type, field: Object.fromEntries(amounts) }
+                : null;
+        }
+        case commandKeys.USE_CELESTIAL_STARS:
+            if (!CELESTIAL_KEYS.includes(field)) {
+                return null;
+            }
+            // No amount uses every star
+            if (amount === undefined || amount === null) {
+                return { type, field };
+            }
+            return Number.isInteger(amount) && amount > 0
+                ? { type, field, amount }
+                : null;
+        default:
+            return null;
+    }
+}
+
+// Steps of a plan file: { steps } or { error }
+export function readPlanFile(text) {
+    const { data, error } = parseFile(text, fileKeys.PLAN);
+    if (error) {
+        return { error };
+    }
+
+    const steps = Array.isArray(data.steps)
+        ? data.steps.map((step) => ({
+              player: step?.player,
+              command: readCommand(step?.command),
+              source: Object.hasOwn(presetAi, step?.source ?? "")
+                  ? step.source
+                  : null,
+          }))
+        : [];
+
+    return steps.length > 0 &&
+        steps.every((step) => step.command && isOneOf(entityKeys, step.player))
+        ? { steps }
+        : { error: "This plan file is damaged." };
 }
 
 // === Match statistics ===

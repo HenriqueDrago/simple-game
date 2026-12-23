@@ -1,20 +1,13 @@
 import { useEffect } from "react";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
-import { DEATHMATCH_CAPPED, DEATHMATCH_PENALTIES } from "../utils/constants";
+import { DEATHMATCH_PENALTIES } from "../utils/constants";
+import { getDeathmatchLimit } from "../utils/entities";
 import { turnStatus } from "../utils/enums";
 import Backdrop from "./Backdrop";
 import DeathmatchStatus from "./DeathmatchStatus";
 import Switch from "./Switch";
 import "./DeathmatchPanel.css";
-
-// Highest value of a field
-function getFieldLimit(key, field) {
-    return DEATHMATCH_CAPPED.includes(key) &&
-        ["amount", "step", "max"].includes(field)
-        ? 100
-        : Infinity;
-}
 
 const FIELDS = ["start", "amount", "step", "gap", "max"];
 
@@ -65,14 +58,14 @@ export default function DeathmatchPanel() {
             className="deathmatch-panel-input"
             type="number"
             min={field === "start" || field === "minTime" ? 1 : 0}
-            max={getFieldLimit(key, field)}
+            max={getDeathmatchLimit(key, field)}
             step={1}
             value={config[key][field]}
             disabled={!config[key].enabled}
             onChange={(e) =>
                 handleDeathmatchChange(key, {
                     [field]: Math.min(
-                        getFieldLimit(key, field),
+                        getDeathmatchLimit(key, field),
                         Math.max(0, Math.floor(Number(e.target.value)) || 0),
                     ),
                 })

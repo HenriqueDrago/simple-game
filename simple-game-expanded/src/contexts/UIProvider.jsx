@@ -85,6 +85,9 @@ export default function UIProvider({ children }) {
         timerPanel: false,
         deathmatchPanel: false,
         matchStats: false,
+        playFromHereModal: false,
+        // Error message
+        fileModal: null,
 
         glossary: false,
     });

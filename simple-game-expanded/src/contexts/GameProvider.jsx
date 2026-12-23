@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import { useEffect, useState, useMemo, useRef } from "react";
+import { useCallback, useEffect, useState, useMemo, useRef } from "react";
 import {
     canUseCombatInteractions,
     createBaseEntity,
@@ -65,6 +65,7 @@ import {
     toggleElement,
 } from "../utils/interactions";
 import {
+    findHistoryTarget,
     getCell,
     getCellPosition,
     getTimelineCells,
@@ -74,6 +75,13 @@ import {
 } from "../utils/cells";
 import { GameContext } from "./GameContext";
 import {
+    areClocksValid,
+    getSavedClocks,
+    saveInputClocks,
+    createMatchFile,
+    createPlanFile,
+    readMatchFile,
+    readPlanFile,
     advanceToInput,
     buildTimeline,
     getInputPlayer,
@@ -81,7 +89,7 @@ import {
     replayMatch,
     runPlan,
 } from "../utils/planner";
-import { isSaveCompatible } from "../utils/general";
+import { downloadJson, isSaveCompatible } from "../utils/general";
 
 // Auxiliary Functions
 function resetGameState(prev) {
@@ -327,6 +335,12 @@ function usePlanner(game, setGame, applyRealCommand) {
         }));
     }
 
+    function handlePlanReset() {
+        requestRef.current++;
+        setPlanBusy(false);
+        setPlan(null);
+    }
+
     function handlePlanClear() {
         requestRef.current++;
         setPlanBusy(false);
@@ -336,6 +350,41 @@ function usePlanner(game, setGame, applyRealCommand) {
             selected: null,
             autoPlay: false,
         });
+    }
+
+    // Error message, null when the plan was loaded
+    function handlePlanImport(text) {
+        if (gameRef.current.progressMode) {
+            return "Plans can't be imported in Progression Mode.";
+        }
+
+        const { steps, error } = readPlanFile(text);
+        if (error) {
+            return error;
+        }
+
+        requestRef.current++;
+        setPlanBusy(false);
+        setPlan({
+            base: gameRef.current,
+            steps: steps.map(({ player, command, source }) =>
+                newStep(player, command, source),
+            ),
+            selected: null,
+            autoPlay: false,
+        });
+        return null;
+    }
+
+    function handlePlanExport() {
+        if (!planRun || plan.steps.length === 0) {
+            return;
+        }
+        const { name, data } = createPlanFile(
+            plan.steps,
+            getCell(planRun.start).round,
+        );
+        downloadJson(name, data);
     }
 
     function handlePlanRebase() {
@@ -554,6 +603,9 @@ function usePlanner(game, setGame, applyRealCommand) {
         planBusy,
         planSelectedState: selectedState,
         handlePlanStart,
+        handlePlanReset,
+        handlePlanImport,
+        handlePlanExport,
         handlePlanRebase,
         handlePlanClear,
         handlePlanAdd,
@@ -568,8 +620,12 @@ function usePlanner(game, setGame, applyRealCommand) {
 }
 
 // === History preview ===
-function useHistoryPreview(game) {
+const PLAYBACK_STEP_MS = 1200;
+const PLAYBACK_MIN_MS = 50;
+
+function useHistoryPreview(game, onPlaybackStart) {
     const [stored, setStored] = useState(null);
+    const [playbackOn, setPlaybackOn] = useState(false);
     const selected =
         game.matchStart && stored?.matchStart === game.matchStart
             ? stored
@@ -588,7 +644,69 @@ function useHistoryPreview(game) {
                   : replay.inputStates[selected.index]) ?? null)
             : null;
 
+    const isPlaying = playbackOn && !!selectedState;
+
+    // Select the next step
+    useEffect(() => {
+        if (!isPlaying) {
+            return;
+        }
+
+        const timer = setTimeout(
+            () => {
+                const targets = getHistoryTargets(game);
+                const next = findHistoryTarget(targets, stored) + 1;
+                if (targets[next]) {
+                    setStored({
+                        ...targets[next],
+                        matchStart: game.matchStart,
+                    });
+                }
+                if (next >= targets.length - 1) {
+                    setPlaybackOn(false);
+                }
+            },
+            Math.max(
+                PLAYBACK_MIN_MS,
+                PLAYBACK_STEP_MS * gameSpeeds[game.speed].mod,
+            ),
+        );
+        return () => clearTimeout(timer);
+    }, [isPlaying, stored, game.history, game.speed]);
+
+    // Playback starts over from the last step
+    function handlePlayback() {
+        if (isPlaying) {
+            setPlaybackOn(false);
+            return;
+        }
+
+        const targets = getHistoryTargets(game);
+        if (targets.length === 0) {
+            return;
+        }
+
+        const index = findHistoryTarget(targets, selected);
+        if (index === -1 || index === targets.length - 1) {
+            setStored({ ...targets[0], matchStart: game.matchStart });
+        }
+        setPlaybackOn(true);
+        onPlaybackStart();
+    }
+
+    function stopPlayback() {
+        setPlaybackOn(false);
+    }
+
+    // Select the first step of a match being loaded
+    function openHistory(loaded) {
+        const first = getHistoryTargets(loaded)[0];
+        setPlaybackOn(false);
+        setStored(first ? { ...first, matchStart: loaded.matchStart } : null);
+    }
+
     function handleHistorySelect(target) {
+        setPlaybackOn(false);
         setStored((prev) =>
             !target ||
             (prev?.matchStart === game.matchStart &&
@@ -603,6 +721,10 @@ function useHistoryPreview(game) {
         historySelected: selected,
         historySelectedState: selectedState,
         historyReplayFailed: !!replay && !replay.valid,
+        isPlaying,
+        handlePlayback,
+        stopPlayback,
+        openHistory,
         handleHistorySelect,
     };
 }
@@ -640,14 +762,21 @@ function getLimits(game) {
     };
 }
 
-function createClocks(config) {
+function createClocks(config, round = 0) {
     const bank = toMs(config?.bank);
     return {
-        round: 0,
+        round,
         [entityKeys.PLAYER_ONE]: { bank },
         [entityKeys.PLAYER_TWO]: { bank },
         turn: null,
     };
+}
+
+// Clocks of a match file, new ones when they are damaged
+function readClocks(saved, game) {
+    return areClocksValid(saved)
+        ? saved
+        : createClocks(game.turnTimer, game.roundCount);
 }
 
 function loadClocks() {
@@ -701,8 +830,35 @@ function startTurn(prev, key, player, isExtraTurn, limits) {
     };
 }
 
-function useTurnTimer(game, { stopped, onTimeout, onFullTimeout }) {
+// Identifies a turn in the clocks
+function getTurnKey(game) {
+    return `${game.roundCount}|${game.roundIndex}`;
+}
+
+// Clocks of a past state as the panels show them, without banks when they weren't saved
+function getPastClocks(state) {
+    const clocks =
+        state.inputLog?.length > 0
+            ? getSavedClocks(state)
+            : createClocks(state.turnTimer);
+    const isSameTurn = clocks?.turn?.key === getTurnKey(state);
+
+    return {
+        clocks: clocks ?? {},
+        timerLimits: getLimits(state),
+        timedPlayer: isSameTurn ? clocks.turn.player : null,
+        turnTimeLeft: isSameTurn ? clocks.turn.left : null,
+    };
+}
+
+function useTurnTimer(game, { clocksRef, stopped, onTimeout, onFullTimeout }) {
     const [clocks, setClocks] = useState(loadClocks);
+
+    // Before the timeouts, so their inputs save the current clocks
+    useEffect(() => {
+        clocksRef.current = clocks;
+    }, [clocks]);
+
     const firedRef = useRef(null);
     const limits = getLimits(game);
 
@@ -721,7 +877,7 @@ function useTurnTimer(game, { stopped, onTimeout, onFullTimeout }) {
         return getNextTick(game) ? null : inputPlayer;
     }, [game]);
 
-    const turnKey = player ? `${game.roundCount}|${game.roundIndex}` : null;
+    const turnKey = player ? getTurnKey(game) : null;
     const isExtraTurn =
         !!player &&
         playerMap[player].extra.includes(game.roundQueue?.[game.roundIndex]);
@@ -818,9 +974,14 @@ function useTurnTimer(game, { stopped, onTimeout, onFullTimeout }) {
         }
     }, [clocks]);
 
-    function resetClocks(config) {
+    function resetClocks(config, round) {
         firedRef.current = null;
-        setClocks(createClocks(config));
+        setClocks(createClocks(config, round));
+    }
+
+    function restoreClocks(saved, loaded) {
+        firedRef.current = null;
+        setClocks(readClocks(saved, loaded));
     }
 
     return {
@@ -829,14 +990,34 @@ function useTurnTimer(game, { stopped, onTimeout, onFullTimeout }) {
         timedPlayer: isCounting ? player : null,
         turnTimeLeft: isCounting ? clocks.turn.left : null,
         resetClocks,
+        restoreClocks,
     };
+}
+
+// Action warnings and free flags of the player who can act
+function getActionWarnings(state, specs) {
+    const agentKey = getCurrActivePlayer(state);
+    if (!agentKey || !canUseCombatInteractions(state, agentKey)) {
+        return null;
+    }
+
+    const nonAgentKey = getOtherEntity(agentKey);
+    const warnings = {};
+    const free = {};
+    for (const key of [...getActions(state, agentKey), actionKeys.ASCEND]) {
+        const info = getActionInfo(state, agentKey, nonAgentKey, key, specs);
+        warnings[key] = info.warnings;
+        free[key] = info.free;
+    }
+
+    return { agentKey, warnings, free };
 }
 
 export default function GameProvider({ children }) {
     const [gameSettings, setGameSettings] = useState(loadGameSettings);
 
     // Declare Game State
-    const [game, setGame] = useState(() => {
+    const [game, setGameState] = useState(() => {
         const playerProgress = loadProgress();
 
         // try getting saved data
@@ -885,6 +1066,18 @@ export default function GameProvider({ children }) {
             progressStatus: playerProgress,
         };
     });
+
+    // Every input saves the turn clocks
+    const clocksRef = useRef(null);
+    const setGame = useCallback((update) => {
+        setGameState((prev) =>
+            saveInputClocks(
+                prev,
+                typeof update === "function" ? update(prev) : update,
+                clocksRef.current,
+            ),
+        );
+    }, []);
 
     // === Web Workers ===
     // Maintain a ref for the Web Worker instance
@@ -1777,6 +1970,7 @@ export default function GameProvider({ children }) {
 
     const planner = usePlanner(game, setGame, applyRealCommand);
     const turnTimer = useTurnTimer(game, {
+        clocksRef,
         stopped:
             (gameSettings.pauseStopsTimer && game.paused) ||
             !!planner.plan?.autoPlay,
@@ -1792,9 +1986,85 @@ export default function GameProvider({ children }) {
                 }),
             ),
     });
-    const historyPreview = useHistoryPreview(game);
+    const historyPreview = useHistoryPreview(game, () =>
+        setGame((prev) =>
+            isMatchOver(prev) ? prev : { ...prev, paused: true },
+        ),
+    );
+    const canExportMatch =
+        !!game.matchStart && (game.paused || isMatchOver(game));
+    const canImportMatch =
+        game.status === turnStatus.SETUP || isMatchOver(game);
+    const canPlayFromHere =
+        !game.progressMode &&
+        !!historyPreview.historySelectedState &&
+        !isMatchOver(historyPreview.historySelectedState);
 
-    // Select the previous or next step of an open panel
+    const pastState = historyPreview.historySelectedState;
+    const restoresTimes = !!getSavedClocks(pastState);
+    const shownClocks = pastState
+        ? getPastClocks(pastState)
+        : {
+              clocks: turnTimer.clocks,
+              timerLimits: turnTimer.timerLimits,
+              timedPlayer: turnTimer.timedPlayer,
+              turnTimeLeft: turnTimer.turnTimeLeft,
+          };
+
+    function handleMatchExport() {
+        if (!canExportMatch) {
+            return;
+        }
+        const { name, data } = createMatchFile(game, turnTimer.clocks);
+        downloadJson(name, data);
+    }
+
+    // Error message, null when the match was loaded
+    function handleMatchImport(text) {
+        if (!canImportMatch) {
+            return "Matches can only be imported during setup or after a match ends.";
+        }
+
+        const { game: loaded, clocks, error } = readMatchFile(text, game);
+        if (error) {
+            return error;
+        }
+
+        planner.handlePlanReset();
+        turnTimer.restoreClocks(clocks, loaded);
+        // Imported inputs keep only their own clocks
+        setGameState(loaded);
+        if (isMatchOver(loaded)) {
+            historyPreview.openHistory(loaded);
+        }
+        return null;
+    }
+
+    // The selected History step becomes the match
+    function handlePlayFromHere() {
+        if (!canPlayFromHere) {
+            return;
+        }
+
+        const state = historyPreview.historySelectedState;
+        historyPreview.handleHistorySelect(null);
+        turnTimer.restoreClocks(getSavedClocks(state), state);
+        setGame((prev) => ({
+            ...state,
+            matchStart: prev.matchStart,
+            progressStatus: prev.progressStatus,
+            newcomer: prev.newcomer,
+            speed: prev.speed,
+            paused: true,
+            undoPile: [],
+            redoPile: [],
+            aiQueue: [],
+            simGame: null,
+            simSpecs: null,
+        }));
+    }
+
+    // Select another step of an open panel; infinite directions go to the ends
     function handleStepBrowse(direction, { plannerOpen, historyOpen }) {
         const { plan } = planner;
         const { historySelected } = historyPreview;
@@ -1813,19 +2083,18 @@ export default function GameProvider({ children }) {
             : getHistoryTargets(game);
         const index = usesPlanner
             ? targets.indexOf(plan.selected)
-            : targets.findIndex(
-                  (target) =>
-                      target.kind === historySelected?.kind &&
-                      target.index === historySelected?.index,
-              );
-        const next =
-            index === -1
-                ? direction < 0
-                    ? targets.length - 1
-                    : 0
-                : index + direction;
+            : findHistoryTarget(targets, historySelected);
+        const next = !Number.isFinite(direction)
+            ? direction < 0
+                ? 0
+                : targets.length - 1
+            : index === -1
+              ? direction < 0
+                  ? targets.length - 1
+                  : 0
+              : index + direction;
 
-        if (targets[next] === undefined) {
+        if (targets[next] === undefined || next === index) {
             return;
         }
 
@@ -1893,25 +2162,9 @@ export default function GameProvider({ children }) {
                 ? simSourceKeys.ACTION
                 : simSourceKeys.SHIFT;
 
-    // Action warnings and free flags
     const actionWarnings = useMemo(() => {
-        const agentKey = getCurrActivePlayer(game);
-        if (!agentKey || !canUseCombatInteractions(game, agentKey)) {
-            return null;
-        }
-
-        const nonAgentKey = getOtherEntity(agentKey);
         const specs = { target: game.simSpecs?.shift ? shiftSpec : null };
-
-        const warnings = {};
-        const free = {};
-        for (const key of [...getActions(game, agentKey), actionKeys.ASCEND]) {
-            const info = getActionInfo(game, agentKey, nonAgentKey, key, specs);
-            warnings[key] = info.warnings;
-            free[key] = info.free;
-        }
-
-        return { agentKey, warnings, free };
+        return getActionWarnings(game, specs);
     }, [
         game.entities,
         game.btt,
@@ -1934,6 +2187,14 @@ export default function GameProvider({ children }) {
                 ? simGame
                 : null;
     const swapsTimeline = !!shownState && simSource !== simSourceKeys.TIMELINE;
+    // The action panel follows selected steps, not timeline hovers
+    const panelState = swapsTimeline ? shownState : null;
+    const panelWarnings = useMemo(
+        () =>
+            panelState ? getActionWarnings(panelState, { target: null }) : null,
+        [panelState],
+    );
+
     const shownGame = shownState
         ? {
               ...shownState,
@@ -1990,7 +2251,8 @@ export default function GameProvider({ children }) {
             timelineSwapped: swapsTimeline,
             simSource,
             actionWarnings: shownGame ? null : actionWarnings,
-            realActionWarnings: actionWarnings,
+            panelGame: { ...(panelState ?? game), simGame: null },
+            panelActionWarnings: panelState ? panelWarnings : actionWarnings,
             timeline: swapsTimeline ? shownTimeline : timeline,
             handleTimelineHover: unlessSwapped(handleTimelineHover),
             handleTimelineTarget: unlessSwapped(handleTimelineTarget),
@@ -2030,12 +2292,20 @@ export default function GameProvider({ children }) {
             handleDeathmatchChange,
             handleDeathmatchToggle,
             handleDeathmatchReset,
-            clocks: turnTimer.clocks,
-            timerLimits: turnTimer.timerLimits,
-            timedPlayer: turnTimer.timedPlayer,
-            turnTimeLeft: turnTimer.turnTimeLeft,
+            ...shownClocks,
             ...planner,
             ...historyPreview,
+            handlePlayback: () => {
+                planner.handlePlanSelect(null);
+                historyPreview.handlePlayback();
+            },
+            canExportMatch,
+            canImportMatch,
+            canPlayFromHere,
+            restoresTimes,
+            handleMatchExport,
+            handleMatchImport,
+            handlePlayFromHere,
             handleStepBrowse,
             handlePlanSelect: (index) => {
                 historyPreview.handleHistorySelect(null);
