@@ -91,7 +91,7 @@ export default function InsertCode() {
                             placeholder="ENTER CODE..."
                         />
                         <button
-                            className="insert-code-button"
+                            className="btn-main insert-code-button"
                             onClick={handleCodeString}
                         >
                             Submit

@@ -96,6 +96,7 @@ export default function History() {
             <div className="history-header">
                 <span>History</span>
                 <button
+                    className="btn-secondary"
                     onClick={() => {
                         handleHistorySelect(null);
                         setPersistentUI((prev) => ({

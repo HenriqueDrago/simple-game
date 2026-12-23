@@ -144,7 +144,7 @@ export default function MatchStatsTimeline({ stats, players, owners }) {
                 {tabs.map((t) => (
                     <button
                         key={t.key}
-                        className={`stats-timeline-tab${t.key === tab.key ? " is-active" : ""}`}
+                        className={`btn-item stats-timeline-tab${t.key === tab.key ? " is-active" : ""}`}
                         onClick={() => setTabKey(t.key)}
                     >
                         {t.name}
@@ -159,7 +159,7 @@ export default function MatchStatsTimeline({ stats, players, owners }) {
                         {valueOptions.map((key) => (
                             <button
                                 key={key}
-                                className={`stats-timeline-chip${key === valueKey ? " is-active" : ""}`}
+                                className={`btn-item stats-timeline-chip${key === valueKey ? " is-active" : ""}`}
                                 onClick={() =>
                                     setValueKeys((prev) => ({
                                         ...prev,
@@ -181,7 +181,7 @@ export default function MatchStatsTimeline({ stats, players, owners }) {
                         {tab.views.map((v) => (
                             <button
                                 key={v.key}
-                                className={`stats-timeline-chip${v.key === view ? " is-active" : ""}`}
+                                className={`btn-item stats-timeline-chip${v.key === view ? " is-active" : ""}`}
                                 onClick={() =>
                                     setViews((prev) => ({
                                         ...prev,
@@ -203,7 +203,7 @@ export default function MatchStatsTimeline({ stats, players, owners }) {
                         {STAR_GROUPS.map((g) => (
                             <button
                                 key={g.key}
-                                className={`stats-timeline-chip${g.key === starGroupKey ? " is-active" : ""}`}
+                                className={`btn-item stats-timeline-chip${g.key === starGroupKey ? " is-active" : ""}`}
                                 onClick={() => setStarGroupKey(g.key)}
                             >
                                 {g.name}
@@ -220,7 +220,7 @@ export default function MatchStatsTimeline({ stats, players, owners }) {
                         {starPlayers.map((p) => (
                             <button
                                 key={p.key}
-                                className={`stats-timeline-chip${p.key === starPlayer ? " is-active" : ""}`}
+                                className={`btn-item stats-timeline-chip${p.key === starPlayer ? " is-active" : ""}`}
                                 onClick={() => setStarPlayer(p.key)}
                             >
                                 {p.name}

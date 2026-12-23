@@ -781,7 +781,7 @@ export const GENERAL_DESCRIPTIONS = {
         title: "Total",
         type: entryTypes.MECHANIC,
         description:
-            "The amount of one of the LIMITED RESOURCES held, including its OVERFLOWN RESOURCES. For MANA, also includes PAST MEMORIES.",
+            "The amount of one of the LIMITED RESOURCES held, including its OVERFLOWN RESOURCES and some other special resources.",
     },
 
     [effectKeys.BASE]: {

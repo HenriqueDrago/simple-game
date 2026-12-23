@@ -79,7 +79,7 @@ function ControlPanel({ entityKey }) {
                         </select>
 
                         <button
-                            className="sharp-btn-icon"
+                            className="btn-main sharp-btn-icon"
                             onClick={() => handleRandomizeStats(entityKey)}
                             disabled={
                                 entity.statDistributionMode !== sdmKeys.CUSTOM

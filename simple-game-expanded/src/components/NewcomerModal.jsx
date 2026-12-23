@@ -83,7 +83,7 @@ export default function NewcomerModal() {
                             every victory. Recommended for first-time players.
                         </p>
                         <button
-                            className="newcomer-sharp-btn newcomer-primary-btn"
+                            className="btn-main newcomer-sharp-btn newcomer-primary-btn"
                             onClick={handlePlayProgression}
                         >
                             Play Progression
@@ -98,7 +98,7 @@ export default function NewcomerModal() {
                             to configure attributes and match conditions.
                         </p>
                         <button
-                            className="newcomer-sharp-btn"
+                            className="btn-main newcomer-sharp-btn"
                             onClick={handlePlayCustom}
                         >
                             Play Custom

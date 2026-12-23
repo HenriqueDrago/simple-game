@@ -84,18 +84,4 @@
     font-weight: bold;
     text-transform: uppercase;
     cursor: pointer;
-    transition:
-        background-color 0.2s ease,
-        color 0.2s ease;
-}
-
-.continue-modal-container .continue-modal-btn:hover {
-    background-color: #ffffff;
-    color: #000000;
-}
-
-.continue-modal-container .continue-modal-btn.danger:hover {
-    background-color: #ff4444;
-    border-color: #ff4444;
-    color: #ffffff;
 }

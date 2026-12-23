@@ -11,7 +11,7 @@ export default function OptionSwitch({
             {options.map(({ key, label }) => (
                 <button
                     key={key}
-                    className={key === value ? "selected" : ""}
+                    className={`btn-item${key === value ? " is-active" : ""}`}
                     disabled={disabled}
                     onClick={() => handleSelect(key)}
                 >

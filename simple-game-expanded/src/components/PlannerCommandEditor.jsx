@@ -250,10 +250,18 @@ export default function PlannerCommandEditor({
                 {renderField()}
             </div>
             <div className="planner-editor-row">
-                <button disabled={!isValid} onClick={submit}>
+                <button
+                    className="btn-main"
+                    disabled={!isValid}
+                    onClick={submit}
+                >
                     {submitLabel}
                 </button>
-                {onCancel && <button onClick={onCancel}>Cancel</button>}
+                {onCancel && (
+                    <button className="btn-main" onClick={onCancel}>
+                        Cancel
+                    </button>
+                )}
             </div>
         </div>
     );

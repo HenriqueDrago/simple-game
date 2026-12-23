@@ -74,7 +74,7 @@ export default function TimerPanel() {
                 <div className="timer-panel-header">
                     <span>Turn Timer</span>
                     <button
-                        className="timer-panel-reset-button"
+                        className="btn-secondary timer-panel-reset-button"
                         onClick={() =>
                             handleTurnTimerChange({
                                 ...INITIAL_TURN_TIMER,
@@ -85,7 +85,7 @@ export default function TimerPanel() {
                         Reset to defaults
                     </button>
                     <button
-                        className="timer-panel-close-button"
+                        className="btn-secondary btn-close"
                         onClick={handleClose}
                     >
                         &times;

@@ -72,14 +72,14 @@ export default function ContinueModal() {
                 </span>
                 <div className="continue-modal-buttons">
                     <button
-                        className="continue-modal-btn"
+                        className="btn-main continue-modal-btn"
                         onClick={handleContinueMatch}
                     >
                         Continue
                         <MenuKeyHint label="Space" />
                     </button>
                     <button
-                        className="continue-modal-btn"
+                        className="btn-main continue-modal-btn"
                         onClick={handleReset}
                     >
                         Reset
@@ -99,7 +99,7 @@ export default function ContinueModal() {
                     Warning: This will clear all your progress and settings.
                 </span>
                 <button
-                    className="continue-modal-btn danger"
+                    className="btn-danger continue-modal-btn"
                     onClick={() => {
                         setUIElements((prev) => {
                             return {

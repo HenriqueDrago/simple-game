@@ -46,6 +46,7 @@ export default function PlannerStep({
                 <div className="planner-step-buttons">
                     {before && (
                         <button
+                            className="btn-main"
                             onClick={(e) => {
                                 e.stopPropagation();
                                 setIsEditing((prev) => !prev);
@@ -55,6 +56,7 @@ export default function PlannerStep({
                         </button>
                     )}
                     <button
+                        className="btn-main"
                         onClick={(e) => {
                             e.stopPropagation();
                             onRemove(index);

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import Backdrop from "./Backdrop";
@@ -20,6 +20,7 @@ export default function SettingsPanel() {
         useUI();
     const { setGame, gameSettings, setGameSettings, handlePlanDisable } =
         useGame();
+    const [tab, setTab] = useState(0);
 
     const toggleUI = (key) => () =>
         setPersistentUI((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -254,19 +255,31 @@ export default function SettingsPanel() {
                 <div className="settings-header">
                     <span>Settings</span>
                     <button
-                        className="settings-close-button"
+                        className="btn-secondary btn-close"
                         onClick={handleClose}
                     >
                         &times;
                     </button>
                 </div>
 
+                <div className="settings-tabs">
+                    {sections.map((section, index) => (
+                        <button
+                            key={section.title}
+                            className={`btn-item settings-tab${index === tab ? " is-active" : ""}`}
+                            onClick={() => setTab(index)}
+                        >
+                            {section.title}
+                        </button>
+                    ))}
+                </div>
+
                 <div className="settings-body">
-                    {sections.map((section) => (
-                        <div key={section.title} className="settings-section">
-                            <span className="settings-section-title">
-                                {section.title}
-                            </span>
+                    {sections.map((section, index) => (
+                        <div
+                            key={section.title}
+                            className={`settings-section${index === tab ? "" : " is-hidden"}`}
+                        >
                             {section.rows.map((row) => (
                                 <div
                                     key={row.label}
@@ -298,23 +311,23 @@ export default function SettingsPanel() {
                             ))}
                         </div>
                     ))}
+                </div>
 
-                    <div className="settings-section">
-                        <span className="settings-version">
-                            Version {createInitialGameState().ivn}
-                        </span>
-                        <button
-                            className="settings-hard-reset-button"
-                            onClick={() => {
-                                setUIElements((prev) => ({
-                                    ...prev,
-                                    hardResetModal: true,
-                                }));
-                            }}
-                        >
-                            Hard Reset
-                        </button>
-                    </div>
+                <div className="settings-footer">
+                    <span className="settings-version">
+                        Version {createInitialGameState().ivn}
+                    </span>
+                    <button
+                        className="btn-danger settings-hard-reset-button"
+                        onClick={() => {
+                            setUIElements((prev) => ({
+                                ...prev,
+                                hardResetModal: true,
+                            }));
+                        }}
+                    >
+                        Hard Reset
+                    </button>
                 </div>
             </div>
         </Backdrop>

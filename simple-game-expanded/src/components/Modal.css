@@ -61,12 +61,4 @@
     font-weight: bold;
     text-transform: uppercase;
     cursor: pointer;
-    transition:
-        background-color 0.2s ease,
-        color 0.2s ease;
-}
-
-.modal-button-container button:hover {
-    background-color: #ffffff;
-    color: #000000;
 }

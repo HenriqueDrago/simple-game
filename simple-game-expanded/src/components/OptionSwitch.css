@@ -16,7 +16,7 @@
     cursor: pointer;
 }
 
-.option-switch button.selected {
+.option-switch button.is-active {
     background: #ffffff;
     color: #000000;
 }

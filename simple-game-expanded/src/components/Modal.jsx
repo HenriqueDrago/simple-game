@@ -50,11 +50,17 @@ function Modal({
                     )}
                 </div>
                 <div className="modal-button-container">
-                    <button onClick={confirmAction} className="modal-confirm">
+                    <button
+                        onClick={confirmAction}
+                        className="btn-main modal-confirm"
+                    >
                         {confirmText}
                     </button>
                     {!isConfirmOnly && (
-                        <button onClick={rejectAction} className="modal-reject">
+                        <button
+                            onClick={rejectAction}
+                            className="btn-main modal-reject"
+                        >
                             {rejectText}
                         </button>
                     )}

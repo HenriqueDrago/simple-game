@@ -212,7 +212,7 @@ function Glossary() {
                     <span>Glossary</span>
                     <div className="glossary-history-buttons">
                         <button
-                            className="glossary-history-button"
+                            className="btn-secondary glossary-history-button"
                             onClick={handleBack}
                             disabled={glossarySpecs.backStack.length === 0}
                             aria-label="Back"
@@ -220,7 +220,7 @@ function Glossary() {
                             <ArrowLeft size={18} />
                         </button>
                         <button
-                            className="glossary-history-button"
+                            className="btn-secondary glossary-history-button"
                             onClick={handleForward}
                             disabled={glossarySpecs.forwardStack.length === 0}
                             aria-label="Forward"
@@ -229,7 +229,7 @@ function Glossary() {
                         </button>
                     </div>
                     <button
-                        className="glossary-close-button"
+                        className="btn-secondary btn-close"
                         onClick={handleClose}
                     >
                         &times;
@@ -240,9 +240,9 @@ function Glossary() {
                     {/* Navigation Sidebar */}
                     <nav className="glossary-sidebar">
                         <button
-                            className={`glossary-nav-item ${
+                            className={`btn-item glossary-nav-item ${
                                 activeCategoryKey === ALL_CATEGORY_KEY
-                                    ? "active"
+                                    ? "is-active"
                                     : ""
                             }`}
                             onClick={() =>
@@ -263,8 +263,8 @@ function Glossary() {
                             return (
                                 <button
                                     key={aiKey}
-                                    className={`glossary-nav-item ${
-                                        isSelected ? "active" : ""
+                                    className={`btn-item glossary-nav-item ${
+                                        isSelected ? "is-active" : ""
                                     }`}
                                     onClick={() =>
                                         setGlossarySpecs((prev) => ({
@@ -315,9 +315,9 @@ function Glossary() {
                                 <div className="glossary-search-toggles">
                                     <button
                                         type="button"
-                                        className={`glossary-search-toggle-btn ${
+                                        className={`btn-item glossary-search-toggle-btn ${
                                             glossarySpecs?.matchCase
-                                                ? "active"
+                                                ? "is-active"
                                                 : ""
                                         }`}
                                         onClick={() =>
@@ -332,9 +332,9 @@ function Glossary() {
                                     </button>
                                     <button
                                         type="button"
-                                        className={`glossary-search-toggle-btn ${
+                                        className={`btn-item glossary-search-toggle-btn ${
                                             glossarySpecs?.matchWholeWord
-                                                ? "active"
+                                                ? "is-active"
                                                 : ""
                                         }`}
                                         onClick={() =>

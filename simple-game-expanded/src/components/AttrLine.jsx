@@ -186,6 +186,7 @@ export default function AttrLine({ attr, entityKey }) {
             {showControls && (
                 <div className="point-assign-container">
                     <button
+                        className="btn-main"
                         onClick={() => {
                             handleUpdateStatsPoints(entityKey, attr, -1);
                         }}
@@ -197,6 +198,7 @@ export default function AttrLine({ attr, entityKey }) {
                     <p>{entity.attributes[attr].points}</p>
 
                     <button
+                        className="btn-main"
                         onClick={() => {
                             handleUpdateStatsPoints(entityKey, attr, 1);
                         }}

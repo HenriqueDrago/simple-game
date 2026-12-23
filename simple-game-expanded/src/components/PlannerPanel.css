@@ -45,16 +45,6 @@
     font-size: 0.8rem;
     font-weight: bold;
     cursor: pointer;
-    transition:
-        background-color 0.15s ease,
-        color 0.15s ease,
-        border-color 0.15s ease;
-}
-
-.planner-container button:hover:not(:disabled) {
-    background-color: #ffffff;
-    color: #000000;
-    border-color: #ffffff;
 }
 
 .planner-container button:disabled {
@@ -68,6 +58,8 @@
 }
 
 .planner-header button {
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #9ca3af;
     width: 28px;
     height: 28px;
     padding: 0;

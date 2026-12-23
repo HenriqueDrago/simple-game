@@ -30,14 +30,6 @@
     border-radius: 0;
     cursor: pointer;
     font-weight: bold;
-    transition:
-        background-color 0.2s ease,
-        color 0.2s ease;
-}
-
-.point-assign-container button:not(:disabled):hover {
-    background-color: #ffffff;
-    color: #000000;
 }
 
 .point-assign-container button:disabled {

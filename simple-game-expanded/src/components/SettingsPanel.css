@@ -28,34 +28,35 @@
     text-transform: uppercase;
 }
 
-.settings-close-button {
-    width: 34px;
-    height: 34px;
-    padding: 0;
+.settings-tabs {
     display: flex;
-    align-items: center;
-    justify-content: center;
+    flex-shrink: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.settings-tab {
+    flex: 1 1 auto;
+    padding: 10px 8px;
     background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: none;
+    border-bottom: 2px solid transparent;
     border-radius: 0;
     color: #9ca3af;
-    font-size: 1.6rem;
+    font-size: 0.8rem;
     font-weight: bold;
-    line-height: 1;
+    letter-spacing: 1px;
+    text-transform: uppercase;
     cursor: pointer;
-    transition:
-        color 0.2s ease,
-        border-color 0.2s ease,
-        background-color 0.2s ease;
 }
 
-.settings-close-button:hover {
+.settings-tab.is-active {
     color: #ffffff;
-    border-color: rgba(255, 255, 255, 0.5);
-    background-color: rgba(255, 255, 255, 0.1);
+    border-bottom-color: #ffffff;
 }
 
+/* Sections share one cell, as tall as the tallest */
 .settings-body {
+    display: grid;
     overflow-y: auto;
 }
 
@@ -67,20 +68,21 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    grid-area: 1 / 1;
     padding: 16px 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-.settings-section:last-child {
-    border-bottom: none;
+.settings-section.is-hidden {
+    visibility: hidden;
 }
 
-.settings-section-title {
-    font-size: 0.8rem;
-    font-weight: bold;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: #9ca3af;
+.settings-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    flex-shrink: 0;
 }
 
 .settings-row {
@@ -113,7 +115,6 @@
 }
 
 .settings-version {
-    align-self: center;
     font-size: 0.8rem;
     font-weight: bold;
     letter-spacing: 1px;
@@ -121,7 +122,6 @@
 }
 
 .settings-hard-reset-button {
-    align-self: center;
     background-color: #000000;
     color: #ff4d4d;
     border: 2px solid #ff4d4d;
@@ -132,12 +132,4 @@
     text-transform: uppercase;
     letter-spacing: 1px;
     cursor: pointer;
-    transition:
-        background-color 0.2s ease,
-        color 0.2s ease;
-}
-
-.settings-hard-reset-button:hover {
-    background-color: #ff4d4d;
-    color: #000000;
 }

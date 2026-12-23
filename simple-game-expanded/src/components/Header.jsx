@@ -167,7 +167,7 @@ function Header() {
                                 </span>
                             </div>
                             <button
-                                className="hdr-btn-icon"
+                                className="btn-main hdr-btn-icon"
                                 onClick={() => {
                                     setUIElements((prev) => {
                                         return {
@@ -183,7 +183,7 @@ function Header() {
                         </div>
 
                         <button
-                            className={`hdr-btn hdr-icon-btn hdr-option-btn${
+                            className={`btn-main hdr-btn hdr-icon-btn hdr-option-btn${
                                 game.turnTimer?.enabled ? "" : " is-off"
                             }`}
                             disabled={game.progressMode}
@@ -211,7 +211,7 @@ function Header() {
                         </button>
 
                         <button
-                            className={`hdr-btn hdr-icon-btn hdr-option-btn${
+                            className={`btn-main hdr-btn hdr-icon-btn hdr-option-btn${
                                 game.deathmatch?.enabled ? "" : " is-off"
                             }`}
                             disabled={game.progressMode}
@@ -266,7 +266,7 @@ function Header() {
                         )}
                         {showDeathmatch && (
                             <button
-                                className={`hdr-deathmatch${
+                                className={`btn-main hdr-deathmatch${
                                     isDeathmatchActive ? " is-active" : ""
                                 }`}
                                 onClick={openDeathmatchPanel}
@@ -288,7 +288,7 @@ function Header() {
             <div className="hdr-right">
                 {!isSetup && (
                     <button
-                        className="hdr-btn hdr-icon-btn"
+                        className="btn-main hdr-btn hdr-icon-btn"
                         onClick={handlePause}
                     >
                         <MenuKeyHint label="Space" />
@@ -302,7 +302,7 @@ function Header() {
 
                 {!isSetup && (
                     <button
-                        className="hdr-btn hdr-icon-btn"
+                        className="btn-main hdr-btn hdr-icon-btn"
                         onClick={() => {
                             handleUndo();
                         }}
@@ -319,7 +319,7 @@ function Header() {
 
                 {!isSetup && (
                     <button
-                        className="hdr-btn hdr-icon-btn"
+                        className="btn-main hdr-btn hdr-icon-btn"
                         onClick={() => {
                             handleRedo();
                         }}
@@ -336,7 +336,7 @@ function Header() {
 
                 {!isSetup && (
                     <button
-                        className="hdr-btn hdr-icon-btn hdr-speed-btn"
+                        className="btn-main hdr-btn hdr-icon-btn hdr-speed-btn"
                         onClick={(e) => {
                             handleSpeed(e.shiftKey ? -1 : 1);
                         }}
@@ -352,13 +352,13 @@ function Header() {
                 )}
 
                 {isSetup ? (
-                    <button className="hdr-btn" onClick={handleStart}>
+                    <button className="btn-main hdr-btn" onClick={handleStart}>
                         Start
                         <MenuKeyHint label="Space" />
                     </button>
                 ) : (
                     <button
-                        className="hdr-btn"
+                        className="btn-main hdr-btn"
                         onClick={(e) => {
                             setUIElements((prev) => ({
                                 ...prev,
@@ -387,7 +387,7 @@ function Header() {
                 )}
 
                 <button
-                    className="hdr-btn"
+                    className="btn-main hdr-btn"
                     onClick={() => {
                         setGlossarySpecs(INITIAL_GLOSSARY_SPECS);
                         setUIElements((prev) => ({
@@ -402,7 +402,7 @@ function Header() {
 
                 {!isSetup && (
                     <button
-                        className="hdr-btn"
+                        className="btn-main hdr-btn"
                         disabled={!gameSettings.planner}
                         onClick={() => {
                             if (!plan) {
@@ -421,7 +421,7 @@ function Header() {
 
                 {!isSetup && (
                     <button
-                        className="hdr-btn"
+                        className="btn-main hdr-btn"
                         onClick={() => {
                             setPersistentUI((prev) => ({
                                 ...prev,
@@ -436,7 +436,7 @@ function Header() {
 
                 {isSetup && (
                     <button
-                        className="hdr-btn"
+                        className="btn-main hdr-btn"
                         onClick={() => {
                             setUIElements((prev) => ({
                                 ...prev,
@@ -450,7 +450,7 @@ function Header() {
                 )}
 
                 <button
-                    className="hdr-btn hdr-icon-btn"
+                    className="btn-main hdr-btn hdr-icon-btn"
                     onClick={() => {
                         setUIElements((prev) => ({
                             ...prev,
@@ -463,7 +463,7 @@ function Header() {
                 </button>
 
                 <button
-                    className="hdr-btn hdr-icon-btn"
+                    className="btn-main hdr-btn hdr-icon-btn"
                     onClick={() => {
                         setUIElements((prev) => ({
                             ...prev,

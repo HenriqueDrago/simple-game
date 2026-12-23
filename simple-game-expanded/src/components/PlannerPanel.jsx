@@ -65,6 +65,7 @@ export default function PlannerPanel() {
             <div className="planner-header">
                 <span>Planner</span>
                 <button
+                    className="btn-secondary"
                     onClick={() => {
                         handlePlanSelect(null);
                         setPersistentUI((prev) => ({
@@ -79,7 +80,7 @@ export default function PlannerPanel() {
 
             {!planRun ? (
                 <div className="planner-empty">
-                    <button onClick={handlePlanStart}>
+                    <button className="btn-main" onClick={handlePlanStart}>
                         Plan from the current state
                     </button>
                 </div>
@@ -87,7 +88,7 @@ export default function PlannerPanel() {
                 <>
                     <div className="planner-toolbar">
                         <button
-                            className={plan.autoPlay ? "is-active" : ""}
+                            className={`btn-main${plan.autoPlay ? " is-active" : ""}`}
                             disabled={
                                 !gameSettings.plannerAutoPlay ||
                                 (!planInSync && !plan.autoPlay)
@@ -97,12 +98,14 @@ export default function PlannerPanel() {
                             Auto-play
                         </button>
                         <button
+                            className="btn-main"
                             disabled={planInSync}
                             onClick={handlePlanRebase}
                         >
                             Update to current
                         </button>
                         <button
+                            className="btn-main"
                             disabled={plan.steps.length === 0 && planInSync}
                             onClick={handlePlanClear}
                         >

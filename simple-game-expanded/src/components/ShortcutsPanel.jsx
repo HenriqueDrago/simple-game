@@ -45,7 +45,7 @@ export default function ShortcutsPanel() {
                 <div className="shortcuts-header">
                     <span>Shortcuts</span>
                     <button
-                        className="shortcuts-close-button"
+                        className="btn-secondary btn-close"
                         onClick={handleClose}
                     >
                         &times;

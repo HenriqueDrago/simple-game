@@ -91,11 +91,6 @@
     transition: stroke 0.2s ease;
 }
 
-.sharp-btn-icon:hover:not(:disabled) {
-    background-color: #ffffff;
-    border-color: #ffffff;
-}
-
 .sharp-btn-icon:hover:not(:disabled) svg {
     stroke: #000000;
 }

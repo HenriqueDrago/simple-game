@@ -64,14 +64,14 @@ export default function CompletionModal() {
 
                 <div className="completion-actions">
                     <button
-                        className="completion-sharp-btn completion-primary-btn"
+                        className="btn-main completion-sharp-btn completion-primary-btn"
                         onClick={handlePlayCustom}
                     >
                         Play Custom
                         <MenuKeyHint label="Space" />
                     </button>
                     <button
-                        className="completion-sharp-btn"
+                        className="btn-main completion-sharp-btn"
                         onClick={() => {
                             setUIElements((prev) => ({
                                 ...prev,

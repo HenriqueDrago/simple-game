@@ -439,19 +439,11 @@ button:disabled:hover {
     letter-spacing: 1px;
     cursor: pointer;
     box-sizing: border-box;
-    transition:
-        background-color 0.2s ease,
-        color 0.2s ease;
 }
 
 .action-panel-end-match-buttons button.action-panel-icon-button {
     width: 52px;
     padding: 0;
-}
-
-.action-panel-end-match-buttons button:hover {
-    background-color: #ffffff;
-    color: #000000;
 }
 
 /* Lunar actions take the color of their element */
@@ -558,7 +550,7 @@ button:disabled:hover {
     z-index: -1;
     background-image: var(--runes-gradient);
     opacity: 0;
-    transition: opacity 0.3s ease;
+    transition: opacity 0.2s ease;
 }
 
 .button-grid button.action-runes:not(:disabled):hover {

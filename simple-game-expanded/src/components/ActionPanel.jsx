@@ -72,6 +72,7 @@ function ActionPanel({ handleNextOpponent }) {
         return (
             <div className="action-panel-end-match-buttons">
                 <button
+                    className="btn-main"
                     onClick={() => {
                         setUIElements((prev) => ({
                             ...prev,
@@ -89,6 +90,7 @@ function ActionPanel({ handleNextOpponent }) {
                         battleState,
                     ) && (
                         <button
+                            className="btn-main"
                             onClick={() => {
                                 setUIElements((prev) => ({
                                     ...prev,
@@ -103,13 +105,16 @@ function ActionPanel({ handleNextOpponent }) {
                     )}
                 {game?.progressMode &&
                     [turnStatus.VICTORY].includes(battleState) && (
-                        <button onClick={handleNextOpponent}>
+                        <button
+                            className="btn-main"
+                            onClick={handleNextOpponent}
+                        >
                             Continue
                             <MenuKeyHint label="Space" />
                         </button>
                     )}
                 <button
-                    className="action-panel-icon-button"
+                    className="btn-main action-panel-icon-button"
                     onClick={() => {
                         setUIElements((prev) => ({
                             ...prev,

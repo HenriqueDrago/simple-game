@@ -28,33 +28,6 @@
     text-transform: uppercase;
 }
 
-.match-stats-close-button {
-    width: 34px;
-    height: 34px;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 0;
-    color: #9ca3af;
-    font-size: 1.6rem;
-    font-weight: bold;
-    line-height: 1;
-    cursor: pointer;
-    transition:
-        color 0.2s ease,
-        border-color 0.2s ease,
-        background-color 0.2s ease;
-}
-
-.match-stats-close-button:hover {
-    color: #ffffff;
-    border-color: rgba(255, 255, 255, 0.5);
-    background-color: rgba(255, 255, 255, 0.1);
-}
-
 .match-stats-body {
     display: flex;
     flex-direction: column;

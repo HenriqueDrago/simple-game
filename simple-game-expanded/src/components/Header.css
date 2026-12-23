@@ -147,14 +147,6 @@
     align-items: center;
     cursor: pointer;
     flex-shrink: 0;
-    transition:
-        background-color 0.2s ease,
-        color 0.2s ease;
-}
-
-.hdr-btn-icon:hover {
-    background-color: #ffffff;
-    color: #000000;
 }
 
 /* Right Slot */
@@ -186,14 +178,6 @@
     height: 38px;
     white-space: nowrap;
     flex-shrink: 0;
-    transition:
-        background-color 0.2s ease,
-        color 0.2s ease;
-}
-
-.hdr-btn:not(:disabled):hover {
-    background-color: #ffffff;
-    color: #000000;
 }
 
 .hdr-btn:disabled {
@@ -322,11 +306,17 @@
     cursor: pointer;
 }
 
-.hdr-deathmatch:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-}
-
 .hdr-deathmatch.is-active {
     border-color: #ec1414;
+    color: #ec1414;
+}
+
+.hdr-deathmatch.is-active:hover {
+    background-color: #ec1414;
+    border-color: #ec1414;
+    color: #000000;
+}
+
+.hdr-deathmatch.is-active .menu-key-hint {
     color: #ec1414;
 }

@@ -107,7 +107,7 @@ export default function MatchStatsModal() {
                 <div className="match-stats-header">
                     <span>Match Statistics</span>
                     <button
-                        className="match-stats-close-button"
+                        className="btn-secondary btn-close"
                         onClick={handleClose}
                     >
                         &times;

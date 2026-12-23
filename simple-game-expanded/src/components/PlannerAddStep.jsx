@@ -58,7 +58,11 @@ export default function PlannerAddStep({
                             </option>
                         ))}
                     </select>
-                    <button disabled={busy} onClick={() => onSuggest(aiKey)}>
+                    <button
+                        className="btn-main"
+                        disabled={busy}
+                        onClick={() => onSuggest(aiKey)}
+                    >
                         {busy ? "Thinking..." : "Let AI choose"}
                     </button>
                 </div>

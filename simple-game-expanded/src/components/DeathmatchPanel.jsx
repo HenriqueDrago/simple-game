@@ -117,14 +117,14 @@ export default function DeathmatchPanel() {
                     <span>Deathmatch</span>
                     {isSetup && (
                         <button
-                            className="deathmatch-panel-reset-button"
+                            className="btn-secondary deathmatch-panel-reset-button"
                             onClick={handleDeathmatchReset}
                         >
                             Reset to defaults
                         </button>
                     )}
                     <button
-                        className="deathmatch-panel-close-button"
+                        className="btn-secondary btn-close"
                         onClick={handleClose}
                     >
                         &times;
