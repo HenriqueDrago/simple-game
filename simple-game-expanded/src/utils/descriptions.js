@@ -1472,7 +1472,7 @@ export const VOYAGER_DESCRIPTIONS = {
         title: "Irradiation",
         type: entryTypes.FIXED_RESOURCE,
         description:
-            "Capped at 100%. Raises WEAKNESS and FRAGILITY equal to the entity's IRRADIATION. When raising IRRADIATION above 100%, takes TRUE DAMAGE for every 10% excess. At TURN START, sets IRRADIATION to 0%.",
+            "Capped at 100%. Lowers STRENGTH and DEFENSE by a percentage of themselves equivalent to the entity's IRRADIATION. Raises WEAKNESS and FRAGILITY by the entity's IRRADIATION. When raising IRRADIATION above 100%, takes TRUE DAMAGE for every 10% excess. At TURN START, sets IRRADIATION to 0%.",
     },
 
     [effectKeys.INDIGO_STAR]: {

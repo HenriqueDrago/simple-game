@@ -261,6 +261,37 @@ function willEntityEffectivelyDieByNextCommit(sim, queriedKey, nonQueriedKey) {
     );
 }
 
+// Helper for building a command
+function buildAction(action, command = commandKeys.USE_ACTION) {
+    return {
+        type: command,
+        field: action,
+    };
+}
+
+// Opponent's Tainted Soul at their turn end
+function getTaintByTurnEnd(simCommit, agentKey, nonAgentKey) {
+    let sim = simCommit;
+
+    if (sim.startingPlayer !== agentKey) {
+        if (
+            Object.values(sim.entities).some(
+                (entity) => entity.states[effectKeys.SELENIAN],
+            )
+        ) {
+            sim = processMoonPhase(sim);
+        }
+        if (sim.btt[effectKeys.EYE_OF_HEAVENS] !== eyeKeys.DORMANT) {
+            sim = processReckoning(sim);
+        }
+    }
+
+    sim = processUpkeep(sim, nonAgentKey, agentKey);
+    sim = commitTurn(sim, nonAgentKey, agentKey);
+
+    return extractEntity(sim, nonAgentKey)[effectKeys.TAINTED_SOUL];
+}
+
 function simulateStarsHelper(
     sim,
     agentKey,
@@ -470,25 +501,24 @@ function getTrueEffectiveHealth(sim, agentKey) {
 
 function commitDeathPrevention(prev, agentKey) {
     const isActionAvailable = createAvailabilityChecker({ prev, agentKey });
-    const simulate = createSimulator({
-        prev,
-        agentKey,
-        nonAgentKey: getOtherEntity(agentKey),
-    });
+    const nonAgentKey = getOtherEntity(agentKey);
+    const simulate = createSimulator({ prev, agentKey, nonAgentKey });
 
     const simAtk = simulate(actionKeys.ATTACK);
     const simSpecial = simulate(actionKeys.SPECIAL_ATTACK);
     const simHeal = simulate(actionKeys.HEAL);
 
-    if (!willEntityEffectivelyDieByNextCommit(simAtk, agentKey)) {
+    if (!willEntityEffectivelyDieByNextCommit(simAtk, agentKey, nonAgentKey)) {
         return actionKeys.ATTACK;
     }
 
-    if (!willEntityEffectivelyDieByNextCommit(simSpecial, agentKey)) {
+    if (
+        !willEntityEffectivelyDieByNextCommit(simSpecial, agentKey, nonAgentKey)
+    ) {
         return actionKeys.SPECIAL_ATTACK;
     }
 
-    if (!willEntityEffectivelyDieByNextCommit(simHeal, agentKey)) {
+    if (!willEntityEffectivelyDieByNextCommit(simHeal, agentKey, nonAgentKey)) {
         return actionKeys.HEAL;
     }
 
@@ -556,7 +586,7 @@ export function bloodknightAI(context) {
     }
 
     // Turn end death prevention (Radiance, dissonance, overflow)
-    if (willEntityEffectivelyDieByNextCommit(prev, agentKey)) {
+    if (willEntityEffectivelyDieByNextCommit(prev, agentKey, nonAgentKey)) {
         return commitDeathPrevention(prev, agentKey);
     }
 
@@ -620,7 +650,7 @@ export function paladinAI(context) {
     }
 
     // Turn end death prevention (Radiance, dissonance, overflow)
-    if (willEntityEffectivelyDieByNextCommit(prev, agentKey)) {
+    if (willEntityEffectivelyDieByNextCommit(prev, agentKey, nonAgentKey)) {
         return commitDeathPrevention(prev, agentKey);
     }
 
@@ -756,7 +786,13 @@ export function shadowSorcererAI(context) {
             });
 
             let willWeDie = false;
-            let willTheyDie = true;
+            // Without an action
+            let willTheyDie = willEntityEffectivelyDie(
+                extractEntity(
+                    commitTurn(simPostUpkeepPromise, nonAgentKey, agentKey),
+                    nonAgentKey,
+                ),
+            );
 
             // Check for safety & kill
             for (let action of ENEMY_ACTIONS) {
@@ -864,7 +900,7 @@ export function shadowSorcererAI(context) {
     }
 
     // Turn end death prevention (Radiance, dissonance, overflow)
-    if (willEntityEffectivelyDieByNextCommit(prev, agentKey)) {
+    if (willEntityEffectivelyDieByNextCommit(prev, agentKey, nonAgentKey)) {
         return commitDeathPrevention(prev, agentKey);
     }
 
@@ -946,35 +982,18 @@ export function cyborgAI(context) {
         return actionKeys.LASER;
     }
 
+    // Turn end death prevention (Radiance, dissonance, overflow)
+    if (willEntityEffectivelyDieByNextCommit(prev, agentKey, nonAgentKey)) {
+        return commitDeathPrevention(prev, agentKey);
+    }
+
     // Not on the Cyborg states -> Deploy
     if (!agent.states[effectKeys.WEAPONS_DEPLOYED]) {
         return actionKeys.DEPLOY;
     }
 
-    // Turn end death prevention (Radiance, dissonance, overflow)
-    if (willEntityEffectivelyDieByNextCommit(prev, agentKey)) {
-        return commitDeathPrevention(prev, agentKey);
-    }
-
     // Against Ascendance, maximize taint
     if (nonAgent.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
-        // Simulate until their turn end
-        const getTaintByTurnEnd = (simCommit) => {
-            let sim = simCommit;
-
-            if (
-                sim.startingPlayer !== agentKey &&
-                sim.btt[effectKeys.EYE_OF_HEAVENS] !== eyeKeys.DORMANT
-            ) {
-                sim = processReckoning(sim);
-            }
-
-            sim = processUpkeep(sim, nonAgentKey, agentKey);
-            sim = commitTurn(sim, nonAgentKey, agentKey);
-
-            return extractEntity(sim, nonAgentKey)[effectKeys.TAINTED_SOUL];
-        };
-
         // Every Laser count
         const laserSims = [prev];
         while (
@@ -996,6 +1015,8 @@ export function cyborgAI(context) {
 
         let bestTaint = getTaintByTurnEnd(
             commitTurn(prev, agentKey, nonAgentKey),
+            agentKey,
+            nonAgentKey,
         );
         let bestAction = null;
 
@@ -1025,7 +1046,11 @@ export function cyborgAI(context) {
                     continue;
                 }
 
-                const taint = getTaintByTurnEnd(simCommit);
+                const taint = getTaintByTurnEnd(
+                    simCommit,
+                    agentKey,
+                    nonAgentKey,
+                );
                 if (taint > bestTaint) {
                     bestTaint = taint;
                     bestAction = laserCount > 0 ? actionKeys.LASER : action;
@@ -1199,7 +1224,7 @@ export function maestroAI(context) {
     // === Sonority ===
 
     // Turn end death prevention (Radiance, dissonance, overflow)
-    if (willEntityEffectivelyDieByNextCommit(prev, agentKey)) {
+    if (willEntityEffectivelyDieByNextCommit(prev, agentKey, nonAgentKey)) {
         const SURVIVAL_ACTIONS = [
             actionKeys.BABEL,
             actionKeys.SOUND_OF_SILENCE,
@@ -1230,25 +1255,10 @@ export function maestroAI(context) {
 
     // Against Ascendance, maximize taint
     if (nonAgent.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
-        // Simulate until their turn end
-        const getTaintByTurnEnd = (simCommit) => {
-            let sim = simCommit;
-
-            if (
-                sim.startingPlayer !== agentKey &&
-                sim.btt[effectKeys.EYE_OF_HEAVENS] !== eyeKeys.DORMANT
-            ) {
-                sim = processReckoning(sim);
-            }
-
-            sim = processUpkeep(sim, nonAgentKey, agentKey);
-            sim = commitTurn(sim, nonAgentKey, agentKey);
-
-            return extractEntity(sim, nonAgentKey)[effectKeys.TAINTED_SOUL];
-        };
-
         let bestTaint = getTaintByTurnEnd(
             commitTurn(prev, agentKey, nonAgentKey),
+            agentKey,
+            nonAgentKey,
         );
         let bestAction = null;
 
@@ -1270,7 +1280,7 @@ export function maestroAI(context) {
                 continue;
             }
 
-            const taint = getTaintByTurnEnd(simCommit);
+            const taint = getTaintByTurnEnd(simCommit, agentKey, nonAgentKey);
             if (taint > bestTaint) {
                 bestTaint = taint;
                 bestAction = action;
@@ -1302,7 +1312,7 @@ export function maestroAI(context) {
         agent[effectKeys.SONORITY] > constants.SONORITY_LOWER_LIMIT &&
         agent.states[effectKeys.WEAPONS_DEPLOYED]
     ) {
-        // At 7 or less STR (without Overheat) and DEF, not against Deployment or Selenian, Sacrifice instead of entering Thermal Overload
+        // At 7 or less STR (without Overheat) and DEF, not against Deployment, Selenian or Stargazer, Sacrifice (if possible) instead of entering Thermal Overload
         const wouldOverload = extractEntity(
             simulate(actionKeys.LASER),
             agentKey,
@@ -1312,19 +1322,15 @@ export function maestroAI(context) {
             getEntityDef(agent) <= 7 &&
             !nonAgent.states[effectKeys.ARMORED_DEPLOYMENT] &&
             !nonAgent.states[effectKeys.WEAPONS_DEPLOYED] &&
-            !nonAgent.states[effectKeys.SELENIAN];
-
-        if (!wouldOverload || !isSacrificeTurn) {
-            return actionKeys.LASER;
-        }
-
-        if (
+            !nonAgent.states[effectKeys.SELENIAN] &&
+            !nonAgent.states[effectKeys.STARGAZER] &&
             agent[effectKeys.BLOOD_SACRIFICE] <= 0 &&
             agent[effectKeys.HEALTH] >= 15 &&
-            isActionAvailable(actionKeys.SACRIFICE)
-        ) {
-            return actionKeys.SACRIFICE;
-        }
+            isActionAvailable(actionKeys.SACRIFICE);
+
+        return wouldOverload && isSacrificeTurn
+            ? actionKeys.SACRIFICE
+            : actionKeys.LASER;
     }
 
     if (
@@ -1361,14 +1367,6 @@ export function augurAI(context) {
     const { agent, agentKey, nonAgentKey, nonAgent, prev } = context;
 
     const simulate = createSimulator(context);
-
-    // Helper for building action
-    const buildAction = (action, command = commandKeys.USE_ACTION) => {
-        return {
-            type: command,
-            field: action,
-        };
-    };
 
     // Helper for build an array of actions
     const buildSucessiveActions = (array) => {
@@ -1424,7 +1422,7 @@ export function augurAI(context) {
             if (FREE_ACTIONS.includes(relAct)) {
                 const freeResult = evalKill(
                     simAction,
-                    [buildAction(relAct)],
+                    [...history, buildAction(relAct)],
                     depth + 1,
                 );
 
@@ -1449,25 +1447,10 @@ export function augurAI(context) {
 
     // Against Ascendance, maximize taint
     if (nonAgent.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
-        // Simulate until their turn end
-        const getTaintByTurnEnd = (simCommit) => {
-            let sim = simCommit;
-
-            if (
-                sim.startingPlayer !== agentKey &&
-                sim.btt[effectKeys.EYE_OF_HEAVENS] !== eyeKeys.DORMANT
-            ) {
-                sim = processReckoning(sim);
-            }
-
-            sim = processUpkeep(sim, nonAgentKey, agentKey);
-            sim = commitTurn(sim, nonAgentKey, agentKey);
-
-            return extractEntity(sim, nonAgentKey)[effectKeys.TAINTED_SOUL];
-        };
-
         let bestTaint = getTaintByTurnEnd(
             commitTurn(prev, agentKey, nonAgentKey),
+            agentKey,
+            nonAgentKey,
         );
         let bestLine = null;
 
@@ -1495,7 +1478,7 @@ export function augurAI(context) {
                 continue;
             }
 
-            const taint = getTaintByTurnEnd(simCommit);
+            const taint = getTaintByTurnEnd(simCommit, agentKey, nonAgentKey);
             if (taint > bestTaint) {
                 bestTaint = taint;
                 bestLine = line;
@@ -1510,6 +1493,7 @@ export function augurAI(context) {
     // === Engine ===
 
     // Survives turn end and an opponent Attack after their turn start
+    // Damage absorbed by Halo becomes Radiance, which raises that Attack
     const isSpAtkSafe = (sim) => {
         let simNext = commitTurn(sim, agentKey, nonAgentKey);
         if (willEntityEffectivelyDie(extractEntity(simNext, agentKey))) {
@@ -1594,7 +1578,7 @@ export function augurAI(context) {
 
             if (depth > 3) {
                 console.log(`max depth reached: ${depth}`);
-                return null;
+                return best;
             }
 
             for (let relAct of relevantRegenActions) {
@@ -1743,8 +1727,9 @@ export function augurAI(context) {
             }
         }
 
-        if (evalSpAtk()) {
-            return evalSpAtk();
+        const spAtkLine = evalSpAtk();
+        if (spAtkLine) {
+            return spAtkLine;
         }
 
         return evalManaRegen();
@@ -1786,7 +1771,7 @@ export function augurAI(context) {
 
             if (depth > 3) {
                 console.log(`max depth reached: ${depth}`);
-                return null;
+                return best;
             }
 
             for (let relAct of relevantDefenseActions) {
@@ -1814,6 +1799,7 @@ export function augurAI(context) {
                 if (FREE_ACTIONS.includes(relAct)) {
                     const freeResult = evalDefense(
                         simAction,
+                        relevantDefenseActions,
                         [...history, relAct],
                         depth + 1,
                         best,
@@ -1894,14 +1880,6 @@ export async function voyagerAI(context) {
     const { prev, agentKey, nonAgentKey, agent } = context;
 
     const MAX_STARS = 200;
-
-    // Helper for building action/star array
-    const buildAction = (action, command = commandKeys.USE_ACTION) => {
-        return {
-            type: command,
-            field: action,
-        };
-    };
 
     // Initial allocations
     let allocations = {
@@ -2045,10 +2023,17 @@ export async function voyagerAI(context) {
 
     // Helper for calculating max stargate
     const calcMaxStarblight = (sim) => {
+        const nonAgentEnt = sim.entities[nonAgentKey];
+
+        // Stargate ignores Fortitude on Ascendance
+        const ignorableDef = nonAgentEnt.states[effectKeys.ASCENDANCE_OF_SPIRIT]
+            ? getFortitude(sim, nonAgentKey)
+            : getEntityDef(nonAgentEnt);
+
         return Math.ceil(
             (Math.max(
                 0,
-                getEntityDef(sim.entities[nonAgentKey]),
+                ignorableDef,
                 -Math.max(0, sim.entities[agentKey][effectKeys.STARGATE]),
             ) *
                 constants.ACC_STARBLIGHT_CONVERSION) /
@@ -2337,7 +2322,31 @@ export async function voyagerAI(context) {
         actionKeys.SHATTER,
         actionKeys.ATTUNE,
         actionKeys.BABEL,
+        actionKeys.DARK_PROMISE,
     ];
+
+    // Dies at own turn end, unless an action other than restoring health prevents it
+    const isTurnEndDeathUnavoidable = (sim) => {
+        const diesByCommit = (testSim) =>
+            willEntityEffectivelyDieByNextCommit(
+                testSim,
+                agentKey,
+                nonAgentKey,
+            );
+
+        return (
+            diesByCommit(sim) &&
+            !defensiveRelevantActions.some(
+                (action) =>
+                    action !== actionKeys.HEAL &&
+                    action !== actionKeys.DA_CAPO &&
+                    canUseAction(sim, agentKey, action) &&
+                    !diesByCommit(
+                        processActionUse(sim, agentKey, nonAgentKey, action),
+                    ),
+            )
+        );
+    };
 
     // Helper for evaluating threats (Async to yield during deep evaluation trees)
     const checkThreatSurvival = async (testAllocations, baseSim = prev) => {
@@ -2354,6 +2363,12 @@ export async function voyagerAI(context) {
             testAllocations[effectKeys.INDIGO_STAR],
             testAllocations[effectKeys.VIOLET_STAR],
         );
+
+        // Dies to its own Starfall
+        if (willEntityEffectivelyDie(extractEntity(simStar, agentKey))) {
+            return false;
+        }
+
         const simPostUpkeep = processUpkeep(simStar, nonAgentKey, agentKey);
 
         const isSelenian =
@@ -2368,16 +2383,6 @@ export async function voyagerAI(context) {
                 return true;
             }
 
-            // Maestro override
-            if (
-                getEntityTotalHealth(extractEntity(simStar, agentKey)) <=
-                extractEntity(simUsed, nonAgentKey)[effectKeys.SONORITY] *
-                    2 *
-                    constants.BABEL_RATE
-            ) {
-                return false;
-            }
-
             for (const threatAction of incomingThreatActions) {
                 if (canUseAction(simulation, nonAgentKey, threatAction)) {
                     const enemyActionSim = processDeathCheck(
@@ -2389,17 +2394,24 @@ export async function voyagerAI(context) {
                         ),
                     );
 
+                    const nextTurnSim = processUpkeep(
+                        commitTurn(enemyActionSim, nonAgentKey, agentKey),
+                        agentKey,
+                        nonAgentKey,
+                    );
+
                     if (
-                        willEntityEffectivelyDieByNextUpkeep(
-                            enemyActionSim,
-                            agentKey,
-                            nonAgentKey,
-                        ) &&
                         !willEntityEffectivelyDieByNextCommit(
                             enemyActionSim,
                             nonAgentKey,
                             agentKey,
-                        )
+                        ) &&
+                        (willEntityEffectivelyDieByNextUpkeep(
+                            enemyActionSim,
+                            agentKey,
+                            nonAgentKey,
+                        ) ||
+                            isTurnEndDeathUnavoidable(nextTurnSim))
                     ) {
                         return false;
                     }
@@ -2517,6 +2529,7 @@ export async function voyagerAI(context) {
         actionKeys.SOUND_OF_SILENCE,
         actionKeys.BABEL,
         actionKeys.DA_CAPO,
+        actionKeys.SPECIAL_ATTACK,
     ];
 
     const simulate = createSimulator(context);
@@ -2642,7 +2655,7 @@ export async function voyagerAI(context) {
         const maxConsume = Math.max(
             0,
             consumeResources(
-                postCommit,
+                commitTurn(simAction, agentKey, nonAgentKey),
                 agentKey,
                 Infinity,
                 effectKeys.ORANGE_STAR,
@@ -2666,6 +2679,48 @@ export async function voyagerAI(context) {
             if (await checkThreatSurvival(testAlloc, simAction)) {
                 safeOrangePairs = o;
                 break;
+            }
+        }
+
+        // At 5 or less DEF, Sacrifice (if possible) instead when Orange would consume Health
+        const consumedHealth =
+            consumeResources(
+                commitTurn(simAction, agentKey, nonAgentKey),
+                agentKey,
+                safeOrangePairs,
+                effectKeys.ORANGE_STAR,
+            ).resourcesConsumed[effectKeys.HEALTH] ?? 0;
+
+        if (
+            safeOrangePairs > 0 &&
+            consumedHealth > 0 &&
+            getEntityDef(agent) <= 5 &&
+            canUseAction(prev, agentKey, actionKeys.SACRIFICE)
+        ) {
+            const simSacrifice = simulate(actionKeys.SACRIFICE);
+            const maxSacrificePairs = Math.min(
+                consumeResources(
+                    commitTurn(simSacrifice, agentKey, nonAgentKey),
+                    agentKey,
+                    Infinity,
+                    effectKeys.ORANGE_STAR,
+                ).resourcesConsumed.totalConsumption - 1,
+                Math.floor(Math.min(MAX_STARS, remainingWhite) / 2),
+            );
+
+            for (let pairs = maxSacrificePairs; pairs > 0; pairs--) {
+                const testAlloc = {
+                    ...allocations,
+                    [effectKeys.ORANGE_STAR]: pairs,
+                    [effectKeys.VIOLET_STAR]:
+                        allocations[effectKeys.VIOLET_STAR] + pairs,
+                };
+
+                if (await checkThreatSurvival(testAlloc, simSacrifice)) {
+                    safeOrangePairs = pairs;
+                    chosenAction = actionKeys.SACRIFICE;
+                    break;
+                }
             }
         }
 
@@ -2719,14 +2774,6 @@ export async function voyagerAI(context) {
 
 export function lunaticAI(context) {
     const { prev, agent, agentKey, nonAgentKey } = context;
-
-    // Helper for building action
-    const buildAction = (action, command = commandKeys.USE_ACTION) => {
-        return {
-            type: command,
-            field: action,
-        };
-    };
 
     // Helper for building element
     const buildElement = (element, command = commandKeys.SET_ELEMENT) => {
@@ -2866,12 +2913,8 @@ export function lunaticAI(context) {
         let preferred = [];
         let excluded = [];
 
-        // Damage actions
-        if (
-            (action === actionKeys.ATTACK ||
-                action === actionKeys.SPECIAL_ATTACK) &&
-            purpose !== PURPOSE.DEFENSE
-        ) {
+        // Attack
+        if (action === actionKeys.ATTACK && purpose !== PURPOSE.DEFENSE) {
             preferred = [elementalKeys.SCORCH];
         }
 
@@ -2987,12 +3030,13 @@ export function lunaticAI(context) {
     const MIRROR_MOONSHINE_THRESHOLD = 5;
     const TIDE_HARMFUL_THRESHOLD = 10;
 
-    // Self damage at turn end
+    // Self damage at turn end or turn start
     const getHarmfulResources = (entity) =>
         entity.resources[effectKeys.RADIANCE] +
         entity.resources[effectKeys.DISSONANCE] +
         entity.resources[effectKeys.MOONSHINE] +
-        entity.resources[effectKeys.MANA_OVERFLOW];
+        entity.resources[effectKeys.MANA_OVERFLOW] +
+        entity.resources[effectKeys.THIN_ICE];
 
     // Simulate Lunar Tide
     const doesTideLowerHarmful = (sim) => {
@@ -3375,29 +3419,14 @@ export function lunaticAI(context) {
         agent[effectKeys.MIRRORED_MOON] === moonKeys.WAXING &&
         extractEntity(prev, nonAgentKey).states[effectKeys.ASCENDANCE_OF_SPIRIT]
     ) {
-        // Simulate until their turn end
-        const getTaintByTurnEnd = (simCommit) => {
-            let sim = simCommit;
-
-            if (sim.startingPlayer !== agentKey) {
-                sim = processMoonPhase(sim);
-                if (sim.btt[effectKeys.EYE_OF_HEAVENS] !== eyeKeys.DORMANT) {
-                    sim = processReckoning(sim);
-                }
-            }
-
-            sim = processUpkeep(sim, nonAgentKey, agentKey);
-            sim = commitTurn(sim, nonAgentKey, agentKey);
-
-            return extractEntity(sim, nonAgentKey)[effectKeys.TAINTED_SOUL];
-        };
-
         let bestTaint = getTaintByTurnEnd(
             commitTurn(
                 replaceEntity(prev, baseAgent, agentKey),
                 agentKey,
                 nonAgentKey,
             ),
+            agentKey,
+            nonAgentKey,
         );
         let bestSteps = null;
 
@@ -3413,7 +3442,11 @@ export function lunaticAI(context) {
                     continue;
                 }
 
-                const taint = getTaintByTurnEnd(simCommit);
+                const taint = getTaintByTurnEnd(
+                    simCommit,
+                    agentKey,
+                    nonAgentKey,
+                );
                 if (taint > bestTaint) {
                     bestTaint = taint;
                     bestSteps = steps;
@@ -3502,14 +3535,6 @@ export async function seraphAI(context) {
     const simulate = createSimulator(context);
     const actionAvailable = createAvailabilityChecker(context);
 
-    // Helper for building action array
-    const buildAction = (action, command = commandKeys.USE_ACTION) => {
-        return {
-            type: command,
-            field: action,
-        };
-    };
-
     if (actionAvailable(actionKeys.JUDGEMENT)) {
         return buildAction(actionKeys.JUDGEMENT);
     }
@@ -3562,7 +3587,7 @@ export async function seraphAI(context) {
         }
 
         // Turn end death prevention (Radiance, dissonance, overflow)
-        if (willEntityEffectivelyDieByNextCommit(prev, agentKey)) {
+        if (willEntityEffectivelyDieByNextCommit(prev, agentKey, nonAgentKey)) {
             // Use Ascend if available
             if (actionAvailable(actionKeys.ASCEND)) {
                 return buildAction(actionKeys.ASCEND);
@@ -3869,15 +3894,6 @@ export async function seraphAI(context) {
             if (command?.field === actionKeys.DISCERN && echoes === 0) {
                 return false;
             }
-
-            // Does not use Discern on negative echoes if not our final action
-            if (
-                !edicts[edictKeys.VIRTUES] &&
-                command?.field === actionKeys.DISCERN &&
-                echoes < 0
-            ) {
-                return false;
-            }
         }
 
         // Thrones
@@ -3926,8 +3942,9 @@ export async function seraphAI(context) {
             return false;
         }
 
-        // If Seraphim is unlocked, check which one deals more dmg and blocks the other
+        // If Seraphim is unlocked and Chasten isn't the final action, check which one deals more dmg and blocks the other
         if (
+            edicts[edictKeys.VIRTUES] &&
             isEdictUnlocked(draftAgent, edictKeys.SERAPHIM) &&
             command.field === actionKeys.CHASTEN
         ) {
@@ -4001,25 +4018,18 @@ export async function seraphAI(context) {
         },
     ];
 
-    const evaluatePath = async (
-        sim,
-        commandArray,
-        depth = 0,
-        oldBestScore = null,
-    ) => {
-        let best = {
-            score: oldBestScore ? oldBestScore : rateSim(sim),
-            commandArray,
-        };
-
+    const evaluatePath = async (sim, commandArray, depth = 0) => {
         if (depth > 10) {
             console.error("Max Depth reached in Seraph AI");
-            return best;
+            return { score: rateSim(sim), commandArray };
         }
 
         if (!canUseCombatInteractions(sim, agentKey, true, false)) {
-            return best;
+            return { score: rateSim(sim), commandArray };
         }
+
+        // Can't stop before the turn ends
+        let best = { score: -Infinity, commandArray };
 
         let currentAgent = extractEntity(sim, agentKey);
 
@@ -4297,7 +4307,7 @@ export async function seraphAI(context) {
         return best;
     };
 
-    const aiPath = await evaluatePath(prev, [], 0, -Infinity);
+    const aiPath = await evaluatePath(prev, []);
 
     if (aiPath.commandArray.length === 0 || aiPath?.score === -Infinity) {
         return buildAction(actionKeys.ATONE);

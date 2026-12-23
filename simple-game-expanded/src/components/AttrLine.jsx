@@ -15,7 +15,8 @@ import {
     isElementActive,
 } from "../utils/entities";
 
-import { constants } from "../utils/constants";
+import { constants, OVERHEAT_GRADIENT } from "../utils/constants";
+import { sampleGradient } from "../utils/general";
 import { useUI } from "../contexts/UIContext";
 import { useGame } from "../contexts/GameContext";
 
@@ -30,6 +31,7 @@ const EFFECT_COLORS = {
     DIVINE_SPARK: "#ffd93b",
     BLOOD_SACRIFICE: "#da291c",
     PAST_MEMORIES: "#b39ddb",
+    IRRADIATION: "#1e88e5",
 };
 
 const gettersMap = {
@@ -47,6 +49,17 @@ function getStatColors(attr, entity) {
     if (attr === "str") {
         if (countRunes(entity[effectKeys.RUNIC_ARRAY], runeKeys.VERDANDI) > 0) {
             colors.push(EFFECT_COLORS.VERDANDI);
+        }
+        if (entity[effectKeys.IRRADIATION] > 0) {
+            colors.push(EFFECT_COLORS.IRRADIATION);
+        }
+        if (entity[effectKeys.OVERHEAT] > 0) {
+            colors.push(
+                sampleGradient(
+                    OVERHEAT_GRADIENT,
+                    entity[effectKeys.OVERHEAT] / constants.MAX_OVERHEAT,
+                ),
+            );
         }
         if (entity[effectKeys.BLOOD_SACRIFICE] > 0) {
             colors.push(EFFECT_COLORS.BLOOD_SACRIFICE);
@@ -86,6 +99,9 @@ function getStatColors(attr, entity) {
         }
         if (countRunes(entity[effectKeys.RUNIC_ARRAY], runeKeys.URD) > 0) {
             colors.push(EFFECT_COLORS.URD);
+        }
+        if (entity[effectKeys.IRRADIATION] > 0) {
+            colors.push(EFFECT_COLORS.IRRADIATION);
         }
         if (entity[effectKeys.AZURE_CONSTELLATION] > 0) {
             colors.push(EFFECT_COLORS.AZURE_CONSTELLATION);

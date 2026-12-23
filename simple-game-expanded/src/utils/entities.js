@@ -1435,6 +1435,10 @@ export function getEntityDef(entity) {
         );
     }
 
+    if (draftEntity[effectKeys.IRRADIATION] > 0) {
+        totalDef *= Math.max(0, 1 - draftEntity[effectKeys.IRRADIATION] / 100);
+    }
+
     return Math.max(0, Math.floor(totalDef));
 }
 
@@ -1500,6 +1504,10 @@ export function getEntityStr(entity) {
                 ) *
                     constants.VERDANDI_STR_LOSS,
         );
+    }
+
+    if (draftEntity[effectKeys.IRRADIATION] > 0) {
+        totalStr *= Math.max(0, 1 - draftEntity[effectKeys.IRRADIATION] / 100);
     }
 
     if (draftEntity[effectKeys.OVERHEAT] > 0) {
