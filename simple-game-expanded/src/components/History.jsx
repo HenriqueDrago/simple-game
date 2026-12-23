@@ -91,25 +91,10 @@ export default function History() {
 
     return (
         <div
-            className={`history-list-container${persistentUI.historyColor ? " history-colorful" : ""}`}
+            className={`history-list-container${persistentUI.colorfulText ? " history-colorful" : ""}`}
         >
             <div className="history-header">
                 <span>History</span>
-                <select
-                    className="history-color-select"
-                    value={
-                        persistentUI.historyColor ? "colorful" : "monochrome"
-                    }
-                    onChange={(e) =>
-                        setPersistentUI((prev) => ({
-                            ...prev,
-                            historyColor: e.target.value === "colorful",
-                        }))
-                    }
-                >
-                    <option value="colorful">Colorful</option>
-                    <option value="monochrome">Monochrome</option>
-                </select>
                 <button
                     onClick={() => {
                         handleHistorySelect(null);

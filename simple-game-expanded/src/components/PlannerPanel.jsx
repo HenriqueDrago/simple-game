@@ -13,6 +13,7 @@ import TurnGroup from "./TurnGroup";
 export default function PlannerPanel() {
     const {
         game,
+        gameSettings,
         plan,
         planRun,
         planTimeline,
@@ -45,7 +46,11 @@ export default function PlannerPanel() {
             ?.scrollIntoView({ block: "nearest" });
     }, [plan?.selected]);
 
-    if (!persistentUI.planner || game.status === turnStatus.SETUP) {
+    if (
+        !gameSettings.planner ||
+        !persistentUI.planner ||
+        game.status === turnStatus.SETUP
+    ) {
         return null;
     }
 
@@ -55,7 +60,7 @@ export default function PlannerPanel() {
 
     return (
         <div
-            className={`planner-container${persistentUI.historyColor ? " history-colorful" : ""}`}
+            className={`planner-container${persistentUI.colorfulText ? " history-colorful" : ""}`}
         >
             <div className="planner-header">
                 <span>Planner</span>
@@ -83,7 +88,10 @@ export default function PlannerPanel() {
                     <div className="planner-toolbar">
                         <button
                             className={plan.autoPlay ? "is-active" : ""}
-                            disabled={!planInSync && !plan.autoPlay}
+                            disabled={
+                                !gameSettings.plannerAutoPlay ||
+                                (!planInSync && !plan.autoPlay)
+                            }
                             onClick={() => handlePlanAutoPlay(!plan.autoPlay)}
                         >
                             Auto-play

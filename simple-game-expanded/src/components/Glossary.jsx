@@ -1,4 +1,5 @@
-import { useMemo, useEffect } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import {
@@ -8,6 +9,7 @@ import {
     INITIAL_GLOSSARY_SPECS,
 } from "../utils/constants";
 import { DESCRIPTIONS } from "../utils/descriptions";
+import { removeMarkers } from "../utils/dictionary";
 import { aiKeys, progKeys } from "../utils/enums";
 import Backdrop from "./Backdrop";
 import "./Glossary.css";
@@ -25,8 +27,9 @@ function Glossary() {
         glossarySpecs,
         setGlossarySpecs,
         persistentUI,
-        setPersistentUI,
     } = useUI();
+
+    const detailRef = useRef(null);
 
     const handleClose = () => {
         setUIElements((prev) => ({
@@ -117,7 +120,9 @@ function Glossary() {
                 if (!descData) return false;
 
                 const nameMatch = regex.test(descData.name || "");
-                const descMatch = regex.test(descData.description || "");
+                const descMatch = regex.test(
+                    removeMarkers(descData.description || ""),
+                );
                 const typeMatch = regex.test(
                     entryTypesMap[descData.type] || "",
                 );
@@ -128,6 +133,70 @@ function Glossary() {
             return rawItems;
         }
     }, [rawItems, glossarySpecs]);
+
+    // Search, category, and scroll position being shown
+    const getCurrentPlace = () => ({
+        selectedCategory: glossarySpecs.selectedCategory,
+        searchQuery: glossarySpecs.searchQuery,
+        matchCase: glossarySpecs.matchCase,
+        matchWholeWord: glossarySpecs.matchWholeWord,
+        scrollTarget: { scrollTop: detailRef.current.scrollTop },
+    });
+
+    // Goes to an entry, saving the current place
+    const handleSelectEntry = (entryKey) => {
+        setGlossarySpecs({
+            ...glossarySpecs,
+            searchQuery: "",
+            selectedCategory: rawItems.includes(entryKey)
+                ? activeCategoryKey
+                : ALL_CATEGORY_KEY,
+            scrollTarget: { entryKey },
+            backStack: [...glossarySpecs.backStack, getCurrentPlace()],
+            forwardStack: [],
+        });
+    };
+
+    const handleBack = () => {
+        setGlossarySpecs({
+            ...glossarySpecs.backStack.at(-1),
+            backStack: glossarySpecs.backStack.slice(0, -1),
+            forwardStack: [...glossarySpecs.forwardStack, getCurrentPlace()],
+        });
+    };
+
+    const handleForward = () => {
+        setGlossarySpecs({
+            ...glossarySpecs.forwardStack.at(-1),
+            backStack: [...glossarySpecs.backStack, getCurrentPlace()],
+            forwardStack: glossarySpecs.forwardStack.slice(0, -1),
+        });
+    };
+
+    // Scrolls to the selected entry or saved place
+    const { scrollTarget } = glossarySpecs;
+    useLayoutEffect(() => {
+        if (!scrollTarget || !detailRef.current) {
+            return;
+        }
+
+        if (!scrollTarget.entryKey) {
+            detailRef.current.scrollTop = scrollTarget.scrollTop;
+            return;
+        }
+
+        const entry = detailRef.current.querySelector(
+            `[data-entry="${scrollTarget.entryKey}"]`,
+        );
+        entry?.scrollIntoView({ block: "start" });
+        entry?.animate(
+            [
+                { backgroundColor: "rgba(255, 255, 255, 0.25)" },
+                { backgroundColor: "transparent" },
+            ],
+            { duration: 1500, easing: "ease-out" },
+        );
+    }, [scrollTarget]);
 
     if (!UIElements.glossary) {
         return null;
@@ -141,23 +210,24 @@ function Glossary() {
             >
                 <div className="glossary-header-container">
                     <span>Glossary</span>
-                    <select
-                        className="glossary-color-select"
-                        value={
-                            persistentUI?.glossaryColor
-                                ? "colorful"
-                                : "monochrome"
-                        }
-                        onChange={(e) =>
-                            setPersistentUI((prev) => ({
-                                ...prev,
-                                glossaryColor: e.target.value === "colorful",
-                            }))
-                        }
-                    >
-                        <option value="colorful">Colorful</option>
-                        <option value="monochrome">Monochrome</option>
-                    </select>
+                    <div className="glossary-history-buttons">
+                        <button
+                            className="glossary-history-button"
+                            onClick={handleBack}
+                            disabled={glossarySpecs.backStack.length === 0}
+                            aria-label="Back"
+                        >
+                            <ArrowLeft size={18} />
+                        </button>
+                        <button
+                            className="glossary-history-button"
+                            onClick={handleForward}
+                            disabled={glossarySpecs.forwardStack.length === 0}
+                            aria-label="Forward"
+                        >
+                            <ArrowRight size={18} />
+                        </button>
+                    </div>
                     <button
                         className="glossary-close-button"
                         onClick={handleClose}
@@ -210,7 +280,7 @@ function Glossary() {
                     </nav>
 
                     {/* Detail Content Area */}
-                    <div className="glossary-detail-view">
+                    <div className="glossary-detail-view" ref={detailRef}>
                         <div className="glossary-detail-header">
                             <h2>{activeCategoryName}</h2>
                             <div className="glossary-search-container">
@@ -299,6 +369,7 @@ function Glossary() {
                                         <div
                                             className="glossary-item"
                                             key={item}
+                                            data-entry={item}
                                         >
                                             <div className="glossary-item-header">
                                                 <span className="glossary-item-title">
@@ -317,9 +388,9 @@ function Glossary() {
                                                     rawText={
                                                         descData.description
                                                     }
-                                                    interactive={false}
+                                                    onSelect={handleSelectEntry}
                                                     color={
-                                                        !!persistentUI?.glossaryColor
+                                                        !!persistentUI?.colorfulText
                                                     }
                                                 />
                                             </div>

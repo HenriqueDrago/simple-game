@@ -412,6 +412,20 @@ function usePlanner(game, setGame, applyRealCommand) {
         );
     }
 
+    // Stops what a planner setting allowed when it is turned off
+    function handlePlanDisable(setting) {
+        if (setting !== "plannerAi") {
+            handlePlanAutoPlay(false);
+        }
+        if (setting !== "plannerAutoPlay") {
+            requestRef.current++;
+            setPlanBusy(false);
+        }
+        if (setting === "planner") {
+            handlePlanSelect(null);
+        }
+    }
+
     function handlePlanSuggest(controller) {
         if (!planRun?.nextPlayer || planBusy || gameRef.current.progressMode) {
             return;
@@ -548,6 +562,7 @@ function usePlanner(game, setGame, applyRealCommand) {
         handlePlanSelect,
         getPlanTargets,
         handlePlanAutoPlay,
+        handlePlanDisable,
         handlePlanSuggest,
     };
 }

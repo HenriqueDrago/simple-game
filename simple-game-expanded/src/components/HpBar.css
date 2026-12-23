@@ -56,6 +56,11 @@
     text-shadow: 0 0 3px rgba(159, 216, 255, 0.4);
 }
 
+.frigid-blood-hp {
+    color: #ffa8c5;
+    text-shadow: 0 0 3px rgba(255, 168, 197, 0.4);
+}
+
 .label-nature {
     color: var(--nature-color, #2e7d32);
 }
@@ -112,6 +117,24 @@
 }
 
 .pf-fill.sim-clog {
+    z-index: 4;
+}
+
+.fb-fill {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    transition:
+        left 0.3s ease-in-out,
+        width 0.3s ease-in-out;
+    background-color: #d87fa0;
+}
+
+.fb-fill.base-clog {
+    z-index: 3;
+}
+
+.fb-fill.sim-clog {
     z-index: 4;
 }
 

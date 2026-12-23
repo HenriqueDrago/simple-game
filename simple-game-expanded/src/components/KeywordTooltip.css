@@ -125,13 +125,6 @@
     color: #e0e7ff;
 }
 
-.keyword-text.static,
-.keyword-text.static:hover {
-    text-decoration: none;
-    cursor: text;
-    opacity: 1;
-}
-
 .keyword-text.locked {
     text-decoration: none;
     cursor: default;

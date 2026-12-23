@@ -27,6 +27,7 @@ import {
     getRevelation,
     getMaxMana,
     getMissingHealth,
+    isFrozen,
     tarnish,
     taint,
     absolve,
@@ -196,7 +197,7 @@ function simulateSacrifice({ prev, agentKey }) {
     };
 
     const hpLoss = Math.ceil(
-        draftAgent[effectKeys.HEALTH] * constants.SAC_HP_CONSUMPTION,
+        getEntityTotalHealth(draftAgent) * constants.SAC_HP_CONSUMPTION,
     );
 
     draftAgent = loseHp(draftAgent, hpLoss);
@@ -318,10 +319,15 @@ function simulateHeal({ prev, agent, agentKey }) {
         draftAgent = gainHp(draftAgent, bsLost);
     }
 
+    // While frozen, the missing Health has no limit
+    const missingHealth = isFrozen(draftAgent)
+        ? Infinity
+        : getMissingHealth(draftAgent);
+
     // Precognition
     if (draftAgent.resources[effectKeys.PRECOGNITION] > 0) {
         const base_heal = Math.min(
-            getMissingHealth(draftAgent),
+            missingHealth,
             getEntityTotalMana(draftAgent) +
                 draftAgent.resources[effectKeys.PRECOGNITION],
         );
@@ -345,7 +351,7 @@ function simulateHeal({ prev, agent, agentKey }) {
         draftAgent = gainHp(draftAgent, base_heal);
     } else {
         const base_heal = Math.min(
-            getMissingHealth(draftAgent),
+            missingHealth,
             getEntityTotalMana(draftAgent),
         );
 
@@ -1030,8 +1036,10 @@ function simulateCurse({ prev, agent, agentKey, nonAgentKey }) {
         if (currRune === runeKeys.EMPTY) {
             post = newDealDmg(
                 post,
-                constants.CURSE_EMPTY_RUNE_DMG *
-                    getEntityMaxHealth(post.entities[agentKey]),
+                Math.floor(
+                    constants.CURSE_EMPTY_RUNE_DMG *
+                        getEntityMaxHealth(post.entities[agentKey]),
+                ),
                 agentKey,
                 dmgTypes.TRUE,
                 agentKey,

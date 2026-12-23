@@ -52,8 +52,8 @@ function KeywordTooltip({
     type,
     depth,
     originalKey,
-    interactive = true,
     color = true,
+    onSelect = null,
 }) {
     const { game } = useGame();
     const { handleSetTooltip } = useUI();
@@ -63,8 +63,7 @@ function KeywordTooltip({
             for (let ai of Object.entries(presetAi)) {
                 if (
                     ai[1].desc.includes(originalKey) &&
-                    game.progressStatus[ai[0]] !== progKeys.ALWAYS_OPEN &&
-                    game.progressStatus[ai[0]] !== progKeys.OPEN_UNDEFEATED
+                    game.progressStatus[ai[0]] === progKeys.LOCKED
                 ) {
                     return true;
                 }
@@ -84,7 +83,9 @@ function KeywordTooltip({
                 return;
             }
 
-            if (entry) {
+            if (onSelect) {
+                onSelect(originalKey);
+            } else if (entry) {
                 handleSetTooltip(
                     {
                         keyword: keyword,
@@ -105,8 +106,8 @@ function KeywordTooltip({
 
     return (
         <span
-            className={`keyword-text ${typeClass} ${isLocked() ? "locked" : ""} ${interactive ? "" : "static"}`}
-            onMouseDown={interactive ? handleMouseDown : undefined}
+            className={`keyword-text ${typeClass} ${isLocked() ? "locked" : ""}`}
+            onMouseDown={handleMouseDown}
         >
             {keyword}
         </span>

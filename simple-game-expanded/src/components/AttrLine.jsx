@@ -30,7 +30,7 @@ const EFFECT_COLORS = {
     CONSTELLATION: "#DAA520",
     DIVINE_SPARK: "#ffd93b",
     BLOOD_SACRIFICE: "#da291c",
-    PAST_MEMORIES: "#b39ddb",
+    PAST_MEMORIES: "#c58bff",
     IRRADIATION: "#1e88e5",
 };
 

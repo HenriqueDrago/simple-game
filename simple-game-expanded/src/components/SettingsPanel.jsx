@@ -17,7 +17,7 @@ const KEY_HINT_OPTIONS = [
 export default function SettingsPanel() {
     const { UIElements, setUIElements, persistentUI, setPersistentUI } =
         useUI();
-    const { gameSettings, setGameSettings } = useGame();
+    const { gameSettings, setGameSettings, handlePlanDisable } = useGame();
 
     const toggleUI = (key) => () =>
         setPersistentUI((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -25,6 +25,12 @@ export default function SettingsPanel() {
         setPersistentUI((prev) => ({ ...prev, [key]: value }));
     const toggleGame = (key) => () =>
         setGameSettings((prev) => ({ ...prev, [key]: !prev[key] }));
+    const togglePlanner = (key) => () => {
+        if (gameSettings[key]) {
+            handlePlanDisable(key);
+        }
+        toggleGame(key)();
+    };
 
     const sections = [
         {
@@ -119,8 +125,41 @@ export default function SettingsPanel() {
             ],
         },
         {
+            title: "Planner",
+            rows: [
+                {
+                    label: "Planner",
+                    desc: "The Planner is available during the match",
+                    checked: gameSettings.planner,
+                    toggle: togglePlanner("planner"),
+                },
+                {
+                    label: "Auto-play",
+                    desc: "The Planner can play its steps in the match",
+                    checked: gameSettings.plannerAutoPlay,
+                    toggle: togglePlanner("plannerAutoPlay"),
+                    isSub: true,
+                    disabled: !gameSettings.planner,
+                },
+                {
+                    label: "AI steps",
+                    desc: "The Planner can let an AI choose the next steps",
+                    checked: gameSettings.plannerAi,
+                    toggle: togglePlanner("plannerAi"),
+                    isSub: true,
+                    disabled: !gameSettings.planner,
+                },
+            ],
+        },
+        {
             title: "Display",
             rows: [
+                {
+                    label: "Colorful text",
+                    desc: "The Glossary, History and Planner show their terms in color",
+                    checked: persistentUI.colorfulText,
+                    toggle: toggleUI("colorfulText"),
+                },
                 {
                     label: "Show GitHub link",
                     desc: "The GitHub link appears at the bottom of the page",

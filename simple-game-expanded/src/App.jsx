@@ -65,6 +65,7 @@ function App() {
     const gameContext = useGame();
     const {
         game,
+        gameSettings,
         setGame,
         handleHardResetGame,
         handleSpeed,
@@ -613,11 +614,13 @@ function App() {
                     !e.altKey &&
                     e.target.tagName !== "SELECT" &&
                     realGame.status !== turnStatus.SETUP &&
-                    (persistentUI.planner || persistentUI.history)
+                    ((gameSettings.planner && persistentUI.planner) ||
+                        persistentUI.history)
                 ) {
                     e.preventDefault();
                     handleStepBrowse(e.key === "ArrowUp" ? -1 : 1, {
-                        plannerOpen: persistentUI.planner,
+                        plannerOpen:
+                            gameSettings.planner && persistentUI.planner,
                         historyOpen: persistentUI.history,
                     });
                 }
@@ -634,6 +637,7 @@ function App() {
 
             if (
                 game.status !== turnStatus.SETUP &&
+                gameSettings.planner &&
                 !isAnyOverlayOpen(["history"]) &&
                 (e.code === "KeyP" || e.key === "p" || e.key === "P")
             ) {

@@ -16,6 +16,7 @@ import {
     expungeBlas,
     extractEntity,
     gainHp,
+    loseEnlit,
     tarnish,
     getEntityColoredStars,
     getCurrActivePlayer,
@@ -370,7 +371,15 @@ export function processUpkeep(prev, targetKey, nonTargetKey) {
             [effectKeys.BLOOD_SACRIFICE]: 0,
         };
 
-        draftTarget = gainHp(draftTarget, bsConverted);
+        // Frigid Blood takes the Blood Sacrifice instead of Health
+        draftTarget =
+            draftTarget[effectKeys.FRIGID_BLOOD] > 0
+                ? {
+                      ...draftTarget,
+                      [effectKeys.FRIGID_BLOOD]:
+                          draftTarget[effectKeys.FRIGID_BLOOD] + bsConverted,
+                  }
+                : gainHp(draftTarget, bsConverted);
 
         draftTarget = raiseLunacy(
             draftTarget,
@@ -418,13 +427,7 @@ export function processUpkeep(prev, targetKey, nonTargetKey) {
         const insightLost = draftTarget.resources[effectKeys.INSIGHT];
         const provGained = insightLost * constants.BASE_PROV_GAIN;
 
-        draftTarget = {
-            ...draftTarget,
-            resources: {
-                ...draftTarget.resources,
-                [effectKeys.INSIGHT]: 0,
-            },
-        };
+        draftTarget = loseEnlit(draftTarget, insightLost);
 
         draftTarget = tarnish(
             draftTarget,
@@ -527,14 +530,6 @@ export function commitTurn(prev, currActorKey, nextActorKey) {
     let draftNextActor = {
         ...post.entities[nextActorKey],
     };
-
-    // Permafrost
-    if (draftCurrActor[effectKeys.PERMAFROST] > 0) {
-        draftCurrActor = {
-            ...draftCurrActor,
-            [effectKeys.PERMAFROST]: 0,
-        };
-    }
 
     // Sacred Flames
     if (draftCurrActor.resources[effectKeys.SACRED_FLAMES] > 0) {
@@ -666,6 +661,22 @@ export function commitTurn(prev, currActorKey, nextActorKey) {
                     draftCurrActor.resources[effectKeys.PROPHECY_OF_DOOM] +
                     pdGained,
             },
+        };
+    }
+
+    // Permafrost
+    if (draftCurrActor[effectKeys.PERMAFROST] > 0) {
+        draftCurrActor = {
+            ...draftCurrActor,
+            [effectKeys.PERMAFROST]: 0,
+        };
+    }
+
+    // Frigid Blood
+    if (draftCurrActor[effectKeys.FRIGID_BLOOD] > 0) {
+        draftCurrActor = {
+            ...draftCurrActor,
+            [effectKeys.FRIGID_BLOOD]: 0,
         };
     }
 

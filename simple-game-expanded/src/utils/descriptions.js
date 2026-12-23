@@ -54,11 +54,8 @@
  *          "Converts all RED STARS into WHITE STARS."
  *      - Use "spends" when a value is used up to trigger an effect and "converts" does not apply.
  *          "Spends MOONSHINE to increase the base damage dealt."
- *        When spending a value does not trigger effects that trigger when losing it, state so in
- *        that value's entry.
- *          "When SILVER BLOOD is spent, does not trigger effects that trigger when losing SILVER BLOOD."
  *      - Use "halves" when a value is reduced to half of its current amount.
- *          "Halves current HEALTH."
+ *          "Halves total HEALTH."
  *      - In SHADOW SORCERER entries, use "burns" for removing resources, unless the resource cannot
  *        be burned, or it is part of a list that includes a resource that cannot be burned; in
  *        those cases, use "extinguishes".
@@ -88,7 +85,7 @@
  *
  * 9. Use "enters" / "exits" for STATES. Use "grants" when an entity other than self enters a state.
  *      Bad:  "Removes this state.", "Gains GUARDING.", "The opponent enters ANOINTED PROXY."
- *      Good: "Enters GUARDING state.", "At TURN START, exits this state.",
+ *      Good: "Enters GUARDING.", "At TURN START, exits this state.",
  *            "Grants ANOINTED PROXY to the opponent."
  *
  * 10. Refer to entities as follows:
@@ -113,6 +110,8 @@
  *        unless the entry already assumes self. The exception is an amount counted by a rate ("for every").
  *          "Raises the user's DYNAMO and OVERHEAT by 10%." (LASER)
  *          "Raises STRENGTH for every 5% DIVINE SPARK on self."
+ *        LIMITED RESOURCES also use "on self" when an entry says "loses all".
+ *          "Loses all PERMAFROST on self."
  *      - With "converts" (X into Y), specify X's entity when the other rules require it, but only
  *        specify Y's entity when it ends up with a different entity than X.
  *          "At TURN START, converts all CONJECTURE on self into PRECOGNITION."
@@ -122,7 +121,7 @@
  *          "Converts all GRAY STARS on self into WHITE STARS." (CHART)
  *      - With "halves", use "the user's" (in ACTIONS) or "the entity's" (elsewhere) instead of
  *        "on self".
- *          "Halves the user's current HEALTH."
+ *          "Halves the user's total HEALTH."
  *      - Self: use "self" for values that are changed by the effect, such as resources being
  *        restored, consumed, or transformed.
  *          "Consumes all RESOURCES on self.", "Loses all HALO on self.", "Restores RESOURCES on self."
@@ -161,10 +160,10 @@
  *      - Use "missing" for the gap between its max and its current amount.
  *          "Replenishes missing MANA by 30% of the user's MAX MANA."
  *      - Use "current" for the filled amount, explicitly excluding its OVERFLOWN RESOURCES.
- *          "Halves the user's current HEALTH." (SACRIFICE)
+ *          "Converts current MANA equal to 30% of the user's MAX MANA into PAST MEMORIES." (RUNE OF URD)
  *      - Use "total" to include its OVERFLOWN RESOURCES, only where leaving it out would be
- *        ambiguous, such as effects modeled on SACRIFICE.
- *          "Halves the user's total HEALTH." (LUNAR SHED)
+ *        ambiguous, such as effects that halve or compare it.
+ *          "Halves the user's total HEALTH." (SACRIFICE, LUNAR SHED)
  *          "Halves the entity's total ENLIGHTENMENT." (EDICT OF ANGELS)
  *
  * 12. Use these verbs when something becomes available:
@@ -200,9 +199,29 @@
  *      Bad:  "Pressing SPACE starts a MATCH.", "Opens the GLOSSARY.", "Ends in VICTORY."
  *      Good: "Pressing Space starts a MATCH.", "Opens the Glossary.", "Ends in Victory."
  *
- * 15. Never mention rounding. Rounding rules live only in the code.
- *      Bad:  "Converts a percentage of the tribulation received, rounded down, into TARNISHED SIN."
- *      Good: "Converts a percentage of the tribulation received into TARNISHED SIN."
+ * 15. Never describe rounding in words. Wrap the rounded words in a marker instead: ⌊floor⌋ or
+ *     ⌈ceil⌉. The only exceptions are the ROUNDED DOWN and ROUNDED UP entries.
+ *      Bad:  "Gains PENITENCE equal to half the user's REVELATION, rounded down."
+ *      Good: "Gains PENITENCE equal to ⌊half⌋ the user's REVELATION."
+ *      - Only mark rounding that can change a result. Values that always come out whole and
+ *        splits covered by "alternating" get no marker.
+ *          "Gains HALO equal to twice the user's DEFENSE."
+ *      - Never mark "for every", since it always counts full steps. The rest of the entry says
+ *        what happens to the leftover.
+ *          "Spends all LUNACY. Deals LUNIC DAMAGE for every 5% LUNACY spent." (leftover lost)
+ *          "Converts STARDUST into WHITE STARS for every 3 STARDUST on self." (leftover kept)
+ *      - The marker follows the result the player sees, not the function used in the code.
+ *          "⌊Halves⌋ the user's total HEALTH." (19 becomes 9, even if the loss is a ceil)
+ *      - The wording decides which words are marked:
+ *          1. "halves", "lowers", "increases", "decreases": mark the verb.
+ *               "⌊Lowers⌋ STRENGTH by 30% of itself."
+ *          2. Any other verb ("gains", "deals", "extinguishes"): mark the amount.
+ *               "Gains LINGERING EMBER equal to ⌈half⌉ the amount extinguished."
+ *        When the rounded part is a total split between values, mark the amount (ATTAIN).
+ *      - Mark as few words as possible, and leave entry names outside.
+ *          Bad:  "⌊Halves the user's total HEALTH⌋."
+ *      - Use one marker for each rounding, and never nest them.
+ *     Examples in the other rules leave the markers out.
  *
  * 16. JOINT RESOURCES come in groups that share one fixed range, so raising one lowers the others by
  *     the same amount. Instead of "raises" / "lowers", each group uses its own verbs, whose object is
@@ -239,6 +258,28 @@
  *      Bad:  "With a minimum of 10 seconds (or the time per TURN, if lower)."
  *      Good: "With a minimum of 10 seconds or the time per TURN, whichever is lower.",
  *            "HUMAN (manual) control", "game speed settings (1x/1.5x/2x/4x)"
+ *
+ * 20. Wrap "missing", "current", "total", "base", and "final" in braces when they have the meaning
+ *     of their entries. The word inside must be the name of an entry. Leave their ordinary uses plain.
+ *      Good: "Replenishes {missing} MANA.", "⌊Halves⌋ the user's {total} HEALTH.",
+ *            "Increases {base} damage dealt."
+ *      Good: "Gains CINDERS equal to the total amount burned.", "Added to the current ROUND cycle."
+ *     Examples in the other rules leave the braces out.
+ *
+ * 21. When the order of the effects changes the outcome, write them in the order they happen.
+ *      Bad:  "Halves the user's total HEALTH. Enters CEREMONIAL." (the HEALTH lost would not
+ *            become BLOOD SACRIFICE)
+ *      Good: "Enters CEREMONIAL. Then, halves the user's total HEALTH."
+ *      - This includes when a value is measured: a value changed by an earlier effect is read as
+ *        already changed.
+ *      - Use "then" or "before" when the order could be missed.
+ *      - Effects whose order does not change the outcome may go in any order.
+ *
+ * 22. Write "Capped at" before a value and "Capped by" before another entry.
+ *      Good: "Capped at 100%.", "Capped by MAX HEALTH."
+ *
+ * 23. With phases, use "at" when an effect triggers, and "during" for what a player can or cannot do.
+ *      Good: "At MOON PHASE, raises MOONLIGHT by 1.", "Cannot assign STARS during this phase."
  */
 
 import {
@@ -305,7 +346,7 @@ export const GENERAL_DESCRIPTIONS = {
         title: "Deathmatch",
         type: entryTypes.MECHANIC,
         description:
-            "An optional MATCH setting, chosen during SETUP and unavailable in PROGRESSION MODE, that applies penalties to all players. Each enabled penalty applies at every ROUND START from its starting ROUND, and its value begins at its starting amount and increases by its step every time its gap in ROUNDS passes, up to its maximum. The penalties deal TRUE DAMAGE, deal LUNIC DAMAGE equal to a percentage of MAX HEALTH, raise FRAGILITY, and lower DAMAGE REDUCTION. While on ASCENDANCE OF SPIRIT, the LUNIC DAMAGE is based on MAX ENLIGHTENMENT, DISGRACE is raised instead of FRAGILITY, and GRACE is lowered instead of DAMAGE REDUCTION. While the TURN TIMER is enabled, penalties also lower the time per TURN, take time from the time bank, and disable the bank increment.",
+            "An optional MATCH setting, chosen during SETUP and unavailable in PROGRESSION MODE, that applies penalties to all players. Each enabled penalty applies at every ROUND START from its starting ROUND, and its value begins at its starting amount and increases by its step every time its gap in ROUNDS passes, up to its maximum. The penalties deal LUNIC DAMAGE equal to a ⌊percentage⌋ of MAX HEALTH, then deal TRUE DAMAGE, raise FRAGILITY, and lower DAMAGE REDUCTION. While on ASCENDANCE OF SPIRIT, the LUNIC DAMAGE is based on MAX ENLIGHTENMENT, DISGRACE is raised instead of FRAGILITY, and GRACE is lowered instead of DAMAGE REDUCTION. While the TURN TIMER is enabled, penalties also lower the time per TURN, take time from the time bank, and disable the bank increment.",
     },
 
     [effectKeys.SHORTCUTS]: {
@@ -353,7 +394,7 @@ export const GENERAL_DESCRIPTIONS = {
         title: "Round",
         type: entryTypes.BATTLE_PHASE,
         description:
-            "A full MATCH cycle. A basic ROUND consists of: ROUND START, Player One TURN, Player Two TURN, and ROUND END, but can be extended via additional phases.",
+            "A full MATCH cycle. A basic ROUND consists of: ROUND START, Player One TURN, Player Two TURN, and ROUND END when Player One starts, or ROUND START, Player Two TURN, Player One TURN, and ROUND END when Player Two starts, but can be extended via additional BATTLE PHASES.",
     },
 
     [roundPhases.ROUND_START]: {
@@ -383,7 +424,7 @@ export const GENERAL_DESCRIPTIONS = {
         title: "Turn Start",
         type: entryTypes.BATTLE_PHASE,
         description:
-            "A TURN subphase where certain effects are applied. In this subphase, combat effects are applied in the following order: HALLOWED ECHOES, IRRADIATION, FUNERARY URN, HARMONY, CHARGE BARRIER, STARDUST, MYCELIUM, FAULTY FIRMAMENT, FRACTURED DOME, THIN ICE, CONJECTURE, SHADOWFLAME, LINGERING EMBER, ARMORED DEPLOYMENT, REFRACTED DIVINITY, SELENIAN, HALO, SANCTUARY, INSIGHT, MOTES OF CREATION, HEAVENLY CHOIRS, BURDEN OF STIGMA, and finally, GUARDING, RADIANT, DARK EMBRACE, DIMMING DARKNESS, PRISMATIC, EVENT HORIZON, IMMACULATE, CEREMONIAL, MOON DEW and GIBBOUS clearance.",
+            "A TURN subphase where certain effects are applied. In this subphase, combat effects are applied in the following order: HALLOWED ECHOES, IRRADIATION, FUNERARY URN, HARMONY, CHARGE BARRIER, STARDUST, MYCELIUM, FAULTY FIRMAMENT, FRACTURED DOME, THIN ICE, CONJECTURE, SHADOWFLAME, LINGERING EMBER, ARMORED DEPLOYMENT, REFRACTED DIVINITY, SELENIAN, HALO, SANCTUARY, INSIGHT, MOTES OF CREATION, HEAVENLY CHOIRS, BURDEN OF STIGMA, and finally, GUARDING, RADIANT, DARK EMBRACE, DIMMING DARKNESS, PRISMATIC, EVENT HORIZON, IMMACULATE, CEREMONIAL, MOON DEW, and GIBBOUS clearance.",
     },
 
     [effectKeys.ACTIVE_PHASE]: {
@@ -399,7 +440,7 @@ export const GENERAL_DESCRIPTIONS = {
         title: "Turn End",
         type: entryTypes.BATTLE_PHASE,
         description:
-            "A TURN subphase where certain effects are applied. In this subphase, combat effects are applied in the following order: PERMAFROST, SACRED FLAMES, INSPIRATION, MARTYR, SACRILEGE, PENITENCE, MOTES OF RUIN, BAD OMEN, SHATTERED, MANA OVERFLOW, DISSONANCE, RADIANCE, MOONSHINE, GRAVITATION, ACCRETION, STARGATE, CONSTELLATION, AZURE CONSTELLATION, and CRIMSON CONSTELLATION.",
+            "A TURN subphase where certain effects are applied. In this subphase, combat effects are applied in the following order: SACRED FLAMES, INSPIRATION, MARTYR, SACRILEGE, PENITENCE, MOTES OF RUIN, BAD OMEN, PERMAFROST, FRIGID BLOOD, SHATTERED, MANA OVERFLOW, DISSONANCE, RADIANCE, MOONSHINE, GRAVITATION, ACCRETION, STARGATE, CONSTELLATION, AZURE CONSTELLATION, and CRIMSON CONSTELLATION.",
     },
 
     [entryTypes.ACTION]: {
@@ -439,7 +480,7 @@ export const GENERAL_DESCRIPTIONS = {
         title: "Health",
         type: entryTypes.LIMITED_RESOURCE,
         description:
-            "Capped at MAX HEALTH. Starts at max capacity. Cannot replenish HEALTH above the limit. When HEALTH reaches 0, loses the MATCH.",
+            "Capped by MAX HEALTH. Starts at max capacity. Cannot replenish HEALTH above the limit. When HEALTH reaches 0, loses the MATCH.",
     },
 
     [effectKeys.MAX_HEALTH]: {
@@ -455,7 +496,7 @@ export const GENERAL_DESCRIPTIONS = {
         title: "Mana",
         type: entryTypes.LIMITED_RESOURCE,
         description:
-            "Capped at MAX MANA. Starts at max capacity. When replenishing MANA above the limit, gains MANA OVERFLOW instead.",
+            "Capped by MAX MANA. Starts at max capacity. When replenishing MANA above the limit, gains MANA OVERFLOW instead.",
     },
 
     [effectKeys.MAX_MANA]: {
@@ -486,7 +527,7 @@ export const GENERAL_DESCRIPTIONS = {
         title: "Base Attributes",
         type: entryTypes.CATEGORY,
         description:
-            "A subset of ATTRIBUTES. Includes STRENGTH and DEFENSE. During setup, players have 10 points to distribute freely between their BASE ATTRIBUTES. When raising or lowering BASE ATTRIBUTES via combat effects, alternates between each attribute, starting with STRENGTH.",
+            "A subset of ATTRIBUTES. Includes STRENGTH and DEFENSE. During SETUP, players have 10 points to distribute freely between their BASE ATTRIBUTES. When raising or lowering BASE ATTRIBUTES via combat effects, alternates between each attribute, starting with STRENGTH.",
     },
 
     [effectKeys.STR]: {
@@ -550,7 +591,7 @@ export const GENERAL_DESCRIPTIONS = {
         title: "Damage Modifiers",
         type: entryTypes.CATEGORY,
         description:
-            "A set of special values that affect the final PHYSICAL DAMAGE and PIERCING DAMAGE dealt by a player. Includes DAMAGE REDUCTION, DAMAGE BONUS, WEAKNESS, and FRAGILITY. All different source types of DAMAGE MODIFIERS stack multiplicatively.",
+            "A set of special values that affect the PHYSICAL DAMAGE and PIERCING DAMAGE dealt or taken by a player. Includes DAMAGE REDUCTION, DAMAGE BONUS, WEAKNESS, and FRAGILITY. All different source types of DAMAGE MODIFIERS stack multiplicatively.",
     },
 
     [effectKeys.WEAKNESS]: {
@@ -558,7 +599,7 @@ export const GENERAL_DESCRIPTIONS = {
         title: "Weakness",
         type: entryTypes.DAMAGE_MODIFIERS,
         description:
-            "Defaults to 0%. Decreases PHYSICAL DAMAGE and PIERCING DAMAGE dealt by the percentage.",
+            "Defaults to 0%. ⌊Decreases⌋ PHYSICAL DAMAGE and PIERCING DAMAGE dealt by the percentage.",
     },
 
     [effectKeys.DAMAGE_REDUCTION]: {
@@ -566,7 +607,7 @@ export const GENERAL_DESCRIPTIONS = {
         title: "Damage Reduction",
         type: entryTypes.DAMAGE_MODIFIERS,
         description:
-            "Defaults to 0%. Decreases PHYSICAL DAMAGE and PIERCING DAMAGE taken by the percentage.",
+            "Defaults to 0%. ⌊Decreases⌋ PHYSICAL DAMAGE and PIERCING DAMAGE taken by the percentage.",
     },
 
     [effectKeys.FRAGILITY]: {
@@ -574,7 +615,7 @@ export const GENERAL_DESCRIPTIONS = {
         title: "Fragility",
         type: entryTypes.DAMAGE_MODIFIERS,
         description:
-            "Defaults to 0%. Increases PHYSICAL DAMAGE and PIERCING DAMAGE taken by the percentage.",
+            "Defaults to 0%. ⌊Increases⌋ PHYSICAL DAMAGE and PIERCING DAMAGE taken by the percentage.",
     },
 
     [effectKeys.DAMAGE_BONUS]: {
@@ -582,7 +623,7 @@ export const GENERAL_DESCRIPTIONS = {
         title: "Damage Bonus",
         type: entryTypes.DAMAGE_MODIFIERS,
         description:
-            "Defaults to 0%. Increases PHYSICAL DAMAGE and PIERCING DAMAGE dealt by the percentage.",
+            "Defaults to 0%. ⌊Increases⌋ PHYSICAL DAMAGE and PIERCING DAMAGE dealt by the percentage.",
     },
 
     [entryTypes.STATE]: {
@@ -590,7 +631,7 @@ export const GENERAL_DESCRIPTIONS = {
         title: "States",
         type: entryTypes.CATEGORY,
         description:
-            "A persistent effect that applies only to a singular entity. Includes GUARDING, TUTORIAL, CEREMONIAL, RADIANT, UMBRAL CORE, BLEAK DECEPTION, DARK EMBRACE, DIMMING DARKNESS, ARMORED DEPLOYMENT, WEAPONS DEPLOYED, THERMAL OVERLOAD, RESONANT, VISIONARY, STARGAZER, EVENT HORIZON, SELENIAN, PRISMATIC, MOON DEW, GIBBOUS, ABANDONED BY GRACE, ANOINTED PROXY, ASCENDANCE OF SPIRIT, BOUNDARY OF SELF, CUTOFF WINGS, and IMMACULATE.",
+            "A persistent effect that applies only to a singular entity. Includes GUARDING, TUTORIAL, CEREMONIAL, RADIANT, UMBRAL CORE, BLEAK DECEPTION, DARK EMBRACE, DIMMING DARKNESS, ARMORED DEPLOYMENT, WEAPONS DEPLOYED, THERMAL OVERLOAD, RESONANT, VISIONARY, STARGAZER, EVENT HORIZON, SELENIAN, PRISMATIC, MOON DEW, GIBBOUS, ABANDONED BY GRACE, ANOINTED PROXY, ASCENDANCE OF SPIRIT, BOUNDARY OF SELF, CUTOFF WINGS, and IMMACULATE. When exiting all STATES, resolves their exit effects in the following order: VISIONARY, STARGAZER, RESONANT, SELENIAN, UMBRAL CORE, ASCENDANCE OF SPIRIT, and WEAPONS DEPLOYED.",
     },
 
     [effectKeys.CONDITION]: {
@@ -598,14 +639,15 @@ export const GENERAL_DESCRIPTIONS = {
         title: "Condition",
         type: entryTypes.MECHANIC,
         description:
-            "A player's current status in a MATCH. Includes ATTRIBUTES, RESOURCES, STATES, and other special mechanics. When a player's condition is deleted, the player loses the MATCH.",
+            "The set of all ATTRIBUTES, RESOURCES, STATES, and other special mechanics of a player in a MATCH. When a player's CONDITION is reset, returns all of them to their starting values, with BASE ATTRIBUTES returning to the points distributed during SETUP. When a player's CONDITION is deleted, that player loses the MATCH.",
     },
 
     [entryTypes.BATTLE_PHASE]: {
         name: "BATTLE PHASES",
         title: "Battle Phases",
         type: entryTypes.CATEGORY,
-        description: "A subsection of a MATCH.",
+        description:
+            "A subsection of a MATCH. Includes SETUP, ROUND, ROUND START, ROUND END, TURN, TURN START, ACTION PHASE, TURN END, STARFALL, RED STARFALL, ORANGE STARFALL, YELLOW STARFALL, GREEN STARFALL, BLUE STARFALL, INDIGO STARFALL, VIOLET STARFALL, SINGULARITY, MOON PHASE, ANOINTMENT, PROSECUTION, and RECKONING.",
     },
 
     [entryTypes.RESOURCE]: {
@@ -629,7 +671,7 @@ export const GENERAL_DESCRIPTIONS = {
         title: "Limited Resources",
         type: entryTypes.CATEGORY,
         description:
-            "A subset of RESOURCES that have a variable upper cap. Includes HEALTH, PERMAFROST, BLOOD SACRIFICE, UNRELENTING SHADOWS, PAST MEMORIES, MANA, and ENLIGHTENMENT. When LIMITED RESOURCES are restored, they are restored in this order. When LIMITED RESOURCES are consumed, they are consumed in reverse order. When consuming LIMITED RESOURCES, consumes their corresponding OVERFLOWN RESOURCES first. When restoring LIMITED RESOURCES above the limit, if they have an overflow rule, follows that rule; otherwise, continues to the following RESOURCES on the list. When LIMITED RESOURCES are capped at 0, does not restore them; instead, continues to the following RESOURCES on the list.",
+            "A subset of RESOURCES that have a variable upper cap. Includes HEALTH, PERMAFROST, FRIGID BLOOD, BLOOD SACRIFICE, UNRELENTING SHADOWS, PAST MEMORIES, MANA, and ENLIGHTENMENT. When LIMITED RESOURCES are restored, they are restored in this order. When LIMITED RESOURCES are consumed, they are consumed in reverse order. When consuming LIMITED RESOURCES, consumes their corresponding OVERFLOWN RESOURCES first. When restoring LIMITED RESOURCES above the limit, if they have an overflow rule, follows that rule; otherwise, continues to the following RESOURCES on the list. When LIMITED RESOURCES are capped at 0, does not restore them; instead, continues to the following RESOURCES on the list.",
     },
 
     [entryTypes.OVERFLOWN_RESOURCE]: {
@@ -653,7 +695,7 @@ export const GENERAL_DESCRIPTIONS = {
         title: "Mitigation Resources",
         type: entryTypes.CATEGORY,
         description:
-            "A subset of RESOURCES that mitigate damage or tribulation received. Includes SANCTUARY, FAULTY FIRMAMENT, FRACTURED DOME, HALO, REFRACTED DIVINITY, CONJECTURE, CHARGE BARRIER, FUNERARY URN, LINGERING EMBER, HARMONY and MYCELIUM. When consuming this type of resource, consumes them in this order.",
+            "A subset of RESOURCES that mitigate damage or tribulation received. Includes SANCTUARY, FAULTY FIRMAMENT, FRACTURED DOME, HALO, REFRACTED DIVINITY, CONJECTURE, CHARGE BARRIER, FUNERARY URN, LINGERING EMBER, HARMONY, and MYCELIUM. When consuming this type of resource, consumes them in this order.",
     },
 
     [entryTypes.RANKED_RESOURCE]: {
@@ -701,6 +743,62 @@ export const GENERAL_DESCRIPTIONS = {
         description:
             "A special category of ACTIONS that don't end a player's ACTION PHASE. Includes LASER, ATTUNE, CURSE, SHATTER, ASCEND, TRANSCEND, and ATTAIN.",
     },
+
+    [effectKeys.ROUNDED_DOWN]: {
+        name: "ROUNDED DOWN",
+        title: "Rounded Down",
+        type: entryTypes.MECHANIC,
+        description:
+            "⌊Words with this marking⌋ show where a result is rounded down to an integer. When marking a verb, the value it changes is rounded. When marking an amount, the amount itself is rounded.",
+    },
+
+    [effectKeys.ROUNDED_UP]: {
+        name: "ROUNDED UP",
+        title: "Rounded Up",
+        type: entryTypes.MECHANIC,
+        description:
+            "⌈Words with this marking⌉ show where a result is rounded up to an integer. The amount marked is the one rounded.",
+    },
+
+    [effectKeys.MISSING]: {
+        name: "MISSING",
+        title: "Missing",
+        type: entryTypes.MECHANIC,
+        description:
+            "The amount needed to fill one of the LIMITED RESOURCES up to its max. Any RESOURCES clogging its bar count as filled.",
+    },
+
+    [effectKeys.CURRENT]: {
+        name: "CURRENT",
+        title: "Current",
+        type: entryTypes.MECHANIC,
+        description:
+            "The amount of one of the LIMITED RESOURCES held in its bar, excluding its OVERFLOWN RESOURCES.",
+    },
+
+    [effectKeys.TOTAL]: {
+        name: "TOTAL",
+        title: "Total",
+        type: entryTypes.MECHANIC,
+        description:
+            "The amount of one of the LIMITED RESOURCES held, including its OVERFLOWN RESOURCES. For MANA, also includes PAST MEMORIES.",
+    },
+
+    [effectKeys.BASE]: {
+        name: "BASE",
+        title: "Base",
+        type: entryTypes.MECHANIC,
+        description:
+            "Damage or tribulation before any modifiers. Increases to it are also affected by them.",
+    },
+
+    [effectKeys.FINAL]: {
+        name: "FINAL",
+        title: "Final",
+        type: entryTypes.MECHANIC,
+        description:
+            "Damage after the modifiers of the entity dealing it. Changes to it are not affected by them, but the target's DEFENSE, DAMAGE MODIFIERS, and MITIGATION RESOURCES still apply.",
+    },
 };
 
 export const WARLOCK_DESCRIPTIONS = {
@@ -724,7 +822,7 @@ export const WARLOCK_DESCRIPTIONS = {
         title: "Guard",
         type: entryTypes.DEFENSIVE_ACTION,
         description:
-            "Replenishes missing MANA by 30% of the user's MAX MANA. Enters GUARDING state.",
+            "Replenishes {missing} MANA by 30% of the user's MAX MANA. Enters GUARDING.",
     },
 
     [effectKeys.GUARDING_STATE]: {
@@ -739,7 +837,7 @@ export const WARLOCK_DESCRIPTIONS = {
         name: "HEAL",
         title: "Heal",
         type: entryTypes.DEFENSIVE_ACTION,
-        description: "Spends MANA to replenish missing HEALTH.",
+        description: "Spends MANA to replenish {missing} HEALTH.",
     },
 
     [actionKeys.SPECIAL_ATTACK]: {
@@ -747,7 +845,7 @@ export const WARLOCK_DESCRIPTIONS = {
         title: "Special Attack",
         type: entryTypes.OFFENSIVE_ACTION,
         description:
-            "Spends MANA equal to 60% of the user's MAX MANA. Deals PIERCING DAMAGE equal to the user's STRENGTH. If the user's MANA is higher than the target's, increases final damage dealt and replenishes the target's MANA by the difference. If the user's MANA is lower than the target's, decreases final damage dealt and replenishes MANA by the difference. Cannot use this ability if the user doesn't have enough MANA to be spent, or if their MAX MANA is 0.",
+            "Spends MANA equal to 60% of the user's MAX MANA. Deals PIERCING DAMAGE equal to the user's STRENGTH. If the user's {total} MANA is higher than the target's, increases {final} damage dealt and replenishes the target's MANA by the difference. If the user's {total} MANA is lower than the target's, decreases {final} damage dealt and replenishes MANA by the difference. Cannot use this ability if the user doesn't have enough {total} MANA to be spent, or if their MAX MANA is 0.",
     },
 };
 
@@ -757,7 +855,7 @@ export const BLOODKNIGHT_DESCRIPTIONS = {
         title: "Bloodknight",
         type: entryTypes.CONTROLLER,
         description:
-            "The second challenge. Uses SACRIFICE to increase its own STRENGTH, utilizing ATTACK and SPECIAL ATTACK to pressure the opponent or DEFENSIVE ACTIONS when at low HEALTH. In PROGRESSION MODE, defeating this enemy unlocks the SACRIFICE action and the PALADIN enemy, alongside the corresponding Glossary entries and tooltips. In PROGRESSION MODE, if this enemy hasn't been defeated yet, enters TUTORIAL state at the beginning of the MATCH.",
+            "The second challenge. Uses SACRIFICE to increase its own STRENGTH, utilizing ATTACK and SPECIAL ATTACK to pressure the opponent or DEFENSIVE ACTIONS when at low HEALTH. In PROGRESSION MODE, defeating this enemy unlocks the SACRIFICE action and the PALADIN enemy, alongside the corresponding Glossary entries and tooltips. In PROGRESSION MODE, if this enemy hasn't been defeated yet, enters TUTORIAL at the beginning of the MATCH.",
     },
 
     [effectKeys.TUTORIAL]: {
@@ -772,7 +870,7 @@ export const BLOODKNIGHT_DESCRIPTIONS = {
         title: "Sacrifice",
         type: entryTypes.OFFENSIVE_ACTION,
         description:
-            "Enters CEREMONIAL state. Then, halves the user's current HEALTH.",
+            "Enters CEREMONIAL. Then, ⌊halves⌋ the user's {total} HEALTH.",
     },
 
     [effectKeys.CEREMONIAL]: {
@@ -806,7 +904,7 @@ export const PALADIN_DESCRIPTIONS = {
         title: "Aegis",
         type: entryTypes.DEFENSIVE_ACTION,
         description:
-            "Gains HALO equal to twice the user's DEFENSE. Enters RADIANT state. Cannot be used at 0 or less DEFENSE.",
+            "Gains HALO equal to twice the user's DEFENSE. Enters RADIANT. Cannot be used at 0 DEFENSE.",
     },
 
     [effectKeys.RADIANT]: {
@@ -822,7 +920,7 @@ export const PALADIN_DESCRIPTIONS = {
         title: "Halo",
         type: entryTypes.MITIGATION_RESOURCE,
         description:
-            "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends HALO to decrease the damage taken, then gains RADIANCE equal to the amount spent. At TURN START, loses all HALO on self, then raises the entity's DIVINE SPARK by 1% for every HALO lost this way.",
+            "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends HALO to reduce the damage taken, then gains RADIANCE equal to the amount spent. At TURN START, loses all HALO on self, then raises the entity's DIVINE SPARK by 1% for every HALO lost this way.",
     },
 
     [effectKeys.RADIANCE]: {
@@ -830,7 +928,7 @@ export const PALADIN_DESCRIPTIONS = {
         title: "Radiance",
         type: entryTypes.FREE_RESOURCE,
         description:
-            "When using ATTACK, spends all RADIANCE to increase the final damage dealt. At TURN END, loses all RADIANCE on self and takes TRUE DAMAGE equal to the amount lost.",
+            "When using ATTACK, spends all RADIANCE to increase the {final} damage dealt. At TURN END, loses all RADIANCE on self and takes TRUE DAMAGE equal to the amount lost.",
     },
 
     [effectKeys.DIVINE_SPARK]: {
@@ -864,7 +962,7 @@ export const SHADOW_SORCERER_DESCRIPTIONS = {
         title: "Umbral Core",
         type: entryTypes.STATE,
         description:
-            "Replaces all ACTIONS with BLACK MAYHEM, SHADOW MANTLE, RITUAL OF ASH, and DARK PROMISE. Upon exiting this state, consumes all UNRELENTING SHADOWS on self, extinguishes all SHADOWFLAME, LINGERING EMBER and CINDERS, sets MAX UNRELENTING SHADOWS to 0, then restores RESOURCES on self equal to the UNRELENTING SHADOWS consumed plus the SHADOWFLAME and half of the LINGERING EMBER extinguished. When losing all SHADOWFLAME and LINGERING EMBER due to external effects, exits UMBRAL CORE and enters BLEAK DECEPTION.",
+            "Replaces all ACTIONS with BLACK MAYHEM, SHADOW MANTLE, RITUAL OF ASH, and DARK PROMISE. Upon exiting this state, consumes all UNRELENTING SHADOWS on self, extinguishes all SHADOWFLAME, LINGERING EMBER, and CINDERS, sets MAX UNRELENTING SHADOWS to 0, then restores RESOURCES on self equal to the UNRELENTING SHADOWS consumed plus the SHADOWFLAME and ⌊half⌋ of the LINGERING EMBER extinguished. When losing all SHADOWFLAME and LINGERING EMBER due to external effects, exits UMBRAL CORE and enters BLEAK DECEPTION.",
     },
 
     [effectKeys.BLEAK_DECEPTION]: {
@@ -887,14 +985,14 @@ export const SHADOW_SORCERER_DESCRIPTIONS = {
         title: "Lingering Ember",
         type: entryTypes.MITIGATION_RESOURCE,
         description:
-            "Cannot be burned. When taking PHYSICAL DAMAGE or PIERCING DAMAGE, extinguishes LINGERING EMBER on self to reduce the damage taken. At TURN START, extinguishes half the LINGERING EMBER on self. Then, gains SHADOWFLAME equal to the amount extinguished.",
+            "Cannot be burned. When taking PHYSICAL DAMAGE or PIERCING DAMAGE, extinguishes LINGERING EMBER on self to reduce the damage taken. At TURN START, extinguishes ⌈half⌉ the LINGERING EMBER on self. Then, gains SHADOWFLAME equal to the amount extinguished.",
     },
 
     [effectKeys.UNRELENTING_SHADOWS]: {
         name: "UNRELENTING SHADOWS",
         title: "Unrelenting Shadows",
         type: entryTypes.LIMITED_RESOURCE,
-        description: "Capped at MAX UNRELENTING SHADOWS. Starts at 0.",
+        description: "Capped by MAX UNRELENTING SHADOWS. Starts at 0.",
     },
 
     [effectKeys.MAX_UNRELENTING_SHADOWS]: {
@@ -941,7 +1039,7 @@ export const SHADOW_SORCERER_DESCRIPTIONS = {
         title: "Ritual of Ash",
         type: entryTypes.DEFENSIVE_ACTION,
         description:
-            "Extinguishes all SHADOWFLAME on self. Gains LINGERING EMBER equal to half the amount extinguished.",
+            "Extinguishes all SHADOWFLAME on self. Gains LINGERING EMBER equal to ⌈half⌉ the amount extinguished.",
     },
 
     [actionKeys.DARK_PROMISE]: {
@@ -974,7 +1072,7 @@ export const CYBORG_DESCRIPTIONS = {
         name: "DEPLOY",
         title: "Deploy",
         type: entryTypes.TRANSFORMATIVE_ACTION,
-        description: "Enters ARMORED DEPLOYMENT state.",
+        description: "Enters ARMORED DEPLOYMENT.",
     },
 
     [effectKeys.ARMORED_DEPLOYMENT]: {
@@ -1021,7 +1119,7 @@ export const CYBORG_DESCRIPTIONS = {
         title: "Charge Barrier",
         type: entryTypes.MITIGATION_RESOURCE,
         description:
-            "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends CHARGE BARRIER to reduce the damage taken. At TURN START, loses all CHARGE BARRIER on self, then, raises the entity's DYNAMO by 5% for every CHARGE BARRIER lost.",
+            "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends CHARGE BARRIER to reduce the damage taken. At TURN START, loses all CHARGE BARRIER on self, then raises the entity's DYNAMO by 5% for every CHARGE BARRIER lost.",
     },
 
     [effectKeys.OVERHEAT]: {
@@ -1029,7 +1127,7 @@ export const CYBORG_DESCRIPTIONS = {
         title: "Overheat",
         type: entryTypes.FIXED_RESOURCE,
         description:
-            "Capped at 100%. Can be raised above the cap. Lowers STRENGTH by a percentage of itself equivalent to the entity's OVERHEAT. Raises FRAGILITY by the entity's OVERHEAT. When using DEFENSIVE ACTIONS, lowers the entity's OVERHEAT by 10% for every ENERGY LEVEL on self, then raises the entity's DYNAMO by the amount lowered. Then, lowers the entity's OVERHEAT by an additional 5% for every STRENGTH on self, and gains CHARGE BARRIER for every 5% OVERHEAT lowered this way. At 100% or more OVERHEAT, enters THERMAL OVERLOAD.",
+            "Capped at 100%. Can be raised above the cap. ⌊Lowers⌋ STRENGTH by a percentage of itself equivalent to the entity's OVERHEAT. Raises FRAGILITY by the entity's OVERHEAT. When using DEFENSIVE ACTIONS, lowers the entity's OVERHEAT by 10% for every ENERGY LEVEL on self, then raises the entity's DYNAMO by the amount lowered. Then, lowers the entity's OVERHEAT by an additional 5% for every STRENGTH on self, and gains CHARGE BARRIER for every 5% OVERHEAT lowered this way. At 100% or more OVERHEAT, enters THERMAL OVERLOAD.",
     },
 
     [effectKeys.THERMAL_OVERLOAD]: {
@@ -1044,7 +1142,7 @@ export const CYBORG_DESCRIPTIONS = {
         title: "Meltdown",
         type: entryTypes.OFFENSIVE_ACTION,
         description:
-            "Spends all OVERHEAT, DYNAMO, and CHARGE BARRIER. All entities take TRUE DAMAGE equal to the user's ENERGY LEVEL. Increases base damage dealt for every 10% OVERHEAT spent above 100%. Then, increases damage dealt by the DYNAMO spent, and by 5% for every CHARGE BARRIER spent. Then, exits WEAPONS DEPLOYED and THERMAL OVERLOAD.",
+            "Spends all OVERHEAT, DYNAMO, and CHARGE BARRIER. All entities take TRUE DAMAGE equal to the user's ENERGY LEVEL. Increases {base} damage dealt for every 10% OVERHEAT spent above 100%. Then, ⌊increases⌋ damage dealt by the DYNAMO spent, and by 5% for every CHARGE BARRIER spent. Then, exits WEAPONS DEPLOYED and THERMAL OVERLOAD.",
     },
 };
 
@@ -1061,7 +1159,7 @@ export const MAESTRO_DESCRIPTIONS = {
         name: "ATTUNE",
         title: "Attune",
         type: entryTypes.TRANSFORMATIVE_ACTION,
-        description: "Enters RESONANT state. This is a FREE ACTION.",
+        description: "Enters RESONANT. This is a FREE ACTION.",
     },
 
     [effectKeys.RESONANT]: {
@@ -1077,7 +1175,7 @@ export const MAESTRO_DESCRIPTIONS = {
         title: "Sonority",
         type: entryTypes.FIXED_RESOURCE,
         description:
-            "Ranges from -75% to +75%. When using DEFENSIVE ACTIONS, raises the entity's SONORITY by 15%. When using OFFENSIVE ACTIONS, lowers the entity's SONORITY by 15%. Raises WEAKNESS and DAMAGE REDUCTION equal to the entity's SONORITY below 0. Raises DAMAGE BONUS and FRAGILITY equal to the entity's SONORITY above 0.",
+            "Ranges from -75% to +75%. When using DEFENSIVE ACTIONS, raises the entity's SONORITY by 15%. When using OFFENSIVE ACTIONS, lowers the entity's SONORITY by 15%. Raises WEAKNESS and DAMAGE REDUCTION equal to the entity's SONORITY lower than 0%. Raises DAMAGE BONUS and FRAGILITY equal to the entity's SONORITY higher than 0%.",
     },
 
     [actionKeys.DA_CAPO]: {
@@ -1100,7 +1198,7 @@ export const MAESTRO_DESCRIPTIONS = {
         title: "Harmony",
         type: entryTypes.MITIGATION_RESOURCE,
         description:
-            "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends HARMONY to reduce the damage taken, then restores RESOURCES to all entities equal to the amount spent. At TURN START, loses all HARMONY on self, then restores RESOURCES on self equal to the amount lost.",
+            "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends HARMONY to reduce the damage taken. Then, before taking the remaining damage, restores RESOURCES to all entities equal to the amount spent. At TURN START, loses all HARMONY on self, then restores RESOURCES on self equal to the amount lost.",
     },
 
     [actionKeys.BABEL]: {
@@ -1133,7 +1231,7 @@ export const AUGUR_DESCRIPTIONS = {
         name: "CARVE",
         title: "Carve",
         type: entryTypes.TRANSFORMATIVE_ACTION,
-        description: "Enters VISIONARY state.",
+        description: "Enters VISIONARY.",
     },
 
     [effectKeys.VISIONARY]: {
@@ -1141,7 +1239,7 @@ export const AUGUR_DESCRIPTIONS = {
         title: "Visionary",
         type: entryTypes.STATE,
         description:
-            "Enables RUNIC ARRAY. When using GUARD, HEAL, or SPECIAL ATTACK, adds RUNE OF URD, RUNE OF VERDANDI, or RUNE OF SKULD to the RUNIC ARRAY, respectively. When using GUARD, gains PRECOGNITION equal to 30% of the user's MAX MANA instead of replenishing missing MANA. Upon exiting this state, detonates all RUNES, starting from the oldest, then converts all PAST MEMORIES into MANA.",
+            "Enables RUNIC ARRAY. When using GUARD, HEAL, or SPECIAL ATTACK, adds RUNE OF URD, RUNE OF VERDANDI, or RUNE OF SKULD to the RUNIC ARRAY, respectively. When using GUARD, gains PRECOGNITION equal to 30% of the user's MAX MANA instead of replenishing {missing} MANA. Upon exiting this state, detonates all RUNES, starting from the oldest, then converts all PAST MEMORIES into MANA.",
     },
 
     [effectKeys.RUNIC_ARRAY]: {
@@ -1165,7 +1263,7 @@ export const AUGUR_DESCRIPTIONS = {
         title: "Rune of Urd",
         type: entryTypes.RUNES,
         description:
-            "Gained from GUARD. Upon acquisition: Raises RECOLLECTION by 50%. While on RUNIC ARRAY: Lowers DEFENSE by 30% of itself. Upon detonation: Converts MANA equal to 30% of the user's MAX MANA into PAST MEMORIES.",
+            "Gained from GUARD. Upon acquisition: Raises RECOLLECTION by 50%. While on RUNIC ARRAY: ⌊Lowers⌋ DEFENSE by 30% of itself. Upon detonation: Converts {current} MANA equal to 30% of the user's MAX MANA into PAST MEMORIES.",
     },
 
     [effectKeys.RECOLLECTION]: {
@@ -1181,7 +1279,7 @@ export const AUGUR_DESCRIPTIONS = {
         title: "Precognition",
         type: entryTypes.FREE_RESOURCE,
         description:
-            "When MANA falls below MAX MANA, spends PRECOGNITION to replenish the entity's missing MANA. When using SPECIAL ATTACK or HEAL, spends PRECOGNITION before MANA.",
+            "When MANA falls below MAX MANA, spends PRECOGNITION to replenish the entity's {missing} MANA. When using SPECIAL ATTACK or HEAL, PRECOGNITION counts as MANA and is spent first.",
     },
 
     [effectKeys.PAST_MEMORIES]: {
@@ -1197,7 +1295,7 @@ export const AUGUR_DESCRIPTIONS = {
         title: "Rune of Verdandi",
         type: entryTypes.RUNES,
         description:
-            "Gained from HEAL. Upon acquisition: Gains CONJECTURE equal to STRENGTH. While on RUNIC ARRAY: Lowers STRENGTH by 30% of itself. Upon detonation: Replenishes HEALTH by 15% of MAX HEALTH.",
+            "Gained from HEAL. Upon acquisition: Gains CONJECTURE equal to STRENGTH. While on RUNIC ARRAY: ⌊Lowers⌋ STRENGTH by 30% of itself. Upon detonation: Replenishes HEALTH by ⌊15%⌋ of MAX HEALTH.",
     },
 
     [effectKeys.CONJECTURE]: {
@@ -1213,7 +1311,7 @@ export const AUGUR_DESCRIPTIONS = {
         title: "Rune of Skuld",
         type: entryTypes.RUNES,
         description:
-            "Gained from SPECIAL ATTACK. Upon acquisition: Replenishes all missing MANA. While on RUNIC ARRAY: Raises WEAKNESS and DAMAGE REDUCTION by 30%. Upon detonation: Raises the opponent's BAD OMEN by 30%.",
+            "Gained from SPECIAL ATTACK. Upon acquisition: Replenishes all {missing} MANA. While on RUNIC ARRAY: Raises WEAKNESS and DAMAGE REDUCTION by 30%. Upon detonation: Raises the opponent's BAD OMEN by 30%.",
     },
 
     [effectKeys.BAD_OMEN]: {
@@ -1237,7 +1335,7 @@ export const AUGUR_DESCRIPTIONS = {
         title: "Curse",
         type: entryTypes.TRANSFORMATIVE_ACTION,
         description:
-            "Detonates all RUNES, starting from the oldest. Takes TRUE DAMAGE equal to 30% of the user's MAX HEALTH when detonating an empty socket. This is a FREE ACTION. Cannot be used when RUNIC ARRAY is empty.",
+            "Detonates all RUNES, starting from the oldest. Takes TRUE DAMAGE equal to ⌊30%⌋ of the user's MAX HEALTH when detonating an empty socket. This is a FREE ACTION. Cannot be used when RUNIC ARRAY is empty.",
     },
 };
 
@@ -1255,7 +1353,7 @@ export const VOYAGER_DESCRIPTIONS = {
         title: "Chart",
         type: entryTypes.TRANSFORMATIVE_ACTION,
         description:
-            "Enters STARGAZER state. Gains 3 WHITE STARS. Converts all GRAY STARS on self into WHITE STARS.",
+            "Enters STARGAZER. Gains 3 WHITE STARS. Converts all GRAY STARS on self into WHITE STARS.",
     },
 
     [effectKeys.STARGAZER]: {
@@ -1392,7 +1490,7 @@ export const VOYAGER_DESCRIPTIONS = {
         title: "Singularity",
         type: entryTypes.BATTLE_PHASE,
         description:
-            "Counts as an EXTRA TURN. Added to ROUND after the corresponding entity's STARFALL. Cannot assign STARS on this phase.",
+            "Counts as an EXTRA TURN. Added to ROUND after the corresponding entity's STARFALL. Cannot assign STARS during this phase.",
     },
 
     [effectKeys.ACCRETION]: {
@@ -1400,7 +1498,7 @@ export const VOYAGER_DESCRIPTIONS = {
         title: "Accretion",
         type: entryTypes.FIXED_RESOURCE,
         description:
-            "Capped at 100%. Raises DAMAGE BONUS equal to the entity's ACCRETION. When raising ACCRETION above 100%, raises STARGATE rank on self for every 5% excess. At TURN END, sets ACCRETION to 0%.",
+            "Capped at 100%. Raises DAMAGE BONUS equal to the entity's ACCRETION. When raising ACCRETION above 100%, raises STARGATE rank on self for every 2.5% excess. At TURN END, sets ACCRETION to 0%.",
     },
 
     [effectKeys.STARGATE]: {
@@ -1472,7 +1570,7 @@ export const VOYAGER_DESCRIPTIONS = {
         title: "Irradiation",
         type: entryTypes.FIXED_RESOURCE,
         description:
-            "Capped at 100%. Lowers STRENGTH and DEFENSE by a percentage of themselves equivalent to the entity's IRRADIATION. Raises WEAKNESS and FRAGILITY by the entity's IRRADIATION. When raising IRRADIATION above 100%, takes TRUE DAMAGE for every 10% excess. At TURN START, sets IRRADIATION to 0%.",
+            "Capped at 100%. ⌊Lowers⌋ STRENGTH and DEFENSE by a percentage of themselves equivalent to the entity's IRRADIATION. Raises WEAKNESS and FRAGILITY by the entity's IRRADIATION. When raising IRRADIATION above 100%, takes TRUE DAMAGE for every 10% excess. At TURN START, sets IRRADIATION to 0%.",
     },
 
     [effectKeys.INDIGO_STAR]: {
@@ -1513,7 +1611,7 @@ export const LUNATIC_DESCRIPTIONS = {
         name: "REFRACT",
         title: "Refract",
         type: entryTypes.TRANSFORMATIVE_ACTION,
-        description: "Enters SELENIAN state.",
+        description: "Enters SELENIAN.",
     },
 
     [effectKeys.SELENIAN]: {
@@ -1521,7 +1619,7 @@ export const LUNATIC_DESCRIPTIONS = {
         title: "Selenian",
         type: entryTypes.STATE,
         description:
-            "Enables the ELEMENTAL CRYSTALS and MIRRORED MOON. Adds MOON PHASE to the current ROUND cycle before ROUND END. At TURN START, converts all BLOOD SACRIFICE on self back into HEALTH, then raises LUNACY by 2.5% for every BLOOD SACRIFICE converted. Replaces REFRACT with MIRROR. Upon exiting this state, takes LUNIC DAMAGE equal to MOONLIGHT, then sets MOONLIGHT to 0 and LUNACY to 0%, also sets MIRRORED MOON to HIDDEN, ELEMENTAL CRYSTALS to DULLED, and disables them. When MAX HEALTH falls below current HEALTH, converts excess HEALTH into SILVER BLOOD. When MAX HEALTH rises past current HEALTH, spends SILVER BLOOD to replenish missing HEALTH. When base MAX HEALTH is lowered below 0, lowers MOONLIGHT instead.",
+            "Enables the ELEMENTAL CRYSTALS and MIRRORED MOON. Adds MOON PHASE to the current ROUND cycle before ROUND END. At TURN START, converts all BLOOD SACRIFICE on self back into HEALTH, then raises LUNACY by 2.5% for every BLOOD SACRIFICE converted. Replaces REFRACT with MIRROR. Upon exiting this state, takes LUNIC DAMAGE equal to MOONLIGHT, then sets MOONLIGHT to 0 and LUNACY to 0%, also sets MIRRORED MOON to HIDDEN, ELEMENTAL CRYSTALS to DULLED, and disables them. When MAX HEALTH falls below {current} HEALTH, converts excess HEALTH into SILVER BLOOD. This conversion does not trigger effects that trigger when losing HEALTH or gaining SILVER BLOOD. When base MAX HEALTH is lowered below 0, lowers MOONLIGHT instead.",
     },
 
     [actionKeys.MIRROR]: {
@@ -1550,35 +1648,40 @@ export const LUNATIC_DESCRIPTIONS = {
         name: "HIDDEN",
         title: "Hidden",
         type: entryTypes.MECHANIC,
-        description: "At MOON PHASE, raises MOONLIGHT by 5.",
+        description:
+            "At MOON PHASE, raises MOONLIGHT by 5, then becomes WAXING.",
     },
 
     [moonKeys.WAXING]: {
         name: "WAXING",
         title: "Waxing",
         type: entryTypes.MECHANIC,
-        description: "When using OFFENSIVE ACTIONS, becomes BLOODSTAINED.",
+        description:
+            "When using OFFENSIVE ACTIONS, becomes BLOODSTAINED. At MOON PHASE, becomes WANING.",
     },
 
     [moonKeys.WANING]: {
         name: "WANING",
         title: "Waning",
         type: entryTypes.MECHANIC,
-        description: "When using DEFENSIVE ACTIONS, becomes CORONAL.",
+        description:
+            "When using DEFENSIVE ACTIONS, becomes CORONAL. At MOON PHASE, becomes WAXING.",
     },
 
     [moonKeys.BLOODSTAINED]: {
         name: "BLOODSTAINED",
         title: "Bloodstained",
         type: entryTypes.MECHANIC,
-        description: "At MOON PHASE, raises MOONLIGHT by 1.",
+        description:
+            "At MOON PHASE, raises MOONLIGHT by 1, then becomes WANING.",
     },
 
     [moonKeys.CORONAL]: {
         name: "CORONAL",
         title: "Coronal",
         type: entryTypes.MECHANIC,
-        description: "At MOON PHASE, raises MOONLIGHT by 1.",
+        description:
+            "At MOON PHASE, raises MOONLIGHT by 1, then becomes WAXING.",
     },
 
     [effectKeys.MOON_PHASE]: {
@@ -1586,7 +1689,7 @@ export const LUNATIC_DESCRIPTIONS = {
         title: "Moon Phase",
         type: entryTypes.BATTLE_PHASE,
         description:
-            "Added to ROUND before ROUND END. If MIRRORED MOON is HIDDEN, WANING, or CORONAL, sets it to WAXING. If MIRRORED MOON is WAXING or BLOODSTAINED, sets it to WANING.",
+            "A special phase where the MIRRORED MOON changes. Added to ROUND before ROUND END.",
     },
 
     [effectKeys.ELEMENTAL_CRYSTALS]: {
@@ -1609,7 +1712,7 @@ export const LUNATIC_DESCRIPTIONS = {
         title: "Frost",
         type: entryTypes.MECHANIC,
         description:
-            "While active, when losing HEALTH from taking damage, converts the HEALTH lost into PERMAFROST. Replaces AEGIS with LUNAR SHROUD.",
+            "While active, when losing HEALTH from taking damage, converts the HEALTH lost into PERMAFROST, or into FRIGID BLOOD while on CEREMONIAL. Replaces AEGIS with LUNAR SHROUD.",
     },
 
     [effectKeys.PERMAFROST]: {
@@ -1617,7 +1720,15 @@ export const LUNATIC_DESCRIPTIONS = {
         title: "Permafrost",
         type: entryTypes.LIMITED_RESOURCE,
         description:
-            "Capped by MAX HEALTH. Clogs the HEALTH bar, preventing further healing. Cannot die. When replenishing HEALTH or gaining SILVER BLOOD, gains THIN ICE instead. At TURN END, loses all PERMAFROST.",
+            "Capped by MAX HEALTH. Clogs the HEALTH bar, preventing further healing. Cannot die. Cannot be consumed. When replenishing HEALTH, gaining SILVER BLOOD, or restoring RESOURCES, gains THIN ICE equal to the full amount instead. At TURN END, loses all PERMAFROST on self.",
+    },
+
+    [effectKeys.FRIGID_BLOOD]: {
+        name: "FRIGID BLOOD",
+        title: "Frigid Blood",
+        type: entryTypes.LIMITED_RESOURCE,
+        description:
+            "Capped by MAX HEALTH. Clogs the HEALTH bar, preventing further healing. Cannot die. Cannot be consumed. Raises DAMAGE REDUCTION by the percentage of the entity's MAX HEALTH filled by FRIGID BLOOD. When replenishing HEALTH, gaining SILVER BLOOD, or restoring RESOURCES, gains THIN ICE equal to the full amount instead. At TURN START, while on SELENIAN, converts all BLOOD SACRIFICE on self into FRIGID BLOOD instead of HEALTH. At TURN END, loses all FRIGID BLOOD on self.",
     },
 
     [effectKeys.THIN_ICE]: {
@@ -1633,7 +1744,7 @@ export const LUNATIC_DESCRIPTIONS = {
         title: "Lunar Shroud",
         type: entryTypes.DEFENSIVE_ACTION,
         description:
-            "Gains REFRACTED DIVINITY equal to twice the user's MOONLIGHT. Enters PRISMATIC state.",
+            "Gains REFRACTED DIVINITY equal to twice the user's MOONLIGHT. Enters PRISMATIC.",
     },
 
     [effectKeys.PRISMATIC]: {
@@ -1649,7 +1760,7 @@ export const LUNATIC_DESCRIPTIONS = {
         title: "Refracted Divinity",
         type: entryTypes.MITIGATION_RESOURCE,
         description:
-            "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends REFRACTED DIVINITY to decrease the damage taken, then gains MOONSHINE equal to the amount spent. At TURN START, loses all remaining REFRACTED DIVINITY on self, then raises the entity's LUNACY by 1.25% for every REFRACTED DIVINITY lost this way.",
+            "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends REFRACTED DIVINITY to reduce the damage taken, then gains MOONSHINE equal to the amount spent. At TURN START, loses all remaining REFRACTED DIVINITY on self, then raises the entity's LUNACY by 1.25% for every REFRACTED DIVINITY lost this way.",
     },
 
     [effectKeys.MOONSHINE]: {
@@ -1681,7 +1792,7 @@ export const LUNATIC_DESCRIPTIONS = {
         title: "Silver Blood",
         type: entryTypes.OVERFLOWN_RESOURCE,
         description:
-            "When losing HEALTH, loses SILVER BLOOD on self first. When losing SILVER BLOOD, raises LUNACY by 2.5% for every SILVER BLOOD lost. When SILVER BLOOD is spent, does not trigger effects that trigger when losing SILVER BLOOD.",
+            "When losing HEALTH, loses SILVER BLOOD on self first. When losing SILVER BLOOD, raises LUNACY by 2.5% for every SILVER BLOOD lost. When MAX HEALTH rises past {current} HEALTH, spends SILVER BLOOD to replenish {missing} HEALTH. This does not trigger effects that trigger when losing SILVER BLOOD or gaining HEALTH.",
     },
 
     [effectKeys.MOONLIT_TEARS]: {
@@ -1697,7 +1808,7 @@ export const LUNATIC_DESCRIPTIONS = {
         title: "Lunar Growth",
         type: entryTypes.DEFENSIVE_ACTION,
         description:
-            "Restores RESOURCES on self equal to twice the user's MOONLIGHT. Enters MOON DEW state.",
+            "Restores RESOURCES on self equal to twice the user's MOONLIGHT. Enters MOON DEW.",
     },
 
     [effectKeys.MOON_DEW]: {
@@ -1721,7 +1832,7 @@ export const LUNATIC_DESCRIPTIONS = {
         title: "Lunar Strike",
         type: entryTypes.OFFENSIVE_ACTION,
         description:
-            "Deals TRUE DAMAGE equal to half the average of the user's STRENGTH and DEFENSE.",
+            "Deals TRUE DAMAGE equal to ⌊half the average⌋ of the user's STRENGTH and DEFENSE.",
     },
 
     [elementalKeys.OCEAN]: {
@@ -1745,7 +1856,7 @@ export const LUNATIC_DESCRIPTIONS = {
         title: "Wither",
         type: entryTypes.MECHANIC,
         description:
-            "Combination of FROST and NATURE. While active, when losing HEALTH or SILVER BLOOD, gains MOONLIT TEARS for every HEALTH or SILVER BLOOD lost. Replaces SACRIFICE with LUNAR SHED.",
+            "Combination of FROST and NATURE. While active, when losing HEALTH or SILVER BLOOD, gains MOONLIT TEARS equal to the HEALTH or SILVER BLOOD lost. Replaces SACRIFICE with LUNAR SHED.",
     },
 
     [actionKeys.LUNAR_SHED]: {
@@ -1753,7 +1864,7 @@ export const LUNATIC_DESCRIPTIONS = {
         title: "Lunar Shed",
         type: entryTypes.OFFENSIVE_ACTION,
         description:
-            "Enters GIBBOUS state. Halves the user's total HEALTH. Gains MYCELIUM equal to the amount lost.",
+            "Enters GIBBOUS. ⌊Halves⌋ the user's {total} HEALTH. Gains MYCELIUM equal to the amount lost.",
     },
 
     [effectKeys.GIBBOUS]: {
@@ -1761,7 +1872,7 @@ export const LUNATIC_DESCRIPTIONS = {
         title: "Gibbous",
         type: entryTypes.STATE,
         description:
-            "Raises DAMAGE REDUCTION by the missing HEALTH percentage. At TURN START, exits this state.",
+            "Raises DAMAGE REDUCTION by the {missing} HEALTH percentage. At TURN START, exits this state.",
     },
 
     [effectKeys.MYCELIUM]: {
@@ -1785,7 +1896,7 @@ export const LUNATIC_DESCRIPTIONS = {
         title: "Funerary Urn",
         type: entryTypes.MITIGATION_RESOURCE,
         description:
-            "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends FUNERARY URN to reduce the damage taken. At TURN START, loses all FUNERARY URN.",
+            "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends FUNERARY URN to reduce the damage taken. At TURN START, loses all FUNERARY URN on self.",
     },
 
     [actionKeys.LUNAR_SMITE]: {
@@ -1801,7 +1912,7 @@ export const LUNATIC_DESCRIPTIONS = {
         title: "Albedo",
         type: entryTypes.MECHANIC,
         description:
-            "Combination of NATURE, FROST, and SCORCH. While active, on MOON PHASE, raises MOONLIGHT by 1. Replaces MIRROR with SHATTER.",
+            "Combination of NATURE, FROST, and SCORCH. While active, at MOON PHASE, raises MOONLIGHT by 1. Replaces MIRROR with SHATTER.",
     },
 
     [actionKeys.SHATTER]: {
@@ -1883,7 +1994,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Attain",
         type: entryTypes.TRANSFORMATIVE_ACTION,
         description:
-            "Exits BOUNDARY OF SELF and enters ASCENDANCE OF SPIRIT. Spends all FLAME OF DIVINITY on self. Raises REVELATION and FORTITUDE by a total of a percentage of their sum equivalent to the FLAME OF DIVINITY spent, raising the lower one until it is no longer lower than the other, then alternating, starting with REVELATION. Then, if TARNISHED SIN is higher than EMPYREAN VIRTUE, absolves TARNISHED SIN equal to the FLAME OF DIVINITY spent until it is no longer higher than EMPYREAN VIRTUE; otherwise, tarnishes EMPYREAN VIRTUE equal to the FLAME OF DIVINITY spent until it is no longer higher than TARNISHED SIN. This is a FREE ACTION.",
+            "Exits BOUNDARY OF SELF and enters ASCENDANCE OF SPIRIT. Spends all FLAME OF DIVINITY on self. Raises REVELATION and FORTITUDE by a total of a ⌊percentage⌋ of their sum equivalent to the FLAME OF DIVINITY spent, raising the lower one until it is no longer lower than the other, then alternating, starting with REVELATION. Then, if TARNISHED SIN is higher than EMPYREAN VIRTUE, absolves TARNISHED SIN equal to the FLAME OF DIVINITY spent until it is no longer higher than EMPYREAN VIRTUE; otherwise, tarnishes EMPYREAN VIRTUE equal to the FLAME OF DIVINITY spent until it is no longer higher than TARNISHED SIN. This is a FREE ACTION.",
     },
 
     [effectKeys.REVELATION]: {
@@ -1921,7 +2032,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Enlightenment",
         type: entryTypes.LIMITED_RESOURCE,
         description:
-            "Capped by MAX ENLIGHTENMENT. When replenishing ENLIGHTENMENT above the limit, gains INSIGHT instead. When ENLIGHTENMENT reaches 0, replenishes missing ENLIGHTENMENT, then taints TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 0.75% into TAINTED SOUL for every ENLIGHTENMENT replenished.",
+            "Capped by MAX ENLIGHTENMENT. When replenishing ENLIGHTENMENT above the limit, gains INSIGHT instead. When ENLIGHTENMENT reaches 0, replenishes {missing} ENLIGHTENMENT, then taints TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 0.75% into TAINTED SOUL for every ENLIGHTENMENT replenished. Cannot replenish more than the remaining TARNISHED SIN and EMPYREAN VIRTUE can be tainted for.",
     },
 
     [effectKeys.MAX_ENLIGHTENMENT]: {
@@ -1937,7 +2048,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Insight",
         type: entryTypes.OVERFLOWN_RESOURCE,
         description:
-            "When losing ENLIGHTENMENT, loses INSIGHT on self first. When ENLIGHTENMENT falls below MAX ENLIGHTENMENT, spends INSIGHT to replenish the entity's missing ENLIGHTENMENT. At TURN START, spends all INSIGHT, then tarnishes 0.25% of EMPYREAN VIRTUE on self for every INSIGHT spent, and consecrates 2.5% of the battlefield's DEFILEMENT for every INSIGHT spent. When INSIGHT is spent, does not trigger effects that trigger when losing INSIGHT.",
+            "When losing ENLIGHTENMENT, loses INSIGHT on self first. When MAX ENLIGHTENMENT rises past {current} ENLIGHTENMENT, spends INSIGHT to replenish {missing} ENLIGHTENMENT. At TURN START, loses all INSIGHT on self, then tarnishes 0.25% of EMPYREAN VIRTUE on self for every INSIGHT lost, and consecrates 2.5% of the battlefield's DEFILEMENT for every INSIGHT lost.",
     },
 
     [effectKeys.TARNISHED_SIN]: {
@@ -1961,7 +2072,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Tainted Soul",
         type: entryTypes.JOINT_RESOURCE,
         description:
-            "Starts at 0%. Capped at 100%. Cannot be lowered. Suppresses the entity's TARNISHED SIN and EMPYREAN VIRTUE. Taints TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values.",
+            "Starts at 0%. Capped at 100%. Cannot be lowered. Suppresses the entity's TARNISHED SIN and EMPYREAN VIRTUE. When tainting, converts TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values.",
     },
 
     [effectKeys.ABANDONED_BY_GRACE]: {
@@ -2023,7 +2134,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Tribulation Types",
         type: entryTypes.CATEGORY,
         description:
-            "Includes PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION. All tribulation received has a minimum of 1. When tribulation would bring a target's ENLIGHTENMENT below 0, tarnishes 0.5% of their EMPYREAN VIRTUE for every point of excess tribulation instead. When tribulation would bring a target's MAX ENLIGHTENMENT below 0, taints their TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values instead, converting a total of 2.5% into TAINTED SOUL for every point of excess tribulation.",
+            "Includes PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION. All tribulation received has a minimum of 1. When tribulation would bring a target's ENLIGHTENMENT below 0 and it cannot be replenished, tarnishes 0.5% of their EMPYREAN VIRTUE for every point of excess tribulation instead. When tribulation would bring a target's MAX ENLIGHTENMENT below 0, taints their TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values instead, converting a total of 2.5% into TAINTED SOUL for every point of excess tribulation.",
     },
 
     [tribulationTypes.PHYSICAL]: {
@@ -2071,7 +2182,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Malediction",
         type: entryTypes.SPIRITUAL_ORDINANCE,
         description:
-            "Defaults to 0%. Increases PHYSICAL TRIBULATION and MENTAL TRIBULATION inflicted by the percentage. While on ASCENDANCE OF SPIRIT, effects that raise DAMAGE BONUS raise MALEDICTION instead.",
+            "Defaults to 0%. ⌊Increases⌋ PHYSICAL TRIBULATION and MENTAL TRIBULATION inflicted by the percentage. While on ASCENDANCE OF SPIRIT, effects that raise DAMAGE BONUS raise MALEDICTION instead.",
     },
 
     [effectKeys.BENEDICTION]: {
@@ -2079,7 +2190,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Benediction",
         type: entryTypes.SPIRITUAL_ORDINANCE,
         description:
-            "Defaults to 0%. Decreases PHYSICAL TRIBULATION and MENTAL TRIBULATION inflicted by the percentage. While on ASCENDANCE OF SPIRIT, effects that raise WEAKNESS raise BENEDICTION instead.",
+            "Defaults to 0%. ⌊Decreases⌋ PHYSICAL TRIBULATION and MENTAL TRIBULATION inflicted by the percentage. While on ASCENDANCE OF SPIRIT, effects that raise WEAKNESS raise BENEDICTION instead.",
     },
 
     [effectKeys.GRACE]: {
@@ -2087,7 +2198,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Grace",
         type: entryTypes.SPIRITUAL_ORDINANCE,
         description:
-            "Defaults to 0%. Decreases PHYSICAL TRIBULATION and MENTAL TRIBULATION received by the percentage. While on ASCENDANCE OF SPIRIT, effects that raise DAMAGE REDUCTION raise GRACE instead.",
+            "Defaults to 0%. ⌊Decreases⌋ PHYSICAL TRIBULATION and MENTAL TRIBULATION received by the percentage. While on ASCENDANCE OF SPIRIT, effects that raise DAMAGE REDUCTION raise GRACE instead.",
     },
 
     [effectKeys.DISGRACE]: {
@@ -2095,7 +2206,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Disgrace",
         type: entryTypes.SPIRITUAL_ORDINANCE,
         description:
-            "Defaults to 0%. Increases PHYSICAL TRIBULATION and MENTAL TRIBULATION received by the percentage. While on ASCENDANCE OF SPIRIT, effects that raise FRAGILITY raise DISGRACE instead.",
+            "Defaults to 0%. ⌊Increases⌋ PHYSICAL TRIBULATION and MENTAL TRIBULATION received by the percentage. While on ASCENDANCE OF SPIRIT, effects that raise FRAGILITY raise DISGRACE instead.",
     },
 
     [entryTypes.HEAVENLY_CHOIR]: {
@@ -2111,7 +2222,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Chasten",
         type: entryTypes.OFFENSIVE_ACTION,
         description:
-            "Inflicts PHYSICAL TRIBULATION equal to the user's REVELATION. Then, gains PENITENCE equal to half the user's REVELATION.",
+            "Inflicts PHYSICAL TRIBULATION equal to the user's REVELATION. Then, gains PENITENCE equal to ⌊half⌋ the user's REVELATION.",
     },
 
     [effectKeys.PENITENCE]: {
@@ -2127,7 +2238,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Supplicate",
         type: entryTypes.DEFENSIVE_ACTION,
         description:
-            "Restores RESOURCES on self equal to the user's FORTITUDE. Then, enters IMMACULATE state.",
+            "Restores RESOURCES on self equal to the user's FORTITUDE. Then, enters IMMACULATE.",
     },
 
     [effectKeys.IMMACULATE]: {
@@ -2135,7 +2246,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Immaculate",
         type: entryTypes.STATE,
         description:
-            "Lowers FORTITUDE by a percentage of itself equivalent to the battlefield's DEFILEMENT. At TURN START, exits this state.",
+            "⌊Lowers⌋ FORTITUDE by a percentage of itself equivalent to the battlefield's DEFILEMENT. At TURN START, exits this state.",
     },
 
     [actionKeys.DISCERN]: {
@@ -2151,7 +2262,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Inspiration",
         type: entryTypes.FREE_RESOURCE,
         description:
-            "Raises REVELATION and FORTITUDE, alternating, for every INSPIRATION on self. At TURN END, loses all INSPIRATION on self, then consecrates 2.5% of the battlefield's DEFILEMENT for every INSPIRATION lost.",
+            "Raises REVELATION and FORTITUDE, alternating, starting with REVELATION, for every INSPIRATION on self. At TURN END, loses all INSPIRATION on self, then consecrates 2.5% of the battlefield's DEFILEMENT for every INSPIRATION lost.",
     },
 
     [actionKeys.ATONE]: {
@@ -2159,7 +2270,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Atone",
         type: entryTypes.TRANSFORMATIVE_ACTION,
         description:
-            "Exits ASCENDANCE OF SPIRIT. Defiles the battlefield's PROVIDENCE to absolve the user's TARNISHED SIN. Raises BURDEN OF STIGMA rank by III.",
+            "Exits ASCENDANCE OF SPIRIT. Absolves the user's TARNISHED SIN, up to the battlefield's PROVIDENCE, then defiles PROVIDENCE equal to the amount absolved. Raises BURDEN OF STIGMA rank by III.",
     },
 
     [effectKeys.BURDEN_OF_STIGMA]: {
@@ -2191,7 +2302,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Edict of Angels",
         type: entryTypes.EDICT,
         description:
-            "When using CHASTEN, defiles a tenth of the battlefield's PROVIDENCE, then tarnishes EMPYREAN VIRTUE on all entities equal to half the PROVIDENCE defiled.",
+            "When using CHASTEN, before inflicting PHYSICAL TRIBULATION, defiles a tenth of the battlefield's PROVIDENCE, then tarnishes EMPYREAN VIRTUE on all entities equal to half the PROVIDENCE defiled.",
     },
 
     [choirKeys.SECOND]: {
@@ -2207,7 +2318,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Edict of Archangels",
         type: entryTypes.EDICT,
         description:
-            "When losing ENLIGHTENMENT or INSIGHT, gains MARTYR equal to the amount lost. Raises GRACE by the missing ENLIGHTENMENT percentage.",
+            "When losing ENLIGHTENMENT or INSIGHT, gains MARTYR equal to the amount lost. Raises GRACE by the {missing} ENLIGHTENMENT percentage.",
     },
 
     [effectKeys.MARTYR]: {
@@ -2247,7 +2358,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Sacrilege",
         type: entryTypes.FREE_RESOURCE,
         description:
-            "When using CHASTEN, spends all SACRILEGE to increase the base tribulation inflicted by the amount spent. At TURN END, loses all SACRILEGE on self and tarnishes 2.5% of the entity's EMPYREAN VIRTUE for every SACRILEGE lost.",
+            "When using CHASTEN, spends all SACRILEGE to increase the {base} tribulation inflicted by the amount spent. At TURN END, loses all SACRILEGE on self and tarnishes 2.5% of the entity's EMPYREAN VIRTUE for every SACRILEGE lost.",
     },
 
     [choirKeys.FOURTH]: {
@@ -2311,7 +2422,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Hallowed Echoes",
         type: entryTypes.FIXED_RESOURCE,
         description:
-            "Starts at 0%. Can go from -50% to 50%. Raises MALEDICTION and DISGRACE equal to the entity's HALLOWED ECHOES lower than 0%. Raises BENEDICTION and GRACE equal to the entity's HALLOWED ECHOES higher than 0%. At TURN START, or when exiting the HEAVENLY CHOIRS, sets HALLOWED ECHOES to 0%.",
+            "Starts at 0%. Can go from -50% to 50%. Raises MALEDICTION and DISGRACE equal to the entity's HALLOWED ECHOES lower than 0%. Raises BENEDICTION and GRACE equal to the entity's HALLOWED ECHOES higher than 0%. At TURN START, or upon exiting the HEAVENLY CHOIRS, sets HALLOWED ECHOES to 0%.",
     },
 
     [choirKeys.SEVENTH]: {
@@ -2335,7 +2446,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Codex of Blasphemy",
         type: entryTypes.MECHANIC,
         description:
-            "Can hold up to three BLASPHEMIES. When a fourth one is added, expunges the oldest one to make space. Clicking on any blasphemy expunges it. When exiting the HEAVENLY CHOIRS, expunges all BLASPHEMIES, starting from the oldest.",
+            "Can hold up to three BLASPHEMIES. When a fourth one is added, expunges the oldest one to make space. Clicking on any of the BLASPHEMIES expunges it. Upon exiting the HEAVENLY CHOIRS, expunges all BLASPHEMIES, starting from the oldest.",
     },
 
     [entryTypes.BLASPHEMY]: {
@@ -2351,7 +2462,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Blasphemy of Yesterday",
         type: entryTypes.BLASPHEMY,
         description:
-            "When expunged, if missing ENLIGHTENMENT is higher than current ENLIGHTENMENT, absolves TARNISHED SIN equal to a tenth of the missing ENLIGHTENMENT percentage. When expunged, if current ENLIGHTENMENT is higher than missing ENLIGHTENMENT, tarnishes EMPYREAN VIRTUE equal to a tenth of the percentage of MAX ENLIGHTENMENT filled by current ENLIGHTENMENT.",
+            "When expunged, if {missing} ENLIGHTENMENT is higher than {current} ENLIGHTENMENT, absolves TARNISHED SIN equal to a tenth of the {missing} ENLIGHTENMENT percentage. When expunged, if {current} ENLIGHTENMENT is higher than {missing} ENLIGHTENMENT, tarnishes EMPYREAN VIRTUE equal to a tenth of the percentage of MAX ENLIGHTENMENT filled by {current} ENLIGHTENMENT.",
     },
 
     [blasphemyKeys.TODAY]: {
@@ -2375,7 +2486,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Heavenly Choir: The Eighth",
         type: entryTypes.HEAVENLY_CHOIR,
         description:
-            "Unlocks EDICT OF CHERUBIM. At TURN START, becomes HEAVENLY CHOIR: THE NINTH and awakens the EYE OF HEAVENS.",
+            "Unlocks EDICT OF CHERUBIM. At TURN START, becomes HEAVENLY CHOIR: THE NINTH.",
     },
 
     [edictKeys.CHERUBIM]: {
@@ -2407,7 +2518,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Celestial Stars",
         type: entryTypes.CATEGORY,
         description:
-            "Includes STARS OF APOCALYPSE and STARS OF GENESIS. When exiting the HEAVENLY CHOIRS, enacts all STARS OF GENESIS and STARS OF APOCALYPSE in this order.",
+            "Includes STARS OF APOCALYPSE and STARS OF GENESIS. Upon exiting the HEAVENLY CHOIRS, enacts all STARS OF GENESIS and STARS OF APOCALYPSE in this order.",
     },
 
     [effectKeys.STARS_OF_APOCALYPSE]: {
@@ -2430,7 +2541,8 @@ export const SERAPH_DESCRIPTIONS = {
         name: "HEAVENLY CHOIR: THE NINTH",
         title: "Heavenly Choir: The Ninth",
         type: entryTypes.HEAVENLY_CHOIR,
-        description: "Unlocks EDICT OF SERAPHIM.",
+        description:
+            "Unlocks EDICT OF SERAPHIM. Upon entering this choir, awakens the EYE OF HEAVENS.",
     },
 
     [effectKeys.EYE_OF_HEAVENS]: {

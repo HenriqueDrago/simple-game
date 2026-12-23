@@ -1,0 +1,14 @@
+.qualifier-word {
+    font-style: italic;
+    color: #fdba9b;
+    transition: opacity 0.15s ease;
+    opacity: 0.9;
+}
+
+.qualifier-word:hover {
+    opacity: 1;
+}
+
+.qualifier-word.no-color {
+    color: inherit;
+}

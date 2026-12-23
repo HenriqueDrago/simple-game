@@ -1,0 +1,41 @@
+.rounding-marker {
+    --bracket-y: bottom;
+    --bracket-line: linear-gradient(currentColor, currentColor);
+    padding: 1px 5px;
+    background-image:
+        var(--bracket-line), var(--bracket-line), var(--bracket-line),
+        var(--bracket-line);
+    background-repeat: no-repeat;
+    background-position:
+        left var(--bracket-y),
+        right var(--bracket-y),
+        left var(--bracket-y),
+        right var(--bracket-y);
+    /* Sides, then feet */
+    background-size:
+        1px 80%,
+        1px 80%,
+        7px 1px,
+        7px 1px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition: opacity 0.15s ease;
+    opacity: 0.9;
+}
+
+.rounding-marker:hover {
+    opacity: 1;
+}
+
+.rounding-marker.rounded-down {
+    color: #fcd34d;
+}
+
+.rounding-marker.rounded-up {
+    --bracket-y: top;
+    color: #a7f3d0;
+}
+
+.rounding-marker.no-color {
+    color: inherit;
+}

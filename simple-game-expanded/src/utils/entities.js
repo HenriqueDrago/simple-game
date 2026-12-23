@@ -41,12 +41,33 @@ import {
     setupOptionKeys,
 } from "./enums.js";
 import { getCell } from "./cells.js";
-import { roundNumber } from "./general.js";
+
+// has Permafrost or Frigid Blood
+export function isFrozen(entity) {
+    return (
+        entity[effectKeys.PERMAFROST] > 0 || entity[effectKeys.FRIGID_BLOOD] > 0
+    );
+}
+
+function gainThinIce(entity, amount) {
+    return {
+        ...entity,
+        resources: {
+            ...entity.resources,
+            [effectKeys.THIN_ICE]:
+                (entity.resources[effectKeys.THIN_ICE] ?? 0) + amount,
+        },
+    };
+}
 
 export function restoreResources(entity, amount) {
     let draftEntity = {
         ...entity,
     };
+
+    if (isFrozen(draftEntity)) {
+        return gainThinIce(draftEntity, amount);
+    }
 
     // Health
     if (getEntityMaxHealth(draftEntity) > 0) {
@@ -228,6 +249,7 @@ export function createBaseEntity() {
         [effectKeys.BLOOD_SACRIFICE]: 0,
         [effectKeys.PAST_MEMORIES]: 0,
         [effectKeys.PERMAFROST]: 0,
+        [effectKeys.FRIGID_BLOOD]: 0,
         [effectKeys.UNRELENTING_SHADOWS]: 0,
         [effectKeys.MAX_UNRELENTING_SHADOWS]: 0,
 
@@ -506,6 +528,10 @@ export function gainHp(entity, amount) {
         amount = 0;
     }
 
+    if (isFrozen(draftEntity)) {
+        return gainThinIce(draftEntity, amount);
+    }
+
     const hpGained = Math.min(getMissingHealth(draftEntity), amount);
 
     amount -= hpGained;
@@ -514,20 +540,6 @@ export function gainHp(entity, amount) {
     const sbGained = isElementActive(draftEntity, elementalKeys.OCEAN)
         ? amount
         : 0;
-
-    // Permafrost
-    if (draftEntity[effectKeys.PERMAFROST] > 0) {
-        return {
-            ...draftEntity,
-            resources: {
-                ...draftEntity.resources,
-                [effectKeys.THIN_ICE]:
-                    (draftEntity.resources[effectKeys.THIN_ICE] ?? 0) +
-                    hpGained +
-                    sbGained,
-            },
-        };
-    }
 
     draftEntity = {
         ...draftEntity,
@@ -594,10 +606,13 @@ export function loseHp(entity, amount, reason = null) {
     // Frost
     const isDamage = Object.values(dmgTypes).includes(reason);
     if (isDamage && isElementActive(entity, elementalKeys.FROST)) {
+        const frostKey = entity.states[effectKeys.CEREMONIAL]
+            ? effectKeys.FRIGID_BLOOD
+            : effectKeys.PERMAFROST;
+
         draftEntity = {
             ...draftEntity,
-            [effectKeys.PERMAFROST]:
-                (draftEntity[effectKeys.PERMAFROST] ?? 0) + hpConsumed,
+            [frostKey]: (draftEntity[frostKey] ?? 0) + hpConsumed,
         };
     }
     // Ceremonial
@@ -903,18 +918,25 @@ export function processActionTypeUsed(prev, agentKey, nonAgentKey, action) {
                 draftAgent[effectKeys.OVERHEAT],
             );
 
-            // Strength -> Charge Barrier
+            draftAgent = raiseDynamo(
+                {
+                    ...draftAgent,
+                    [effectKeys.OVERHEAT]:
+                        draftAgent[effectKeys.OVERHEAT] - baseOverheatLost,
+                },
+                baseOverheatLost,
+            );
+
+            // Strength after the base loss -> Charge Barrier
             const strOverheatLost = Math.min(
                 getEntityStr(draftAgent) * constants.OVERHEAT_STR_LOSS,
-                draftAgent[effectKeys.OVERHEAT] - baseOverheatLost,
+                draftAgent[effectKeys.OVERHEAT],
             );
 
             draftAgent = {
                 ...draftAgent,
                 [effectKeys.OVERHEAT]:
-                    draftAgent[effectKeys.OVERHEAT] -
-                    baseOverheatLost -
-                    strOverheatLost,
+                    draftAgent[effectKeys.OVERHEAT] - strOverheatLost,
                 resources: {
                     ...draftAgent.resources,
                     [effectKeys.CHARGE_BARRIER]:
@@ -924,8 +946,6 @@ export function processActionTypeUsed(prev, agentKey, nonAgentKey, action) {
                         ),
                 },
             };
-
-            draftAgent = raiseDynamo(draftAgent, baseOverheatLost);
         }
 
         // Waning Moon
@@ -1317,7 +1337,8 @@ export function isEntityDead(entity) {
         entity.states[effectKeys.BOUNDARY_OF_SELF] ||
         entity.states[effectKeys.ANOINTED_PROXY] ||
         entity[effectKeys.BURDEN_OF_STIGMA] > 0 ||
-        entity[effectKeys.PERMAFROST] > 0
+        entity[effectKeys.PERMAFROST] > 0 ||
+        entity[effectKeys.FRIGID_BLOOD] > 0
     ) {
         return false;
     }
@@ -1436,7 +1457,8 @@ export function getEntityDef(entity) {
     }
 
     if (draftEntity[effectKeys.IRRADIATION] > 0) {
-        totalDef *= Math.max(0, 1 - draftEntity[effectKeys.IRRADIATION] / 100);
+        totalDef *=
+            Math.max(0, 100 - draftEntity[effectKeys.IRRADIATION]) / 100;
     }
 
     return Math.max(0, Math.floor(totalDef));
@@ -1507,11 +1529,12 @@ export function getEntityStr(entity) {
     }
 
     if (draftEntity[effectKeys.IRRADIATION] > 0) {
-        totalStr *= Math.max(0, 1 - draftEntity[effectKeys.IRRADIATION] / 100);
+        totalStr *=
+            Math.max(0, 100 - draftEntity[effectKeys.IRRADIATION]) / 100;
     }
 
     if (draftEntity[effectKeys.OVERHEAT] > 0) {
-        totalStr *= Math.max(0, 1 - draftEntity[effectKeys.OVERHEAT] / 100);
+        totalStr *= Math.max(0, 100 - draftEntity[effectKeys.OVERHEAT]) / 100;
     }
 
     return Math.max(0, Math.floor(totalStr));
@@ -1987,7 +2010,11 @@ export function processHealth(entity) {
     };
 
     // Trim the Health bar to Max Health
-    const CLOG_KEYS = [effectKeys.PERMAFROST, effectKeys.BLOOD_SACRIFICE];
+    const CLOG_KEYS = [
+        effectKeys.PERMAFROST,
+        effectKeys.FRIGID_BLOOD,
+        effectKeys.BLOOD_SACRIFICE,
+    ];
     const clog = CLOG_KEYS.reduce(
         (sum, key) => sum + (draftEntity[key] ?? 0),
         0,
@@ -2836,8 +2863,11 @@ export function addRune(prev, targetKey, nonTargetKey, newRune) {
         });
     }
 
+    // Remove the old rune
     draftTarget = {
         ...newGameState.entities[targetKey],
+        [effectKeys.RUNIC_ARRAY]:
+            newGameState.entities[targetKey][effectKeys.RUNIC_ARRAY].slice(1),
     };
 
     // Activate On Aquisition Effects
@@ -2895,10 +2925,12 @@ export function addRune(prev, targetKey, nonTargetKey, newRune) {
     }
 
     // Add the new rune
-    const newArray = [...draftTarget[effectKeys.RUNIC_ARRAY].slice(1), newRune];
     draftTarget = {
         ...draftTarget,
-        [effectKeys.RUNIC_ARRAY]: [...newArray],
+        [effectKeys.RUNIC_ARRAY]: [
+            ...draftTarget[effectKeys.RUNIC_ARRAY],
+            newRune,
+        ],
     };
 
     newGameState = {
@@ -2972,7 +3004,9 @@ export function detonateVerdandi(prev, targetKey, nonTargetKey) {
 
     draftTarget = gainHp(
         draftTarget,
-        getEntityMaxHealth(draftTarget) * constants.VERDANDI_HEALTH_REGEN,
+        Math.floor(
+            getEntityMaxHealth(draftTarget) * constants.VERDANDI_HEALTH_REGEN,
+        ),
     );
 
     return {
@@ -3318,10 +3352,21 @@ export function getEntityDR(prev, entityKey) {
             getEntityMaxHealth(entity) > 0
                 ? Math.max(
                       0,
-                      1 -
-                          (entity[effectKeys.BLOOD_SACRIFICE] /
-                              getEntityMaxHealth(entity)) *
-                              constants.BS_DR,
+                      (getEntityMaxHealth(entity) -
+                          entity[effectKeys.BLOOD_SACRIFICE] *
+                              constants.BS_DR) /
+                          getEntityMaxHealth(entity),
+                  )
+                : 1;
+    }
+    if (entity[effectKeys.FRIGID_BLOOD] > 0) {
+        drMult *=
+            getEntityMaxHealth(entity) > 0
+                ? Math.max(
+                      0,
+                      (getEntityMaxHealth(entity) -
+                          entity[effectKeys.FRIGID_BLOOD]) /
+                          getEntityMaxHealth(entity),
                   )
                 : 1;
     }
@@ -3330,7 +3375,8 @@ export function getEntityDR(prev, entityKey) {
             getEntityMaxHealth(entity) > 0
                 ? Math.max(
                       0,
-                      1 - getMissingHealth(entity) / getEntityMaxHealth(entity),
+                      (getEntityMaxHealth(entity) - getMissingHealth(entity)) /
+                          getEntityMaxHealth(entity),
                   )
                 : 1;
     }
@@ -3440,20 +3486,20 @@ export function getEntityWeakness(prev, entityKey) {
     }
 
     if (entity[effectKeys.BAD_OMEN] > 0) {
-        weak *= 1 - entity[effectKeys.BAD_OMEN] / 100;
+        weak *= (100 - entity[effectKeys.BAD_OMEN]) / 100;
     }
 
     // Prophecy of Doom held
     if (entity.resources[effectKeys.PROPHECY_OF_DOOM] > 0) {
         weak *=
-            1 -
-            (entity.resources[effectKeys.PROPHECY_OF_DOOM] *
-                constants.PROPHECY_WEAKNESS) /
-                100;
+            (100 -
+                entity.resources[effectKeys.PROPHECY_OF_DOOM] *
+                    constants.PROPHECY_WEAKNESS) /
+            100;
     }
 
     if (entity[effectKeys.IRRADIATION] > 0) {
-        weak *= 1 - entity[effectKeys.IRRADIATION] / 100;
+        weak *= (100 - entity[effectKeys.IRRADIATION]) / 100;
     }
 
     if (entity.states[effectKeys.VISIONARY]) {
@@ -3642,14 +3688,19 @@ export function deleteCondition(entity) {
     };
 }
 
-// Rebuilds the entity from scratch, keeping attributes and setup
+// Rebuilds the entity from scratch, with the attributes chosen during setup
 export function resetCondition(prev, entityKey) {
     const entity = extractEntity(prev, entityKey);
+
+    let attributes = {};
+    for (let attr of ATTRIBUTE_NAMES) {
+        const points = entity.attributes[attr].points;
+        attributes[attr] = { value: points, points };
+    }
+
     const draftEntity = {
         ...createBaseEntity(),
-        attributes: {
-            ...entity.attributes,
-        },
+        attributes,
         controller: entity.controller,
         statDistributionMode: entity.statDistributionMode,
         unspentPoints: entity.unspentPoints,
@@ -3899,8 +3950,9 @@ export function getBenediction(prev, entityKey) {
         entity[effectKeys.TAINTED_SOUL] > 0
     ) {
         bene *=
-            1 -
-            (entity[effectKeys.TAINTED_SOUL] * constants.TAINT_ORDINANCE) / 100;
+            (100 -
+                entity[effectKeys.TAINTED_SOUL] * constants.TAINT_ORDINANCE) /
+            100;
     }
 
     // Hallowed Echoes
@@ -3977,10 +4029,10 @@ export function getGrace(prev, entityKey) {
         isEdictActive(entity, edictKeys.ARCHANGELS) &&
         entity[effectKeys.MAX_ENLIGHTENMENT] > 0
     ) {
-        const missingPercent =
-            (getMissingEnlit(entity) / entity[effectKeys.MAX_ENLIGHTENMENT]) *
-            100;
-        grace *= 1 - (missingPercent * constants.ARCHANGELS_GRACE) / 100;
+        grace *=
+            (entity[effectKeys.MAX_ENLIGHTENMENT] -
+                getMissingEnlit(entity) * constants.ARCHANGELS_GRACE) /
+            entity[effectKeys.MAX_ENLIGHTENMENT];
     }
 
     // Ascendance + Empyrean Virtue above Tarnished Sin
@@ -4072,7 +4124,10 @@ export function getFortitude(prev, entityKey) {
     if (entity.states[effectKeys.IMMACULATE]) {
         const defil = getDefilement(prev);
 
-        fort -= Math.floor(fort * (defil / constants.MAX_PROVIDENCE));
+        fort = Math.floor(
+            (fort * (constants.MAX_PROVIDENCE - defil)) /
+                constants.MAX_PROVIDENCE,
+        );
     }
 
     return Math.max(0, fort);
@@ -4539,18 +4594,12 @@ export function expungeBlas(prev, targetKey, nonTargetKey, blasphemy) {
             if (missingEnlitPercent > filledEnlitPercent) {
                 draftTarget = absolve(
                     draftTarget,
-                    roundNumber(
-                        missingEnlitPercent * constants.YEST_SIN_RATE,
-                        2,
-                    ),
+                    missingEnlitPercent * constants.YEST_SIN_RATE,
                 );
             } else if (filledEnlitPercent > missingEnlitPercent) {
                 draftTarget = tarnish(
                     draftTarget,
-                    roundNumber(
-                        filledEnlitPercent * constants.YEST_SIN_RATE,
-                        2,
-                    ),
+                    filledEnlitPercent * constants.YEST_SIN_RATE,
                 );
             }
             break;
@@ -4564,12 +4613,12 @@ export function expungeBlas(prev, targetKey, nonTargetKey, blasphemy) {
             if (prov > defil) {
                 draftTarget = absolve(
                     draftTarget,
-                    roundNumber(prov * constants.YEST_SIN_RATE, 2),
+                    prov * constants.YEST_SIN_RATE,
                 );
             } else if (defil > prov) {
                 draftTarget = tarnish(
                     draftTarget,
-                    roundNumber(defil * constants.YEST_SIN_RATE, 2),
+                    defil * constants.YEST_SIN_RATE,
                 );
             }
             break;
@@ -4581,17 +4630,11 @@ export function expungeBlas(prev, targetKey, nonTargetKey, blasphemy) {
 
             // Higher sin absolves self, higher virtue tarnishes self
             if (sin > virtue) {
-                const sinTransfer = roundNumber(
-                    sin * constants.YEST_SIN_RATE,
-                    2,
-                );
+                const sinTransfer = sin * constants.YEST_SIN_RATE;
                 draftTarget = absolve(draftTarget, sinTransfer);
                 draftNonTarget = tarnish(draftNonTarget, sinTransfer);
             } else if (virtue > sin) {
-                const sinTransfer = roundNumber(
-                    virtue * constants.YEST_SIN_RATE,
-                    2,
-                );
+                const sinTransfer = virtue * constants.YEST_SIN_RATE;
                 draftTarget = tarnish(draftTarget, sinTransfer);
                 draftNonTarget = absolve(draftNonTarget, sinTransfer);
             }
@@ -4626,6 +4669,7 @@ export function getMissingHealth(entity) {
         getEntityMaxHealth(entity) -
             entity[effectKeys.HEALTH] -
             (entity[effectKeys.PERMAFROST] ?? 0) -
+            (entity[effectKeys.FRIGID_BLOOD] ?? 0) -
             entity[effectKeys.BLOOD_SACRIFICE],
     );
 }
@@ -4730,10 +4774,7 @@ export function getUsableCelestialStars(entity, starKey) {
         return 0;
     }
 
-    const stars = entity[starKey] ?? 0;
-    return starKey === effectKeys.STARS_OF_APOCALYPSE
-        ? Math.max(0, Math.min(stars, getTotalEnlit(entity) - 1))
-        : stars;
+    return entity[starKey] ?? 0;
 }
 
 export function enactCelestialStars(prev, amount, starKey, entityKey) {

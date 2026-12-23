@@ -53,10 +53,8 @@ function TooltipDisplay() {
                             for (let ai of Object.entries(presetAi)) {
                                 if (
                                     ai[1].desc.includes(activeTooltip.type) &&
-                                    game.progressStatus[ai[0]] !==
-                                        progKeys.ALWAYS_OPEN &&
-                                    game.progressStatus[ai[0]] !==
-                                        progKeys.OPEN_UNDEFEATED
+                                    game.progressStatus[ai[0]] ===
+                                        progKeys.LOCKED
                                 ) {
                                     return;
                                 }

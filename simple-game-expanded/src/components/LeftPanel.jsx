@@ -59,22 +59,20 @@ const FIXED_BARS_CONFIG = {
 
 const RANKED_COUNTERS_CONFIG = {
     [effectKeys.STARGATE]: {
-        label: "STARGATE",
+        label: "Stargate",
         style: {
             color: "#ea80fc",
             borderColor: "#e040fb",
-            backgroundColor: "rgba(224, 64, 251, 0.15)",
-            boxShadow: "inset 0 0 8px rgba(234, 128, 252, 0.3)",
         },
+        rankStyle: { backgroundColor: "rgba(224, 64, 251, 0.3)" },
     },
     [effectKeys.BURDEN_OF_STIGMA]: {
-        label: "BURDEN OF STIGMA",
+        label: "Burden of Stigma",
         style: {
             color: "#e0a96d",
             borderColor: "#b87333",
-            backgroundColor: "rgba(184, 115, 51, 0.2)",
-            boxShadow: "inset 0 0 8px rgba(184, 115, 51, 0.35)",
         },
+        rankStyle: { backgroundColor: "rgba(184, 115, 51, 0.3)" },
     },
 };
 
@@ -323,6 +321,7 @@ export default function LeftPanel({ entityKey }) {
                                 label={config.label}
                                 roman={true}
                                 style={config.style}
+                                rankStyle={config.rankStyle}
                                 tooltip={key}
                             />
                         );

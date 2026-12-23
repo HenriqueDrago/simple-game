@@ -152,6 +152,7 @@ export const effectKeys = Object.freeze({
     RADIANT: "radiant",
     BLOOD_SACRIFICE: "bloodSacrifice",
     PERMAFROST: "permafrost",
+    FRIGID_BLOOD: "frigidBlood",
     SONORITY: "sonority",
     RESONANT: "resonant",
     HALO: "halo",
@@ -316,6 +317,13 @@ export const effectKeys = Object.freeze({
     ACTIVE_PHASE: "activePhase",
     TURN_END: "turnEnd",
     FREE_ACTION: "freeAction",
+    ROUNDED_DOWN: "roundedDown",
+    ROUNDED_UP: "roundedUp",
+    MISSING: "missingAmount",
+    CURRENT: "currentAmount",
+    TOTAL: "totalAmount",
+    BASE: "baseAmount",
+    FINAL: "finalAmount",
 });
 
 export const runeKeys = Object.freeze({
@@ -513,8 +521,8 @@ export const commandKeys = Object.freeze({
 });
 
 export const deathmatchKeys = Object.freeze({
-    TRUE_DMG: "trueDmg",
     MAX_HEALTH: "maxHealth",
+    TRUE_DMG: "trueDmg",
     FRAGILITY: "fragility",
     DAMAGE_REDUCTION: "damageReduction",
     TURN_TIME: "turnTime",

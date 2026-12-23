@@ -39,33 +39,6 @@
     font-size: 1rem;
 }
 
-/* Color Mode Select */
-.history-header .history-color-select {
-    margin-left: auto;
-    margin-right: 10px;
-    height: 28px;
-    padding: 0 8px;
-    background-color: #000000;
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    border-radius: 0;
-    font-size: 0.8rem;
-    font-weight: bold;
-    cursor: pointer;
-    box-sizing: border-box;
-    transition: border-color 0.15s ease;
-}
-
-.history-header .history-color-select:focus {
-    outline: none;
-    border-color: #ffffff;
-}
-
-.history-header .history-color-select option {
-    background-color: #000000;
-    color: #ffffff;
-}
-
 /* Close Button */
 .history-header button {
     background: transparent;

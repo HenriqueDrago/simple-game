@@ -1,6 +1,6 @@
 import { coloredStars, roundPhasesMap, subphaseDescKeys } from "./constants.js";
 import { DESCRIPTIONS } from "./descriptions.js";
-import { commandKeys, eventKeys, starfallPhases } from "./enums.js";
+import { commandKeys, effectKeys, eventKeys, starfallPhases } from "./enums.js";
 
 // Combine all entries values (as an array without their keys)
 const allEntries = [...Object.entries(DESCRIPTIONS)];
@@ -20,6 +20,19 @@ export const keywordDictionary = allEntries.reduce((acc, entry) => {
 export const sortedKeywordList = Object.keys(keywordDictionary).sort(
     (a, b) => b.length - a.length,
 );
+
+// Rounding entry of each marker
+export const roundingMarkerMap = {
+    "⌊": effectKeys.ROUNDED_DOWN,
+    "⌈": effectKeys.ROUNDED_UP,
+};
+
+// Captures the marked chunks with their markers
+export const markerRegex = /(⌊[^⌋]*⌋|⌈[^⌉]*⌉|\{[^}]*\})/g;
+
+export function removeMarkers(text) {
+    return text.replace(/[⌊⌋⌈⌉{}]/g, "");
+}
 
 export function getKeyName(key) {
     return DESCRIPTIONS[key]?.title ?? String(key);

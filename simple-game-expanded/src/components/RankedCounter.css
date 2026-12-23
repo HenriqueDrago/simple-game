@@ -1,10 +1,12 @@
 .ranked-counter-container {
+    width: 100%;
+    height: 30px;
     display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 28px;
+    align-items: stretch;
     border: 1px solid gray;
-    margin: 4px 0;
+    box-sizing: border-box;
+    font-weight: bold;
+    white-space: nowrap;
     transition:
         opacity 0.2s ease,
         filter 0.2s ease;
@@ -15,11 +17,27 @@
     filter: grayscale(50%);
 }
 
-.ranked-counter-container span {
-    font-weight: bold;
+.ranked-counter-label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    font-size: 0.85rem;
+}
+
+.ranked-counter-rank {
+    min-width: 56px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0 8px;
+    border-left: 1px solid;
+    border-color: inherit;
+    box-sizing: border-box;
+    font-family: Georgia, "Times New Roman", serif;
     letter-spacing: 1px;
 }
 
-.ranked-counter-container .counter-amount.is-preview {
+.ranked-counter-rank .is-preview {
     opacity: 0.75;
 }

@@ -18,7 +18,7 @@ export default function PlannerAddStep({
     onAdd,
     onSuggest,
 }) {
-    const { game } = useGame();
+    const { game, gameSettings } = useGame();
     const controller = extractEntity(state, player)?.controller;
     const [chosenAi, setChosenAi] = useState({});
     const preferred = chosenAi[player] ?? controller;
@@ -41,7 +41,7 @@ export default function PlannerAddStep({
                 onSubmit={(command) => onAdd(player, command)}
             />
 
-            {!game.progressMode && (
+            {!game.progressMode && gameSettings.plannerAi && (
                 <div className="planner-add-ai">
                     <select
                         value={aiKey}

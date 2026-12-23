@@ -18,6 +18,7 @@ function HpBar({ entity, simEntity }) {
     const silverHp = entity.resources?.[effectKeys.SILVER_BLOOD] ?? 0;
     const baseBs = entity[effectKeys.BLOOD_SACRIFICE] ?? 0;
     const basePf = entity[effectKeys.PERMAFROST] ?? 0;
+    const baseFb = entity[effectKeys.FRIGID_BLOOD] ?? 0;
 
     const simHp = simEntity ? simEntity.currHp : baseHp;
     const simSilver = simEntity
@@ -27,18 +28,23 @@ function HpBar({ entity, simEntity }) {
         ? (simEntity[effectKeys.BLOOD_SACRIFICE] ?? 0)
         : baseBs;
     const simPf = simEntity ? (simEntity[effectKeys.PERMAFROST] ?? 0) : basePf;
+    const simFb = simEntity
+        ? (simEntity[effectKeys.FRIGID_BLOOD] ?? 0)
+        : baseFb;
 
     const isHpSimulating =
         simEntity &&
         (simHp !== baseHp ||
             simSilver !== silverHp ||
             simBs !== baseBs ||
-            simPf !== basePf);
+            simPf !== basePf ||
+            simFb !== baseFb);
 
     const displayHp = isHpSimulating ? simHp : baseHp;
     const displaySilver = isHpSimulating ? simSilver : silverHp;
     const displayBs = isHpSimulating ? simBs : baseBs;
     const displayPf = isHpSimulating ? simPf : basePf;
+    const displayFb = isHpSimulating ? simFb : baseFb;
 
     const displayHasSilver = displaySilver > 0;
     const displayHasBs = displayBs > 0;
@@ -55,7 +61,7 @@ function HpBar({ entity, simEntity }) {
             ? Math.min(100, (Math.max(0, simHp - baseHp) / maxHealth) * 100)
             : 0;
 
-    // Health -> Permafrost -> Blood Sacrifice
+    // Health -> Permafrost -> Frigid Blood -> Blood Sacrifice
     const clogSegment = (start, amount) => {
         const left =
             maxHealth > 0 ? Math.min(100, (start / maxHealth) * 100) : 0;
@@ -67,10 +73,12 @@ function HpBar({ entity, simEntity }) {
     };
     const basePfSeg = clogSegment(baseHp, basePf);
     const simPfSeg = clogSegment(simHp, simPf);
+    const baseFbSeg = clogSegment(baseHp + basePf, baseFb);
+    const simFbSeg = clogSegment(simHp + simPf, simFb);
 
     const baseBsLeft =
         maxHealth > 0
-            ? Math.min(100, ((baseHp + basePf) / maxHealth) * 100)
+            ? Math.min(100, ((baseHp + basePf + baseFb) / maxHealth) * 100)
             : 0;
     const baseBsPercentage =
         maxHealth > 0
@@ -81,14 +89,16 @@ function HpBar({ entity, simEntity }) {
             : 0;
 
     const simBsLeft =
-        maxHealth > 0 ? Math.min(100, ((simHp + simPf) / maxHealth) * 100) : 0;
+        maxHealth > 0
+            ? Math.min(100, ((simHp + simPf + simFb) / maxHealth) * 100)
+            : 0;
     const simBsPercentage =
         maxHealth > 0
             ? Math.min(Math.max(0, 100 - simBsLeft), (simBs / maxHealth) * 100)
             : 0;
 
-    const baseClog = basePf + baseBs;
-    const simClog = simPf + simBs;
+    const baseClog = basePf + baseFb + baseBs;
+    const simClog = simPf + simFb + simBs;
     const baseTotal = baseHp + baseClog;
     const simTotal = simHp + simClog;
 
@@ -160,6 +170,19 @@ function HpBar({ entity, simEntity }) {
                                 {` (+${displayPf})`}
                             </span>
                         )}
+                        {displayFb > 0 && (
+                            <span
+                                className="frigid-blood-hp"
+                                onMouseDown={(e) =>
+                                    handleSpawnTooltip(
+                                        e,
+                                        effectKeys.FRIGID_BLOOD,
+                                    )
+                                }
+                            >
+                                {` (+${displayFb})`}
+                            </span>
+                        )}
                         {displayHasBs && (
                             <span
                                 className="blood-sacrifice-hp"
@@ -211,18 +234,16 @@ function HpBar({ entity, simEntity }) {
                     />
                 )}
 
-                {basePfSeg.width > 0 && (
-                    <div
-                        className="pf-fill base-clog"
-                        style={{
-                            left: `${basePfSeg.left}%`,
-                            width: `${basePfSeg.width}%`,
-                        }}
-                        onMouseDown={(e) =>
-                            handleSpawnTooltip(e, effectKeys.PERMAFROST)
-                        }
-                    />
-                )}
+                <div
+                    className="pf-fill base-clog"
+                    style={{
+                        left: `${basePfSeg.left}%`,
+                        width: `${basePfSeg.width}%`,
+                    }}
+                    onMouseDown={(e) =>
+                        handleSpawnTooltip(e, effectKeys.PERMAFROST)
+                    }
+                />
 
                 {isHpSimulating && simPfSeg.width > 0 && (
                     <div
@@ -234,18 +255,37 @@ function HpBar({ entity, simEntity }) {
                     />
                 )}
 
-                {baseBsPercentage > 0 && (
+                <div
+                    className="fb-fill base-clog"
+                    style={{
+                        left: `${baseFbSeg.left}%`,
+                        width: `${baseFbSeg.width}%`,
+                    }}
+                    onMouseDown={(e) =>
+                        handleSpawnTooltip(e, effectKeys.FRIGID_BLOOD)
+                    }
+                />
+
+                {isHpSimulating && simFbSeg.width > 0 && (
                     <div
-                        className="bs-fill base-bs"
+                        className="fb-fill sim-clog"
                         style={{
-                            left: `${baseBsLeft}%`,
-                            width: `${baseBsPercentage}%`,
+                            left: `${simFbSeg.left}%`,
+                            width: `${simFbSeg.width}%`,
                         }}
-                        onMouseDown={(e) =>
-                            handleSpawnTooltip(e, effectKeys.BLOOD_SACRIFICE)
-                        }
                     />
                 )}
+
+                <div
+                    className="bs-fill base-bs"
+                    style={{
+                        left: `${baseBsLeft}%`,
+                        width: `${baseBsPercentage}%`,
+                    }}
+                    onMouseDown={(e) =>
+                        handleSpawnTooltip(e, effectKeys.BLOOD_SACRIFICE)
+                    }
+                />
 
                 {isHpSimulating && simBsPercentage > 0 && (
                     <div

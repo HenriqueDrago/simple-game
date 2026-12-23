@@ -2081,8 +2081,8 @@ export async function voyagerAI(context) {
         return Math.ceil(
             (Math.max(
                 0,
-                ignorableDef,
-                -Math.max(0, sim.entities[agentKey][effectKeys.STARGATE]),
+                ignorableDef -
+                    Math.max(0, sim.entities[agentKey][effectKeys.STARGATE]),
             ) *
                 constants.ACC_STARBLIGHT_CONVERSION) /
                 constants.GRAVITATION_GAIN,
@@ -3573,6 +3573,18 @@ export function lunaticAI(context) {
         return result1;
     }
 
+    // Reset the condition as a last resort
+    if (canUseAction(prev, agentKey, actionKeys.ATTUNE)) {
+        const simAttune = createSimulator(context)(actionKeys.ATTUNE);
+
+        if (canUseAction(simAttune, agentKey, actionKeys.DA_CAPO)) {
+            return [
+                buildAction(actionKeys.ATTUNE),
+                buildAction(actionKeys.DA_CAPO),
+            ];
+        }
+    }
+
     console.error("lunatic fallback");
     return buildAction(actionKeys.GUARD);
 }
@@ -4146,9 +4158,13 @@ export async function seraphAI(context) {
                 currentAgent?.[effectKeys.STARS_OF_APOCALYPSE] > 0 &&
                 getTotalEnlit(currentAgent) > 1
             ) {
+                // Keep at least 1 Enlightenment
+                const apocAmount = getTotalEnlit(currentAgent) - 1;
+
                 sim = await centralAIManagement(sim, agentKey, nonAgentKey, {
                     type: commandKeys.USE_CELESTIAL_STARS,
                     field: effectKeys.STARS_OF_APOCALYPSE,
+                    amount: apocAmount,
                 });
 
                 commandArray = [
@@ -4156,6 +4172,7 @@ export async function seraphAI(context) {
                     {
                         type: commandKeys.USE_CELESTIAL_STARS,
                         field: effectKeys.STARS_OF_APOCALYPSE,
+                        amount: apocAmount,
                     },
                 ];
 

@@ -134,7 +134,7 @@ export const constants = Object.freeze({
     BASE_HEALTH: 20,
     BASE_MANA: 10,
 
-    ACC_STARBLIGHT_CONVERSION: 5,
+    ACC_STARBLIGHT_CONVERSION: 2.5,
 
     // Sonority
     BABEL_RATE: 1 / 10,
@@ -633,6 +633,9 @@ export const INITIAL_GLOSSARY_SPECS = {
     searchQuery: "",
     matchCase: false,
     matchWholeWord: false,
+    scrollTarget: null,
+    backStack: [],
+    forwardStack: [],
 };
 
 export const shortcutList = Object.freeze([
@@ -756,8 +759,7 @@ export const shortcutList = Object.freeze([
 export const INITIAL_PERSISTENT_UI = {
     history: false,
     planner: false,
-    historyColor: false,
-    glossaryColor: false,
+    colorfulText: true,
     pauseOnBlur: true,
     shiftToggle: false,
     ctrlToggle: false,
@@ -774,6 +776,9 @@ export const INITIAL_PERSISTENT_UI = {
 export const INITIAL_GAME_SETTINGS = {
     hoverSimulations: true,
     pauseStopsTimer: true,
+    planner: true,
+    plannerAutoPlay: true,
+    plannerAi: true,
 };
 
 // Seconds; 0 turns the limit off
@@ -789,14 +794,6 @@ export const EXTRA_TURN_MIN_TIME = 10;
 // Step or gap 0 never grows, max 0 has no limit
 export const INITIAL_DEATHMATCH = {
     enabled: false,
-    [deathmatchKeys.TRUE_DMG]: {
-        enabled: false,
-        start: 15,
-        amount: 1,
-        step: 1,
-        gap: 1,
-        max: 0,
-    },
     [deathmatchKeys.MAX_HEALTH]: {
         enabled: false,
         start: 15,
@@ -804,6 +801,14 @@ export const INITIAL_DEATHMATCH = {
         step: 5,
         gap: 1,
         max: 50,
+    },
+    [deathmatchKeys.TRUE_DMG]: {
+        enabled: false,
+        start: 15,
+        amount: 1,
+        step: 1,
+        gap: 1,
+        max: 0,
     },
     [deathmatchKeys.FRAGILITY]: {
         enabled: true,
@@ -849,16 +854,16 @@ export const INITIAL_DEATHMATCH = {
 // Display data of the deathmatch penalties
 export const DEATHMATCH_PENALTIES = [
     {
-        key: deathmatchKeys.TRUE_DMG,
-        label: "True Damage",
-        desc: "Dealt to both players",
-        unit: "",
-    },
-    {
         key: deathmatchKeys.MAX_HEALTH,
         label: "Max Health",
         desc: "Lunic Damage, % of current Max Health",
         unit: "%",
+    },
+    {
+        key: deathmatchKeys.TRUE_DMG,
+        label: "True Damage",
+        desc: "Dealt to both players",
+        unit: "",
     },
     {
         key: deathmatchKeys.FRAGILITY,

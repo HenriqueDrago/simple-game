@@ -9,6 +9,7 @@ export default function RankedCounter({
     label,
     roman = false,
     style,
+    rankStyle,
     tooltip = null,
 }) {
     const { game } = useGame();
@@ -45,10 +46,10 @@ export default function RankedCounter({
                 }
             }}
         >
-            <span>
-                {`${label}: `}
+            <span className="ranked-counter-label">{label}</span>
+            <span className="ranked-counter-rank" style={rankStyle}>
                 <span
-                    className={`counter-amount ${
+                    className={`${
                         isNumberChanged && !isNewResource && !willDissapear
                             ? "is-preview"
                             : ""

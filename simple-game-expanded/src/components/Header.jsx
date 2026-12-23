@@ -48,6 +48,7 @@ function Header() {
         handleUndo,
         handleRedo,
         plan,
+        gameSettings,
         handlePlanStart,
         isStateView,
         realGame,
@@ -402,6 +403,7 @@ function Header() {
                 {!isSetup && (
                     <button
                         className="hdr-btn"
+                        disabled={!gameSettings.planner}
                         onClick={() => {
                             if (!plan) {
                                 handlePlanStart();
