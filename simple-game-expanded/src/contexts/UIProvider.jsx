@@ -137,19 +137,21 @@ export default function UIProvider({ children }) {
             if (depth === 0) {
                 const TOOLTIP_WIDTH = 320;
                 const MAX_TOOLTIP_HEIGHT = 400;
-                const MARGIN = 15;
+                const MARGIN = 20;
+                const OFFSET = 15;
 
                 const clampedX = Math.max(
                     MARGIN,
                     Math.min(
-                        tooltipData.x,
+                        tooltipData.x + OFFSET,
                         window.innerWidth - TOOLTIP_WIDTH - MARGIN,
                     ),
                 );
+                // Short windows give up the top margin first
                 const clampedY = Math.max(
-                    MARGIN,
+                    0,
                     Math.min(
-                        tooltipData.y,
+                        Math.max(MARGIN, tooltipData.y - OFFSET),
                         window.innerHeight - MAX_TOOLTIP_HEIGHT - MARGIN,
                     ),
                 );

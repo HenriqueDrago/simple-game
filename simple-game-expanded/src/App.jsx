@@ -864,10 +864,6 @@ function App() {
 
     return (
         <div className="app-container">
-            {tooltipStack?.length > 0 && (
-                <Backdrop onClick={handleClearTooltip} />
-            )}
-
             {UIElements?.resetModal && (
                 <Modal
                     mainText={"Do you wish to reset your progress?"}
@@ -926,6 +922,9 @@ function App() {
             <TimerPanel />
             <DeathmatchPanel />
             <MatchStatsModal />
+            {tooltipStack?.length > 0 && (
+                <Backdrop onClick={handleClearTooltip} />
+            )}
             <TooltipDisplay />
 
             <Header />

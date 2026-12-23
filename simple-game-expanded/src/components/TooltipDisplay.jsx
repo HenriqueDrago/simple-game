@@ -13,12 +13,14 @@ function TooltipDisplay() {
     const { tooltipStack, handleSetTooltip } = useUI();
     const { game } = useGame();
 
-    // Auto-scroll to the bottom when a new definition is added
+    // Scroll to the start of the newest definition
     useEffect(() => {
-        if (scrollRef.current) {
-            scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+        const items = scrollRef.current?.children;
+        if (items?.length > 0) {
+            scrollRef.current.scrollTop =
+                items[items.length - 1].offsetTop - items[0].offsetTop;
         }
-    }, [tooltipStack.length]);
+    }, [tooltipStack]);
 
     // Return early if stack empty
     if (!tooltipStack || tooltipStack.length === 0) {
@@ -28,8 +30,8 @@ function TooltipDisplay() {
     // Dictates panel's position based on the first item
     const rootPosition = tooltipStack[0];
     const dynamicPositionStyle = {
-        left: `${rootPosition.x + 15}px`,
-        top: `${rootPosition.y - 15}px`,
+        left: `${rootPosition.x}px`,
+        top: `${rootPosition.y}px`,
         zIndex: 9999,
     };
 

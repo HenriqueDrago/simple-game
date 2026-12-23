@@ -2,6 +2,8 @@ import "./ControlPanel.css";
 import MenuKeyHint from "./MenuKeyHint";
 import { presetAi } from "../utils/constants";
 import {
+    effectKeys,
+    entryTypes,
     sdmKeys,
     entityKeys,
     setupOptionKeys,
@@ -19,7 +21,7 @@ function ControlPanel({ entityKey }) {
         handleRandomizeStats,
         handleAiChange,
     } = useGame();
-    const { setupCursor } = useUI();
+    const { setupCursor, handleSpawnTooltip } = useUI();
 
     if (game.status !== turnStatus.SETUP) {
         return null;
@@ -48,7 +50,12 @@ function ControlPanel({ entityKey }) {
     return (
         <div className="control-panel-container">
             {!(game.progressMode && entityKey === entityKeys.PLAYER_TWO) && (
-                <div className={boxClass(setupOptionKeys.DISTRIBUTION)}>
+                <div
+                    className={boxClass(setupOptionKeys.DISTRIBUTION)}
+                    onMouseDown={(e) =>
+                        handleSpawnTooltip(e, entryTypes.BASE_ATTRIBUTES)
+                    }
+                >
                     <label
                         className="control-box-label"
                         htmlFor={`distribution-mode-${entityKey}`}
@@ -94,7 +101,12 @@ function ControlPanel({ entityKey }) {
             )}
 
             {!(game.progressMode && entityKey === entityKeys.PLAYER_ONE) && (
-                <div className={boxClass(setupOptionKeys.CONTROLLER)}>
+                <div
+                    className={boxClass(setupOptionKeys.CONTROLLER)}
+                    onMouseDown={(e) =>
+                        handleSpawnTooltip(e, effectKeys.CONTROLLER)
+                    }
+                >
                     <label
                         className="control-box-label"
                         htmlFor={`player-ai-${entityKey}`}

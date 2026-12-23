@@ -31,6 +31,7 @@ import {
     commandKeys,
     eventKeys,
     deathmatchKeys,
+    dmgTypes,
 } from "./enums.js";
 
 export const ATTRIBUTE_NAMES = [effectKeys.STR, effectKeys.DEF];
@@ -858,24 +859,28 @@ export const INITIAL_DEATHMATCH = {
 export const DEATHMATCH_PENALTIES = [
     {
         key: deathmatchKeys.MAX_HEALTH,
+        descKey: effectKeys.MAX_HEALTH,
         label: "Max Health",
         desc: "Lunic Damage, % of current Max Health",
         unit: "%",
     },
     {
         key: deathmatchKeys.TRUE_DMG,
+        descKey: dmgTypes.TRUE,
         label: "True Damage",
         desc: "Dealt to both players",
         unit: "",
     },
     {
         key: deathmatchKeys.FRAGILITY,
+        descKey: effectKeys.FRAGILITY,
         label: "Fragility",
         desc: "Raised (Disgrace while ascended)",
         unit: "%",
     },
     {
         key: deathmatchKeys.DAMAGE_REDUCTION,
+        descKey: effectKeys.DAMAGE_REDUCTION,
         label: "Damage Reduction",
         desc: "Lowered (Grace while ascended)",
         unit: "%",
@@ -883,6 +888,7 @@ export const DEATHMATCH_PENALTIES = [
     },
     {
         key: deathmatchKeys.TURN_TIME,
+        descKey: effectKeys.TURN_TIMER,
         label: "Time per turn",
         desc: "Lowered, needs the turn timer",
         unit: "%",
@@ -890,6 +896,7 @@ export const DEATHMATCH_PENALTIES = [
     },
     {
         key: deathmatchKeys.TIME_BANK,
+        descKey: effectKeys.TURN_TIMER,
         label: "Time bank",
         desc: "Seconds lost, needs the turn timer",
         unit: "s",
@@ -897,6 +904,7 @@ export const DEATHMATCH_PENALTIES = [
     },
     {
         key: deathmatchKeys.BANK_INCREMENT,
+        descKey: effectKeys.TURN_TIMER,
         label: "No bank increment",
         desc: "Disabled, needs the turn timer",
         unit: "",

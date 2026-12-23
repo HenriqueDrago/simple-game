@@ -19,7 +19,14 @@ function getFieldLimit(key, field) {
 const FIELDS = ["start", "amount", "step", "gap", "max"];
 
 export default function DeathmatchPanel() {
-    const { UIElements, setUIElements } = useUI();
+    const {
+        UIElements,
+        setUIElements,
+        tooltipStack,
+        handleSpawnTooltip,
+        handleClearTooltip,
+    } = useUI();
+    const hasTooltip = tooltipStack.length > 0;
     const {
         game,
         handleDeathmatchChange,
@@ -36,11 +43,11 @@ export default function DeathmatchPanel() {
         }));
     };
 
-    // Close on Escape
+    // Close on Escape, the tooltip first
     useEffect(() => {
         function handleKeyDown(e) {
             if (e.key === "Escape") {
-                handleClose();
+                hasTooltip ? handleClearTooltip() : handleClose();
             }
         }
 
@@ -52,7 +59,7 @@ export default function DeathmatchPanel() {
             window.removeEventListener("keydown", handleKeyDown);
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [UIElements.deathmatchPanel]);
+    }, [UIElements.deathmatchPanel, hasTooltip]);
 
     if (!UIElements.deathmatchPanel) {
         return null;
@@ -171,7 +178,14 @@ export default function DeathmatchPanel() {
 
                                     return (
                                         <tr key={key}>
-                                            <td>
+                                            <td
+                                                onMouseDown={(e) =>
+                                                    handleSpawnTooltip(
+                                                        e,
+                                                        penalty.descKey,
+                                                    )
+                                                }
+                                            >
                                                 <div className="deathmatch-panel-text">
                                                     <span className="deathmatch-panel-label">
                                                         {penalty.label}

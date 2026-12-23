@@ -1,9 +1,13 @@
+import { useRef } from "react";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import { presetAi } from "../utils/constants";
 import { keywordDictionary } from "../utils/dictionary";
 import { entryTypes, progKeys } from "../utils/enums";
 import "./KeywordTooltip.css";
+
+// Pixels the mouse can move and still click
+const DRAG_DISTANCE = 4;
 
 const entryTypeClassMap = {
     [entryTypes.ACTION]: "type-action",
@@ -57,6 +61,7 @@ function KeywordTooltip({
 }) {
     const { game } = useGame();
     const { handleSetTooltip } = useUI();
+    const pressRef = useRef(null);
 
     const isLocked = () => {
         if (game.progressMode) {
@@ -73,7 +78,25 @@ function KeywordTooltip({
         return false;
     };
 
+    // Links open on release, so dragging from them selects text
+    const handleClick = (e) => {
+        const press = pressRef.current;
+        const isDrag =
+            !!press &&
+            Math.hypot(e.clientX - press.x, e.clientY - press.y) >
+                DRAG_DISTANCE;
+
+        if (onSelect && !isLocked() && !isDrag) {
+            onSelect(originalKey);
+        }
+    };
+
     const handleMouseDown = (e) => {
+        if (onSelect && e.button === 0) {
+            pressRef.current = { x: e.clientX, y: e.clientY };
+            return;
+        }
+
         if (e.button === 1 || e.button === 0) {
             e.preventDefault();
             e.stopPropagation();
@@ -108,6 +131,7 @@ function KeywordTooltip({
         <span
             className={`keyword-text ${typeClass} ${isLocked() ? "locked" : ""}`}
             onMouseDown={handleMouseDown}
+            onClick={handleClick}
         >
             {keyword}
         </span>

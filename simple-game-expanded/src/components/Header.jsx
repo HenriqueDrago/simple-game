@@ -102,7 +102,14 @@ function Header() {
     return (
         <header className="hdr-scoreboard-bar">
             <div className="hdr-left">
-                <span className="hdr-main-title">Simple Game</span>
+                <span
+                    className="hdr-main-title"
+                    onMouseDown={(e) =>
+                        handleSpawnTooltip(e, effectKeys.SIMPLE_GAME)
+                    }
+                >
+                    Simple Game
+                </span>
                 <KeyTags />
             </div>
 
@@ -238,6 +245,11 @@ function Header() {
                         {announcement && (
                             <div
                                 className={`hdr-scoreboard-badge${isStateView ? " is-state-view" : ""}`}
+                                onMouseDown={(e) => {
+                                    if (!isMatchOver(game)) {
+                                        handleSpawnTooltip(e, effectKeys.ROUND);
+                                    }
+                                }}
                             >
                                 <span>{announcement}</span>
                             </div>
@@ -255,6 +267,9 @@ function Header() {
                                               ? " is-warning"
                                               : ""
                                 }`}
+                                onMouseDown={(e) =>
+                                    handleSpawnTooltip(e, effectKeys.TURN_TIMER)
+                                }
                             >
                                 <Timer size={16} />
                                 <span>
@@ -457,6 +472,9 @@ function Header() {
                             shortcutsPanel: true,
                         }));
                     }}
+                    onMouseDown={(e) =>
+                        handleSpawnTooltip(e, effectKeys.SHORTCUTS)
+                    }
                 >
                     <Keyboard size={18} />
                     <MenuKeyHint label="K" />

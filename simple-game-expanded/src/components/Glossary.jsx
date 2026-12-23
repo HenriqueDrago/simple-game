@@ -115,7 +115,15 @@ function Glossary() {
             const flags = glossarySpecs?.matchCase ? "" : "i";
             const regex = new RegExp(pattern, flags);
 
-            return rawItems.filter((itemKey) => {
+            const exactName = new RegExp(`^${escaped}$`, flags);
+
+            // Exact name, then other names, then types and descriptions
+            const getRank = (itemKey) => {
+                const name = DESCRIPTIONS[itemKey].name || "";
+                return exactName.test(name) ? 0 : regex.test(name) ? 1 : 2;
+            };
+
+            const matches = rawItems.filter((itemKey) => {
                 const descData = DESCRIPTIONS[itemKey];
                 if (!descData) return false;
 
@@ -129,6 +137,8 @@ function Glossary() {
 
                 return nameMatch || descMatch || typeMatch;
             });
+
+            return matches.sort((a, b) => getRank(a) - getRank(b));
         } catch {
             return rawItems;
         }
