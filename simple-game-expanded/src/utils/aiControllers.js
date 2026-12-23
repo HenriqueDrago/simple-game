@@ -269,6 +269,47 @@ function buildAction(action, command = commandKeys.USE_ACTION) {
     };
 }
 
+// Absolute difference between sin and virtue
+function getSinGap(entity) {
+    return Math.abs(entity[effectKeys.TARNISHED_SIN] - getVirtue(entity));
+}
+
+// Expunges the first Blasphemy that narrows the sin/virtue gap
+async function expungeUsefulBlasphemy(
+    sim,
+    agentKey,
+    nonAgentKey,
+    blasphemies = [
+        blasphemyKeys.YESTERDAY,
+        blasphemyKeys.TODAY,
+        blasphemyKeys.TOMORROW,
+    ],
+) {
+    const agent = extractEntity(sim, agentKey);
+
+    for (const blasphemy of blasphemies) {
+        const index =
+            agent?.[effectKeys.CODEX_OF_BLASPHEMY]?.indexOf(blasphemy) ?? -1;
+        if (index < 0) {
+            continue;
+        }
+
+        const command = buildAction(index, commandKeys.EXPUNGE_BLAS);
+        const expungeSim = await centralAIManagement(
+            sim,
+            agentKey,
+            nonAgentKey,
+            command,
+        );
+
+        if (getSinGap(extractEntity(expungeSim, agentKey)) < getSinGap(agent)) {
+            return { sim: expungeSim, command };
+        }
+    }
+
+    return null;
+}
+
 // Opponent's Tainted Soul at their turn end
 function getTaintByTurnEnd(simCommit, agentKey, nonAgentKey) {
     let sim = simCommit;
@@ -759,6 +800,7 @@ export function shadowSorcererAI(context) {
             actionKeys.HEAL,
             actionKeys.BLACK_MAYHEM,
             actionKeys.ASCEND,
+            actionKeys.BABEL,
         ]; // actions that consume mana
 
         // Ignore Selenians and Ascended, they have an easy way out
@@ -1661,6 +1703,13 @@ export function augurAI(context) {
     };
 
     const selectBuff = () => {
+        const spAtkLine = evalSpAtk();
+
+        // Special Attack first on Mana Overflow
+        if (spAtkLine && agent.resources[effectKeys.MANA_OVERFLOW] > 0) {
+            return spAtkLine;
+        }
+
         // Sound of Silence at -30% Sonority or less
         if (
             agent[effectKeys.SONORITY] <= -30 &&
@@ -1727,7 +1776,6 @@ export function augurAI(context) {
             }
         }
 
-        const spAtkLine = evalSpAtk();
         if (spAtkLine) {
             return spAtkLine;
         }
@@ -3720,10 +3768,6 @@ export async function seraphAI(context) {
         return score;
     };
 
-    // Absolute difference between sin and virtue
-    const getSinGap = (entity) =>
-        Math.abs(entity[effectKeys.TARNISHED_SIN] - getVirtue(entity));
-
     const getTrueSin = (sim) => {
         let simPostCommit = commitTurn(sim, agentKey, nonAgentKey);
         let postSim = processUpkeep(simPostCommit, agentKey, nonAgentKey);
@@ -3741,7 +3785,7 @@ export async function seraphAI(context) {
     };
 
     // Helper for checking edict/command combination relevancy
-    const isRelevantCombination = (sim, edicts, command) => {
+    const isRelevantCombination = (sim, edicts, command, trueSin) => {
         if (!command) {
             return false;
         }
@@ -3822,7 +3866,7 @@ export async function seraphAI(context) {
         if (
             !edicts[edictKeys.ARCHANGELS] &&
             isEdictUnlocked(draftAgent, edictKeys.ARCHANGELS) &&
-            getTrueSin(sim) < 70
+            trueSin < 70
         ) {
             return false;
         }
@@ -3831,7 +3875,7 @@ export async function seraphAI(context) {
         if (
             edicts[edictKeys.ARCHANGELS] &&
             isEdictUnlocked(draftAgent, edictKeys.ARCHANGELS) &&
-            getTrueSin(sim) >= 70
+            trueSin >= 70
         ) {
             return false;
         }
@@ -4083,121 +4127,18 @@ export async function seraphAI(context) {
                 continue;
             }
 
-            // Yesterday if it narrows the sin/virtue gap
-            if (
-                countBlasphemies(
-                    currentAgent?.[effectKeys.CODEX_OF_BLASPHEMY],
-                    blasphemyKeys.YESTERDAY,
-                ) > 0
-            ) {
-                const index = currentAgent?.[
-                    effectKeys.CODEX_OF_BLASPHEMY
-                ].indexOf(blasphemyKeys.YESTERDAY);
-                const expungeSim = await centralAIManagement(
-                    sim,
-                    agentKey,
-                    nonAgentKey,
-                    {
-                        type: commandKeys.EXPUNGE_BLAS,
-                        field: index,
-                    },
-                );
+            // Blasphemies
+            const expunged = await expungeUsefulBlasphemy(
+                sim,
+                agentKey,
+                nonAgentKey,
+            );
+            if (expunged) {
+                sim = expunged.sim;
+                commandArray = [...commandArray, expunged.command];
 
-                if (
-                    getSinGap(extractEntity(expungeSim, agentKey)) <
-                    getSinGap(currentAgent)
-                ) {
-                    sim = expungeSim;
-
-                    commandArray = [
-                        ...commandArray,
-                        {
-                            type: commandKeys.EXPUNGE_BLAS,
-                            field: index,
-                        },
-                    ];
-
-                    loop += 1;
-                    continue;
-                }
-            }
-
-            // Today if it narrows the sin/virtue gap
-            if (
-                countBlasphemies(
-                    currentAgent?.[effectKeys.CODEX_OF_BLASPHEMY],
-                    blasphemyKeys.TODAY,
-                ) > 0
-            ) {
-                const index = currentAgent?.[
-                    effectKeys.CODEX_OF_BLASPHEMY
-                ].indexOf(blasphemyKeys.TODAY);
-                const expungeSim = await centralAIManagement(
-                    sim,
-                    agentKey,
-                    nonAgentKey,
-                    {
-                        type: commandKeys.EXPUNGE_BLAS,
-                        field: index,
-                    },
-                );
-
-                if (
-                    getSinGap(extractEntity(expungeSim, agentKey)) <
-                    getSinGap(currentAgent)
-                ) {
-                    sim = expungeSim;
-
-                    commandArray = [
-                        ...commandArray,
-                        {
-                            type: commandKeys.EXPUNGE_BLAS,
-                            field: index,
-                        },
-                    ];
-
-                    loop += 1;
-                    continue;
-                }
-            }
-
-            // Tomorrow if it narrows the sin/virtue gap
-            if (
-                countBlasphemies(
-                    currentAgent?.[effectKeys.CODEX_OF_BLASPHEMY],
-                    blasphemyKeys.TOMORROW,
-                ) > 0
-            ) {
-                const index = currentAgent?.[
-                    effectKeys.CODEX_OF_BLASPHEMY
-                ].indexOf(blasphemyKeys.TOMORROW);
-                const expungeSim = await centralAIManagement(
-                    sim,
-                    agentKey,
-                    nonAgentKey,
-                    {
-                        type: commandKeys.EXPUNGE_BLAS,
-                        field: index,
-                    },
-                );
-
-                if (
-                    getSinGap(extractEntity(expungeSim, agentKey)) <
-                    getSinGap(currentAgent)
-                ) {
-                    sim = expungeSim;
-
-                    commandArray = [
-                        ...commandArray,
-                        {
-                            type: commandKeys.EXPUNGE_BLAS,
-                            field: index,
-                        },
-                    ];
-
-                    loop += 1;
-                    continue;
-                }
+                loop += 1;
+                continue;
             }
 
             // Apocalypse Stars
@@ -4230,6 +4171,7 @@ export async function seraphAI(context) {
             edictNumMap?.[currentAgent?.[entryTypes.HEAVENLY_CHOIR]] ?? 0;
         const permutations = getEdictPermutations(edictNum);
         const currentMask = getAgentEdictMask(currentAgent, edictNum);
+        const trueSin = getTrueSin(sim);
 
         for (const command of actionCommands) {
             // Verfy if an action is available
@@ -4243,7 +4185,7 @@ export async function seraphAI(context) {
             for (let i = 0; i < permutations.length; i++) {
                 const { mask, edicts } = permutations[i];
 
-                if (!isRelevantCombination(sim, edicts, command)) {
+                if (!isRelevantCombination(sim, edicts, command, trueSin)) {
                     continue;
                 }
 
