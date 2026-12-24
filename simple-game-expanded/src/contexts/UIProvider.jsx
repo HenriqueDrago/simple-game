@@ -14,6 +14,15 @@ import {
     INITIAL_PERSISTENT_UI,
 } from "../utils/constants";
 
+const NO_HELD_KEYS = {
+    shift: false,
+    alt: false,
+    // Ctrl or Cmd
+    ctrl: false,
+    ctrlKey: false,
+    metaKey: false,
+};
+
 function hasOngoingSavedGame() {
     try {
         const savedData = localStorage.getItem("gameCheckpoint");
@@ -108,11 +117,7 @@ export default function UIProvider({ children }) {
     const [setupCursor, setSetupCursor] = useState(null);
 
     // Modifiers physically held, whatever the toggle settings
-    const [heldKeys, setHeldKeys] = useState({
-        shift: false,
-        alt: false,
-        ctrl: false,
-    });
+    const [heldKeys, setHeldKeys] = useState(NO_HELD_KEYS);
 
     // === Handles ===
     function handleNumberMode(entityKey, mode) {
@@ -204,23 +209,28 @@ export default function UIProvider({ children }) {
 
     // Track the held modifiers, also when their keyup was missed
     useEffect(() => {
-        function updateHeld(shift, alt, ctrl) {
+        function updateHeld(held) {
             setHeldKeys((prev) =>
-                prev.shift === shift && prev.alt === alt && prev.ctrl === ctrl
+                Object.keys(held).every((key) => prev[key] === held[key])
                     ? prev
-                    : { shift, alt, ctrl },
+                    : held,
             );
         }
         // The event of a modifier itself may not count it yet
         const isHeld = (e, key, flag) =>
             e.key === key ? e.type === "keydown" : flag;
-        const handleEvent = (e) =>
-            updateHeld(
-                isHeld(e, "Shift", e.shiftKey),
-                isHeld(e, "Alt", e.altKey),
-                isHeld(e, "Control", e.ctrlKey) || isHeld(e, "Meta", e.metaKey),
-            );
-        const handleBlur = () => updateHeld(false, false, false);
+        const handleEvent = (e) => {
+            const ctrlKey = isHeld(e, "Control", e.ctrlKey);
+            const metaKey = isHeld(e, "Meta", e.metaKey);
+            updateHeld({
+                shift: isHeld(e, "Shift", e.shiftKey),
+                alt: isHeld(e, "Alt", e.altKey),
+                ctrl: ctrlKey || metaKey,
+                ctrlKey,
+                metaKey,
+            });
+        };
+        const handleBlur = () => updateHeld(NO_HELD_KEYS);
         const events = ["keydown", "keyup", "mousemove", "mousedown"];
 
         events.forEach((name) =>

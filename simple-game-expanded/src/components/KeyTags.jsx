@@ -1,12 +1,14 @@
 import "./KeyTags.css";
 import { useGame } from "../contexts/GameContext.js";
+import { useUI } from "../contexts/UIContext.js";
 import { turnStatus } from "../utils/enums.js";
 
-const CTRL_LABEL = /Mac|iPhone|iPad/.test(navigator.userAgent) ? "Cmd" : "Ctrl";
+const IS_MAC = /Mac|iPhone|iPad/.test(navigator.userAgent);
 
 // Active modifier keys
 export default function KeyTags() {
     const { realGame } = useGame();
+    const { heldKeys, persistentUI } = useUI();
     const ctrlOn = !!realGame?.simSpecs?.ctrl;
     const shiftOn = !!realGame?.simSpecs?.shift;
 
@@ -14,14 +16,31 @@ export default function KeyTags() {
         return null;
     }
 
+    // Toggled Ctrl shows the usual key of the system
+    const { ctrlToggle } = persistentUI;
+    const tags = [
+        {
+            label: "Ctrl",
+            isOn: ctrlToggle ? ctrlOn && !IS_MAC : heldKeys.ctrlKey,
+        },
+        { label: "Shift", isOn: shiftOn },
+        {
+            label: "Cmd",
+            isOn: ctrlToggle ? ctrlOn && IS_MAC : heldKeys.metaKey,
+        },
+        { label: "Alt", isOn: heldKeys.alt },
+    ];
+
     return (
         <div className="key-tags">
-            <span className={`key-tag${ctrlOn ? "" : " is-hidden"}`}>
-                {CTRL_LABEL}
-            </span>
-            <span className={`key-tag${shiftOn ? "" : " is-hidden"}`}>
-                Shift
-            </span>
+            {tags.map(({ label, isOn }) => (
+                <span
+                    key={label}
+                    className={`key-tag${isOn ? "" : " is-hidden"}`}
+                >
+                    {label}
+                </span>
+            ))}
         </div>
     );
 }

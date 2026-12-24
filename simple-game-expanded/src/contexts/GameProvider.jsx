@@ -82,6 +82,7 @@ import {
     createPlanFile,
     readMatchFile,
     readPlanFile,
+    readSetupCode,
     advanceToInput,
     buildTimeline,
     getInputPlayer,
@@ -1330,6 +1331,20 @@ export default function GameProvider({ children }) {
         });
     }
 
+    // Error message, null when the setup was loaded
+    function handleSetupCode(code) {
+        if (game.status !== turnStatus.SETUP) {
+            return "Setup codes can only be used during setup";
+        }
+
+        const { game: loaded, error } = readSetupCode(code, game);
+        if (error) {
+            return error;
+        }
+        setGame(loaded);
+        return null;
+    }
+
     function handleTurnTimerChange(changes) {
         setGame((prev) =>
             prev.status !== turnStatus.SETUP || prev.progressMode
@@ -1723,6 +1738,7 @@ export default function GameProvider({ children }) {
                         ...updatedGame,
                         speed: prev.speed,
                         paused: prev.paused,
+                        simSpecs: prev.simSpecs,
                     }));
                 } else {
                     console.error("AI Worker Error:", error);
@@ -2291,6 +2307,7 @@ export default function GameProvider({ children }) {
             handleContinue,
             handleWhoStartsToggle,
             handleResetProgression,
+            handleSetupCode,
             handleTurnTimerChange,
             handleTurnTimerToggle,
             handleDeathmatchChange,

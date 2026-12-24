@@ -50,16 +50,23 @@ import {
     runeKeys,
     sdmKeys,
     turnStatus,
+    whoStartsKeys,
 } from "./enums.js";
 import {
     ATTRIBUTE_NAMES,
     CELESTIAL_KEYS,
     coloredStars,
     constants,
+    DEATHMATCH_TIMED,
     INITIAL_DEATHMATCH,
     INITIAL_TURN_TIMER,
     playerMap,
     presetAi,
+    SETUP_CODE_FORMAT,
+    SETUP_CODE_MODES,
+    SETUP_CODE_PENALTIES,
+    SETUP_CODE_STARTS,
+    SETUP_CODE_TIMER,
 } from "./constants.js";
 import { getFileStamp, isSaveCompatible } from "./general.js";
 import { DESCRIPTIONS } from "./descriptions.js";
@@ -664,6 +671,214 @@ function readMatchStart(saved) {
             [entityKeys.PLAYER_TWO]: playerTwo,
         },
     }).matchStart;
+}
+
+// === Setup Codes ===
+const toCodeSection = (...values) => values.join(".");
+
+function getPlayerCode(entity) {
+    const { controller, statDistributionMode, attributes } = entity;
+    const values = SETUP_CODE_MODES[statDistributionMode]
+        ? [SETUP_CODE_MODES[statDistributionMode]]
+        : ATTRIBUTE_NAMES.map((attr) => attributes[attr].points);
+    return toCodeSection(controller.toUpperCase(), ...values);
+}
+
+function getPenaltyCode(penalty, { name, fields, hasMultiplier }) {
+    return toCodeSection(
+        name,
+        ...fields.map((field) => penalty[field]),
+        ...(hasMultiplier && penalty.multiplier ? ["M"] : []),
+    );
+}
+
+export function createSetupCode(game) {
+    const { turnTimer, deathmatch } = game;
+    const penalties = Object.entries(SETUP_CODE_PENALTIES).filter(
+        ([key]) =>
+            deathmatch[key].enabled &&
+            (turnTimer.enabled || !DEATHMATCH_TIMED.includes(key)),
+    );
+
+    return [
+        `S${SETUP_CODE_FORMAT}`,
+        getPlayerCode(extractEntity(game, entityKeys.PLAYER_ONE)),
+        getPlayerCode(extractEntity(game, entityKeys.PLAYER_TWO)),
+        SETUP_CODE_STARTS[game.whoStarts],
+        ...(turnTimer.enabled
+            ? [
+                  toCodeSection(
+                      "T",
+                      ...SETUP_CODE_TIMER.map((field) => turnTimer[field]),
+                  ),
+              ]
+            : []),
+        ...(deathmatch.enabled
+            ? [
+                  "DM",
+                  ...penalties.map(([key, config]) =>
+                      getPenaltyCode(deathmatch[key], config),
+                  ),
+              ]
+            : []),
+    ].join("-");
+}
+
+export function isSetupCode(text) {
+    return /^S\d+(-|$)/i.test(text.trim());
+}
+
+// Named numbers of a code section, null when one is invalid
+function readCodeValues(values, fields, getLimit = () => Infinity) {
+    const numbers = values.map((value) =>
+        /^\d+$/.test(value) ? Number(value) : NaN,
+    );
+    const isValid =
+        numbers.length === fields.length &&
+        numbers.every(
+            (value, i) =>
+                Number.isSafeInteger(value) && value <= getLimit(fields[i]),
+        );
+    return isValid
+        ? Object.fromEntries(fields.map((field, i) => [field, numbers[i]]))
+        : null;
+}
+
+function readPlayerCode(section = "", entityKey) {
+    const [name, ...values] = section.split(".");
+    const controller = Object.keys(presetAi).find(
+        (key) => key.toUpperCase() === name,
+    );
+    if (!controller) {
+        return null;
+    }
+
+    const mode = Object.keys(SETUP_CODE_MODES).find(
+        (key) => values.length === 1 && SETUP_CODE_MODES[key] === values[0],
+    );
+    if (mode === sdmKeys.BEST && controller === aiKeys.HUMAN) {
+        return null;
+    }
+
+    const points = mode ? null : readCodeValues(values, ATTRIBUTE_NAMES);
+    if (!mode && !points) {
+        return null;
+    }
+
+    const attributes = mode
+        ? distributePoints(createBaseEntity(), mode, presetAi[controller].best)
+              .attributes
+        : Object.fromEntries(
+              ATTRIBUTE_NAMES.map((attr) => [attr, { points: points[attr] }]),
+          );
+    return readPlayer(
+        {
+            controller,
+            statDistributionMode: mode ?? sdmKeys.CUSTOM,
+            attributes,
+        },
+        entityKey,
+    );
+}
+
+// Penalties of a code by key, null when one is invalid
+function readPenaltyCodes(sections, hasTimer) {
+    const penalties = {};
+    for (const section of sections) {
+        const [name, ...values] = section.split(".");
+        const key = Object.keys(SETUP_CODE_PENALTIES).find(
+            (penaltyKey) => SETUP_CODE_PENALTIES[penaltyKey].name === name,
+        );
+        if (
+            !key ||
+            penalties[key] ||
+            (!hasTimer && DEATHMATCH_TIMED.includes(key))
+        ) {
+            return null;
+        }
+
+        const { fields, hasMultiplier } = SETUP_CODE_PENALTIES[key];
+        const multiplier = !!hasMultiplier && values.at(-1) === "M";
+        const numbers = readCodeValues(
+            multiplier ? values.slice(0, -1) : values,
+            fields,
+            (field) => getDeathmatchLimit(key, field),
+        );
+        if (!numbers) {
+            return null;
+        }
+        penalties[key] = {
+            ...numbers,
+            ...(hasMultiplier ? { multiplier } : {}),
+        };
+    }
+    return penalties;
+}
+
+// Setup of a code on top of the current one: { game } or { error }
+export function readSetupCode(text, current) {
+    const [format, playerOneCode, playerTwoCode, starts, ...options] = text
+        .trim()
+        .toUpperCase()
+        .split("-");
+    if (format !== `S${SETUP_CODE_FORMAT}`) {
+        return { error: "This setup code is from another version" };
+    }
+
+    const playerOne = readPlayerCode(playerOneCode, entityKeys.PLAYER_ONE);
+    const playerTwo = readPlayerCode(playerTwoCode, entityKeys.PLAYER_TWO);
+    const whoStarts = Object.values(whoStartsKeys).find(
+        (key) => SETUP_CODE_STARTS[key] === starts,
+    );
+
+    const hasTimer = options[0]?.split(".")[0] === "T";
+    const timer = hasTimer
+        ? readCodeValues(options.shift().split(".").slice(1), SETUP_CODE_TIMER)
+        : {};
+    const hasDeathmatch = options[0] === "DM";
+    const penalties = readPenaltyCodes(
+        hasDeathmatch ? options.slice(1) : options,
+        hasTimer,
+    );
+
+    if (
+        !playerOne ||
+        !playerTwo ||
+        whoStarts === undefined ||
+        !timer ||
+        !penalties ||
+        (!hasDeathmatch && options.length > 0)
+    ) {
+        return { error: "Invalid setup code" };
+    }
+
+    // Options that are off keep their current values
+    const deathmatch = { ...current.deathmatch, enabled: hasDeathmatch };
+    if (hasDeathmatch) {
+        for (const key of Object.values(deathmatchKeys)) {
+            if (hasTimer || !DEATHMATCH_TIMED.includes(key)) {
+                deathmatch[key] = {
+                    ...deathmatch[key],
+                    ...penalties[key],
+                    enabled: !!penalties[key],
+                };
+            }
+        }
+    }
+
+    return {
+        game: {
+            ...current,
+            progressMode: false,
+            whoStarts,
+            turnTimer: { ...current.turnTimer, ...timer, enabled: hasTimer },
+            deathmatch,
+            entities: {
+                [entityKeys.PLAYER_ONE]: playerOne,
+                [entityKeys.PLAYER_TWO]: playerTwo,
+            },
+        },
+    };
 }
 
 function areInputsValid(inputLog) {

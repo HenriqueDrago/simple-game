@@ -65,6 +65,9 @@ import TimerPanel from "./components/TimerPanel.jsx";
 import DeathmatchPanel from "./components/DeathmatchPanel.jsx";
 import MatchStatsModal from "./components/MatchStatsModal.jsx";
 
+// Ctrl and Cmd do the same, so one can cover for the other
+const isOtherCtrlHeld = (e) => (e.key === "Control" ? e.metaKey : e.ctrlKey);
+
 // App Component
 function App() {
     const gameContext = useGame();
@@ -532,7 +535,7 @@ function App() {
             }
 
             if (e.key === "Control" || e.key === "Meta") {
-                if (!e.repeat) {
+                if (!e.repeat && !isOtherCtrlHeld(e)) {
                     setGame((prev) =>
                         ctrlToggle && prev.simSpecs?.ctrl
                             ? releaseKeys(prev, { ctrl: false })
@@ -894,7 +897,7 @@ function App() {
                 return;
             }
 
-            if (isCtrl ? ctrlToggle : shiftToggle) {
+            if (isCtrl ? ctrlToggle || isOtherCtrlHeld(e) : shiftToggle) {
                 return;
             }
 

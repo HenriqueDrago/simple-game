@@ -74,6 +74,7 @@ Abilities that consume resources draw from **Mitigation Resources**, **Free Reso
 * **A:** Ascend, in any number mode.
 * **Z / X:** Undo or redo the previous action on the current turn.
 * **G / H / C:** Toggle the Glossary, History, or Code Insert panels.
+* **Setup codes:** The Code panel shows a code with the current setup (controllers, attributes, starting player, turn timer, and deathmatch), such as `S1-HUMAN.7.3-SERAPH.BEST-P1`. Entering it in the same panel loads that setup, and turns off Progression Mode.
 * **Q / K:** Toggle the Settings or the Shortcuts list.
 * **S:** Toggle the match statistics (after a match).
 * **M:** Toggle Progression Mode (setup screen).

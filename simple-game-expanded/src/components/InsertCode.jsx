@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Check, Copy } from "lucide-react";
 import { useGame } from "../contexts/GameContext";
 
 import { applyProgressUnlock } from "../utils/entities";
@@ -8,6 +9,7 @@ import "./InsertCode.css";
 import { presetAi, progressUnlockMap } from "../utils/constants";
 import { DESCRIPTIONS } from "../utils/descriptions";
 import { progKeys } from "../utils/enums";
+import { createSetupCode, isSetupCode } from "../utils/planner";
 
 // What the code unlocks in the current progress
 function getUnlockMessage(game, aiKey) {
@@ -36,11 +38,12 @@ function getUnlockMessage(game, aiKey) {
 }
 
 export default function InsertCode() {
-    const { game, setGame } = useGame();
+    const { game, setGame, handleSetupCode } = useGame();
     const { UIElements, setUIElements } = useUI();
     const [codeValue, setCodeValue] = useState("");
     const [errorMessage, setErrorMessage] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
+    const [copiedCode, setCopiedCode] = useState(null);
 
     const handleClose = () => {
         setUIElements((prev) => ({
@@ -65,6 +68,7 @@ export default function InsertCode() {
             setCodeValue("");
             setErrorMessage("");
             setSuccessMessage("");
+            setCopiedCode(null);
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [UIElements?.insertCode]);
@@ -73,6 +77,20 @@ export default function InsertCode() {
         return null;
     }
 
+    const setupCode = game.progressMode ? null : createSetupCode(game);
+    const isCopied = copiedCode === setupCode;
+
+    const handleCopy = async () => {
+        try {
+            await navigator.clipboard.writeText(setupCode);
+            setCopiedCode(setupCode);
+            setErrorMessage("");
+        } catch {
+            setSuccessMessage("");
+            setErrorMessage("Copy failed, select the code instead");
+        }
+    };
+
     const handleCodeChange = (e) => {
         setCodeValue(e.target.value.toUpperCase());
         setErrorMessage("");
@@ -80,12 +98,25 @@ export default function InsertCode() {
     };
 
     const handleCodeString = () => {
-        const normalizedCode = codeValue.toUpperCase();
+        const normalizedCode = codeValue.trim().toUpperCase();
         if (!normalizedCode) {
             return;
         }
 
-        if (Object.keys(progressUnlockMap).includes(normalizedCode)) {
+        if (isSetupCode(normalizedCode)) {
+            const error = handleSetupCode(normalizedCode);
+            if (error) {
+                setErrorMessage(error);
+                return;
+            }
+            setSuccessMessage(
+                game.progressMode
+                    ? "Setup loaded. Progression Mode was turned off"
+                    : "Setup loaded",
+            );
+            setCodeValue("");
+            setErrorMessage("");
+        } else if (Object.keys(progressUnlockMap).includes(normalizedCode)) {
             const aiKey = progressUnlockMap[normalizedCode];
             setSuccessMessage(getUnlockMessage(game, aiKey));
             setGame((prev) =>
@@ -139,6 +170,32 @@ export default function InsertCode() {
                         <span className="insert-code-success">
                             {successMessage}
                         </span>
+                    )}
+                    {setupCode && (
+                        <div className="insert-code-setup">
+                            <span className="insert-code-setup-label">
+                                Current setup
+                            </span>
+                            <div className="insert-code-setup-row">
+                                <span className="insert-code-setup-value">
+                                    {setupCode}
+                                </span>
+                                <button
+                                    className="btn-main insert-code-copy"
+                                    aria-label={
+                                        isCopied ? "Copied" : "Copy Setup Code"
+                                    }
+                                    data-hover-name
+                                    onClick={handleCopy}
+                                >
+                                    {isCopied ? (
+                                        <Check size={18} />
+                                    ) : (
+                                        <Copy size={18} />
+                                    )}
+                                </button>
+                            </div>
+                        </div>
                     )}
                 </div>
             </div>

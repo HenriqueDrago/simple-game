@@ -32,6 +32,8 @@ import {
     deathmatchKeys,
     dmgTypes,
     runeKeys,
+    sdmKeys,
+    whoStartsKeys,
 } from "./enums.js";
 
 export const ATTRIBUTE_NAMES = [effectKeys.STR, effectKeys.DEF];
@@ -701,7 +703,11 @@ export const shortcutList = Object.freeze([
     { keys: "Z / X", description: "Undo or redo on the current turn" },
     { keys: "G", description: "Toggle the Glossary" },
     { keys: "H", description: "Toggle the History" },
-    { keys: "C", description: "Toggle the Code panel (setup)" },
+    {
+        keys: "C",
+        description:
+            "Toggle the Code panel, for unlock and setup codes (setup)",
+    },
     { keys: "Q", description: "Toggle the Settings" },
     { keys: "S", description: "Toggle the match statistics (match over)" },
     { keys: "M", description: "Toggle Progression Mode (setup)" },
@@ -1047,6 +1053,55 @@ export const DEATHMATCH_CAPPED = Object.freeze([
     deathmatchKeys.DAMAGE_REDUCTION,
     deathmatchKeys.TURN_TIME,
 ]);
+
+// === Setup Codes ===
+export const SETUP_CODE_FORMAT = 1;
+
+export const SETUP_CODE_MODES = Object.freeze({
+    [sdmKeys.BEST]: "BEST",
+    [sdmKeys.FULL_STR]: "STR",
+    [sdmKeys.FULL_DEF]: "DEF",
+    [sdmKeys.BALANCED]: "BALANCED",
+});
+
+export const SETUP_CODE_STARTS = Object.freeze({
+    [whoStartsKeys.RANDOM]: "RANDOM",
+    [whoStartsKeys.PLAYER_ONE]: "P1",
+    [whoStartsKeys.PLAYER_TWO]: "P2",
+});
+
+// Values in the order they are written
+export const SETUP_CODE_TIMER = ["perTurn", "bank", "increment"];
+
+export const SETUP_CODE_PENALTIES = Object.freeze({
+    [deathmatchKeys.MAX_HEALTH]: {
+        name: "HP",
+        fields: ["start", "amount", "step", "gap", "max"],
+    },
+    [deathmatchKeys.TRUE_DMG]: {
+        name: "TRUE",
+        fields: ["start", "amount", "step", "gap", "max"],
+    },
+    [deathmatchKeys.FRAGILITY]: {
+        name: "FRAG",
+        fields: ["start", "amount", "step", "gap", "max"],
+        hasMultiplier: true,
+    },
+    [deathmatchKeys.DAMAGE_REDUCTION]: {
+        name: "DR",
+        fields: ["start", "amount", "step", "gap", "max"],
+        hasMultiplier: true,
+    },
+    [deathmatchKeys.TURN_TIME]: {
+        name: "TIME",
+        fields: ["start", "amount", "step", "gap", "max", "minTime"],
+    },
+    [deathmatchKeys.TIME_BANK]: {
+        name: "BANK",
+        fields: ["start", "amount", "step", "gap", "max"],
+    },
+    [deathmatchKeys.BANK_INCREMENT]: { name: "INC", fields: ["start"] },
+});
 
 export const playerMap = Object.freeze({
     [entityKeys.PLAYER_ONE]: {
