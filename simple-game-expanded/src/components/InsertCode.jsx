@@ -5,17 +5,44 @@ import { applyProgressUnlock } from "../utils/entities";
 import { useUI } from "../contexts/UIContext";
 import Backdrop from "./Backdrop";
 import "./InsertCode.css";
-import { progressUnlockMap } from "../utils/constants";
+import { presetAi, progressUnlockMap } from "../utils/constants";
+import { DESCRIPTIONS } from "../utils/descriptions";
+import { progKeys } from "../utils/enums";
+
+// What the code unlocks in the current progress
+function getUnlockMessage(game, aiKey) {
+    const { progressStatus } = applyProgressUnlock(
+        game,
+        aiKey,
+        progKeys.SKIPPED,
+    );
+    const unlocked = [];
+    if (progressStatus[aiKey] !== game.progressStatus[aiKey]) {
+        unlocked.push(`${DESCRIPTIONS[aiKey].title} actions`);
+    }
+    for (const key of Object.keys(presetAi)) {
+        if (
+            game.progressStatus[key] === progKeys.LOCKED &&
+            progressStatus[key] !== progKeys.LOCKED
+        ) {
+            unlocked.push(`${DESCRIPTIONS[key].title} as an opponent`);
+        }
+    }
+    if (unlocked.length === 0) {
+        return "This code has nothing to unlock";
+    }
+
+    return `${DESCRIPTIONS[aiKey].title} skipped. Unlocked in Progression Mode: ${unlocked.join(", ")}`;
+}
 
 export default function InsertCode() {
-    const { setGame } = useGame();
+    const { game, setGame } = useGame();
     const { UIElements, setUIElements } = useUI();
     const [codeValue, setCodeValue] = useState("");
     const [errorMessage, setErrorMessage] = useState("");
+    const [successMessage, setSuccessMessage] = useState("");
 
     const handleClose = () => {
-        setErrorMessage("");
-        setCodeValue("");
         setUIElements((prev) => ({
             ...prev,
             insertCode: false,
@@ -35,6 +62,9 @@ export default function InsertCode() {
 
         return () => {
             window.removeEventListener("keydown", handleKeyDown);
+            setCodeValue("");
+            setErrorMessage("");
+            setSuccessMessage("");
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [UIElements?.insertCode]);
@@ -45,21 +75,24 @@ export default function InsertCode() {
 
     const handleCodeChange = (e) => {
         setCodeValue(e.target.value.toUpperCase());
-        if (errorMessage) {
-            setErrorMessage("");
-        }
+        setErrorMessage("");
+        setSuccessMessage("");
     };
 
     const handleCodeString = () => {
         const normalizedCode = codeValue.toUpperCase();
+        if (!normalizedCode) {
+            return;
+        }
 
         if (Object.keys(progressUnlockMap).includes(normalizedCode)) {
+            const aiKey = progressUnlockMap[normalizedCode];
+            setSuccessMessage(getUnlockMessage(game, aiKey));
             setGame((prev) =>
-                applyProgressUnlock(prev, progressUnlockMap[normalizedCode]),
+                applyProgressUnlock(prev, aiKey, progKeys.SKIPPED),
             );
             setCodeValue("");
             setErrorMessage("");
-            handleClose();
         } else {
             setErrorMessage("INVALID CODE");
         }
@@ -100,6 +133,11 @@ export default function InsertCode() {
                     {errorMessage && (
                         <span className="insert-code-error">
                             {errorMessage}
+                        </span>
+                    )}
+                    {successMessage && (
+                        <span className="insert-code-success">
+                            {successMessage}
                         </span>
                     )}
                 </div>

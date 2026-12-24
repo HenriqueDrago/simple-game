@@ -400,6 +400,7 @@ export const progKeys = Object.freeze({
     DEFEATED: 1,
     OPEN_UNDEFEATED: 2,
     LOCKED: 3,
+    SKIPPED: 4,
 });
 
 export const eventKeys = Object.freeze({

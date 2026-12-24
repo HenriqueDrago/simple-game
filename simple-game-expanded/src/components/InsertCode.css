@@ -68,3 +68,13 @@
     letter-spacing: 1px;
     text-transform: uppercase;
 }
+
+/* Wraps at the width of the input row */
+.insert-code-success {
+    width: 0;
+    min-width: 100%;
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+}

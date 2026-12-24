@@ -2,11 +2,19 @@ import { useEffect } from "react";
 import MenuKeyHint from "./MenuKeyHint";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
+import { DESCRIPTIONS } from "../utils/descriptions";
+import { getUndefeatedOpponents } from "../utils/entities";
+import { entityKeys } from "../utils/enums";
 import "./CompletionModal.css";
 
 export default function CompletionModal() {
-    const { setGame, handleResetProgression } = useGame();
+    const { game, setGame, handleAiChange, handleResetProgression } = useGame();
     const { setUIElements } = useUI();
+
+    const undefeated = getUndefeatedOpponents(game);
+    const opponentsLeft = undefeated
+        .map((key) => DESCRIPTIONS[key].title)
+        .join(", ");
 
     function handlePlayCustom() {
         setUIElements((prev) => ({
@@ -49,7 +57,9 @@ export default function CompletionModal() {
             <div className="completion-modal-container">
                 <div className="completion-header">
                     <span className="completion-subtitle">
-                        Campaign Complete
+                        {opponentsLeft
+                            ? "Final Opponent Defeated"
+                            : "Campaign Complete"}
                     </span>
                     <h1 className="completion-title">Congratulations!</h1>
                 </div>
@@ -57,7 +67,9 @@ export default function CompletionModal() {
                 <div className="completion-divider" />
 
                 <p className="completion-description">
-                    You have conquered every opponent and mastered all paths.
+                    {opponentsLeft
+                        ? `Opponents left to defeat: ${opponentsLeft}.`
+                        : "You have conquered every opponent and mastered all paths."}
                 </p>
 
                 <div className="completion-divider" />
@@ -78,10 +90,18 @@ export default function CompletionModal() {
                                 completionModal: false,
                             }));
 
-                            handleResetProgression();
+                            // Continues with the first opponent left
+                            if (opponentsLeft) {
+                                handleAiChange(
+                                    undefeated[0],
+                                    entityKeys.PLAYER_TWO,
+                                );
+                            } else {
+                                handleResetProgression();
+                            }
                         }}
                     >
-                        Reset Progress
+                        {opponentsLeft ? "Continue" : "Reset Progress"}
                     </button>
                 </div>
             </div>

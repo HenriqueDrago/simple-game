@@ -2300,9 +2300,11 @@ export function canUseAction(prev, entityKey, action) {
             return false;
         }
         const status = prev.progressStatus[bossKey];
-        return !(
-            status === progKeys.DEFEATED || status === progKeys.ALWAYS_OPEN
-        );
+        return ![
+            progKeys.DEFEATED,
+            progKeys.SKIPPED,
+            progKeys.ALWAYS_OPEN,
+        ].includes(status);
     };
 
     // Ascend
@@ -3527,37 +3529,42 @@ function processProgUnlock(prev) {
     return prev;
 }
 
-export function applyProgressUnlock(prev, currController) {
+// Defeated or skipped, a controller also unlocks the next one
+export function applyProgressUnlock(
+    prev,
+    currController,
+    status = progKeys.DEFEATED,
+) {
     const keys = Object.keys(presetAi);
     const currIndex = keys.indexOf(currController);
+    const currStatus = prev.progressStatus[currController];
 
-    // If index is not found or human
-    if (currIndex === -1 || currController === aiKeys.HUMAN) {
-        return prev;
-    }
-
-    const nextKey = keys?.[currIndex + 1];
-
-    if (!nextKey) {
-        return prev;
-    }
-
-    // If next enemy is already defeated or is always open
+    // If index is not found, human, or already defeated
     if (
-        prev.progressStatus[nextKey] === progKeys.DEFEATED ||
-        prev.progressStatus[nextKey] === progKeys.ALWAYS_OPEN
+        currIndex === -1 ||
+        currController === aiKeys.HUMAN ||
+        currStatus === progKeys.DEFEATED ||
+        currStatus === status
     ) {
         return prev;
     }
 
-    return {
-        ...prev,
-        progressStatus: {
-            ...prev.progressStatus,
-            [currController]: progKeys.DEFEATED,
-            [nextKey]: progKeys.OPEN_UNDEFEATED,
-        },
-    };
+    const progressStatus = { ...prev.progressStatus, [currController]: status };
+    const nextKey = keys[currIndex + 1];
+    if (nextKey && progressStatus[nextKey] === progKeys.LOCKED) {
+        progressStatus[nextKey] = progKeys.OPEN_UNDEFEATED;
+    }
+
+    return { ...prev, progressStatus };
+}
+
+// Opponents of Progression Mode not defeated yet, including skipped ones
+export function getUndefeatedOpponents(game) {
+    return Object.keys(presetAi).filter(
+        (key) =>
+            game.progressStatus[key] !== progKeys.DEFEATED &&
+            game.progressStatus[key] !== progKeys.ALWAYS_OPEN,
+    );
 }
 
 export function loseMaxHealth(entity, amount) {

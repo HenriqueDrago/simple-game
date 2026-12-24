@@ -47,6 +47,7 @@ import {
     getSetupCursor,
     getSetupOptions,
     getSetupValues,
+    getUndefeatedOpponents,
     isDeathmatchOn,
     isTurnTimerOn,
     isMatchOver,
@@ -192,15 +193,20 @@ function App() {
     // Continue after a victory in Progression Mode
     function handleNextOpponent() {
         const { controller } = extractEntity(realGame, entityKeys.PLAYER_TWO);
-        const isLast = Object.keys(presetAi).at(-1) === controller;
+        // The last opponent, or the win that leaves no opponents
+        const isComplete =
+            Object.keys(presetAi).at(-1) === controller ||
+            (!!realGame.matchStart &&
+                getUndefeatedOpponents(realGame).length === 0 &&
+                getUndefeatedOpponents(realGame.matchStart).length > 0);
 
         setUIElements((prev) => ({
             ...prev,
             continueModal: false,
-            ...(isLast ? { completionModal: true } : {}),
+            ...(isComplete ? { completionModal: true } : {}),
         }));
 
-        if (isLast) {
+        if (isComplete) {
             handleResetGame();
         } else {
             handleContinue(entityKeys.PLAYER_TWO);

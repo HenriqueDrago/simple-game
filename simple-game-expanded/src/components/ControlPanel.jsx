@@ -4,6 +4,7 @@ import { presetAi } from "../utils/constants";
 import {
     effectKeys,
     entryTypes,
+    progKeys,
     sdmKeys,
     entityKeys,
     setupOptionKeys,
@@ -125,6 +126,10 @@ function ControlPanel({ entityKey }) {
                                     disabled={!controllers.includes(aiKey)}
                                 >
                                     {aiData.name}
+                                    {game.progressMode &&
+                                        game.progressStatus[aiKey] ===
+                                            progKeys.SKIPPED &&
+                                        " (Skipped)"}
                                 </option>
                             ))}
                         </select>
