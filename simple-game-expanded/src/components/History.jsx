@@ -110,7 +110,6 @@ export default function History() {
                     &times;
                 </button>
             </div>
-            <HistoryControls />
             <div
                 ref={listRef}
                 onScroll={handleScroll}
@@ -149,6 +148,7 @@ export default function History() {
                     </TurnGroup>
                 ))}
             </div>
+            <HistoryControls />
         </div>
     );
 }

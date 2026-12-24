@@ -33,7 +33,6 @@ import {
     deathmatchKeys,
 } from "../utils/enums";
 import {
-    CHECKPOINT_STATES,
     EXTRA_TURN_MIN_TIME,
     gameSpeeds,
     INITIAL_DEATHMATCH,
@@ -1757,10 +1756,6 @@ export default function GameProvider({ children }) {
 
     // Save Game
     useEffect(() => {
-        if (game.paused) {
-            return;
-        }
-
         // Progression Data
         if (game.progressStatus) {
             try {
@@ -1774,28 +1769,25 @@ export default function GameProvider({ children }) {
         }
 
         // Match Data
-        if (CHECKPOINT_STATES.includes(game.status)) {
-            try {
-                // Save the state before any undoable action was taken
-                const baseGame = game.undoPile?.[0] ?? game;
+        try {
+            // Save the state before any undoable action was taken
+            const baseGame = game.undoPile?.[0] ?? game;
 
-                localStorage.setItem(
-                    "gameCheckpoint",
-                    JSON.stringify({
-                        ...baseGame,
-                        speed: game.speed,
-                        paused: game.paused,
-                        progressStatus: game.progressStatus,
-                        simGame: null,
-                        simSpecs: null,
-                        undoPile: [],
-                        redoPile: [],
-                    }),
-                );
-                console.log("Game Saved!");
-            } catch (error) {
-                console.error("Failed to save game checkpoint:", error);
-            }
+            localStorage.setItem(
+                "gameCheckpoint",
+                JSON.stringify({
+                    ...baseGame,
+                    speed: game.speed,
+                    paused: game.paused,
+                    progressStatus: game.progressStatus,
+                    simGame: null,
+                    simSpecs: null,
+                    undoPile: [],
+                    redoPile: [],
+                }),
+            );
+        } catch (error) {
+            console.error("Failed to save game checkpoint:", error);
         }
     }, [game]);
 

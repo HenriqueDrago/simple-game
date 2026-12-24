@@ -17,7 +17,6 @@ import {
     actionKeys,
     effectKeys,
     starfallPhases,
-    turnStatus,
     entityKeys,
     entryTypes,
     roundPhases,
@@ -452,14 +451,6 @@ export const gameSpeeds = Object.freeze({
         mod: 0,
     },
 });
-
-export const CHECKPOINT_STATES = [
-    turnStatus.SETUP,
-    turnStatus.VICTORY,
-    turnStatus.DEFEAT,
-    turnStatus.DRAW,
-    turnStatus.ROUND_TRANSITION,
-];
 
 // Glossary entry of each subphase
 export const subphaseDescKeys = {
