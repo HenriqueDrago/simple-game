@@ -3742,10 +3742,32 @@ export async function seraphAI(context) {
             return buildAction(actionKeys.ASCEND);
         }
 
-        // else: Sacrifice
-        if (actionAvailable(actionKeys.SACRIFICE)) {
-            return buildAction(actionKeys.SACRIFICE);
+        // else: Special Attack to spend Mana Overflow
+        if (
+            agent.resources[effectKeys.MANA_OVERFLOW] > 0 &&
+            actionAvailable(actionKeys.SPECIAL_ATTACK) &&
+            !willEntityEffectivelyDieByNextCommit(
+                simulate(actionKeys.SPECIAL_ATTACK),
+                agentKey,
+                nonAgentKey,
+            )
+        ) {
+            return buildAction(actionKeys.SPECIAL_ATTACK);
         }
+
+        // else: Sacrifice, unless it would die at turn end
+        const isSacSafe =
+            actionAvailable(actionKeys.SACRIFICE) &&
+            !willEntityEffectivelyDieByNextCommit(
+                simSac,
+                agentKey,
+                nonAgentKey,
+            );
+        return buildAction(
+            isSacSafe
+                ? actionKeys.SACRIFICE
+                : commitDeathPrevention(prev, agentKey),
+        );
     }
 
     // === Ascendance ===

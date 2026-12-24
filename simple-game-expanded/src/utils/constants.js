@@ -257,16 +257,16 @@ export const presetAi = {
     [aiKeys.SHADOW_SORCERER]: {
         name: "Shadow Sorcerer",
         best: {
-            str: 0,
-            def: 10,
+            str: 10,
+            def: 0,
         },
         desc: [...Object.keys(SHADOW_SORCERER_DESCRIPTIONS)],
     },
     [aiKeys.CYBORG]: {
         name: "Cyborg",
         best: {
-            str: 10,
-            def: 0,
+            str: 0,
+            def: 10,
         },
         desc: [...Object.keys(CYBORG_DESCRIPTIONS)],
     },
@@ -305,8 +305,8 @@ export const presetAi = {
     [aiKeys.SERAPH]: {
         name: "Seraph",
         best: {
-            str: 10,
-            def: 0,
+            str: 0,
+            def: 10,
         },
         desc: [...Object.keys(SERAPH_DESCRIPTIONS)],
     },
