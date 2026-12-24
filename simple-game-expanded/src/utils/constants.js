@@ -898,6 +898,7 @@ export const INITIAL_GAME_SETTINGS = {
     shiftSimulations: true,
     nextRound: true,
     pauseStopsTimer: true,
+    humanControllerChange: false,
     planner: true,
     plannerAutoPlay: true,
     plannerAi: true,

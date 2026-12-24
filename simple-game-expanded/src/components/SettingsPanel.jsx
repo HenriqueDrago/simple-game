@@ -165,6 +165,12 @@ export default function SettingsPanel() {
                     toggle: toggleGame("pauseStopsTimer"),
                 },
                 {
+                    label: "Unpaused controller change",
+                    desc: "The controller of a human player can be changed during the match without pausing it",
+                    checked: gameSettings.humanControllerChange,
+                    toggle: toggleGame("humanControllerChange"),
+                },
+                {
                     label: "Large import files",
                     desc: "Match and plan files over 1 MB can be imported",
                     checked: gameSettings.largeImports,

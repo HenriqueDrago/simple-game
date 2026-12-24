@@ -5,11 +5,19 @@ import { aiKeys, effectKeys } from "../utils/enums";
 import "./PlayerController.css";
 
 export default function PlayerController({ entityKey }) {
-    const { game, realGame, isStateView, handleControllerChange } = useGame();
+    const {
+        game,
+        realGame,
+        isStateView,
+        gameSettings,
+        handleControllerChange,
+    } = useGame();
 
     const { controller } = game.entities[entityKey];
     const canChange =
-        (realGame.paused || controller === aiKeys.HUMAN) &&
+        (realGame.paused ||
+            (gameSettings.humanControllerChange &&
+                controller === aiKeys.HUMAN)) &&
         !isStateView &&
         canChangeController(realGame);
 
