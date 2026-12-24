@@ -4,6 +4,7 @@ import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import { DESCRIPTIONS } from "../utils/descriptions";
 import { getUndefeatedOpponents } from "../utils/entities";
+import { CHRONOMANCER_CODE } from "../utils/constants";
 import { entityKeys } from "../utils/enums";
 import "./CompletionModal.css";
 
@@ -70,6 +71,19 @@ export default function CompletionModal() {
                     {opponentsLeft
                         ? `Opponents left to defeat: ${opponentsLeft}.`
                         : "You have conquered every opponent and mastered all paths."}
+                </p>
+
+                <p className="completion-description">
+                    {opponentsLeft ? (
+                        "Defeat all of them to reveal a secret."
+                    ) : (
+                        <>
+                            Secret code:{" "}
+                            <span className="completion-code">
+                                {CHRONOMANCER_CODE}
+                            </span>
+                        </>
+                    )}
                 </p>
 
                 <div className="completion-divider" />

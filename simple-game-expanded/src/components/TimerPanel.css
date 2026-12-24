@@ -98,12 +98,57 @@
     cursor: default;
 }
 
+.timer-panel-tabs {
+    display: flex;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.timer-panel-tab {
+    flex: 1 1 0;
+    padding: 10px 8px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    color: #9ca3af;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.timer-panel-tab.is-active {
+    color: #ffffff;
+    border-bottom-color: #ffffff;
+}
+
+/* Sections share one cell, as tall as the tallest */
+.timer-panel-body {
+    display: grid;
+}
+
+.timer-panel-body > .timer-panel-section {
+    grid-area: 1 / 1;
+}
+
+.timer-panel-section.is-hidden {
+    visibility: hidden;
+}
+
 /* Below the panel, so the panel keeps its size */
-.timer-panel-warning {
+.timer-panel-warnings {
     position: absolute;
     top: calc(100% + 8px);
     left: -2px;
     right: -2px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.timer-panel-warning {
     box-sizing: border-box;
     background-color: #000000;
     display: flex;

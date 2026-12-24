@@ -1,0 +1,31 @@
+.timer-panel-input.chronomancer-mode {
+    width: 130px;
+}
+
+.chronomancer-multipliers {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Damage on the left, tribulation on the right */
+.chronomancer-multiplier-grid {
+    display: grid;
+    grid-template-rows: repeat(4, auto);
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 8px 20px;
+}
+
+.chronomancer-multiplier {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.8rem;
+}
+
+.chronomancer-multiplier .timer-panel-input {
+    width: 60px;
+}

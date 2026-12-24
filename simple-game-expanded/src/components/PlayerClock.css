@@ -17,6 +17,14 @@
     color: #ffffff;
 }
 
+.player-clock.is-lost {
+    color: #ff8c00;
+}
+
+.player-clock.is-gained {
+    color: #4caf50;
+}
+
 .player-clock.is-empty {
     border-color: #ec1414;
     color: #ec1414;

@@ -247,6 +247,17 @@ function App() {
         importFile("handlePlanImport");
     }
 
+    // Loaded setups and matches unlock Chronomancer
+    const usesChronomancer = !!realGame.chronomancer?.enabled;
+    useEffect(() => {
+        if (usesChronomancer) {
+            setPersistentUI((prev) => ({
+                ...prev,
+                chronomancerUnlocked: true,
+            }));
+        }
+    }, [usesChronomancer]);
+
     // Focusing a select hides the setup cursor
     useEffect(() => {
         function handleFocusIn(e) {

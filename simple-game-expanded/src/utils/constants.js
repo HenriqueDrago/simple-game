@@ -34,6 +34,8 @@ import {
     runeKeys,
     sdmKeys,
     whoStartsKeys,
+    chronoModeKeys,
+    tribulationTypes,
 } from "./enums.js";
 
 export const ATTRIBUTE_NAMES = [effectKeys.STR, effectKeys.DEF];
@@ -896,6 +898,7 @@ export const INITIAL_PERSISTENT_UI = {
     menuKeyHints: true,
     showGithub: true,
     showVersion: true,
+    chronomancerUnlocked: false,
 };
 
 export const INITIAL_GAME_SETTINGS = {
@@ -904,6 +907,7 @@ export const INITIAL_GAME_SETTINGS = {
     shiftSimulations: true,
     nextRound: true,
     pauseStopsTimer: true,
+    controllerChange: true,
     humanControllerChange: false,
     planner: true,
     plannerAutoPlay: true,
@@ -920,9 +924,37 @@ export const INITIAL_TURN_TIMER = {
     perTurn: 60,
     bank: 600,
     increment: 10,
+    minTime: 5,
+    extraMinTime: 10,
 };
 
-export const EXTRA_TURN_MIN_TIME = 10;
+// Seconds lost for each damage or tribulation, by type
+export const CHRONO_TYPES = [
+    dmgTypes.PHYSICAL,
+    dmgTypes.PIERCING,
+    dmgTypes.TRUE,
+    dmgTypes.LUNIC,
+    tribulationTypes.PHYSICAL,
+    tribulationTypes.MENTAL,
+    tribulationTypes.SPIRITUAL,
+    tribulationTypes.CELESTIAL,
+];
+
+export const INITIAL_CHRONOMANCER = {
+    enabled: false,
+    timeSteal: false,
+    timeImmemorial: false,
+    mode: chronoModeKeys.BANK,
+    multipliers: Object.fromEntries(CHRONO_TYPES.map((type) => [type, 1])),
+};
+
+export const CHRONOMANCER_CODE = "CHRONOMANCER";
+
+// Glossary entries hidden until Chronomancer is unlocked
+export const CHRONOMANCER_ENTRIES = [
+    effectKeys.CHRONOMANCER,
+    effectKeys.TIME_IMMEMORIAL,
+];
 
 // Step or gap 0 never grows, max 0 has no limit
 export const INITIAL_DEATHMATCH = {
@@ -968,7 +1000,6 @@ export const INITIAL_DEATHMATCH = {
         step: 0,
         gap: 1,
         max: 50,
-        minTime: 5,
     },
     [deathmatchKeys.TIME_BANK]: {
         enabled: false,
@@ -1055,7 +1086,7 @@ export const DEATHMATCH_CAPPED = Object.freeze([
 ]);
 
 // === Setup Codes ===
-export const SETUP_CODE_FORMAT = 1;
+export const SETUP_CODE_FORMAT = 2;
 
 export const SETUP_CODE_MODES = Object.freeze({
     [sdmKeys.BEST]: "BEST",
@@ -1071,7 +1102,25 @@ export const SETUP_CODE_STARTS = Object.freeze({
 });
 
 // Values in the order they are written
-export const SETUP_CODE_TIMER = ["perTurn", "bank", "increment"];
+export const SETUP_CODE_TIMER = [
+    "perTurn",
+    "bank",
+    "increment",
+    "minTime",
+    "extraMinTime",
+];
+
+export const SETUP_CODE_CHRONO_MODES = Object.freeze({
+    [chronoModeKeys.BANK]: "BANK",
+    [chronoModeKeys.TURN]: "TURN",
+    [chronoModeKeys.BOTH]: "BOTH",
+});
+
+// Options written only when they are on
+export const SETUP_CODE_CHRONO_FLAGS = Object.freeze({
+    timeSteal: "STEAL",
+    timeImmemorial: "IMMEMORIAL",
+});
 
 export const SETUP_CODE_PENALTIES = Object.freeze({
     [deathmatchKeys.MAX_HEALTH]: {
@@ -1094,7 +1143,7 @@ export const SETUP_CODE_PENALTIES = Object.freeze({
     },
     [deathmatchKeys.TURN_TIME]: {
         name: "TIME",
-        fields: ["start", "amount", "step", "gap", "max", "minTime"],
+        fields: ["start", "amount", "step", "gap", "max"],
     },
     [deathmatchKeys.TIME_BANK]: {
         name: "BANK",
@@ -1205,6 +1254,7 @@ export const STATE_BADGE_KEYS = [
 
     effectKeys.GIBBOUS,
     effectKeys.TUTORIAL,
+    effectKeys.TIME_IMMEMORIAL,
 ];
 
 export const progressUnlockMap = Object.freeze({

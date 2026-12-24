@@ -15,6 +15,7 @@ export default function PlayerController({ entityKey }) {
 
     const { controller } = game.entities[entityKey];
     const canChange =
+        gameSettings.controllerChange &&
         (realGame.paused ||
             (gameSettings.humanControllerChange &&
                 controller === aiKeys.HUMAN)) &&

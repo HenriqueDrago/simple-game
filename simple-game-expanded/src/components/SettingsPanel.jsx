@@ -165,10 +165,18 @@ export default function SettingsPanel() {
                     toggle: toggleGame("pauseStopsTimer"),
                 },
                 {
+                    label: "Controller change",
+                    desc: "Controllers can be changed during the match while it's paused",
+                    checked: gameSettings.controllerChange,
+                    toggle: toggleGame("controllerChange"),
+                },
+                {
                     label: "Unpaused controller change",
                     desc: "The controller of a human player can be changed during the match without pausing it",
                     checked: gameSettings.humanControllerChange,
                     toggle: toggleGame("humanControllerChange"),
+                    isSub: true,
+                    disabled: !gameSettings.controllerChange,
                 },
                 {
                     label: "Large import files",

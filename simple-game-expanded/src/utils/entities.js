@@ -7,6 +7,7 @@ import {
     FREE_RESOURCES,
     DEATHMATCH_CAPPED,
     DEATHMATCH_TIMED,
+    INITIAL_CHRONOMANCER,
     INITIAL_DEATHMATCH,
     INITIAL_TURN_TIMER,
     MITIGATION_RESOURCES,
@@ -41,8 +42,9 @@ import {
     deathmatchKeys,
     numberModeKeys,
     setupOptionKeys,
+    chronoModeKeys,
 } from "./enums.js";
-import { sampleGradient } from "./general.js";
+import { roundNumber, sampleGradient } from "./general.js";
 import { getCell } from "./cells.js";
 
 // has Permafrost or Frigid Blood
@@ -358,6 +360,7 @@ export function createBaseEntity() {
             [effectKeys.EVENT_HORIZON]: false,
             [effectKeys.GIBBOUS]: false,
             [effectKeys.TUTORIAL]: false,
+            [effectKeys.TIME_IMMEMORIAL]: false,
 
             // Shadowflame
             [effectKeys.DARK_EMBRACE]: false,
@@ -884,6 +887,8 @@ export function exitAllStates(prev, targetKey, nonTargetKey) {
             [effectKeys.BLEAK_DECEPTION]:
                 originalStates[effectKeys.BLEAK_DECEPTION] ||
                 draftTarget.states[effectKeys.BLEAK_DECEPTION],
+            [effectKeys.TIME_IMMEMORIAL]:
+                originalStates[effectKeys.TIME_IMMEMORIAL],
         },
     };
 
@@ -1127,6 +1132,8 @@ export function processDeathCheck(prev) {
         status = p2Dead ? turnStatus.DRAW : turnStatus.DEFEAT;
     } else if (p2Dead) {
         status = turnStatus.VICTORY;
+    } else if (Object.values(post.entities).every(({ deleted }) => deleted)) {
+        status = turnStatus.DRAW;
     }
 
     const endStatuses = [
@@ -1341,6 +1348,7 @@ export function processEntityDeathStates(prev, entityKey) {
 
 export function isEntityDead(entity) {
     if (
+        entity.states[effectKeys.TIME_IMMEMORIAL] ||
         entity.states[effectKeys.ASCENDANCE_OF_SPIRIT] ||
         entity.states[effectKeys.BOUNDARY_OF_SELF] ||
         entity.states[effectKeys.ANOINTED_PROXY] ||
@@ -2760,6 +2768,23 @@ export function canUseCombatInteractions(
     allowExtraTurn = true,
     onlyHuman = true,
 ) {
+    return (
+        isActionPhase(prev, entityKey, allowExtraTurn, onlyHuman) &&
+        !isOutOfTurnTime(prev, entityKey)
+    );
+}
+
+export function isAbleToAct(entity) {
+    return !entity.states[effectKeys.ABANDONED_BY_GRACE] && !entity.deleted;
+}
+
+// Action phase of the player, even with no time left to act
+export function isActionPhase(
+    prev,
+    entityKey,
+    allowExtraTurn = true,
+    onlyHuman = true,
+) {
     const currRoundPhase =
         prev.roundQueue && prev.roundQueue.length > 0
             ? prev.roundQueue[prev.roundIndex]
@@ -2812,8 +2837,8 @@ export function canUseCombatInteractions(
         return false;
     }
 
-    // Abandoned by Grace
-    if (prev.entities[entityKey].states[effectKeys.ABANDONED_BY_GRACE]) {
+    // Abandoned by Grace or deleted condition
+    if (!isAbleToAct(prev.entities[entityKey])) {
         return false;
     }
 
@@ -3335,6 +3360,8 @@ export function newDealDmg(
             damage: dmgTaken,
             dmgType: dmgTypeTaken,
         });
+
+        post = dealTimeDmg(post, dmgTaken, entityKey, dmgTypeTaken, dealerKey);
     }
 
     return post;
@@ -3683,9 +3710,20 @@ export function getOtherEntity(entityKey) {
         : entityKeys.PLAYER_ONE;
 }
 
+// Enter Time Immemorial again after losing the condition
+function reenterTimeImmemorial(original, entity) {
+    if (!original.states[effectKeys.TIME_IMMEMORIAL]) {
+        return entity;
+    }
+    return {
+        ...entity,
+        states: { ...entity.states, [effectKeys.TIME_IMMEMORIAL]: true },
+    };
+}
+
 export function deleteCondition(entity) {
     const newAttr = resetAttr(entity).attributes;
-    return {
+    return reenterTimeImmemorial(entity, {
         ...entity,
         ...createBaseEntity(),
         [effectKeys.MAX_HEALTH]: 0,
@@ -3697,7 +3735,7 @@ export function deleteCondition(entity) {
             ...newAttr,
         },
         unspentPoints: entity.unspentPoints,
-    };
+    });
 }
 
 // Rebuilds the entity from scratch, with the attributes chosen during setup
@@ -3720,7 +3758,11 @@ export function resetCondition(prev, entityKey) {
         [effectKeys.TARNISHED_SIN]: getDefilement(prev),
     };
 
-    return replaceEntity(prev, draftEntity, entityKey);
+    return replaceEntity(
+        prev,
+        reenterTimeImmemorial(entity, draftEntity),
+        entityKey,
+    );
 }
 
 export function resetAttr(entity) {
@@ -4830,7 +4872,7 @@ export function enactCelestialStars(prev, amount, starKey, entityKey) {
                 starsUsed,
                 [entityKeys.PLAYER_ONE, entityKeys.PLAYER_TWO],
                 tribulationTypes.SPIRITUAL,
-                entityKey,
+                null,
             );
             break;
         case effectKeys.STARS_OF_GENESIS: {
@@ -4860,6 +4902,142 @@ export function isMatchOver(game) {
 
 export function isTurnTimerOn(game) {
     return !!game?.turnTimer?.enabled && !game?.progressMode;
+}
+
+// === Chronomancer ===
+export function isChronomancerOn(game) {
+    return !!game?.chronomancer?.enabled && isTurnTimerOn(game);
+}
+
+// Damage must be able to empty the time bank
+export function isTimeImmemorialAvailable(game) {
+    return (
+        game.turnTimer.bank > 0 &&
+        game.chronomancer.mode !== chronoModeKeys.TURN
+    );
+}
+
+export function hasTimeImmemorial(game) {
+    return game.chronomancer.timeImmemorial && isTimeImmemorialAvailable(game);
+}
+
+// Seconds gained or lost by a player through damage
+export function getTimeShift(game, entityKey) {
+    return game?.timeShift?.[entityKey] ?? { bank: 0, turn: 0 };
+}
+
+// Chronomancer change to a turn that would last full ms
+export function getTurnShift(game, player, full) {
+    const minTime = game.turnTimer.minTime ?? 0;
+    const shifted = full + getTimeShift(game, player).turn * 1000;
+    return Math.max(Math.min(full, minTime * 1000), shifted) - full;
+}
+
+// Time per turn in ms after deathmatch, null without a limit
+export function getTurnLimit(game) {
+    const { perTurn, minTime = 0 } = game.turnTimer ?? {};
+    if (!(perTurn > 0)) {
+        return null;
+    }
+
+    const cut = getPenaltyValue(game, deathmatchKeys.TURN_TIME);
+    return Math.max(
+        Math.min(perTurn, Math.max(1, minTime)) * 1000,
+        perTurn * 1000 * (1 - cut / 100),
+    );
+}
+
+// Players with clocks, AIs only have them in Chronomancer
+export function hasClocks(game, entityKey) {
+    return (
+        isChronomancerOn(game) ||
+        game.entities[entityKey].controller === aiKeys.HUMAN
+    );
+}
+
+// AI turns aren't counted down, so only damage can empty them
+export function isOutOfTurnTime(game, entityKey) {
+    if (
+        !isChronomancerOn(game) ||
+        game.entities[entityKey].controller === aiKeys.HUMAN
+    ) {
+        return false;
+    }
+
+    const limit = getTurnLimit(game);
+    return limit !== null && limit + getTurnShift(game, entityKey, limit) <= 0;
+}
+
+function shiftTime(prev, entityKey, amount) {
+    const { mode } = prev.chronomancer;
+    const { bank, turn } = getTimeShift(prev, entityKey);
+
+    return {
+        ...prev,
+        timeShift: {
+            ...prev.timeShift,
+            [entityKey]: {
+                bank:
+                    mode === chronoModeKeys.TURN
+                        ? bank
+                        : roundNumber(bank + amount, 1),
+                turn:
+                    mode === chronoModeKeys.BANK
+                        ? turn
+                        : roundNumber(turn + amount, 1),
+            },
+        },
+    };
+}
+
+// Time lost on top of damage
+function dealTimeDmg(prev, dmg, takerKey, dmgType, dealerKey) {
+    if (!isChronomancerOn(prev)) {
+        return prev;
+    }
+
+    const { multipliers, timeSteal } = prev.chronomancer;
+    const amount = roundNumber(dmg * (multipliers[dmgType] ?? 0), 1);
+    const thiefKey = timeSteal ? (dealerKey ?? null) : null;
+
+    // Time stolen from self goes back to self
+    if (amount <= 0 || thiefKey === takerKey) {
+        return prev;
+    }
+
+    let post = shiftTime(prev, takerKey, -amount);
+    if (thiefKey) {
+        post = shiftTime(post, thiefKey, amount);
+    }
+
+    return addToHistory(post, {
+        event: eventKeys.TIME_DMG,
+        player: takerKey,
+        thief: thiefKey,
+        amount,
+    });
+}
+
+// Only the time changed by the last move stays for the next turn
+export function endTurnTime(prev, post, entityKey) {
+    if (!post.timeShift?.[entityKey]) {
+        return post;
+    }
+
+    const shift = getTimeShift(post, entityKey);
+    return {
+        ...post,
+        timeShift: {
+            ...post.timeShift,
+            [entityKey]: {
+                ...shift,
+                turn: roundNumber(
+                    shift.turn - getTimeShift(prev, entityKey).turn,
+                    1,
+                ),
+            },
+        },
+    };
 }
 
 // === Deathmatch ===
@@ -5036,6 +5214,8 @@ export function createInitialGameState() {
         progressMode: false,
         turnTimer: { ...INITIAL_TURN_TIMER },
         deathmatch: { ...INITIAL_DEATHMATCH },
+        chronomancer: { ...INITIAL_CHRONOMANCER },
+        timeShift: null,
         simGame: null,
         paused: false,
         undoPile: [],

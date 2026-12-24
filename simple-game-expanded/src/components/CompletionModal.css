@@ -112,3 +112,10 @@
     background-color: #000000;
     color: #ffffff;
 }
+
+.completion-code {
+    color: #ffffff;
+    font-weight: bold;
+    letter-spacing: 2px;
+    user-select: all;
+}

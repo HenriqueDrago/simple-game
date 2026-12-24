@@ -1,0 +1,22 @@
+.next-turn-clock {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.75rem;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.next-turn-clock-label {
+    font-weight: normal;
+}
+
+.next-turn-clock.is-lost {
+    color: #ff8c00;
+}
+
+.next-turn-clock.is-gained {
+    color: #4caf50;
+}

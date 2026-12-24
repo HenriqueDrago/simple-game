@@ -322,7 +322,7 @@ export const GENERAL_DESCRIPTIONS = {
         title: "Turn Timer",
         type: entryTypes.MECHANIC,
         description:
-            "An optional MATCH setting, chosen during SETUP and unavailable in PROGRESSION MODE, that times HUMAN players. Each TURN lasts up to the time per TURN, and every second spent is also taken from the player's time bank, which gains the bank increment at TURN START. Running out of time per TURN causes a TIMEOUT, while running out of time bank causes a FULL TIMEOUT. EXTRA TURNS share the time left from the TURN they follow, with a minimum of 10 seconds or the time per TURN, whichever is lower, and grant no bank increment.",
+            "An optional MATCH setting, chosen during SETUP and unavailable in PROGRESSION MODE, that times HUMAN players. Each TURN lasts up to the time per TURN, and every second spent is also taken from the player's time bank, which gains the bank increment at TURN START. Running out of time per TURN causes a TIMEOUT, while running out of time bank causes a FULL TIMEOUT. EXTRA TURNS share the time left from the TURN they follow and grant no bank increment, but always have at least the minimum time per EXTRA TURN or the time per TURN, whichever is lower. The time per TURN is never lowered below its own minimum.",
     },
 
     [effectKeys.TIMEOUT]: {
@@ -338,7 +338,23 @@ export const GENERAL_DESCRIPTIONS = {
         title: "Full Timeout",
         type: entryTypes.MECHANIC,
         description:
-            "Happens when a player under the TURN TIMER spends all their time bank. That player loses the MATCH.",
+            "Happens as soon as a player under the TURN TIMER has no time bank left. That player loses the MATCH. If it happens to both players at once, ends in a draw.",
+    },
+
+    [effectKeys.CHRONOMANCER]: {
+        name: "CHRONOMANCER",
+        title: "Chronomancer",
+        type: entryTypes.MECHANIC,
+        description:
+            "An optional setting of the TURN TIMER. When a player takes damage or tribulation, also loses time equal to the amount taken, before MITIGATION RESOURCES, times the multiplier of its type in DAMAGE TYPES or TRIBULATION TYPES. The time is lost from the time bank, from the time per TURN, or from both. Changes to the time per TURN only apply to the player's current TURN or, outside of it, to their next one, which keeps at least the minimum time per TURN. With time steal, the player who dealt the damage or tribulation gains the time lost. Effects with no dealer never give time. AIs also have a time bank and time per TURN, but do not spend them during their TURNS. An AI with no time left in its TURN cannot act.",
+    },
+
+    [effectKeys.TIME_IMMEMORIAL]: {
+        name: "TIME IMMEMORIAL",
+        title: "Time Immemorial",
+        type: entryTypes.STATE,
+        description:
+            "Entered at the beginning of the MATCH by both players when enabled in CHRONOMANCER, which requires the time to be lost from the time bank. The user cannot die, and only loses the MATCH through a FULL TIMEOUT. Cannot be exited. When the user's CONDITION is reset or deleted, re-enter TIME IMMEMORIAL.",
     },
 
     [effectKeys.DEATHMATCH]: {
@@ -370,7 +386,7 @@ export const GENERAL_DESCRIPTIONS = {
         title: "Controller",
         type: entryTypes.MECHANIC,
         description:
-            "Determines how each player's ACTIONS and other combat interactions are decided. Includes HUMAN, WARLOCK, BLOODKNIGHT, PALADIN, SHADOW SORCERER, CYBORG, MAESTRO, AUGUR, VOYAGER, LUNATIC, and SERAPH. Selecting HUMAN allows a player to be manually controlled. Selecting any other option leaves control in the hands of an AI. During a MATCH, it can be changed while paused, except in PROGRESSION MODE. A setting also allows changing it without pausing while the player is controlled by HUMAN.",
+            "Determines how each player's ACTIONS and other combat interactions are decided. Includes HUMAN, WARLOCK, BLOODKNIGHT, PALADIN, SHADOW SORCERER, CYBORG, MAESTRO, AUGUR, VOYAGER, LUNATIC, and SERAPH. Selecting HUMAN allows a player to be manually controlled. Selecting any other option leaves control in the hands of an AI. During a MATCH, it can be changed while paused, except in PROGRESSION MODE. Settings can prevent changing it during a MATCH, or allow changing it without pausing while the player is controlled by HUMAN.",
     },
 
     [aiKeys.HUMAN]: {
@@ -639,7 +655,7 @@ export const GENERAL_DESCRIPTIONS = {
         title: "Condition",
         type: entryTypes.MECHANIC,
         description:
-            "The set of all ATTRIBUTES, RESOURCES, STATES, and other special mechanics of a player in a MATCH. When a player's CONDITION is reset, returns all of them to their starting values, with BASE ATTRIBUTES returning to the points distributed during SETUP. When a player's CONDITION is deleted, that player loses the MATCH.",
+            "The set of all ATTRIBUTES, RESOURCES, STATES, and other special mechanics of a player in a MATCH. When a player's CONDITION is reset, returns all of them to their starting values, with BASE ATTRIBUTES returning to the points distributed during SETUP. When a player's CONDITION is deleted, sets their BASE ATTRIBUTES, MAX HEALTH, and MAX MANA to 0 and removes all of their RESOURCES, STATES, and other special mechanics, without triggering any effects. That player can no longer act and loses the MATCH, unless they cannot die. If the CONDITION of both players is deleted, the MATCH ends in a draw.",
     },
 
     [entryTypes.BATTLE_PHASE]: {
@@ -2088,7 +2104,7 @@ export const SERAPH_DESCRIPTIONS = {
         title: "Anointment",
         type: entryTypes.BATTLE_PHASE,
         description:
-            "If the EYE OF HEAVENS is CLOSED, sets it to OPEN. If both entities are on ABANDONED BY GRACE, deletes the CONDITION of both entities and ends the MATCH in a draw. Otherwise, grants ANOINTED PROXY to the entity not on ABANDONED BY GRACE.",
+            "If the EYE OF HEAVENS is CLOSED, sets it to OPEN. If both entities are on ABANDONED BY GRACE or have a deleted CONDITION, deletes the CONDITION of both entities and ends the MATCH in a draw. Otherwise, grants ANOINTED PROXY to the entity not on ABANDONED BY GRACE.",
     },
 
     [effectKeys.ANOINTED_PROXY]: {

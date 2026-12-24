@@ -268,6 +268,8 @@ export const effectKeys = Object.freeze({
     TIMEOUT: "timeout",
     FULL_TIMEOUT: "fullTimeout",
     DEATHMATCH: "deathmatch",
+    CHRONOMANCER: "chronomancer",
+    TIME_IMMEMORIAL: "timeImmemorial",
 
     IRRADIATION: "irradiation",
 
@@ -413,6 +415,7 @@ export const eventKeys = Object.freeze({
     STARFALL_START: "starfallStart",
     FAILED_ACTION: "failedAction",
     TOOK_DMG: "tookDmg",
+    TIME_DMG: "timeDmg",
     STARFALL_SUBPHASE: "starfallSub",
     SINGULARITY: "singularity",
     PROSECUTION: "prosecution",
@@ -526,6 +529,12 @@ export const commandKeys = Object.freeze({
 export const fileKeys = Object.freeze({
     MATCH: "match",
     PLAN: "plan",
+});
+
+export const chronoModeKeys = Object.freeze({
+    BANK: "bank",
+    TURN: "turn",
+    BOTH: "both",
 });
 
 export const deathmatchKeys = Object.freeze({

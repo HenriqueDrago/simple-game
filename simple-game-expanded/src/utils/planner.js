@@ -27,6 +27,8 @@ import {
     getVirtue,
     isEdictUnlocked,
     isElementActive,
+    isChronomancerOn,
+    hasTimeImmemorial,
     isTurnTimerOn,
     replaceEntity,
 } from "./entities.js";
@@ -34,6 +36,7 @@ import {
     actionKeys,
     aiKeys,
     blasphemyKeys,
+    chronoModeKeys,
     commandKeys,
     deathmatchKeys,
     edictKeys,
@@ -58,10 +61,14 @@ import {
     coloredStars,
     constants,
     DEATHMATCH_TIMED,
+    CHRONO_TYPES,
+    INITIAL_CHRONOMANCER,
     INITIAL_DEATHMATCH,
     INITIAL_TURN_TIMER,
     playerMap,
     presetAi,
+    SETUP_CODE_CHRONO_FLAGS,
+    SETUP_CODE_CHRONO_MODES,
     SETUP_CODE_FORMAT,
     SETUP_CODE_MODES,
     SETUP_CODE_PENALTIES,
@@ -281,6 +288,7 @@ function getPoint(state) {
         cell: getCell(state),
         entities: state.entities,
         btt: state.btt,
+        ...(state.timeShift ? { timeShift: state.timeShift } : {}),
     };
 }
 
@@ -292,7 +300,9 @@ export function isSamePoint(a, b) {
         (a.history?.length ?? 0) === (b.history?.length ?? 0) &&
         isSameCell(getCell(a), getCell(b)) &&
         JSON.stringify(a.entities) === JSON.stringify(b.entities) &&
-        JSON.stringify(a.btt) === JSON.stringify(b.btt)
+        JSON.stringify(a.btt) === JSON.stringify(b.btt) &&
+        JSON.stringify(a.timeShift ?? null) ===
+            JSON.stringify(b.timeShift ?? null)
     );
 }
 
@@ -374,14 +384,19 @@ export function saveInputClocks(prev, post, clocks) {
 export function areClocksValid(clocks) {
     const isTime = (value) =>
         value === null || (Number.isFinite(value) && value >= 0);
+    const isShift = (value) => value === undefined || Number.isFinite(value);
     const turn = clocks?.turn;
     return (
         Number.isInteger(clocks?.round) &&
-        Object.values(entityKeys).every((key) => isTime(clocks[key]?.bank)) &&
+        Object.values(entityKeys).every(
+            (key) => isTime(clocks[key]?.bank) && isShift(clocks[key]?.applied),
+        ) &&
         (turn === null ||
             (typeof turn?.key === "string" &&
                 isOneOf(entityKeys, turn.player) &&
-                isTime(turn.left)))
+                isTime(turn.left) &&
+                isShift(turn.applied) &&
+                (turn.full === undefined || isTime(turn.full))))
     );
 }
 
@@ -593,6 +608,38 @@ export function readDeathmatch(saved = {}) {
     return deathmatch;
 }
 
+// Chronomancer options of a file, null when one is invalid
+export function readChronomancer(saved = INITIAL_CHRONOMANCER) {
+    if (!isObject(saved) || !isObject(saved.multipliers)) {
+        return null;
+    }
+
+    const { multipliers, mode, ...flat } = INITIAL_CHRONOMANCER;
+    const options = readOptions(
+        Object.fromEntries(Object.keys(flat).map((key) => [key, saved[key]])),
+        flat,
+    );
+    const types = Object.keys(multipliers);
+    const isValid =
+        !!options &&
+        isOneOf(chronoModeKeys, saved.mode) &&
+        types.every(
+            (type) =>
+                Number.isFinite(saved.multipliers[type]) &&
+                saved.multipliers[type] >= 0,
+        );
+
+    return isValid
+        ? {
+              ...options,
+              mode: saved.mode ?? mode,
+              multipliers: Object.fromEntries(
+                  types.map((type) => [type, saved.multipliers[type]]),
+              ),
+          }
+        : null;
+}
+
 // Player built from the setup choices of a file, null when one is invalid
 function readPlayer(saved, entityKey) {
     const { controller, statDistributionMode, attributes, states } =
@@ -649,12 +696,14 @@ function readMatchStart(saved) {
     );
     const turnTimer = readOptions(saved?.turnTimer, INITIAL_TURN_TIMER);
     const deathmatch = readDeathmatch(saved?.deathmatch);
+    const chronomancer = readChronomancer(saved?.chronomancer);
 
     if (
         !playerOne ||
         !playerTwo ||
         !turnTimer ||
         !deathmatch ||
+        !chronomancer ||
         !isOneOf(entityKeys, saved.startingPlayer)
     ) {
         return null;
@@ -666,6 +715,7 @@ function readMatchStart(saved) {
         whoStarts: saved.startingPlayer,
         turnTimer,
         deathmatch,
+        chronomancer,
         entities: {
             [entityKeys.PLAYER_ONE]: playerOne,
             [entityKeys.PLAYER_TWO]: playerTwo,
@@ -692,8 +742,22 @@ function getPenaltyCode(penalty, { name, fields, hasMultiplier }) {
     );
 }
 
+// Decimals use a comma, since dots separate the values
+function getChronoCode({ mode, multipliers, ...options }) {
+    return toCodeSection(
+        "CHRONO",
+        SETUP_CODE_CHRONO_MODES[mode],
+        ...CHRONO_TYPES.map((type) =>
+            String(multipliers[type]).replace(".", ","),
+        ),
+        ...Object.entries(SETUP_CODE_CHRONO_FLAGS)
+            .filter(([key]) => options[key])
+            .map(([, name]) => name),
+    );
+}
+
 export function createSetupCode(game) {
-    const { turnTimer, deathmatch } = game;
+    const { turnTimer, deathmatch, chronomancer } = game;
     const penalties = Object.entries(SETUP_CODE_PENALTIES).filter(
         ([key]) =>
             deathmatch[key].enabled &&
@@ -711,6 +775,14 @@ export function createSetupCode(game) {
                       "T",
                       ...SETUP_CODE_TIMER.map((field) => turnTimer[field]),
                   ),
+              ]
+            : []),
+        ...(isChronomancerOn(game)
+            ? [
+                  getChronoCode({
+                      ...chronomancer,
+                      timeImmemorial: hasTimeImmemorial(game),
+                  }),
               ]
             : []),
         ...(deathmatch.enabled
@@ -815,6 +887,44 @@ function readPenaltyCodes(sections, hasTimer) {
     return penalties;
 }
 
+// Chronomancer options of a code, null when one is invalid
+function readChronoCode(section) {
+    const [, modeName, ...values] = section.split(".");
+    const mode = Object.keys(SETUP_CODE_CHRONO_MODES).find(
+        (key) => SETUP_CODE_CHRONO_MODES[key] === modeName,
+    );
+    const multipliers = values.slice(0, CHRONO_TYPES.length);
+    const flags = values.slice(CHRONO_TYPES.length);
+    const flagNames = Object.values(SETUP_CODE_CHRONO_FLAGS);
+
+    if (
+        !mode ||
+        multipliers.length !== CHRONO_TYPES.length ||
+        !multipliers.every((value) => /^\d{1,9}(,\d)?$/.test(value)) ||
+        !flags.every((flag, i) => {
+            return flagNames.includes(flag) && flags.indexOf(flag) === i;
+        })
+    ) {
+        return null;
+    }
+
+    return {
+        mode,
+        multipliers: Object.fromEntries(
+            CHRONO_TYPES.map((type, i) => [
+                type,
+                Number(multipliers[i].replace(",", ".")),
+            ]),
+        ),
+        ...Object.fromEntries(
+            Object.entries(SETUP_CODE_CHRONO_FLAGS).map(([key, name]) => [
+                key,
+                flags.includes(name),
+            ]),
+        ),
+    };
+}
+
 // Setup of a code on top of the current one: { game } or { error }
 export function readSetupCode(text, current) {
     const [format, playerOneCode, playerTwoCode, starts, ...options] = text
@@ -835,6 +945,9 @@ export function readSetupCode(text, current) {
     const timer = hasTimer
         ? readCodeValues(options.shift().split(".").slice(1), SETUP_CODE_TIMER)
         : {};
+    // Chronomancer needs the turn timer
+    const hasChrono = hasTimer && options[0]?.split(".")[0] === "CHRONO";
+    const chrono = hasChrono ? readChronoCode(options.shift()) : {};
     const hasDeathmatch = options[0] === "DM";
     const penalties = readPenaltyCodes(
         hasDeathmatch ? options.slice(1) : options,
@@ -846,6 +959,7 @@ export function readSetupCode(text, current) {
         !playerTwo ||
         whoStarts === undefined ||
         !timer ||
+        !chrono ||
         !penalties ||
         (!hasDeathmatch && options.length > 0)
     ) {
@@ -872,6 +986,11 @@ export function readSetupCode(text, current) {
             progressMode: false,
             whoStarts,
             turnTimer: { ...current.turnTimer, ...timer, enabled: hasTimer },
+            chronomancer: {
+                ...current.chronomancer,
+                ...chrono,
+                enabled: hasTimer ? hasChrono : current.chronomancer.enabled,
+            },
             deathmatch,
             entities: {
                 [entityKeys.PLAYER_ONE]: playerOne,
@@ -892,6 +1011,20 @@ function areInputsValid(inputLog) {
                 (input.clocks === undefined || areClocksValid(input.clocks)),
         )
     );
+}
+
+// States added after the file was made are off
+function fillStates(end) {
+    const { states } = createBaseEntity();
+    return {
+        ...end,
+        entities: Object.fromEntries(
+            Object.entries(end.entities ?? {}).map(([key, entity]) => [
+                key,
+                { ...entity, states: { ...states, ...entity?.states } },
+            ]),
+        ),
+    };
 }
 
 // Match rebuilt from a file on top of the player's own data: { game, clocks } or { error }
@@ -930,7 +1063,10 @@ export function readMatchFile(text, current) {
 
     try {
         const { end } = replayInputs(matchStart, data.inputLog);
-        if (!end || toSortedJson(getPoint(end)) !== toSortedJson(data.end)) {
+        if (
+            !end ||
+            toSortedJson(getPoint(end)) !== toSortedJson(fillStates(data.end))
+        ) {
             return {
                 error: "This match can't be rebuilt. The file was changed, or the game rules are different now.",
             };

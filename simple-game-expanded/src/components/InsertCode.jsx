@@ -6,7 +6,11 @@ import { applyProgressUnlock } from "../utils/entities";
 import { useUI } from "../contexts/UIContext";
 import Backdrop from "./Backdrop";
 import "./InsertCode.css";
-import { presetAi, progressUnlockMap } from "../utils/constants";
+import {
+    CHRONOMANCER_CODE,
+    presetAi,
+    progressUnlockMap,
+} from "../utils/constants";
 import { DESCRIPTIONS } from "../utils/descriptions";
 import { progKeys } from "../utils/enums";
 import { createSetupCode, isSetupCode } from "../utils/planner";
@@ -39,7 +43,8 @@ function getUnlockMessage(game, aiKey) {
 
 export default function InsertCode() {
     const { game, setGame, handleSetupCode } = useGame();
-    const { UIElements, setUIElements } = useUI();
+    const { UIElements, setUIElements, persistentUI, setPersistentUI } =
+        useUI();
     const [codeValue, setCodeValue] = useState("");
     const [errorMessage, setErrorMessage] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
@@ -114,6 +119,18 @@ export default function InsertCode() {
                     ? "Setup loaded. Progression Mode was turned off"
                     : "Setup loaded",
             );
+            setCodeValue("");
+            setErrorMessage("");
+        } else if (normalizedCode === CHRONOMANCER_CODE) {
+            setSuccessMessage(
+                persistentUI.chronomancerUnlocked
+                    ? "This code has nothing to unlock"
+                    : "Chronomancer unlocked. Find it in the turn timer settings, outside of Progression Mode",
+            );
+            setPersistentUI((prev) => ({
+                ...prev,
+                chronomancerUnlocked: true,
+            }));
             setCodeValue("");
             setErrorMessage("");
         } else if (Object.keys(progressUnlockMap).includes(normalizedCode)) {

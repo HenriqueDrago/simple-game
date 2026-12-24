@@ -79,13 +79,15 @@ function buildHistory(event) {
 
     const fallback = "UNDEFINED";
 
-    const playerName = event?.player ? (
-        event?.player === entityKeys.PLAYER_ONE ? (
-            <span className="history-player-one">Player One</span>
-        ) : (
-            <span className="history-player-two">Player Two</span>
-        )
-    ) : null;
+    const renderPlayer = (key) =>
+        key ? (
+            key === entityKeys.PLAYER_ONE ? (
+                <span className="history-player-one">Player One</span>
+            ) : (
+                <span className="history-player-two">Player Two</span>
+            )
+        ) : null;
+    const playerName = renderPlayer(event?.player);
 
     const actionName = (
         <span className={getActionClass(event?.action)}>
@@ -133,6 +135,23 @@ function buildHistory(event) {
                 <span>
                     {playerName ?? fallback} took {event?.damage ?? fallback}{" "}
                     {DESCRIPTIONS[event?.dmgType]?.title ?? fallback}!
+                </span>
+            );
+        }
+
+        case eventKeys.TIME_DMG: {
+            const thiefName = renderPlayer(event?.thief);
+            const time = `${event?.amount ?? fallback} s`;
+            if (!thiefName) {
+                return (
+                    <span>
+                        {playerName ?? fallback} lost {time}
+                    </span>
+                );
+            }
+            return (
+                <span>
+                    {thiefName} stole {time} from {playerName ?? fallback}
                 </span>
             );
         }

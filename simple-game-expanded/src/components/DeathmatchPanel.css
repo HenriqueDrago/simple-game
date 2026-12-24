@@ -110,10 +110,3 @@ select.deathmatch-panel-input {
     opacity: 0.5;
     cursor: default;
 }
-
-.deathmatch-panel-min-time {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.8rem;
-}

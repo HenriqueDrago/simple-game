@@ -1,12 +1,13 @@
 import { Hourglass } from "lucide-react";
 import { useGame } from "../contexts/GameContext";
 import { effectKeys, turnStatus } from "../utils/enums";
-import { isTurnTimerOn } from "../utils/entities";
+import { getTimeShift, isTurnTimerOn } from "../utils/entities";
 import { formatClock } from "../utils/general";
 import "./PlayerClock.css";
 
 export default function PlayerClock({ entityKey }) {
-    const { realGame, clocks, timerLimits, timedPlayer } = useGame();
+    const { game, realGame, clocks, clocksGame, timerLimits, timedPlayer } =
+        useGame();
 
     if (
         realGame.status === turnStatus.SETUP ||
@@ -16,13 +17,22 @@ export default function PlayerClock({ entityKey }) {
         return null;
     }
 
-    const bank = clocks[entityKey]?.bank;
+    // Chronomancer time of the simulation
+    const shownGame = game.simGame ?? game;
+    const change =
+        getTimeShift(shownGame, entityKey).bank -
+        getTimeShift(clocksGame, entityKey).bank;
+    const saved = clocks[entityKey]?.bank;
+    const bank = saved ? Math.max(0, saved + change * 1000) : saved;
+    const changeClass = change < 0 ? " is-lost" : " is-gained";
 
     return (
         <div
             className={`player-clock${
                 timedPlayer === entityKey ? " is-counting" : ""
-            }${bank <= 0 && bank !== null ? " is-empty" : ""}`}
+            }${change !== 0 ? changeClass : ""}${
+                bank <= 0 && bank !== null ? " is-empty" : ""
+            }`}
             data-tooltip={effectKeys.TURN_TIMER}
         >
             <Hourglass size={14} />

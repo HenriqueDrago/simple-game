@@ -6,6 +6,7 @@ import {
     entryTypesMap,
     presetAi,
     ALL_CATEGORY_KEY,
+    CHRONOMANCER_ENTRIES,
     INITIAL_GLOSSARY_SPECS,
 } from "../utils/constants";
 import { DESCRIPTIONS } from "../utils/descriptions";
@@ -82,7 +83,10 @@ function Glossary() {
           ? glossarySpecs?.selectedCategory
           : ALL_CATEGORY_KEY;
 
+    const isChronoUnlocked = persistentUI.chronomancerUnlocked;
     const rawItems = useMemo(() => {
+        const isShown = (key) =>
+            isChronoUnlocked || !CHRONOMANCER_ENTRIES.includes(key);
         if (activeCategoryKey === ALL_CATEGORY_KEY) {
             const allItemKeys = [];
             availableCategories.forEach(([, aiObj]) => {
@@ -90,11 +94,11 @@ function Glossary() {
                     allItemKeys.push(...aiObj.desc);
                 }
             });
-            return Array.from(new Set(allItemKeys));
+            return Array.from(new Set(allItemKeys)).filter(isShown);
         }
         const activeData = presetAi[activeCategoryKey];
-        return activeData?.desc || [];
-    }, [activeCategoryKey, availableCategories]);
+        return (activeData?.desc || []).filter(isShown);
+    }, [activeCategoryKey, availableCategories, isChronoUnlocked]);
 
     const activeCategoryName =
         activeCategoryKey === ALL_CATEGORY_KEY

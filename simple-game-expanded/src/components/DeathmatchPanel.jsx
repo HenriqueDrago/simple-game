@@ -57,7 +57,7 @@ export default function DeathmatchPanel() {
         <input
             className="deathmatch-panel-input"
             type="number"
-            min={field === "start" || field === "minTime" ? 1 : 0}
+            min={field === "start" ? 1 : 0}
             max={getDeathmatchLimit(key, field)}
             step={1}
             value={config[key][field]}
@@ -89,14 +89,6 @@ export default function DeathmatchPanel() {
                     <option value="fixed">Fixed</option>
                     <option value="multiplier">Multiplier</option>
                 </select>
-            );
-        }
-        if (config[key].minTime !== undefined) {
-            return (
-                <label className="deathmatch-panel-min-time">
-                    <span>Min (s)</span>
-                    {renderInput(key, "minTime")}
-                </label>
             );
         }
         return null;

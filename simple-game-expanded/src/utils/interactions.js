@@ -3,6 +3,7 @@ import {
     addToHistory,
     canUseAction,
     canUseCombatInteractions,
+    isActionPhase,
     createBaseEntity,
     enactCelestialStars,
     expungeBlas,
@@ -17,6 +18,8 @@ import {
     processHealth,
     replaceEntity,
     translateElementIntoCrystals,
+    isMatchOver,
+    endTurnTime,
 } from "./entities.js";
 import {
     blasphemyKeys,
@@ -72,9 +75,13 @@ function takeActionRaw(prev, agentKey, action, log = false) {
         log,
     );
 
-    return isExtraTurn
+    const next = isExtraTurn
         ? processExtraTurn(post, agentKey, usedAction)
         : processPlan(post, agentKey, usedAction);
+
+    return isActionPhase(next, agentKey, true, false)
+        ? next
+        : endTurnTime(prev, next, agentKey);
 }
 
 function toggleElementRaw(prev, entityKey, element) {
@@ -371,28 +378,37 @@ function timeoutRaw(prev, player) {
     const currPhase = prev.roundQueue?.[prev.roundIndex];
     const post = addToHistory(prev, { event: eventKeys.TIMEOUT, player });
 
-    return playerMap[player].extra.includes(currPhase)
-        ? processExtraTurn(post, player, null)
-        : processPlan(post, player, null);
+    return endTurnTime(
+        prev,
+        playerMap[player].extra.includes(currPhase)
+            ? processExtraTurn(post, player, null)
+            : processPlan(post, player, null),
+        player,
+    );
 }
 
-// Bank time ran out: the player loses
-function fullTimeoutRaw(prev, player) {
-    if (!isAwaitingInput(prev, player)) {
+// Bank time ran out: the player loses, or both draw
+function fullTimeoutRaw(prev, player, isBoth = false) {
+    if (prev.status === turnStatus.SETUP || isMatchOver(prev)) {
         return prev;
     }
 
     const isPlayerOne = player === entityKeys.PLAYER_ONE;
-    const status = isPlayerOne ? turnStatus.DEFEAT : turnStatus.VICTORY;
-    const post = addToHistory(
-        { ...prev, status },
-        { event: eventKeys.FULL_TIMEOUT, player },
-    );
+    const lossStatus = isPlayerOne ? turnStatus.DEFEAT : turnStatus.VICTORY;
+    const status = isBoth ? turnStatus.DRAW : lossStatus;
+
+    let post = { ...prev, status, aiQueue: [] };
+    for (const key of isBoth ? Object.values(entityKeys) : [player]) {
+        post = addToHistory(post, {
+            event: eventKeys.FULL_TIMEOUT,
+            player: key,
+        });
+    }
 
     return addToHistory(post, {
         event: eventKeys.GAME_OVER,
         status,
-        player: isPlayerOne ? entityKeys.PLAYER_TWO : entityKeys.PLAYER_ONE,
+        player: isBoth ? null : getOtherEntity(player),
     });
 }
 
@@ -457,7 +473,9 @@ export const setEdicts = logged(setEdictsRaw, "setEdicts", 1);
 export const expungeAt = logged(expungeAtRaw, "expungeAt", 1);
 export const enactCelestial = logged(enactCelestialRaw, "enactCelestial", 2);
 export const timeout = logged(timeoutRaw, "timeout", 0);
-export const fullTimeout = logged(fullTimeoutRaw, "fullTimeout", 0);
+export const fullTimeout = logged(fullTimeoutRaw, "fullTimeout", 1, (prev) => ({
+    stepKey: getStepKey(prev),
+}));
 
 export const changeController = logged(
     changeControllerRaw,

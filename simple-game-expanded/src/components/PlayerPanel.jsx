@@ -2,6 +2,7 @@ import { useGame } from "../contexts/GameContext";
 import { effectKeys, turnStatus } from "../utils/enums";
 
 import ControlPanel from "./ControlPanel";
+import NextTurnClock from "./NextTurnClock";
 import PlayerClock from "./PlayerClock";
 import PlayerController from "./PlayerController";
 import LeftPanel from "./LeftPanel";
@@ -65,7 +66,10 @@ export default function PlayerPanel({ entityKey, reversed = false }) {
                 {game.status !== turnStatus.SETUP && (
                     <div className="player-panel-header">
                         <PlayerController entityKey={entityKey} />
-                        <PlayerClock entityKey={entityKey} />
+                        <div className="player-panel-clocks">
+                            <PlayerClock entityKey={entityKey} />
+                            <NextTurnClock entityKey={entityKey} />
+                        </div>
                     </div>
                 )}
 

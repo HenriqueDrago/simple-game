@@ -13,6 +13,10 @@ import {
     getTargetSpecs,
     isMatchOver,
     getPenaltyValue,
+    getTimeShift,
+    getTurnLimit,
+    getTurnShift,
+    hasClocks,
     isPenaltyActive,
     isTurnTimerOn,
     replaceEntity,
@@ -33,10 +37,10 @@ import {
     deathmatchKeys,
 } from "../utils/enums";
 import {
-    EXTRA_TURN_MIN_TIME,
     gameSpeeds,
     INITIAL_DEATHMATCH,
     INITIAL_GAME_SETTINGS,
+    INITIAL_TURN_TIMER,
     MAX_UNDO_DEPTH,
     playerMap,
     presetAi,
@@ -110,6 +114,7 @@ function resetGameState(prev) {
         history: [],
         phaseLog: [],
         inputLog: [],
+        timeShift: null,
         matchStart: null,
         simGame: null,
         paused: false,
@@ -742,22 +747,11 @@ function toMs(seconds) {
 function getLimits(game) {
     const config = game.turnTimer;
     const bank = toMs(config?.bank);
-
-    // Deathmatch
-    const cut = getPenaltyValue(game, deathmatchKeys.TURN_TIME);
-    const minTime = game.deathmatch?.[deathmatchKeys.TURN_TIME]?.minTime ?? 0;
-    const perTurn = toMs(config?.perTurn);
     const hasIncrement =
         bank && !isPenaltyActive(game, deathmatchKeys.BANK_INCREMENT);
 
     return {
-        perTurn:
-            perTurn === null
-                ? null
-                : Math.max(
-                      Math.min(perTurn, Math.max(1, minTime) * 1000),
-                      perTurn * (1 - cut / 100),
-                  ),
+        perTurn: getTurnLimit(game),
         bank,
         increment: hasIncrement ? toMs(config?.increment) : null,
     };
@@ -767,8 +761,9 @@ function createClocks(config, round = 0) {
     const bank = toMs(config?.bank);
     return {
         round,
-        [entityKeys.PLAYER_ONE]: { bank },
-        [entityKeys.PLAYER_TWO]: { bank },
+        // Applied is the Chronomancer time already in the clock
+        [entityKeys.PLAYER_ONE]: { bank, applied: 0 },
+        [entityKeys.PLAYER_TWO]: { bank, applied: 0 },
         turn: null,
     };
 }
@@ -799,35 +794,104 @@ function startRound(prev, game) {
 
     for (let key of Object.values(entityKeys)) {
         const bank = prev[key]?.bank ?? null;
-        if (bank !== null && game.entities[key].controller === aiKeys.HUMAN) {
-            next[key] = { bank: Math.max(0, bank - lost) };
+        if (bank !== null && hasClocks(game, key)) {
+            next[key] = { ...prev[key], bank: Math.max(0, bank - lost) };
         }
     }
 
     return next;
 }
 
-function startTurn(prev, key, player, isExtraTurn, limits) {
+// Apply the Chronomancer time that isn't in the clocks yet
+function syncClocks(prev, game) {
+    let next = prev;
+
+    for (const key of Object.values(entityKeys)) {
+        const { bank = null, applied = 0 } = prev[key] ?? {};
+        const shift = getTimeShift(game, key).bank;
+        if (bank !== null && shift !== applied && hasClocks(game, key)) {
+            next = {
+                ...next,
+                [key]: {
+                    bank: Math.max(0, bank + (shift - applied) * 1000),
+                    applied: shift,
+                },
+            };
+        }
+    }
+
+    const { key, player, left = null, full, applied = 0 } = prev.turn ?? {};
+    if (
+        left !== null &&
+        full !== undefined &&
+        key === getTurnKey(game) &&
+        getInputPlayer(game) === player
+    ) {
+        const shift = getTurnShift(game, player, full);
+        if (shift !== applied) {
+            next = {
+                ...next,
+                turn: {
+                    ...prev.turn,
+                    left: Math.max(0, left + shift - applied),
+                    applied: shift,
+                },
+            };
+        }
+    }
+
+    return next;
+}
+
+// Players with an empty bank
+function getTimedOutPlayers(clocks, game) {
+    if (
+        !isTurnTimerOn(game) ||
+        game.status === turnStatus.SETUP ||
+        isMatchOver(game)
+    ) {
+        return [];
+    }
+    return Object.values(entityKeys).filter((key) => {
+        const bank = clocks[key]?.bank ?? null;
+        return bank !== null && bank <= 0 && hasClocks(game, key);
+    });
+}
+
+function startTurn(prev, key, player, isExtraTurn, limits, game) {
     const { perTurn, increment } = limits;
+    const createTurn = (full) => {
+        const applied = full === null ? 0 : getTurnShift(game, player, full);
+        const left = full === null ? null : full + applied;
+        return { key, player, left, full, applied };
+    };
 
     if (isExtraTurn) {
+        // AIs spend no time, so theirs are never shorter
+        const isHuman = game.entities[player].controller === aiKeys.HUMAN;
         const remaining =
             prev.turn?.player === player ? (prev.turn.left ?? 0) : 0;
-        const left =
-            perTurn === null
-                ? null
+        const full =
+            perTurn === null || !isHuman
+                ? perTurn
                 : Math.max(
                       remaining,
-                      Math.min(EXTRA_TURN_MIN_TIME * 1000, perTurn),
+                      Math.min(
+                          (game.turnTimer.extraMinTime ?? 0) * 1000,
+                          perTurn,
+                      ),
                   );
-        return { ...prev, turn: { key, player, left } };
+        return { ...prev, turn: createTurn(full) };
     }
 
     const bank = prev[player]?.bank ?? null;
     return {
         ...prev,
-        [player]: { bank: bank === null ? null : bank + (increment ?? 0) },
-        turn: { key, player, left: perTurn },
+        [player]: {
+            ...prev[player],
+            bank: bank === null ? null : bank + (increment ?? 0),
+        },
+        turn: createTurn(perTurn),
     };
 }
 
@@ -836,12 +900,62 @@ function getTurnKey(game) {
     return `${game.roundCount}|${game.roundIndex}`;
 }
 
+// Player with clocks waiting for input
+function getTimedPlayer(game) {
+    if (!isTurnTimerOn(game)) {
+        return null;
+    }
+    const inputPlayer = getInputPlayer(game);
+    if (!inputPlayer || !hasClocks(game, inputPlayer)) {
+        return null;
+    }
+    const tick = getNextTick(game);
+    return tick && !tick.aiKey ? null : inputPlayer;
+}
+
+// Apply what the game changed since the clocks were updated: round, damage and turn
+function advanceClocks(prev, game, player) {
+    if (!isTurnTimerOn(game)) {
+        return prev;
+    }
+
+    let next = prev;
+    if (game.roundCount > (prev.round ?? 0)) {
+        next = startRound(next, game);
+    }
+    if (game.status !== turnStatus.SETUP) {
+        next = syncClocks(next, game);
+    }
+
+    const turnKey = player ? getTurnKey(game) : null;
+    if (
+        turnKey &&
+        prev.turn?.key !== turnKey &&
+        getTimedOutPlayers(next, game).length === 0
+    ) {
+        const isExtraTurn = playerMap[player].extra.includes(
+            game.roundQueue?.[game.roundIndex],
+        );
+        next = startTurn(
+            next,
+            turnKey,
+            player,
+            isExtraTurn,
+            getLimits(game),
+            game,
+        );
+    }
+
+    return next;
+}
+
 // Clocks of a past state as the panels show them, without banks when they weren't saved
 function getPastClocks(state) {
-    const clocks =
+    const saved =
         state.inputLog?.length > 0
             ? getSavedClocks(state)
             : createClocks(state.turnTimer);
+    const clocks = saved && advanceClocks(saved, state, getTimedPlayer(state));
     const isSameTurn = clocks?.turn?.key === getTurnKey(state);
 
     return {
@@ -863,50 +977,19 @@ function useTurnTimer(game, { clocksRef, stopped, onTimeout, onFullTimeout }) {
     const firedRef = useRef(null);
     const limits = getLimits(game);
 
-    // Human player waiting for input
-    const player = useMemo(() => {
-        if (!isTurnTimerOn(game)) {
-            return null;
-        }
-        const inputPlayer = getInputPlayer(game);
-        if (
-            !inputPlayer ||
-            game.entities[inputPlayer].controller !== aiKeys.HUMAN
-        ) {
-            return null;
-        }
-        return getNextTick(game) ? null : inputPlayer;
-    }, [game]);
-
+    const player = useMemo(() => getTimedPlayer(game), [game]);
     const turnKey = player ? getTurnKey(game) : null;
-    const isExtraTurn =
-        !!player &&
-        playerMap[player].extra.includes(game.roundQueue?.[game.roundIndex]);
 
-    let nextClocks = clocks;
-
-    // Start a new round
-    if (isTurnTimerOn(game) && game.roundCount > (clocks.round ?? 0)) {
-        nextClocks = startRound(nextClocks, game);
-    }
-
-    // Start the countdown of a new turn
-    if (turnKey && clocks.turn?.key !== turnKey) {
-        nextClocks = startTurn(
-            nextClocks,
-            turnKey,
-            player,
-            isExtraTurn,
-            limits,
-        );
-    }
-
+    const nextClocks = advanceClocks(clocks, game, player);
     if (nextClocks !== clocks) {
         setClocks(nextClocks);
     }
 
     const isCounting = !!turnKey && clocks.turn?.key === turnKey;
-    const running = isCounting && !stopped;
+    const running =
+        isCounting &&
+        !stopped &&
+        game.entities[player].controller === aiKeys.HUMAN;
 
     useEffect(() => {
         if (!running) {
@@ -929,6 +1012,7 @@ function useTurnTimer(game, { clocksRef, stopped, onTimeout, onFullTimeout }) {
                 return {
                     ...prev,
                     [owner]: {
+                        ...prev[owner],
                         bank:
                             bank === null ? null : Math.max(0, bank - elapsed),
                     },
@@ -944,28 +1028,25 @@ function useTurnTimer(game, { clocksRef, stopped, onTimeout, onFullTimeout }) {
         return () => clearInterval(interval);
     }, [running, turnKey]);
 
-    // Bank first: running out of it loses the match
+    // Bank first: running out of it loses the match, also outside of turns
     useEffect(() => {
-        if (!running) {
+        const timedOut = getTimedOutPlayers(clocks, game);
+        if (timedOut.length > 0) {
+            onFullTimeout(timedOut[0], timedOut.length > 1);
             return;
         }
 
-        const bank = clocks[player]?.bank;
-        const left = clocks.turn?.left;
-        const fired = firedRef.current;
-
-        if (bank !== null && bank <= 0) {
-            if (fired !== `${turnKey}|full`) {
-                firedRef.current = `${turnKey}|full`;
-                onFullTimeout(player);
-            }
-        } else if (left !== null && left <= 0) {
-            if (fired !== `${turnKey}|turn`) {
-                firedRef.current = `${turnKey}|turn`;
-                onTimeout(player);
-            }
+        const left = clocks.turn?.left ?? null;
+        if (
+            running &&
+            left !== null &&
+            left <= 0 &&
+            firedRef.current !== turnKey
+        ) {
+            firedRef.current = turnKey;
+            onTimeout(player);
         }
-    }, [clocks, running]);
+    }, [clocks, running, game]);
 
     useEffect(() => {
         try {
@@ -1029,6 +1110,7 @@ export default function GameProvider({ children }) {
                 let savedGame = {
                     ...createInitialGameState(),
                     ...parsed,
+                    turnTimer: { ...INITIAL_TURN_TIMER, ...parsed?.turnTimer },
                     deathmatch: mergeDeathmatch(parsed?.deathmatch),
                     progressStatus: playerProgress,
                 };
@@ -1377,6 +1459,17 @@ export default function GameProvider({ children }) {
                           ...prev.deathmatch,
                           enabled: !prev.deathmatch?.enabled,
                       },
+                  },
+        );
+    }
+
+    function handleChronomancerChange(changes) {
+        setGame((prev) =>
+            prev.status !== turnStatus.SETUP || prev.progressMode
+                ? prev
+                : {
+                      ...prev,
+                      chronomancer: { ...prev.chronomancer, ...changes },
                   },
         );
     }
@@ -1997,10 +2090,10 @@ export default function GameProvider({ children }) {
             setGame((prev) =>
                 resetUndoRedoPile({ ...timeout(prev, player), simGame: null }),
             ),
-        onFullTimeout: (player) =>
+        onFullTimeout: (player, isBoth) =>
             setGame((prev) =>
                 resetUndoRedoPile({
-                    ...fullTimeout(prev, player),
+                    ...fullTimeout(prev, player, isBoth),
                     simGame: null,
                 }),
             ),
@@ -2021,9 +2114,14 @@ export default function GameProvider({ children }) {
 
     const pastState = historyPreview.historySelectedState;
     const restoresTimes = !!getSavedClocks(pastState);
+    const pastClocks = useMemo(
+        () => (pastState ? getPastClocks(pastState) : null),
+        [pastState],
+    );
     const shownClocks = pastState
-        ? getPastClocks(pastState)
+        ? { ...pastClocks, clocksGame: pastState }
         : {
+              clocksGame: game,
               clocks: turnTimer.clocks,
               timerLimits: turnTimer.timerLimits,
               timedPlayer: turnTimer.timedPlayer,
@@ -2310,6 +2408,7 @@ export default function GameProvider({ children }) {
             handleSetupCode,
             handleTurnTimerChange,
             handleTurnTimerToggle,
+            handleChronomancerChange,
             handleDeathmatchChange,
             handleDeathmatchToggle,
             handleDeathmatchReset,

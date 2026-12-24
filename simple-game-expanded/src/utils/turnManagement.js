@@ -13,6 +13,11 @@ import {
     canUseCombatInteractions,
     consumeResources,
     deleteCondition,
+    endTurnTime,
+    hasTimeImmemorial,
+    isAbleToAct,
+    isActionPhase,
+    isOutOfTurnTime,
     expungeBlas,
     extractEntity,
     gainHp,
@@ -27,6 +32,7 @@ import {
     isChoirActive,
     isEdictActive,
     isElementActive,
+    isChronomancerOn,
     isEntityDead,
     isPenaltyActive,
     isPhaseLogged,
@@ -1264,6 +1270,10 @@ export function simulatePreview(prev, agentKey, nonAgentKey, specs) {
         sim = isExtraTurn
             ? processExtraTurn(sim, agentKey, specs.action)
             : processPlan(sim, agentKey, specs.action);
+
+        if (!isActionPhase(sim, agentKey, true, false)) {
+            sim = endTurnTime(prev, sim, agentKey);
+        }
     }
 
     // Simulate until the target cell
@@ -1532,19 +1542,17 @@ export function processAnointment(prev) {
     let p1 = extractEntity(post, entityKeys.PLAYER_ONE);
     let p2 = extractEntity(post, entityKeys.PLAYER_TWO);
 
-    if (p1.states[effectKeys.ABANDONED_BY_GRACE]) {
-        if (p2.states[effectKeys.ABANDONED_BY_GRACE]) {
-            p1 = deleteCondition(p1);
-            p2 = deleteCondition(p2);
-        } else {
-            p2 = {
-                ...p2,
-                states: {
-                    ...p2.states,
-                    [effectKeys.ANOINTED_PROXY]: true,
-                },
-            };
-        }
+    if (!isAbleToAct(p1) && !isAbleToAct(p2)) {
+        p1 = deleteCondition(p1);
+        p2 = deleteCondition(p2);
+    } else if (p1.states[effectKeys.ABANDONED_BY_GRACE]) {
+        p2 = {
+            ...p2,
+            states: {
+                ...p2.states,
+                [effectKeys.ANOINTED_PROXY]: true,
+            },
+        };
     } else if (p2.states[effectKeys.ABANDONED_BY_GRACE]) {
         p1 = {
             ...p1,
@@ -1606,6 +1614,23 @@ export function startGame(prev) {
         );
     }
 
+    if (isChronomancerOn(post) && hasTimeImmemorial(post)) {
+        for (const key of Object.values(entityKeys)) {
+            const entity = extractEntity(post, key);
+            post = replaceEntity(
+                post,
+                {
+                    ...entity,
+                    states: {
+                        ...entity.states,
+                        [effectKeys.TIME_IMMEMORIAL]: true,
+                    },
+                },
+                key,
+            );
+        }
+    }
+
     const started = addToHistory(
         {
             ...post,
@@ -1619,6 +1644,7 @@ export function startGame(prev) {
             simGame: null,
             phaseLog: [],
             inputLog: [],
+            timeShift: null,
             matchStart: null,
             speed: post?.speed
                 ? post?.speed === speedKeys.INF
@@ -1862,17 +1888,29 @@ function processStep(prev, { skipInput = false } = {}) {
             !canUseCombatInteractions(gameState, actvPlayer, true, false))
     ) {
         const currPlayerPhase = gameState.playerQueue?.[0];
+        const passState =
+            isActionPhase(gameState, actvPlayer, true, false) &&
+            isOutOfTurnTime(gameState, actvPlayer)
+                ? addToHistory(gameState, {
+                      event: eventKeys.TIMEOUT,
+                      player: actvPlayer,
+                  })
+                : gameState;
         if (
             [roundPhases.PLAYER_ONE_TURN, roundPhases.PLAYER_TWO_TURN].includes(
                 currPhase,
             ) &&
             currPlayerPhase === playerTurnPhases.PLAN
         ) {
-            nextState = processPlan(gameState, actvPlayer, null);
+            nextState = processPlan(passState, actvPlayer, null);
         }
 
         if (playerMap[actvPlayer].extra.includes(currPhase)) {
-            nextState = processExtraTurn(gameState, actvPlayer, null);
+            nextState = processExtraTurn(passState, actvPlayer, null);
+        }
+
+        if (nextState) {
+            nextState = endTurnTime(gameState, nextState, actvPlayer);
         }
     }
 
