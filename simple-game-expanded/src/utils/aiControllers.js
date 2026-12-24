@@ -13,6 +13,7 @@ import {
     getDisgrace,
     getEntityDef,
     getEntityDR,
+    getEntityElement,
     getEntityFragility,
     getEntityMaxHealth,
     getEntityStr,
@@ -82,6 +83,31 @@ const AI_CONTROLLERS = {
     [aiKeys.SERAPH]: seraphAI,
 };
 
+// AI that can play the current state, whoever controls the entity
+function getStateController(agent) {
+    if (agent.states[effectKeys.THERMAL_OVERLOAD]) {
+        return aiKeys.CYBORG;
+    }
+
+    if (agent.states[effectKeys.BOUNDARY_OF_SELF]) {
+        return aiKeys.SERAPH;
+    }
+
+    if (agent.states[effectKeys.UMBRAL_CORE]) {
+        return aiKeys.SHADOW_SORCERER;
+    }
+
+    if (agent.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
+        return aiKeys.SERAPH;
+    }
+
+    if (isElementActive(agent, elementalKeys.SHATTERED)) {
+        return aiKeys.LUNATIC;
+    }
+
+    return agent.controller;
+}
+
 export async function centralAIManagement(
     prev,
     agentKey,
@@ -110,6 +136,14 @@ export async function centralAIManagement(
     }
 
     if (command) {
+        // A failed action passes the turn, so the rest of the queue is dropped
+        if (
+            command.type === commandKeys.USE_ACTION &&
+            !canUseAction(post, agentKey, command.field)
+        ) {
+            newQueue = [];
+        }
+
         post = applyCommand(post, agentKey, command, true);
     } else {
         // Build context
@@ -132,9 +166,27 @@ export async function centralAIManagement(
             isExtraTurn,
         };
 
-        let caller = AI_CONTROLLERS[agent?.controller] ?? simpleAI;
+        const controller = getStateController(agent);
 
-        switch (agent?.controller) {
+        // Other AIs change to Dulled
+        if (
+            controller !== aiKeys.LUNATIC &&
+            agent.states[effectKeys.SELENIAN] &&
+            ![elementalKeys.DULLED, elementalKeys.SHATTERED].includes(
+                getEntityElement(agent),
+            )
+        ) {
+            return {
+                ...post,
+                aiQueue: [
+                    buildAction(elementalKeys.DULLED, commandKeys.SET_ELEMENT),
+                ],
+            };
+        }
+
+        let caller = AI_CONTROLLERS[controller] ?? simpleAI;
+
+        switch (controller) {
             case aiKeys.AUGUR:
             case aiKeys.LUNATIC:
             case aiKeys.VOYAGER:

@@ -1,6 +1,7 @@
 import { coloredStars, playerMap } from "./constants.js";
 import {
     addToHistory,
+    canUseAction,
     canUseCombatInteractions,
     createBaseEntity,
     enactCelestialStars,
@@ -59,6 +60,9 @@ function takeActionRaw(prev, agentKey, action, log = false) {
     const currPhase = prev.roundQueue && prev.roundQueue[prev.roundIndex];
     const isExtraTurn = playerMap[agentKey].extra.includes(currPhase);
 
+    // A failed action passes the turn
+    const usedAction = canUseAction(prev, agentKey, action) ? action : null;
+
     const post = processActionUse(
         prev,
         agentKey,
@@ -68,8 +72,8 @@ function takeActionRaw(prev, agentKey, action, log = false) {
     );
 
     return isExtraTurn
-        ? processExtraTurn(post, agentKey, action)
-        : processPlan(post, agentKey, action);
+        ? processExtraTurn(post, agentKey, usedAction)
+        : processPlan(post, agentKey, usedAction);
 }
 
 function toggleElementRaw(prev, entityKey, element) {
