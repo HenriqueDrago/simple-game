@@ -86,6 +86,7 @@ const INPUT_EVENTS = [
     eventKeys.SET_CONSTELLATION,
     eventKeys.USE_CELESTIAL_STARS,
     eventKeys.EXPUNGE_BLASPHEMY,
+    eventKeys.CHANGE_CONTROLLER,
 ];
 
 export function groupHistory(items, marks = []) {

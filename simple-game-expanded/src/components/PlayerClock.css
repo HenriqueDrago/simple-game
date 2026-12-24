@@ -2,7 +2,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    align-self: flex-start;
+    flex-shrink: 0;
     padding: 2px 10px;
     border: 1px solid rgba(255, 255, 255, 0.4);
     color: rgba(255, 255, 255, 0.6);
@@ -10,10 +10,6 @@
     font-weight: bold;
     font-variant-numeric: tabular-nums;
     letter-spacing: 1px;
-}
-
-.player-clock.is-reversed {
-    align-self: flex-end;
 }
 
 .player-clock.is-counting {

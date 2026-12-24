@@ -1,4 +1,4 @@
-import { coloredStars, playerMap } from "./constants.js";
+import { coloredStars, playerMap, presetAi } from "./constants.js";
 import {
     addToHistory,
     canUseAction,
@@ -35,7 +35,7 @@ import {
     processPlan,
 } from "./turnManagement.js";
 
-function logged(fn, name, argCount) {
+function logged(fn, name, argCount, getExtra = null) {
     return (prev, player, ...args) => {
         const post = fn(prev, player, ...args);
         if (post === prev) {
@@ -50,6 +50,7 @@ function logged(fn, name, argCount) {
                     fn: name,
                     args: args.slice(0, argCount),
                     historyAt: prev.history?.length ?? 0,
+                    ...getExtra?.(prev),
                 },
             ],
         };
@@ -395,6 +396,47 @@ function fullTimeoutRaw(prev, player) {
     });
 }
 
+export function canChangeController(prev) {
+    return (
+        !prev.progressMode &&
+        ![
+            turnStatus.SETUP,
+            turnStatus.VICTORY,
+            turnStatus.DRAW,
+            turnStatus.DEFEAT,
+        ].includes(prev.status)
+    );
+}
+
+function changeControllerRaw(prev, player, controller) {
+    const entity = extractEntity(prev, player);
+    if (
+        !canChangeController(prev) ||
+        !Object.hasOwn(presetAi, controller) ||
+        entity.controller === controller
+    ) {
+        return prev;
+    }
+
+    const post = replaceEntity(prev, { ...entity, controller }, player);
+    return addToHistory(
+        { ...post, aiQueue: [] },
+        { event: eventKeys.CHANGE_CONTROLLER, player, controller },
+    );
+}
+
+// Identifies a step of the match, also during automatic phases
+export function getStepKey(state) {
+    return [
+        state.status,
+        state.roundCount,
+        state.roundIndex,
+        state.playerQueue?.length,
+        state.starQueue?.length,
+        state.history?.length,
+    ].join("|");
+}
+
 export const takeAction = logged(takeActionRaw, "takeAction", 1);
 export const toggleElement = logged(toggleElementRaw, "toggleElement", 1);
 export const setElement = logged(setElementRaw, "setElement", 1);
@@ -417,6 +459,13 @@ export const enactCelestial = logged(enactCelestialRaw, "enactCelestial", 2);
 export const timeout = logged(timeoutRaw, "timeout", 0);
 export const fullTimeout = logged(fullTimeoutRaw, "fullTimeout", 0);
 
+export const changeController = logged(
+    changeControllerRaw,
+    "changeController",
+    1,
+    (prev) => ({ stepKey: getStepKey(prev) }),
+);
+
 export const REPLAYERS = {
     takeAction,
     toggleElement,
@@ -431,6 +480,7 @@ export const REPLAYERS = {
     enactCelestial,
     timeout,
     fullTimeout,
+    changeController,
 };
 
 export function applyCommand(prev, agentKey, command, log = false) {

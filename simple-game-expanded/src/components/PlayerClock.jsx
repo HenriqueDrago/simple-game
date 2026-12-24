@@ -5,7 +5,7 @@ import { isTurnTimerOn } from "../utils/entities";
 import { formatClock } from "../utils/general";
 import "./PlayerClock.css";
 
-export default function PlayerClock({ entityKey, reversed = false }) {
+export default function PlayerClock({ entityKey }) {
     const { realGame, clocks, timerLimits, timedPlayer } = useGame();
 
     if (
@@ -20,7 +20,7 @@ export default function PlayerClock({ entityKey, reversed = false }) {
 
     return (
         <div
-            className={`player-clock${reversed ? " is-reversed" : ""}${
+            className={`player-clock${
                 timedPlayer === entityKey ? " is-counting" : ""
             }${bank <= 0 && bank !== null ? " is-empty" : ""}`}
             data-tooltip={effectKeys.TURN_TIMER}

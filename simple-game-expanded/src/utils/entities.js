@@ -463,7 +463,12 @@ export function resetPlayerEntity(prev, entityKey) {
     const currentEntity = prev.entities[entityKey];
     const baseEntity = createBaseEntity();
 
-    baseEntity.controller = currentEntity.controller;
+    // Controller chosen during setup
+    const controller =
+        prev.matchStart?.entities[entityKey].controller ??
+        currentEntity.controller;
+
+    baseEntity.controller = controller;
     baseEntity.statDistributionMode = currentEntity.statDistributionMode;
     baseEntity.unspentPoints = currentEntity.unspentPoints;
 
@@ -475,7 +480,7 @@ export function resetPlayerEntity(prev, entityKey) {
     return distributePoints(
         baseEntity,
         currentEntity.statDistributionMode,
-        presetAi[currentEntity.controller].best,
+        presetAi[controller].best,
     );
 }
 
@@ -1816,10 +1821,7 @@ export function consumeLimitedResources(prev, entityKey, amount) {
     let totalLimitedResourcesConsumption = 0;
 
     // Enlightenment
-    const enlitConsumed = Math.min(
-        getTotalEnlit(draftEntity),
-        amount,
-    );
+    const enlitConsumed = Math.min(getTotalEnlit(draftEntity), amount);
     draftEntity = loseEnlit(draftEntity, enlitConsumed);
     amount -= enlitConsumed;
 

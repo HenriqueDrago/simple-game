@@ -370,7 +370,7 @@ export const GENERAL_DESCRIPTIONS = {
         title: "Controller",
         type: entryTypes.MECHANIC,
         description:
-            "Determines how each player's ACTIONS and other combat interactions are decided. Includes HUMAN, WARLOCK, BLOODKNIGHT, PALADIN, SHADOW SORCERER, CYBORG, MAESTRO, AUGUR, VOYAGER, LUNATIC, and SERAPH. Selecting HUMAN allows a player to be manually controlled. Selecting any other option leaves control in the hands of an AI.",
+            "Determines how each player's ACTIONS and other combat interactions are decided. Includes HUMAN, WARLOCK, BLOODKNIGHT, PALADIN, SHADOW SORCERER, CYBORG, MAESTRO, AUGUR, VOYAGER, LUNATIC, and SERAPH. Selecting HUMAN allows a player to be manually controlled. Selecting any other option leaves control in the hands of an AI. During a MATCH, it can be changed while paused or while the player is controlled by HUMAN, except in PROGRESSION MODE.",
     },
 
     [aiKeys.HUMAN]: {

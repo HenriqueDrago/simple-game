@@ -53,6 +53,7 @@ import {
 } from "../utils/turnManagement";
 import {
     applyCommand,
+    changeController,
     changeStars,
     enactCelestial,
     expungeAt,
@@ -1237,6 +1238,16 @@ export default function GameProvider({ children }) {
         });
     };
 
+    // During a match
+    function handleControllerChange(controllerKey, entityKey) {
+        setGame((prev) => {
+            const post = changeController(prev, entityKey, controllerKey);
+            return post === prev
+                ? prev
+                : resetUndoRedoPile({ ...post, simGame: null });
+        });
+    }
+
     function handleResetGame() {
         setGame((prev) => {
             return resetGameState(prev);
@@ -2262,6 +2273,7 @@ export default function GameProvider({ children }) {
             setGameSettings,
             handleAction: unlessShown(handleAction),
             handleAiChange,
+            handleControllerChange: unlessShown(handleControllerChange),
             handleConstellation: unlessShown(handleConstellation),
             handleDistributionModeChange,
             handleElementChange: unlessShown(handleElementChange),

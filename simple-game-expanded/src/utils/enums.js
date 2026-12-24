@@ -428,6 +428,7 @@ export const eventKeys = Object.freeze({
     TIMEOUT: "timeout",
     FULL_TIMEOUT: "fullTimeout",
     DEATHMATCH: "deathmatch",
+    CHANGE_CONTROLLER: "changeController",
 });
 
 export const simSourceKeys = Object.freeze({

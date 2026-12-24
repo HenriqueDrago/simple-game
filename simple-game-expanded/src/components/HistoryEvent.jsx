@@ -285,6 +285,14 @@ function buildHistory(event) {
                 </span>
             );
 
+        case eventKeys.CHANGE_CONTROLLER:
+            return (
+                <span>
+                    {playerName ?? fallback} is now controlled by{" "}
+                    {DESCRIPTIONS[event?.controller]?.title ?? fallback}
+                </span>
+            );
+
         default:
             console.error(`error when building history`);
             console.error(event);

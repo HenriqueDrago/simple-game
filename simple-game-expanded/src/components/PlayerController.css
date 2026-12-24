@@ -1,0 +1,35 @@
+.player-controller {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+}
+
+.player-controller select {
+    min-width: 0;
+    padding: 2px 8px;
+    background-color: #000000;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 0;
+    font-size: 0.85rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+}
+
+.player-controller select:focus {
+    outline: none;
+    border-color: #ffffff;
+}
+
+/* Same size as the enabled one */
+.player-controller select:disabled {
+    background-color: transparent;
+    color: rgba(255, 255, 255, 0.7);
+    border-color: transparent;
+    opacity: 1;
+    cursor: default;
+    pointer-events: none;
+}

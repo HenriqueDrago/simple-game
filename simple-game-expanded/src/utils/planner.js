@@ -64,7 +64,7 @@ import {
 import { getFileStamp, isSaveCompatible } from "./general.js";
 import { DESCRIPTIONS } from "./descriptions.js";
 import { describeEvent, getCellLabel, getSubphaseLabel } from "./dictionary.js";
-import { applyCommand, REPLAYERS } from "./interactions.js";
+import { applyCommand, getStepKey, REPLAYERS } from "./interactions.js";
 import {
     getCell,
     getLogCell,
@@ -385,8 +385,12 @@ function replayInputs(matchStart, inputLog) {
     const timeline = [{ state: matchStart }];
     let sim = matchStart;
 
-    const advance = () => {
+    // Up to the next input, or to the step where it was made
+    const advance = (stepKey) => {
         for (let i = 0; i < MAX_AUTO_STEPS; i++) {
+            if (stepKey && getStepKey(sim) === stepKey) {
+                return;
+            }
             const step = stepTurn(sim);
             if (!step) {
                 return;
@@ -398,7 +402,7 @@ function replayInputs(matchStart, inputLog) {
     };
 
     for (const input of inputLog) {
-        advance();
+        advance(input.stepKey);
         const replay = REPLAYERS[input.fn];
         if (!replay) {
             return { end: null, cellEnds, inputStates, timeline };

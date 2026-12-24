@@ -75,6 +75,8 @@ export function describeEvent(event) {
             return `${getKeyName(event.starKey)} (${event.amount})`;
         case eventKeys.EXPUNGE_BLASPHEMY:
             return `Expunge ${getKeyName(event.blasphemy)}`;
+        case eventKeys.CHANGE_CONTROLLER:
+            return `Controller: ${getKeyName(event.controller)}`;
         default:
             return "";
     }
