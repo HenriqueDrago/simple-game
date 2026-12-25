@@ -3682,6 +3682,31 @@ export async function seraphAI(context) {
         return buildAction(shadowSorcererAI(context));
     }
 
+    // Reset the condition if nothing else prevents the turn end death
+    const preventCommitDeath = () => {
+        const action = commitDeathPrevention(prev, agentKey);
+        if (
+            willEntityEffectivelyDieByNextCommit(
+                simulate(action),
+                agentKey,
+                nonAgentKey,
+            ) &&
+            actionAvailable(actionKeys.ATTUNE) &&
+            canUseAction(
+                simulate(actionKeys.ATTUNE),
+                agentKey,
+                actionKeys.DA_CAPO,
+            )
+        ) {
+            return [
+                buildAction(actionKeys.ATTUNE),
+                buildAction(actionKeys.DA_CAPO),
+            ];
+        }
+
+        return buildAction(action);
+    };
+
     // If not on Ascendance, build for Ascend
     if (!agent.states[effectKeys.ASCENDANCE_OF_SPIRIT]) {
         // Spark threshold by attribute split
@@ -3705,7 +3730,7 @@ export async function seraphAI(context) {
                 return buildAction(actionKeys.ASCEND);
             }
 
-            return buildAction(commitDeathPrevention(prev, agentKey));
+            return preventCommitDeath();
         }
 
         // Sacrifice logic (boost attr), only once
@@ -3763,11 +3788,9 @@ export async function seraphAI(context) {
                 agentKey,
                 nonAgentKey,
             );
-        return buildAction(
-            isSacSafe
-                ? actionKeys.SACRIFICE
-                : commitDeathPrevention(prev, agentKey),
-        );
+        return isSacSafe
+            ? buildAction(actionKeys.SACRIFICE)
+            : preventCommitDeath();
     }
 
     // === Ascendance ===
