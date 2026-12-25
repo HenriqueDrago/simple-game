@@ -76,8 +76,12 @@ import {
     SETUP_CODE_TIMER,
 } from "./constants.js";
 import { getFileStamp, isSaveCompatible } from "./general.js";
-import { DESCRIPTIONS } from "./descriptions.js";
-import { describeEvent, getCellLabel, getSubphaseLabel } from "./dictionary.js";
+import {
+    DESCRIPTIONS,
+    describeEvent,
+    getCellLabel,
+    getSubphaseLabel,
+} from "./dictionary.js";
 import { applyCommand, getStepKey, REPLAYERS } from "./interactions.js";
 import {
     getCell,

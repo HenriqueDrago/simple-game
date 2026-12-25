@@ -1,5 +1,5 @@
 import { useUI } from "../contexts/UIContext";
-import { DESCRIPTIONS } from "../utils/descriptions";
+import { DESCRIPTIONS } from "../utils/dictionary";
 import { effectKeys } from "../utils/enums";
 import "./RoundingMarker.css";
 

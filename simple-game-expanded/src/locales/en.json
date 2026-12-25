@@ -1,0 +1,1493 @@
+{
+    "entries": {
+        "game": {
+            "simpleGame": {
+                "name": "SIMPLE GAME",
+                "title": "Simple Game",
+                "description": "A highly complex turn-based combat game. In every ROUND of a MATCH, both players are granted a TURN on which they may choose at least one of a series of ACTIONS to execute. A MATCH ends when either player's HEALTH or MAX HEALTH reaches 0, granting victory to the surviving player, or ending in a draw. During SETUP, players may select whose TURN comes first on every ROUND, distribute BASE ATTRIBUTES points, and select each player's CONTROLLER. Pressing Start ends SETUP and begins a MATCH."
+            },
+            "setup": {
+                "name": "SETUP",
+                "title": "Setup",
+                "description": "A pre-MATCH phase where players can distribute their BASE ATTRIBUTES and adjust settings."
+            },
+            "controller": {
+                "name": "CONTROLLER",
+                "title": "Controller",
+                "description": "Determines how each player's ACTIONS and other combat interactions are decided. Includes HUMAN, WARLOCK, BLOODKNIGHT, PALADIN, SHADOW SORCERER, CYBORG, MAESTRO, AUGUR, VOYAGER, LUNATIC, and SERAPH. Selecting HUMAN allows a player to be manually controlled. Selecting any other option leaves control in the hands of an AI. During a MATCH, it can be changed while paused, except in PROGRESSION MODE. Settings can prevent changing it during a MATCH, or allow changing it without pausing while the player is controlled by HUMAN."
+            },
+            "human": {
+                "name": "HUMAN",
+                "title": "Human",
+                "description": "Allows a player to manually control their ACTIONS and other combat interactions."
+            },
+            "progressMode": {
+                "name": "PROGRESSION MODE",
+                "title": "Progression Mode",
+                "description": "In this mode, the player faces a series of battles against SIMPLE GAME's autonomous AIs. While enabled, Player One is forced into HUMAN (manual) control, while Player Two is blocked from utilizing a non-AI CONTROLLER. Furthermore, Player Two always starts and always has its ATTRIBUTES distribution mode set to Challenge. Additionally, most base ACTIONS are locked until defeating the corresponding enemy, save for ATTACK, GUARD, HEAL, and SPECIAL ATTACK. Lastly, a new enemy AI, its Glossary entry, and related tooltips can only be unlocked upon defeating the preceding enemy."
+            },
+            "turnTimer": {
+                "name": "TURN TIMER",
+                "title": "Turn Timer",
+                "description": "An optional MATCH setting, chosen during SETUP and unavailable in PROGRESSION MODE, that times HUMAN players. Each TURN lasts up to the time per TURN, and every second spent is also taken from the player's time bank, which gains the bank increment at TURN START. Running out of time per TURN causes a TIMEOUT, while running out of time bank causes a FULL TIMEOUT. EXTRA TURNS share the time left from the TURN they follow and grant no bank increment, but always have at least the minimum time per EXTRA TURN or the time per TURN, whichever is lower. The time per TURN is never lowered below its own minimum."
+            },
+            "timeout": {
+                "name": "TIMEOUT",
+                "title": "Timeout",
+                "description": "Happens when a player under the TURN TIMER spends all their time per TURN. Their ACTION PHASE, or EXTRA TURN, ends with no ACTION."
+            },
+            "fullTimeout": {
+                "name": "FULL TIMEOUT",
+                "title": "Full Timeout",
+                "description": "Happens as soon as a player under the TURN TIMER has no time bank left. That player loses the MATCH. If it happens to both players at once, ends in a draw."
+            },
+            "chronomancer": {
+                "name": "CHRONOMANCER",
+                "title": "Chronomancer",
+                "description": "An optional setting of the TURN TIMER. When a player takes damage or tribulation, also loses time equal to the amount taken, before MITIGATION RESOURCES, times the multiplier of its type in DAMAGE TYPES or TRIBULATION TYPES. The time is lost from the time bank, from the time per TURN, or from both. Changes to the time per TURN only apply to the player's current TURN or, outside of it, to their next one, which keeps at least the minimum time per TURN. With time steal, the player who dealt the damage or tribulation gains the time lost. Effects with no dealer never give time. AIs also have a time bank and time per TURN, but do not spend them during their TURNS. An AI with no time left in its TURN cannot act."
+            },
+            "timeImmemorial": {
+                "name": "TIME IMMEMORIAL",
+                "title": "Time Immemorial",
+                "description": "Entered at the beginning of the MATCH by both players when enabled in CHRONOMANCER, which requires the time to be lost from the time bank. The user cannot die, and only loses the MATCH through a FULL TIMEOUT. Cannot be exited. When the user's CONDITION is reset or deleted, re-enter TIME IMMEMORIAL."
+            },
+            "deathmatch": {
+                "name": "DEATHMATCH",
+                "title": "Deathmatch",
+                "description": "An optional MATCH setting, chosen during SETUP and unavailable in PROGRESSION MODE, that applies penalties to all players. Each enabled penalty applies at every ROUND START from its starting ROUND, and its value begins at its starting amount and increases by its step every time its gap in ROUNDS passes, up to its maximum. The penalties deal LUNIC DAMAGE equal to a ⌊percentage⌋ of MAX HEALTH, then deal TRUE DAMAGE, raise FRAGILITY, and lower DAMAGE REDUCTION. While on ASCENDANCE OF SPIRIT, the LUNIC DAMAGE is based on MAX ENLIGHTENMENT, DISGRACE is raised instead of FRAGILITY, and GRACE is lowered instead of DAMAGE REDUCTION. While the TURN TIMER is enabled, penalties also lower the time per TURN, take time from the time bank, and disable the bank increment."
+            },
+            "shorcuts": {
+                "name": "SHORTCUTS",
+                "title": "Shortcuts",
+                "description": "SIMPLE GAME comes equipped with a few shortcuts for an improved game experience. The full list is found in the Shortcuts panel, opened by the keyboard button at the top right of the screen or by pressing K."
+            }
+        },
+        "turns": {
+            "match": {
+                "name": "MATCH",
+                "title": "Match",
+                "description": "A complete SIMPLE GAME battle. A MATCH can end in Victory, Draw, or Defeat for any player."
+            },
+            "battlePhase": {
+                "name": "BATTLE PHASES",
+                "title": "Battle Phases",
+                "description": "A subsection of a MATCH. Includes SETUP, ROUND, ROUND START, ROUND END, TURN, TURN START, ACTION PHASE, TURN END, STARFALL, RED STARFALL, ORANGE STARFALL, YELLOW STARFALL, GREEN STARFALL, BLUE STARFALL, INDIGO STARFALL, VIOLET STARFALL, SINGULARITY, MOON PHASE, ANOINTMENT, PROSECUTION, and RECKONING."
+            },
+            "round": {
+                "name": "ROUND",
+                "title": "Round",
+                "description": "A full MATCH cycle. A basic ROUND consists of: ROUND START, Player One TURN, Player Two TURN, and ROUND END when Player One starts, or ROUND START, Player Two TURN, Player One TURN, and ROUND END when Player Two starts, but can be extended via additional BATTLE PHASES."
+            },
+            "roundStart": {
+                "name": "ROUND START",
+                "title": "Round Start",
+                "description": "A transitional phase at the start of a ROUND."
+            },
+            "roundEnd": {
+                "name": "ROUND END",
+                "title": "Round End",
+                "description": "A transitional phase at the end of a ROUND."
+            },
+            "turn": {
+                "name": "TURN",
+                "title": "Turn",
+                "description": "A player's active cycle. It can be subdivided into three phases: TURN START, ACTION PHASE, and TURN END. Every player has a single TURN per ROUND."
+            },
+            "turnStart": {
+                "name": "TURN START",
+                "title": "Turn Start",
+                "description": "A TURN subphase where certain effects are applied. In this subphase, combat effects are applied in the following order: HALLOWED ECHOES, IRRADIATION, FUNERARY URN, HARMONY, CHARGE BARRIER, STARDUST, MYCELIUM, FAULTY FIRMAMENT, FRACTURED DOME, THIN ICE, CONJECTURE, SHADOWFLAME, LINGERING EMBER, ARMORED DEPLOYMENT, REFRACTED DIVINITY, SELENIAN, HALO, SANCTUARY, INSIGHT, MOTES OF CREATION, HEAVENLY CHOIRS, BURDEN OF STIGMA, and finally, GUARDING, RADIANT, DARK EMBRACE, DIMMING DARKNESS, PRISMATIC, EVENT HORIZON, IMMACULATE, CEREMONIAL, MOON DEW, and GIBBOUS clearance."
+            },
+            "activePhase": {
+                "name": "ACTION PHASE",
+                "title": "Action Phase",
+                "description": "A TURN subphase where a player may use combat interactions. This subphase ends upon utilizing any of the available ACTIONS, unless it is a FREE ACTION."
+            },
+            "turnEnd": {
+                "name": "TURN END",
+                "title": "Turn End",
+                "description": "A TURN subphase where certain effects are applied. In this subphase, combat effects are applied in the following order: SACRED FLAMES, INSPIRATION, MARTYR, SACRILEGE, PENITENCE, MOTES OF RUIN, BAD OMEN, PERMAFROST, FRIGID BLOOD, SHATTERED, MANA OVERFLOW, DISSONANCE, RADIANCE, MOONSHINE, GRAVITATION, ACCRETION, STARGATE, CONSTELLATION, AZURE CONSTELLATION, and CRIMSON CONSTELLATION."
+            },
+            "extraTurn": {
+                "name": "EXTRA TURN",
+                "title": "Extra Turn",
+                "description": "Allows the player to utilize ACTIONS and other combat interactions. Does not trigger TURN START and TURN END effects. Ends when using any ACTIONS that are not a FREE ACTION."
+            }
+        },
+        "actions": {
+            "action": {
+                "name": "ACTIONS",
+                "title": "Actions",
+                "description": "Abilities a player may choose to use during the ACTION PHASE of their TURN. Can be subdivided into OFFENSIVE ACTIONS, DEFENSIVE ACTIONS, and TRANSFORMATIVE ACTIONS. Most ACTIONS automatically advance the TURN phase to TURN END, unless it is a FREE ACTION. A player's base ACTIONS include: ATTACK, GUARD, HEAL, SPECIAL ATTACK, SACRIFICE, AEGIS, SHADOW PACT, DEPLOY, ATTUNE, CARVE, CHART, and REFRACT."
+            },
+            "offensiveActions": {
+                "name": "OFFENSIVE ACTIONS",
+                "title": "Offensive Actions",
+                "description": "A subset of ACTIONS. Includes ATTACK, SPECIAL ATTACK, SACRIFICE, BLACK MAYHEM, LASER, MELTDOWN, LUNAR STRIKE, LUNAR SMITE, LUNAR SHED, CHALK, and CHASTEN."
+            },
+            "defensiveActions": {
+                "name": "DEFENSIVE ACTIONS",
+                "title": "Defensive Actions",
+                "description": "A subset of ACTIONS. Includes GUARD, HEAL, AEGIS, SHADOW MANTLE, RITUAL OF ASH, LUNAR GROWTH, LUNAR TIDE, LUNAR SHROUD, and SUPPLICATE."
+            },
+            "transformativeActions": {
+                "name": "TRANSFORMATIVE ACTIONS",
+                "title": "Transformative Actions",
+                "description": "A subset of ACTIONS. Includes DEPLOY, ATTUNE, DA CAPO, THE SOUND OF SILENCE, BABEL, SHADOW PACT, DARK PROMISE, CARVE, CURSE, CHART, REFRACT, MIRROR, SHATTER, ASCEND, TRANSCEND, ATTAIN, JUDGEMENT, DISCERN, and ATONE."
+            },
+            "freeAction": {
+                "name": "FREE ACTION",
+                "title": "Free Action",
+                "description": "A special category of ACTIONS that don't end a player's ACTION PHASE. Includes LASER, ATTUNE, CURSE, SHATTER, ASCEND, TRANSCEND, and ATTAIN."
+            }
+        },
+        "resources": {
+            "resource": {
+                "name": "RESOURCES",
+                "title": "Resources",
+                "description": "Can be subdivided into FREE RESOURCES, LIMITED RESOURCES, OVERFLOWN RESOURCES, MITIGATION RESOURCES, RANKED RESOURCES, FIXED RESOURCES, and JOINT RESOURCES. Abilities that restore RESOURCES restore LIMITED RESOURCES, FREE RESOURCES, and MITIGATION RESOURCES in this order. Abilities that consume RESOURCES follow the reverse order. Abilities that extinguish or burn RESOURCES follow the same rules as consumption."
+            },
+            "limitedResource": {
+                "name": "LIMITED RESOURCES",
+                "title": "Limited Resources",
+                "description": "A subset of RESOURCES that have a variable upper cap. Includes HEALTH, PERMAFROST, FRIGID BLOOD, BLOOD SACRIFICE, UNRELENTING SHADOWS, PAST MEMORIES, MANA, and ENLIGHTENMENT. When LIMITED RESOURCES are restored, they are restored in this order. When LIMITED RESOURCES are consumed, they are consumed in reverse order. When consuming LIMITED RESOURCES, consumes their corresponding OVERFLOWN RESOURCES first. When restoring LIMITED RESOURCES above the limit, if they have an overflow rule, follows that rule; otherwise, continues to the following RESOURCES on the list. When LIMITED RESOURCES are capped at 0, does not restore them; instead, continues to the following RESOURCES on the list."
+            },
+            "currHp": {
+                "name": "HEALTH",
+                "title": "Health",
+                "description": "Capped by MAX HEALTH. Starts at max capacity. Cannot replenish HEALTH above the limit. When HEALTH reaches 0, loses the MATCH."
+            },
+            "maxHp": {
+                "name": "MAX HEALTH",
+                "title": "Max Health",
+                "description": "Starts at 20. Limits how much HEALTH a player can hold. If MAX HEALTH is 0 or lower, loses the MATCH."
+            },
+            "currMana": {
+                "name": "MANA",
+                "title": "Mana",
+                "description": "Capped by MAX MANA. Starts at max capacity. When replenishing MANA above the limit, gains MANA OVERFLOW instead."
+            },
+            "maxMana": {
+                "name": "MAX MANA",
+                "title": "Max Mana",
+                "description": "Starts at 10. Limits how much MANA a player can hold."
+            },
+            "overflownResource": {
+                "name": "OVERFLOWN RESOURCES",
+                "title": "Overflown Resources",
+                "description": "A subset of RESOURCES that can be gained when restoring LIMITED RESOURCES above their cap. Includes INSIGHT, SILVER BLOOD, and MANA OVERFLOW. When consuming LIMITED RESOURCES, consumes the corresponding OVERFLOWN RESOURCES first."
+            },
+            "manaOverflow": {
+                "name": "MANA OVERFLOW",
+                "title": "Mana Overflow",
+                "description": "When losing MANA, loses MANA OVERFLOW on self first. At TURN END, loses all MANA OVERFLOW on self and takes TRUE DAMAGE equal to the amount lost."
+            },
+            "freeResource": {
+                "name": "FREE RESOURCES",
+                "title": "Free Resources",
+                "description": "A subset of RESOURCES that have no upper cap. Includes SACRED FLAMES, MOTES OF CREATION, MOTES OF RUIN, INSPIRATION, PENITENCE, MARTYR, SACRILEGE, RADIANCE, THIN ICE, MOONSHINE, MOONLIT TEARS, STARDUST, PROPHECY OF DOOM, PRECOGNITION, DISSONANCE, CINDERS, and SHADOWFLAME. When restoring FREE RESOURCES, restores them in this order. When consuming FREE RESOURCES, consumes them in reverse order."
+            },
+            "fixedResource": {
+                "name": "FIXED RESOURCES",
+                "title": "Fixed Resources",
+                "description": "A subset of RESOURCES that vary within a fixed range and are displayed as percentages. Includes DIVINE SPARK, FLAME OF DIVINITY, OVERHEAT, DYNAMO, SONORITY, BAD OMEN, RECOLLECTION, GRAVITATION, ACCRETION, IRRADIATION, LUNACY, and HALLOWED ECHOES."
+            },
+            "mitigationResource": {
+                "name": "MITIGATION RESOURCES",
+                "title": "Mitigation Resources",
+                "description": "A subset of RESOURCES that mitigate damage or tribulation received. Includes SANCTUARY, FAULTY FIRMAMENT, FRACTURED DOME, HALO, REFRACTED DIVINITY, CONJECTURE, CHARGE BARRIER, FUNERARY URN, LINGERING EMBER, HARMONY, and MYCELIUM. When consuming this type of resource, consumes them in this order."
+            },
+            "rankedResource": {
+                "name": "RANKED RESOURCES",
+                "title": "Ranked Resources",
+                "description": "A subset of RESOURCES that are rank-based and displayed as Roman numerals. Includes STARGATE, CONSTELLATION, AZURE CONSTELLATION, CRIMSON CONSTELLATION, and BURDEN OF STIGMA."
+            },
+            "jointResource": {
+                "name": "JOINT RESOURCES",
+                "title": "Joint Resources",
+                "description": "A subset of RESOURCES that vary within a fixed range shared with other JOINT RESOURCES, and are displayed as percentages. Includes PROVIDENCE paired with DEFILEMENT, and TARNISHED SIN grouped with EMPYREAN VIRTUE and TAINTED SOUL."
+            }
+        },
+        "combat": {
+            "stat": {
+                "name": "ATTRIBUTES",
+                "title": "Attributes",
+                "description": "Can be subdivided into BASE ATTRIBUTES and SPECIAL ATTRIBUTES. When raising or lowering ATTRIBUTES via combat effects, raises or lowers only BASE ATTRIBUTES."
+            },
+            "baseStats": {
+                "name": "BASE ATTRIBUTES",
+                "title": "Base Attributes",
+                "description": "A subset of ATTRIBUTES. Includes STRENGTH and DEFENSE. During SETUP, players have 10 points to distribute freely between their BASE ATTRIBUTES. When raising or lowering BASE ATTRIBUTES via combat effects, alternates between each attribute, starting with STRENGTH."
+            },
+            "str": {
+                "name": "STRENGTH",
+                "title": "Strength",
+                "description": "The main offensive BASE ATTRIBUTES. Increases the damage dealt by certain ACTIONS."
+            },
+            "def": {
+                "name": "DEFENSE",
+                "title": "Defense",
+                "description": "The main defensive BASE ATTRIBUTES. Decreases the PHYSICAL DAMAGE taken."
+            },
+            "alternateStats": {
+                "name": "SPECIAL ATTRIBUTES",
+                "title": "Special Attributes",
+                "description": "A subset of ATTRIBUTES. Includes ENERGY LEVEL, MOONLIGHT, REVELATION, and FORTITUDE."
+            },
+            "damageType": {
+                "name": "DAMAGE TYPES",
+                "title": "Damage Types",
+                "description": "A property that defines how the resulting damage will be calculated. Includes PHYSICAL DAMAGE, PIERCING DAMAGE, TRUE DAMAGE, and LUNIC DAMAGE. All damage taken has a minimum of 1, regardless of DAMAGE TYPES, DEFENSE, or DAMAGE MODIFIERS."
+            },
+            "phys": {
+                "name": "PHYSICAL DAMAGE",
+                "title": "Physical Damage",
+                "description": "Reduces the target's HEALTH. Can be blocked by DEFENSE, affected by DAMAGE MODIFIERS, or mitigated by MITIGATION RESOURCES."
+            },
+            "pierce": {
+                "name": "PIERCING DAMAGE",
+                "title": "Piercing Damage",
+                "description": "Reduces the target's HEALTH. Ignores DEFENSE, but can be affected by DAMAGE MODIFIERS and mitigated by MITIGATION RESOURCES."
+            },
+            "true": {
+                "name": "TRUE DAMAGE",
+                "title": "True Damage",
+                "description": "Reduces the target's HEALTH. Cannot be blocked by DEFENSE, affected by DAMAGE MODIFIERS, or mitigated by MITIGATION RESOURCES."
+            },
+            "damageModifiers": {
+                "name": "DAMAGE MODIFIERS",
+                "title": "Damage Modifiers",
+                "description": "A set of special values that affect the PHYSICAL DAMAGE and PIERCING DAMAGE dealt or taken by a player. Includes DAMAGE REDUCTION, DAMAGE BONUS, WEAKNESS, and FRAGILITY. All different source types of DAMAGE MODIFIERS stack multiplicatively."
+            },
+            "weakness": {
+                "name": "WEAKNESS",
+                "title": "Weakness",
+                "description": "Defaults to 0%. ⌊Decreases⌋ PHYSICAL DAMAGE and PIERCING DAMAGE dealt by the percentage."
+            },
+            "dr": {
+                "name": "DAMAGE REDUCTION",
+                "title": "Damage Reduction",
+                "description": "Defaults to 0%. ⌊Decreases⌋ PHYSICAL DAMAGE and PIERCING DAMAGE taken by the percentage."
+            },
+            "fragility": {
+                "name": "FRAGILITY",
+                "title": "Fragility",
+                "description": "Defaults to 0%. ⌊Increases⌋ PHYSICAL DAMAGE and PIERCING DAMAGE taken by the percentage."
+            },
+            "dmgBonus": {
+                "name": "DAMAGE BONUS",
+                "title": "Damage Bonus",
+                "description": "Defaults to 0%. ⌊Increases⌋ PHYSICAL DAMAGE and PIERCING DAMAGE dealt by the percentage."
+            },
+            "state": {
+                "name": "STATES",
+                "title": "States",
+                "description": "A persistent effect that applies only to a singular entity. Includes GUARDING, TUTORIAL, CEREMONIAL, RADIANT, UMBRAL CORE, BLEAK DECEPTION, DARK EMBRACE, DIMMING DARKNESS, ARMORED DEPLOYMENT, WEAPONS DEPLOYED, THERMAL OVERLOAD, RESONANT, VISIONARY, STARGAZER, EVENT HORIZON, SELENIAN, PRISMATIC, MOON DEW, GIBBOUS, ABANDONED BY GRACE, ANOINTED PROXY, ASCENDANCE OF SPIRIT, BOUNDARY OF SELF, CUTOFF WINGS, and IMMACULATE. When exiting all STATES, resolves their exit effects in the following order: VISIONARY, STARGAZER, RESONANT, SELENIAN, UMBRAL CORE, ASCENDANCE OF SPIRIT, and WEAPONS DEPLOYED."
+            },
+            "condition": {
+                "name": "CONDITION",
+                "title": "Condition",
+                "description": "The set of all ATTRIBUTES, RESOURCES, STATES, and other special mechanics of a player in a MATCH. When a player's CONDITION is reset, returns all of them to their starting values, with BASE ATTRIBUTES returning to the points distributed during SETUP. When a player's CONDITION is deleted, sets their BASE ATTRIBUTES, MAX HEALTH, and MAX MANA to 0 and removes all of their RESOURCES, STATES, and other special mechanics, without triggering any effects. That player can no longer act and loses the MATCH, unless they cannot die. If the CONDITION of both players is deleted, the MATCH ends in a draw."
+            }
+        },
+        "terms": {
+            "category": {
+                "name": "CATEGORY",
+                "title": "Category",
+                "description": "A classification grouping for game mechanics."
+            },
+            "mechanic": {
+                "name": "MECHANIC",
+                "title": "Mechanic",
+                "description": "A core gameplay system."
+            },
+            "missingAmount": {
+                "name": "MISSING",
+                "title": "Missing",
+                "description": "The amount needed to fill one of the LIMITED RESOURCES up to its max. Any RESOURCES clogging its bar count as filled."
+            },
+            "currentAmount": {
+                "name": "CURRENT",
+                "title": "Current",
+                "description": "The amount of one of the LIMITED RESOURCES held in its bar, excluding its OVERFLOWN RESOURCES."
+            },
+            "totalAmount": {
+                "name": "TOTAL",
+                "title": "Total",
+                "description": "The amount of one of the LIMITED RESOURCES held, including its OVERFLOWN RESOURCES and some other special resources."
+            },
+            "baseAmount": {
+                "name": "BASE",
+                "title": "Base",
+                "description": "Damage or tribulation before any modifiers. Increases to it are also affected by them."
+            },
+            "finalAmount": {
+                "name": "FINAL",
+                "title": "Final",
+                "description": "Damage after the modifiers of the entity dealing it. Changes to it are not affected by them, but the target's DEFENSE, DAMAGE MODIFIERS, and MITIGATION RESOURCES still apply."
+            },
+            "roundedDown": {
+                "name": "ROUNDED DOWN",
+                "title": "Rounded Down",
+                "description": "⌊Words with this marking⌋ show where a result is rounded down to an integer. When marking a verb, the value it changes is rounded. When marking an amount, the amount itself is rounded."
+            },
+            "roundedUp": {
+                "name": "ROUNDED UP",
+                "title": "Rounded Up",
+                "description": "⌈Words with this marking⌉ show where a result is rounded up to an integer. The amount marked is the one rounded."
+            }
+        },
+        "warlock": {
+            "warlock": {
+                "name": "WARLOCK",
+                "title": "Warlock",
+                "description": "The first challenge. Focuses on the use of SPECIAL ATTACK and on replenishing MANA for maximizing its damage, utilizing HEAL or GUARD when at low HEALTH. In PROGRESSION MODE, defeating this enemy unlocks the BLOODKNIGHT enemy, alongside the corresponding Glossary entries and tooltips."
+            },
+            "attack": {
+                "name": "ATTACK",
+                "title": "Attack",
+                "description": "Deals PHYSICAL DAMAGE equal to the user's STRENGTH."
+            },
+            "guard": {
+                "name": "GUARD",
+                "title": "Guard",
+                "description": "Replenishes {missing} MANA by 30% of the user's MAX MANA. Enters GUARDING."
+            },
+            "guarding": {
+                "name": "GUARDING",
+                "title": "Guarding",
+                "description": "Raises DAMAGE REDUCTION by 50%. At TURN START, exits this state."
+            },
+            "heal": {
+                "name": "HEAL",
+                "title": "Heal",
+                "description": "Spends MANA to replenish {missing} HEALTH."
+            },
+            "spAtk": {
+                "name": "SPECIAL ATTACK",
+                "title": "Special Attack",
+                "description": "Spends MANA equal to 60% of the user's MAX MANA. Deals PIERCING DAMAGE equal to the user's STRENGTH. If the user's {total} MANA is higher than the target's, increases {final} damage dealt and replenishes the target's MANA by the difference. If the user's {total} MANA is lower than the target's, decreases {final} damage dealt and replenishes MANA by the difference. Cannot use this ability if the user doesn't have enough {total} MANA to be spent, or if their MAX MANA is 0."
+            }
+        },
+        "bloodknight": {
+            "bloodknight": {
+                "name": "BLOODKNIGHT",
+                "title": "Bloodknight",
+                "description": "The second challenge. Uses SACRIFICE to increase its own STRENGTH, utilizing ATTACK and SPECIAL ATTACK to pressure the opponent or DEFENSIVE ACTIONS when at low HEALTH. In PROGRESSION MODE, defeating this enemy unlocks the SACRIFICE action and the PALADIN enemy, alongside the corresponding Glossary entries and tooltips. In PROGRESSION MODE, if this enemy hasn't been defeated yet, enters TUTORIAL at the beginning of the MATCH."
+            },
+            "tutorial": {
+                "name": "TUTORIAL",
+                "title": "Tutorial",
+                "description": "This is a tutorial enemy. Sets DAMAGE REDUCTION to 0%."
+            },
+            "sacrifice": {
+                "name": "SACRIFICE",
+                "title": "Sacrifice",
+                "description": "Enters CEREMONIAL. Then, ⌊halves⌋ the user's {total} HEALTH."
+            },
+            "ceremonial": {
+                "name": "CEREMONIAL",
+                "title": "Ceremonial",
+                "description": "When losing HEALTH, converts the HEALTH lost into BLOOD SACRIFICE. At TURN START, exits this state."
+            },
+            "bloodSacrifice": {
+                "name": "BLOOD SACRIFICE",
+                "title": "Blood Sacrifice",
+                "description": "Capped by MAX HEALTH. Cannot be replenished. Clogs the HEALTH bar, preventing further healing. Raises ATTRIBUTES by the entity's BLOOD SACRIFICE. Raises DAMAGE REDUCTION by the percentage of the entity's MAX HEALTH filled by BLOOD SACRIFICE. When using HEAL, converts all the entity's BLOOD SACRIFICE back into HEALTH."
+            }
+        },
+        "paladin": {
+            "paladin": {
+                "name": "PALADIN",
+                "title": "Paladin",
+                "description": "The third challenge. Focuses on the use of AEGIS to build up DIVINE SPARK, utilizing ATTACK to deal damage and dispose of harmful RADIANCE when suitable; after building enough DIVINE SPARK, shifts focus to SPECIAL ATTACK, utilizing AEGIS to restore RESOURCES via DIVINE SPARK overflow rules. In PROGRESSION MODE, defeating this enemy unlocks the AEGIS action and the SHADOW SORCERER enemy, alongside the corresponding Glossary entries and tooltips."
+            },
+            "aegis": {
+                "name": "AEGIS",
+                "title": "Aegis",
+                "description": "Gains HALO equal to twice the user's DEFENSE. Enters RADIANT. Cannot be used at 0 DEFENSE."
+            },
+            "radiant": {
+                "name": "RADIANT",
+                "title": "Radiant",
+                "description": "While on this state, sets DEFENSE to 0. At TURN START, exits this state."
+            },
+            "halo": {
+                "name": "HALO",
+                "title": "Halo",
+                "description": "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends HALO to reduce the damage taken, then gains RADIANCE equal to the amount spent. At TURN START, loses all HALO on self, then raises the entity's DIVINE SPARK by 1% for every HALO lost this way."
+            },
+            "radiance": {
+                "name": "RADIANCE",
+                "title": "Radiance",
+                "description": "When using ATTACK, spends all RADIANCE to increase the {final} damage dealt. At TURN END, loses all RADIANCE on self and takes TRUE DAMAGE equal to the amount lost."
+            },
+            "currDivineSpark": {
+                "name": "DIVINE SPARK",
+                "title": "Divine Spark",
+                "description": "Capped at 100%. Raises STRENGTH for every 5% DIVINE SPARK on self. Unlocks ASCEND. When raising DIVINE SPARK above 100%, restores RESOURCES on self for every 2% excess."
+            }
+        },
+        "shadowSorcerer": {
+            "shadowSorcerer": {
+                "name": "SHADOW SORCERER",
+                "title": "Shadow Sorcerer",
+                "description": "The fourth challenge. Focuses on managing SHADOWFLAME, using SHADOW MANTLE to restore RESOURCES when at low amounts, and RITUAL OF ASH to convert SHADOWFLAME when at risk of losing control; uses BLACK MAYHEM to build CINDERS and pressure the opponent, eventually finishing with either BLACK MAYHEM burning or a DARK PROMISE restoration bomb. In PROGRESSION MODE, defeating this enemy unlocks the SHADOW PACT action, alongside the CYBORG enemy and the corresponding Glossary entries and tooltips."
+            },
+            "shadowPact": {
+                "name": "SHADOW PACT",
+                "title": "Shadow Pact",
+                "description": "Exits all STATES. Enters UMBRAL CORE. Gains SHADOWFLAME equal to the user's STRENGTH. Gains LINGERING EMBER equal to the user's DEFENSE. Sets MAX UNRELENTING SHADOWS to 15."
+            },
+            "umbralCore": {
+                "name": "UMBRAL CORE",
+                "title": "Umbral Core",
+                "description": "Replaces all ACTIONS with BLACK MAYHEM, SHADOW MANTLE, RITUAL OF ASH, and DARK PROMISE. Upon exiting this state, consumes all UNRELENTING SHADOWS on self, extinguishes all SHADOWFLAME, LINGERING EMBER, and CINDERS, sets MAX UNRELENTING SHADOWS to 0, then restores RESOURCES on self equal to the UNRELENTING SHADOWS consumed plus the SHADOWFLAME and ⌊half⌋ of the LINGERING EMBER extinguished. When losing all SHADOWFLAME and LINGERING EMBER due to external effects, exits UMBRAL CORE and enters BLEAK DECEPTION."
+            },
+            "bleakDeception": {
+                "name": "BLEAK DECEPTION",
+                "title": "Bleak Deception",
+                "description": "Cannot use SHADOW PACT. Cannot exit this state."
+            },
+            "shadowflame": {
+                "name": "SHADOWFLAME",
+                "title": "Shadowflame",
+                "description": "Cannot be burned. At TURN START, burns RESOURCES on self equal to the entity's SHADOWFLAME. Then, gains SHADOWFLAME equal to the amount burned."
+            },
+            "lingeringEmber": {
+                "name": "LINGERING EMBER",
+                "title": "Lingering Ember",
+                "description": "Cannot be burned. When taking PHYSICAL DAMAGE or PIERCING DAMAGE, extinguishes LINGERING EMBER on self to reduce the damage taken. At TURN START, extinguishes ⌈half⌉ the LINGERING EMBER on self. Then, gains SHADOWFLAME equal to the amount extinguished."
+            },
+            "unrelentingShadows": {
+                "name": "UNRELENTING SHADOWS",
+                "title": "Unrelenting Shadows",
+                "description": "Capped by MAX UNRELENTING SHADOWS. Starts at 0."
+            },
+            "maxUnrelentingShadows": {
+                "name": "MAX UNRELENTING SHADOWS",
+                "title": "Max Unrelenting Shadows",
+                "description": "Starts at 0. Limits how much UNRELENTING SHADOWS a player can hold."
+            },
+            "blackMayhem": {
+                "name": "BLACK MAYHEM",
+                "title": "Black Mayhem",
+                "description": "Burns RESOURCES on all entities equal to the user's SHADOWFLAME. Gains CINDERS equal to the total amount burned. When burning CINDERS, does not gain CINDERS."
+            },
+            "cinders": {
+                "name": "CINDERS",
+                "title": "Cinders",
+                "description": "No effect."
+            },
+            "shadowMantle": {
+                "name": "SHADOW MANTLE",
+                "title": "Shadow Mantle",
+                "description": "Restores RESOURCES on self equal to the user's SHADOWFLAME. Enters DARK EMBRACE."
+            },
+            "darkEmbrace": {
+                "name": "DARK EMBRACE",
+                "title": "Dark Embrace",
+                "description": "At TURN START, disables SHADOWFLAME effects, then exits this state."
+            },
+            "ritualOfAsh": {
+                "name": "RITUAL OF ASH",
+                "title": "Ritual of Ash",
+                "description": "Extinguishes all SHADOWFLAME on self. Gains LINGERING EMBER equal to ⌈half⌉ the amount extinguished."
+            },
+            "darkPromise": {
+                "name": "DARK PROMISE",
+                "title": "Dark Promise",
+                "description": "Exits UMBRAL CORE. Then, enters DIMMING DARKNESS. Then, consumes all RESOURCES on all entities and restores RESOURCES on each entity equal to the amount consumed on it."
+            },
+            "dimmingDarkness": {
+                "name": "DIMMING DARKNESS",
+                "title": "Dimming Darkness",
+                "description": "At TURN END, disables MANA OVERFLOW effects. At TURN START, exits this state."
+            }
+        },
+        "cyborg": {
+            "cyborg": {
+                "name": "CYBORG",
+                "title": "Cyborg",
+                "description": "The fifth challenge. Focuses on the use of LASER, ending turns with DEFENSIVE ACTIONS for maximizing DYNAMO generation; avoids THERMAL OVERLOAD unless its opponent can be killed via MELTDOWN. In PROGRESSION MODE, defeating this enemy unlocks the DEPLOY action and the MAESTRO enemy, alongside the corresponding Glossary entries and tooltips."
+            },
+            "deploy": {
+                "name": "DEPLOY",
+                "title": "Deploy",
+                "description": "Enters ARMORED DEPLOYMENT."
+            },
+            "deployment": {
+                "name": "ARMORED DEPLOYMENT",
+                "title": "Armored Deployment",
+                "description": "Raises DAMAGE REDUCTION by 50%. At TURN START, exits this state and enters WEAPONS DEPLOYED."
+            },
+            "weaponsDeployed": {
+                "name": "WEAPONS DEPLOYED",
+                "title": "Weapons Deployed",
+                "description": "Enables ENERGY LEVEL, OVERHEAT, and DYNAMO. Replaces DEPLOY with LASER. Upon exiting this state, sets ENERGY LEVEL to 1, OVERHEAT and DYNAMO to 0%, and CHARGE BARRIER to 0."
+            },
+            "laser": {
+                "name": "LASER",
+                "title": "Laser",
+                "description": "Deals PIERCING DAMAGE equal to the user's ENERGY LEVEL. Raises the user's DYNAMO and OVERHEAT by 10%. Raises OVERHEAT by an additional 10% for every previous LASER used this TURN. This is a FREE ACTION."
+            },
+            "energyLevel": {
+                "name": "ENERGY LEVEL",
+                "title": "Energy Level",
+                "description": "Starts at 1. Scales certain ACTIONS and effects."
+            },
+            "dynamo": {
+                "name": "DYNAMO",
+                "title": "Dynamo",
+                "description": "Capped at 100%. Can be raised above the cap. At 100% or more DYNAMO, spends DYNAMO to raise ENERGY LEVEL by 1 for every 100% DYNAMO spent."
+            },
+            "chargeBarrier": {
+                "name": "CHARGE BARRIER",
+                "title": "Charge Barrier",
+                "description": "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends CHARGE BARRIER to reduce the damage taken. At TURN START, loses all CHARGE BARRIER on self, then raises the entity's DYNAMO by 5% for every CHARGE BARRIER lost."
+            },
+            "currOverheat": {
+                "name": "OVERHEAT",
+                "title": "Overheat",
+                "description": "Capped at 100%. Can be raised above the cap. ⌊Lowers⌋ STRENGTH by a percentage of itself equivalent to the entity's OVERHEAT. Raises FRAGILITY by the entity's OVERHEAT. When using DEFENSIVE ACTIONS, lowers the entity's OVERHEAT by 10% for every ENERGY LEVEL on self, then raises the entity's DYNAMO by the amount lowered. Then, lowers the entity's OVERHEAT by an additional 5% for every STRENGTH on self, and gains CHARGE BARRIER for every 5% OVERHEAT lowered this way. At 100% or more OVERHEAT, enters THERMAL OVERLOAD."
+            },
+            "thermalOverload": {
+                "name": "THERMAL OVERLOAD",
+                "title": "Thermal Overload",
+                "description": "Replaces all ACTIONS with MELTDOWN."
+            },
+            "meltdown": {
+                "name": "MELTDOWN",
+                "title": "Meltdown",
+                "description": "Spends all OVERHEAT, DYNAMO, and CHARGE BARRIER. All entities take TRUE DAMAGE equal to the user's ENERGY LEVEL. Increases {base} damage dealt for every 10% OVERHEAT spent above 100%. Then, ⌊increases⌋ damage dealt by the DYNAMO spent, and by 5% for every CHARGE BARRIER spent. Then, exits WEAPONS DEPLOYED and THERMAL OVERLOAD."
+            }
+        },
+        "maestro": {
+            "maestro": {
+                "name": "MAESTRO",
+                "title": "Maestro",
+                "description": "The sixth challenge. Focuses on the use of LASER to shift SONORITY to its extremes; changing focus to BABEL and THE SOUND OF SILENCE when enough SONORITY has been built. In PROGRESSION MODE, defeating this enemy unlocks the ATTUNE action and the AUGUR enemy, alongside the corresponding Glossary entries and tooltips."
+            },
+            "attune": {
+                "name": "ATTUNE",
+                "title": "Attune",
+                "description": "Enters RESONANT. This is a FREE ACTION."
+            },
+            "resonant": {
+                "name": "RESONANT",
+                "title": "Resonant",
+                "description": "Enables SONORITY. When SONORITY is at 0%, replaces ATTUNE with DA CAPO. When SONORITY is lower than 0%, replaces ATTUNE with THE SOUND OF SILENCE. When SONORITY is higher than 0%, replaces ATTUNE with BABEL. Upon exiting this state, sets SONORITY back to 0%."
+            },
+            "sonority": {
+                "name": "SONORITY",
+                "title": "Sonority",
+                "description": "Ranges from -75% to +75%. When using DEFENSIVE ACTIONS, raises the entity's SONORITY by 15%. When using OFFENSIVE ACTIONS, lowers the entity's SONORITY by 15%. Raises WEAKNESS and DAMAGE REDUCTION equal to the entity's SONORITY lower than 0%. Raises DAMAGE BONUS and FRAGILITY equal to the entity's SONORITY higher than 0%."
+            },
+            "daCapo": {
+                "name": "DA CAPO",
+                "title": "Da Capo",
+                "description": "Resets the user's CONDITION."
+            },
+            "soundOfSilence": {
+                "name": "THE SOUND OF SILENCE",
+                "title": "The Sound of Silence",
+                "description": "Inverts the user's SONORITY. Gains HARMONY for every 10% shift on SONORITY."
+            },
+            "harmony": {
+                "name": "HARMONY",
+                "title": "Harmony",
+                "description": "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends HARMONY to reduce the damage taken. Then, before taking the remaining damage, restores RESOURCES to all entities equal to the amount spent. At TURN START, loses all HARMONY on self, then restores RESOURCES on self equal to the amount lost."
+            },
+            "babel": {
+                "name": "BABEL",
+                "title": "Babel",
+                "description": "Inverts the user's SONORITY. Consumes RESOURCES on self for every 10% shift on SONORITY. Then, grants DISSONANCE to the opponent equal to the amount consumed."
+            },
+            "dissonance": {
+                "name": "DISSONANCE",
+                "title": "Dissonance",
+                "description": "At TURN END, loses all DISSONANCE on self and takes TRUE DAMAGE equal to the amount lost."
+            }
+        },
+        "augur": {
+            "augur": {
+                "name": "AUGUR",
+                "title": "Augur",
+                "description": "The seventh challenge. Cycles through the use of GUARD to buff itself or SPECIAL ATTACK to deal direct PIERCING DAMAGE, while utilizing HEAL to maintain survivability; eventually detonating RUNES via CURSE to clear debuffs and trigger special effects. In PROGRESSION MODE, defeating this enemy unlocks the CARVE action and the VOYAGER enemy, alongside the corresponding Glossary entries and tooltips."
+            },
+            "carve": {
+                "name": "CARVE",
+                "title": "Carve",
+                "description": "Enters VISIONARY."
+            },
+            "visionary": {
+                "name": "VISIONARY",
+                "title": "Visionary",
+                "description": "Enables RUNIC ARRAY. When using GUARD, HEAL, or SPECIAL ATTACK, adds RUNE OF URD, RUNE OF VERDANDI, or RUNE OF SKULD to the RUNIC ARRAY, respectively. When using GUARD, gains PRECOGNITION equal to 30% of the user's MAX MANA instead of replenishing {missing} MANA. Upon exiting this state, detonates all RUNES, starting from the oldest, then converts all PAST MEMORIES into MANA."
+            },
+            "runicArray": {
+                "name": "RUNIC ARRAY",
+                "title": "Runic Array",
+                "description": "Can hold up to 3 RUNES. When acquiring more than 3 RUNES, detonates the oldest one to make space."
+            },
+            "runes": {
+                "name": "RUNES",
+                "title": "Runes",
+                "description": "Includes RUNE OF URD, RUNE OF VERDANDI, and RUNE OF SKULD."
+            },
+            "urd": {
+                "name": "RUNE OF URD",
+                "title": "Rune of Urd",
+                "description": "Gained from GUARD. Upon acquisition: Raises RECOLLECTION by 50%. While on RUNIC ARRAY: ⌊Lowers⌋ DEFENSE by 30% of itself. Upon detonation: Converts {current} MANA equal to 30% of the user's MAX MANA into PAST MEMORIES."
+            },
+            "recollection": {
+                "name": "RECOLLECTION",
+                "title": "Recollection",
+                "description": "Capped at 100%. Raises DAMAGE BONUS equal to the entity's RECOLLECTION. When raising RECOLLECTION above 100%, gains PRECOGNITION for every 10% excess. When using OFFENSIVE ACTIONS, sets RECOLLECTION to 0%."
+            },
+            "precognition": {
+                "name": "PRECOGNITION",
+                "title": "Precognition",
+                "description": "When MANA falls below MAX MANA, spends PRECOGNITION to replenish the entity's {missing} MANA. When using SPECIAL ATTACK or HEAL, PRECOGNITION counts as MANA and is spent first."
+            },
+            "pastMemories": {
+                "name": "PAST MEMORIES",
+                "title": "Past Memories",
+                "description": "Capped by MAX MANA. Cannot be replenished. Clogs the MANA bar, preventing further MANA replenishment. Counts as MANA. When consuming MANA, consumes PAST MEMORIES last. Raises STRENGTH by the entity's PAST MEMORIES."
+            },
+            "verdandi": {
+                "name": "RUNE OF VERDANDI",
+                "title": "Rune of Verdandi",
+                "description": "Gained from HEAL. Upon acquisition: Gains CONJECTURE equal to STRENGTH. While on RUNIC ARRAY: ⌊Lowers⌋ STRENGTH by 30% of itself. Upon detonation: Replenishes HEALTH by ⌊15%⌋ of MAX HEALTH."
+            },
+            "conjecture": {
+                "name": "CONJECTURE",
+                "title": "Conjecture",
+                "description": "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends CONJECTURE to reduce the damage taken. At TURN START, converts all CONJECTURE on self into PRECOGNITION."
+            },
+            "skuld": {
+                "name": "RUNE OF SKULD",
+                "title": "Rune of Skuld",
+                "description": "Gained from SPECIAL ATTACK. Upon acquisition: Replenishes all {missing} MANA. While on RUNIC ARRAY: Raises WEAKNESS and DAMAGE REDUCTION by 30%. Upon detonation: Raises the opponent's BAD OMEN by 30%."
+            },
+            "badOmen": {
+                "name": "BAD OMEN",
+                "title": "Bad Omen",
+                "description": "Capped at 100%. Raises WEAKNESS and FRAGILITY equal to the entity's BAD OMEN. When raising BAD OMEN above 100%, gains PROPHECY OF DOOM for every 5% excess. At TURN END, sets BAD OMEN to 0% and gains PROPHECY OF DOOM for every 5% lowered this way."
+            },
+            "prophecyOfDoom": {
+                "name": "PROPHECY OF DOOM",
+                "title": "Prophecy of Doom",
+                "description": "Raises WEAKNESS and FRAGILITY by 2.5% for every PROPHECY OF DOOM on self. When the entity has PRECOGNITION or MANA, spends PROPHECY OF DOOM to deplete their PRECOGNITION, then MANA."
+            },
+            "curse": {
+                "name": "CURSE",
+                "title": "Curse",
+                "description": "Detonates all RUNES, starting from the oldest. Takes TRUE DAMAGE equal to ⌊30%⌋ of the user's MAX HEALTH when detonating an empty socket. This is a FREE ACTION. Cannot be used when RUNIC ARRAY is empty."
+            }
+        },
+        "voyager": {
+            "voyager": {
+                "name": "VOYAGER",
+                "title": "Voyager",
+                "description": "The eighth challenge. Focuses on the use of CHART, alongside ORANGE STARS, INDIGO STARS, and VIOLET STARS for maximizing STARS generation and the use of GREEN STARS and BLUE STARS for defensive utility; upon acquiring enough STARS, attempts to kill the opponent using RED STARS, ORANGE STARS, YELLOW STARS, or VIOLET STARS alongside DEFENSIVE ACTIONS to mitigate the STARS effects or OFFENSIVE ACTIONS to maximize damage dealt. In PROGRESSION MODE, defeating this enemy unlocks the CHART action and the LUNATIC enemy, alongside the corresponding Glossary entries and tooltips."
+            },
+            "chart": {
+                "name": "CHART",
+                "title": "Chart",
+                "description": "Enters STARGAZER. Gains 3 WHITE STARS. Converts all GRAY STARS on self into WHITE STARS."
+            },
+            "stargazer": {
+                "name": "STARGAZER",
+                "title": "Stargazer",
+                "description": "While active, adds STARFALL to the current ROUND cycle after the entity's TURN. Enables a side-menu for assigning STARS. Upon exiting this state, loses all STARS and sets STARGATE, CONSTELLATION, AZURE CONSTELLATION, and CRIMSON CONSTELLATION ranks to 0."
+            },
+            "star": {
+                "name": "STARS",
+                "title": "Stars",
+                "description": "Includes WHITE STARS, GRAY STARS, RED STARS, ORANGE STARS, YELLOW STARS, GREEN STARS, BLUE STARS, INDIGO STARS, and VIOLET STARS. The latter seven are labeled colored STARS and have two forms: normal and augmented. Clicking on the star panel adds or subtracts STARS, converting WHITE STARS into colored STARS and back. Right-clicking adds or subtracts in batches of 10."
+            },
+            "starfall": {
+                "name": "STARFALL",
+                "title": "Starfall",
+                "description": "A special phase where colored STARS act. Divided into seven ordered subphases: RED STARFALL, ORANGE STARFALL, YELLOW STARFALL, GREEN STARFALL, BLUE STARFALL, INDIGO STARFALL, and VIOLET STARFALL. This phase is skipped if the corresponding entity hasn't assigned any STARS."
+            },
+            "redStarfall": {
+                "name": "RED STARFALL",
+                "title": "Red Starfall",
+                "description": "The first subphase of STARFALL, when RED STARS act."
+            },
+            "orangeStarfall": {
+                "name": "ORANGE STARFALL",
+                "title": "Orange Starfall",
+                "description": "The second subphase of STARFALL, when ORANGE STARS act."
+            },
+            "yellowStarfall": {
+                "name": "YELLOW STARFALL",
+                "title": "Yellow Starfall",
+                "description": "The third subphase of STARFALL, when YELLOW STARS act."
+            },
+            "greenStarfall": {
+                "name": "GREEN STARFALL",
+                "title": "Green Starfall",
+                "description": "The fourth subphase of STARFALL, when GREEN STARS act."
+            },
+            "blueStarfall": {
+                "name": "BLUE STARFALL",
+                "title": "Blue Starfall",
+                "description": "The fifth subphase of STARFALL, when BLUE STARS act."
+            },
+            "indigoStarfall": {
+                "name": "INDIGO STARFALL",
+                "title": "Indigo Starfall",
+                "description": "The sixth subphase of STARFALL, when INDIGO STARS act."
+            },
+            "violetStarfall": {
+                "name": "VIOLET STARFALL",
+                "title": "Violet Starfall",
+                "description": "The seventh and final subphase of STARFALL, when VIOLET STARS act."
+            },
+            "white": {
+                "name": "WHITE STARS",
+                "title": "White Stars",
+                "description": "Can be assigned a color to become RED STARS, ORANGE STARS, YELLOW STARS, GREEN STARS, BLUE STARS, INDIGO STARS, or VIOLET STARS."
+            },
+            "red": {
+                "name": "RED STARS",
+                "title": "Red Stars",
+                "description": "At RED STARFALL, converts all RED STARS into WHITE STARS. All entities take PHYSICAL DAMAGE equal to normal RED STARS converted. All entities take PIERCING DAMAGE equal to augmented RED STARS converted. These are considered two separate instances of damage, dealt by the STARS rather than by the master, so the master's effects on damage dealt do not apply."
+            },
+            "orange": {
+                "name": "ORANGE STARS",
+                "title": "Orange Stars",
+                "description": "At ORANGE STARFALL, converts all ORANGE STARS into WHITE STARS. Consumes the master's RESOURCES equal to normal ORANGE STARS converted. Consumes RESOURCES on all entities equal to augmented ORANGE STARS converted. Gains GRAY STARS equal to the total amount of RESOURCES consumed."
+            },
+            "gray": {
+                "name": "GRAY STARS",
+                "title": "Gray Stars",
+                "description": "Cannot be assigned a color."
+            },
+            "yellow": {
+                "name": "YELLOW STARS",
+                "title": "Yellow Stars",
+                "description": "At YELLOW STARFALL, converts all YELLOW STARS into WHITE STARS. Raises the master's GRAVITATION by 2.5% for every normal YELLOW STARS converted. Raises the master's CONSTELLATION rank by the amount of augmented YELLOW STARS converted."
+            },
+            "gravitation": {
+                "name": "GRAVITATION",
+                "title": "Gravitation",
+                "description": "Capped at 100%. Raises DAMAGE BONUS equal to the entity's GRAVITATION. When raising GRAVITATION above 100%, raises the entity's ACCRETION instead. At 100% GRAVITATION, spends all GRAVITATION to enter EVENT HORIZON. At TURN END, sets GRAVITATION to 0%."
+            },
+            "eventHorizon": {
+                "name": "EVENT HORIZON",
+                "title": "Event Horizon",
+                "description": "Adds SINGULARITY to the current ROUND cycle after the entity's STARFALL. At TURN START, exits this state."
+            },
+            "singularity": {
+                "name": "SINGULARITY",
+                "title": "Singularity",
+                "description": "Counts as an EXTRA TURN. Added to ROUND after the corresponding entity's STARFALL. Cannot assign STARS during this phase."
+            },
+            "accretion": {
+                "name": "ACCRETION",
+                "title": "Accretion",
+                "description": "Capped at 100%. Raises DAMAGE BONUS equal to the entity's ACCRETION. When raising ACCRETION above 100%, raises STARGATE rank on self for every 2.5% excess. At TURN END, sets ACCRETION to 0%."
+            },
+            "starblight": {
+                "name": "STARGATE",
+                "title": "Stargate",
+                "description": "When dealing PHYSICAL DAMAGE, ignores a portion of the target's DEFENSE equal to the entity's STARGATE rank. At TURN END, sets STARGATE rank to 0."
+            },
+            "constellation": {
+                "name": "CONSTELLATION",
+                "title": "Constellation",
+                "description": "Raises ATTRIBUTES equal to the entity's CONSTELLATION rank. During ACTION PHASE, can be interacted with to become AZURE CONSTELLATION or CRIMSON CONSTELLATION. At TURN END, sets CONSTELLATION rank to 0."
+            },
+            "azureConstellation": {
+                "name": "AZURE CONSTELLATION",
+                "title": "Azure Constellation",
+                "description": "Raises DEFENSE equal to the entity's AZURE CONSTELLATION rank. When raising CONSTELLATION rank, raises AZURE CONSTELLATION rank on self instead. During ACTION PHASE, can be interacted with to become CONSTELLATION or CRIMSON CONSTELLATION. At TURN END, sets AZURE CONSTELLATION rank to 0."
+            },
+            "crimsonConstellation": {
+                "name": "CRIMSON CONSTELLATION",
+                "title": "Crimson Constellation",
+                "description": "Raises STRENGTH equal to the entity's CRIMSON CONSTELLATION rank. When raising CONSTELLATION rank, raises CRIMSON CONSTELLATION rank on self instead. During ACTION PHASE, can be interacted with to become AZURE CONSTELLATION or CONSTELLATION. At TURN END, sets CRIMSON CONSTELLATION rank to 0."
+            },
+            "green": {
+                "name": "GREEN STARS",
+                "title": "Green Stars",
+                "description": "At GREEN STARFALL, converts all GREEN STARS into WHITE STARS. Spends WHITE STARS to restore the master's RESOURCES equal to normal GREEN STARS converted. Converts WHITE STARS into GRAY STARS and restores the master's RESOURCES equal to augmented GREEN STARS converted."
+            },
+            "blue": {
+                "name": "BLUE STARS",
+                "title": "Blue Stars",
+                "description": "At BLUE STARFALL, converts all BLUE STARS into WHITE STARS. Gains FRACTURED DOME equal to normal BLUE STARS converted. Gains FAULTY FIRMAMENT equal to augmented BLUE STARS converted."
+            },
+            "fracturedDome": {
+                "name": "FRACTURED DOME",
+                "title": "Fractured Dome",
+                "description": "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends FRACTURED DOME to reduce the damage taken. At TURN START, loses all FRACTURED DOME on self and takes TRUE DAMAGE equal to the amount lost."
+            },
+            "faultyFirmament": {
+                "name": "FAULTY FIRMAMENT",
+                "title": "Faulty Firmament",
+                "description": "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends FAULTY FIRMAMENT to reduce the damage taken. At TURN START, loses all FAULTY FIRMAMENT on self and raises the entity's IRRADIATION by 10% for every FAULTY FIRMAMENT lost."
+            },
+            "irradiation": {
+                "name": "IRRADIATION",
+                "title": "Irradiation",
+                "description": "Capped at 100%. ⌊Lowers⌋ STRENGTH and DEFENSE by a percentage of themselves equivalent to the entity's IRRADIATION. Raises WEAKNESS and FRAGILITY by the entity's IRRADIATION. When raising IRRADIATION above 100%, takes TRUE DAMAGE for every 10% excess. At TURN START, sets IRRADIATION to 0%."
+            },
+            "indigo": {
+                "name": "INDIGO STARS",
+                "title": "Indigo Stars",
+                "description": "At INDIGO STARFALL, converts all INDIGO STARS into WHITE STARS. Gains STARDUST equal to normal INDIGO STARS converted. Gains GRAY STARS equal to augmented INDIGO STARS converted."
+            },
+            "stardust": {
+                "name": "STARDUST",
+                "title": "Stardust",
+                "description": "At TURN START, converts STARDUST into WHITE STARS for every 3 STARDUST on self."
+            },
+            "violet": {
+                "name": "VIOLET STARS",
+                "title": "Violet Stars",
+                "description": "When other colored STARS are converted, converts equivalent VIOLET STARS into WHITE STARS and augments those STARS' effects. Cannot augment VIOLET STARS. At VIOLET STARFALL, converts all VIOLET STARS into WHITE STARS. Converts GRAY STARS into WHITE STARS equal to VIOLET STARS converted at this phase."
+            }
+        },
+        "lunatic": {
+            "lunatic": {
+                "name": "LUNATIC",
+                "title": "Lunatic",
+                "description": "The ninth challenge. Focuses on the use of MIRROR, LUNAR SHROUD, and LUNAR SHED to build LUNACY and MOONLIGHT according to the current ATTRIBUTES, MOONLIGHT, and MIRRORED MOON phase; utilizing LUNAR TIDE or LUNAR GROWTH when in danger, and LUNAR STRIKE when it can finish the opponent; eventually using SHATTER to finish the fight with CHALK once enough MOONLIGHT and LUNACY have been accumulated. In PROGRESSION MODE, defeating this enemy unlocks the REFRACT action and the SERAPH enemy, alongside the corresponding Glossary entries and tooltips."
+            },
+            "refract": {
+                "name": "REFRACT",
+                "title": "Refract",
+                "description": "Enters SELENIAN."
+            },
+            "selenian": {
+                "name": "SELENIAN",
+                "title": "Selenian",
+                "description": "Enables the ELEMENTAL CRYSTALS and MIRRORED MOON. Adds MOON PHASE to the current ROUND cycle before ROUND END. At TURN START, converts all BLOOD SACRIFICE on self back into HEALTH, then raises LUNACY by 2.5% for every BLOOD SACRIFICE converted. Replaces REFRACT with MIRROR. Upon exiting this state, takes LUNIC DAMAGE equal to MOONLIGHT, then sets MOONLIGHT to 0 and LUNACY to 0%, also sets MIRRORED MOON to HIDDEN, ELEMENTAL CRYSTALS to DULLED, and disables them. When MAX HEALTH falls below {current} HEALTH, converts excess HEALTH into SILVER BLOOD. This conversion does not trigger effects that trigger when losing HEALTH or gaining SILVER BLOOD. When base MAX HEALTH is lowered below 0, lowers MOONLIGHT instead."
+            },
+            "mirror": {
+                "name": "MIRROR",
+                "title": "Mirror",
+                "description": "Raises MOONLIGHT by 3."
+            },
+            "moonlight": {
+                "name": "MOONLIGHT",
+                "title": "Moonlight",
+                "description": "Scales certain ACTIONS and effects."
+            },
+            "mirrorMoon": {
+                "name": "MIRRORED MOON",
+                "title": "Mirrored Moon",
+                "description": "Has five states: HIDDEN, WAXING, BLOODSTAINED, WANING, and CORONAL. Starts at HIDDEN."
+            },
+            "hidden": {
+                "name": "HIDDEN",
+                "title": "Hidden",
+                "description": "At MOON PHASE, raises MOONLIGHT by 5, then becomes WAXING."
+            },
+            "waxing": {
+                "name": "WAXING",
+                "title": "Waxing",
+                "description": "When using OFFENSIVE ACTIONS, becomes BLOODSTAINED. At MOON PHASE, becomes WANING."
+            },
+            "waning": {
+                "name": "WANING",
+                "title": "Waning",
+                "description": "When using DEFENSIVE ACTIONS, becomes CORONAL. At MOON PHASE, becomes WAXING."
+            },
+            "bloodstained": {
+                "name": "BLOODSTAINED",
+                "title": "Bloodstained",
+                "description": "At MOON PHASE, raises MOONLIGHT by 1, then becomes WANING."
+            },
+            "coronal": {
+                "name": "CORONAL",
+                "title": "Coronal",
+                "description": "At MOON PHASE, raises MOONLIGHT by 1, then becomes WAXING."
+            },
+            "moonPhase": {
+                "name": "MOON PHASE",
+                "title": "Moon Phase",
+                "description": "A special phase where the MIRRORED MOON changes. Added to ROUND before ROUND END."
+            },
+            "elementalCrystals": {
+                "name": "ELEMENTAL CRYSTALS",
+                "title": "Elemental Crystals",
+                "description": "Has three main crystals: FROST, NATURE, and SCORCH. A player may click on the crystals during the ACTION PHASE of their TURN to activate a crystal. When no crystals are active, the current element is set to DULLED. When a single crystal is active, the current element is set to that crystal's element, that is: FROST, NATURE, or SCORCH. When two crystals are active, sets the current element to one of the combination elements, which includes: ASH, the combination of NATURE and SCORCH, WITHER, the combination of FROST and NATURE, and OCEAN, the combination of FROST and SCORCH. When selecting all crystals, sets the current element to ALBEDO. Combination elements do not inherit the effects of their components."
+            },
+            "dull": {
+                "name": "DULLED",
+                "title": "Dulled",
+                "description": "No effect."
+            },
+            "frost": {
+                "name": "FROST",
+                "title": "Frost",
+                "description": "While active, when losing HEALTH from taking damage, converts the HEALTH lost into PERMAFROST, or into FRIGID BLOOD while on CEREMONIAL. Replaces AEGIS with LUNAR SHROUD."
+            },
+            "permafrost": {
+                "name": "PERMAFROST",
+                "title": "Permafrost",
+                "description": "Capped by MAX HEALTH. Clogs the HEALTH bar, preventing further healing. Cannot die. Cannot be consumed. When replenishing HEALTH, gaining SILVER BLOOD, or restoring RESOURCES, gains THIN ICE equal to the full amount instead. At TURN END, loses all PERMAFROST on self."
+            },
+            "frigidBlood": {
+                "name": "FRIGID BLOOD",
+                "title": "Frigid Blood",
+                "description": "Capped by MAX HEALTH. Clogs the HEALTH bar, preventing further healing. Cannot die. Cannot be consumed. Raises DAMAGE REDUCTION by the percentage of the entity's MAX HEALTH filled by FRIGID BLOOD. When replenishing HEALTH, gaining SILVER BLOOD, or restoring RESOURCES, gains THIN ICE equal to the full amount instead. At TURN START, while on SELENIAN, converts all BLOOD SACRIFICE on self into FRIGID BLOOD instead of HEALTH. At TURN END, loses all FRIGID BLOOD on self."
+            },
+            "thinIce": {
+                "name": "THIN ICE",
+                "title": "Thin Ice",
+                "description": "At TURN START, loses all THIN ICE on self and takes TRUE DAMAGE equal to the amount lost."
+            },
+            "lunarShroud": {
+                "name": "LUNAR SHROUD",
+                "title": "Lunar Shroud",
+                "description": "Gains REFRACTED DIVINITY equal to twice the user's MOONLIGHT. Enters PRISMATIC."
+            },
+            "prismatic": {
+                "name": "PRISMATIC",
+                "title": "Prismatic",
+                "description": "Converts all PHYSICAL DAMAGE taken into PIERCING DAMAGE. At TURN START, exits this state."
+            },
+            "refractedDivinity": {
+                "name": "REFRACTED DIVINITY",
+                "title": "Refracted Divinity",
+                "description": "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends REFRACTED DIVINITY to reduce the damage taken, then gains MOONSHINE equal to the amount spent. At TURN START, loses all remaining REFRACTED DIVINITY on self, then raises the entity's LUNACY by 1.25% for every REFRACTED DIVINITY lost this way."
+            },
+            "moonshine": {
+                "name": "MOONSHINE",
+                "title": "Moonshine",
+                "description": "When using MIRROR, spends all MOONSHINE to raise the entity's LUNACY by 2.5% for every MOONSHINE spent. At TURN END, loses all MOONSHINE on self and takes TRUE DAMAGE equal to the amount lost."
+            },
+            "lunacy": {
+                "name": "LUNACY",
+                "title": "Lunacy",
+                "description": "Capped at 100%. Raises DAMAGE BONUS and FRAGILITY equal to the entity's LUNACY. At 100% LUNACY, sets ELEMENTAL CRYSTALS to SHATTERED. When raising LUNACY above 100%, gains MOONLIT TEARS for every 2.5% excess."
+            },
+            "nature": {
+                "name": "NATURE",
+                "title": "Nature",
+                "description": "While active, raises MAX HEALTH by MOONLIGHT. Additionally, replaces GUARD with LUNAR GROWTH."
+            },
+            "silverBlood": {
+                "name": "SILVER BLOOD",
+                "title": "Silver Blood",
+                "description": "When losing HEALTH, loses SILVER BLOOD on self first. When losing SILVER BLOOD, raises LUNACY by 2.5% for every SILVER BLOOD lost. When MAX HEALTH rises past {current} HEALTH, spends SILVER BLOOD to replenish {missing} HEALTH. This does not trigger effects that trigger when losing SILVER BLOOD or gaining HEALTH."
+            },
+            "moonlitTears": {
+                "name": "MOONLIT TEARS",
+                "title": "Moonlit Tears",
+                "description": "At MOON PHASE, converts MOONLIT TEARS into MOONLIGHT for every 5 MOONLIT TEARS on self."
+            },
+            "lunarGrowth": {
+                "name": "LUNAR GROWTH",
+                "title": "Lunar Growth",
+                "description": "Restores RESOURCES on self equal to twice the user's MOONLIGHT. Enters MOON DEW."
+            },
+            "moonDew": {
+                "name": "MOON DEW",
+                "title": "Moon Dew",
+                "description": "Disables LUNACY's FRAGILITY. At TURN START, exits this state."
+            },
+            "scorch": {
+                "name": "SCORCH",
+                "title": "Scorch",
+                "description": "While active, raises ATTRIBUTES by MOONLIGHT. Additionally, replaces SPECIAL ATTACK with LUNAR STRIKE."
+            },
+            "lunarStrike": {
+                "name": "LUNAR STRIKE",
+                "title": "Lunar Strike",
+                "description": "Deals TRUE DAMAGE equal to ⌊half the average⌋ of the user's STRENGTH and DEFENSE."
+            },
+            "ocean": {
+                "name": "OCEAN",
+                "title": "Ocean",
+                "description": "Combination of FROST and SCORCH. While active, when replenishing HEALTH above the limit, gains SILVER BLOOD instead. Replaces HEAL with LUNAR TIDE."
+            },
+            "lunarTide": {
+                "name": "LUNAR TIDE",
+                "title": "Lunar Tide",
+                "description": "Consumes RESOURCES on self equal to twice the user's MOONLIGHT. Then, restores RESOURCES on self equal to the amount consumed."
+            },
+            "wither": {
+                "name": "WITHER",
+                "title": "Wither",
+                "description": "Combination of FROST and NATURE. While active, when losing HEALTH or SILVER BLOOD, gains MOONLIT TEARS equal to the HEALTH or SILVER BLOOD lost. Replaces SACRIFICE with LUNAR SHED."
+            },
+            "lunarShed": {
+                "name": "LUNAR SHED",
+                "title": "Lunar Shed",
+                "description": "Enters GIBBOUS. ⌊Halves⌋ the user's {total} HEALTH. Gains MYCELIUM equal to the amount lost."
+            },
+            "gibbous": {
+                "name": "GIBBOUS",
+                "title": "Gibbous",
+                "description": "Raises DAMAGE REDUCTION by the {missing} HEALTH percentage. At TURN START, exits this state."
+            },
+            "mycelium": {
+                "name": "MYCELIUM",
+                "title": "Mycelium",
+                "description": "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends MYCELIUM to reduce the damage taken. At TURN START, loses all MYCELIUM on self, then restores RESOURCES on self equal to the amount lost."
+            },
+            "ash": {
+                "name": "ASH",
+                "title": "Ash",
+                "description": "Combination of NATURE and SCORCH. While active, when dealing PHYSICAL DAMAGE or PIERCING DAMAGE, gains FUNERARY URN equal to the damage dealt. Replaces ATTACK with LUNAR SMITE."
+            },
+            "funeraryUrn": {
+                "name": "FUNERARY URN",
+                "title": "Funerary Urn",
+                "description": "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends FUNERARY URN to reduce the damage taken. At TURN START, loses all FUNERARY URN on self."
+            },
+            "lunarSmite": {
+                "name": "LUNAR SMITE",
+                "title": "Lunar Smite",
+                "description": "Deals PHYSICAL DAMAGE equal to the user's STRENGTH, ignoring a portion of the target's DEFENSE equal to the user's MOONLIGHT."
+            },
+            "albedo": {
+                "name": "ALBEDO",
+                "title": "Albedo",
+                "description": "Combination of NATURE, FROST, and SCORCH. While active, at MOON PHASE, raises MOONLIGHT by 1. Replaces MIRROR with SHATTER."
+            },
+            "shatter": {
+                "name": "SHATTER",
+                "title": "Shatter",
+                "description": "Sets ELEMENTAL CRYSTALS to SHATTERED. This is a FREE ACTION."
+            },
+            "shattered": {
+                "name": "SHATTERED",
+                "title": "Shattered",
+                "description": "Cannot change elements. At TURN END, takes LUNIC DAMAGE equal to MOONLIGHT. Enables the effects of FROST, NATURE, SCORCH, OCEAN, WITHER, ASH, and ALBEDO. Replaces SHATTER with CHALK."
+            },
+            "chalk": {
+                "name": "CHALK",
+                "title": "Chalk",
+                "description": "Spends all LUNACY. Deals LUNIC DAMAGE for every 5% LUNACY spent. Cannot be used at less than 5% LUNACY."
+            },
+            "lunic": {
+                "name": "LUNIC DAMAGE",
+                "title": "Lunic Damage",
+                "description": "Reduces the target's MAX HEALTH. Ignores DEFENSE, DAMAGE MODIFIERS, and MITIGATION RESOURCES."
+            }
+        },
+        "seraph": {
+            "seraph": {
+                "name": "SERAPH",
+                "title": "Seraph",
+                "description": "The tenth and final challenge. Focuses on building up DIVINE SPARK via AEGIS, choosing to ASCEND when suitable; after ascension, optimizes EDICTS and ACTIONS to maximize its offense, defense, and scaling, choosing to use ATONE when cornered. In PROGRESSION MODE, defeating this enemy unlocks the ASCEND action."
+            },
+            "ascend": {
+                "name": "ASCEND",
+                "title": "Ascend",
+                "description": "Exits all STATES. Consumes all RESOURCES on self. Sets MAX ENLIGHTENMENT to the sum of the user's MAX MANA and MAX HEALTH. Then, sets MAX MANA and MAX HEALTH to 0. Replenishes ENLIGHTENMENT equal to the LIMITED RESOURCES consumed. Taints the user's TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 2.5% into TAINTED SOUL for every RESOURCES consumed other than LIMITED RESOURCES and RADIANCE. Then, tarnishes half of the user's EMPYREAN VIRTUE. Converts all DIVINE SPARK on self into FLAME OF DIVINITY. Raises FLAME OF DIVINITY by an additional 2.5% for every RADIANCE consumed. Raises REVELATION by the user's STRENGTH. Raises FORTITUDE by the user's DEFENSE. Then, sets all BASE ATTRIBUTES to 0. Enters BOUNDARY OF SELF and initiates the HEAVENLY CHOIRS. This is a FREE ACTION. Cannot be used while on STATES that replace all ACTIONS."
+            },
+            "flameOfDivinity": {
+                "name": "FLAME OF DIVINITY",
+                "title": "Flame of Divinity",
+                "description": "Capped at 100%. When raising FLAME OF DIVINITY above 100%, if TARNISHED SIN is higher than EMPYREAN VIRTUE, absolves TARNISHED SIN equal to the excess until it is no longer higher than EMPYREAN VIRTUE; otherwise, tarnishes EMPYREAN VIRTUE equal to the excess until it is no longer higher than TARNISHED SIN."
+            },
+            "boundaryOfSelf": {
+                "name": "BOUNDARY OF SELF",
+                "title": "Boundary of Self",
+                "description": "Cannot die. Previews the effects of ASCENDANCE OF SPIRIT. Replaces all ACTIONS with TRANSCEND and ATTAIN."
+            },
+            "transcend": {
+                "name": "TRANSCEND",
+                "title": "Transcend",
+                "description": "Spends 12.5% FLAME OF DIVINITY to advance the HEAVENLY CHOIRS. When less than 12.5% FLAME OF DIVINITY is available, also taints TARNISHED SIN and EMPYREAN VIRTUE on self in proportion to their current values, converting a total equal to the missing amount into TAINTED SOUL. Cannot be used on HEAVENLY CHOIR: THE NINTH. This is a FREE ACTION."
+            },
+            "attain": {
+                "name": "ATTAIN",
+                "title": "Attain",
+                "description": "Exits BOUNDARY OF SELF and enters ASCENDANCE OF SPIRIT. Spends all FLAME OF DIVINITY on self. Raises REVELATION and FORTITUDE by a total of a ⌊percentage⌋ of their sum equivalent to the FLAME OF DIVINITY spent, raising the lower one until it is no longer lower than the other, then alternating, starting with REVELATION. Then, if TARNISHED SIN is higher than EMPYREAN VIRTUE, absolves TARNISHED SIN equal to the FLAME OF DIVINITY spent until it is no longer higher than EMPYREAN VIRTUE; otherwise, tarnishes EMPYREAN VIRTUE equal to the FLAME OF DIVINITY spent until it is no longer higher than TARNISHED SIN. This is a FREE ACTION."
+            },
+            "revelation": {
+                "name": "REVELATION",
+                "title": "Revelation",
+                "description": "Scales certain ACTIONS and effects."
+            },
+            "fortitude": {
+                "name": "FORTITUDE",
+                "title": "Fortitude",
+                "description": "Reduces PHYSICAL TRIBULATION received."
+            },
+            "providence": {
+                "name": "PROVIDENCE",
+                "title": "Providence",
+                "description": "Starts at 100%. Belongs to the battlefield rather than to a player. Capped at 100%. Suppressed by the battlefield's DEFILEMENT. When defiled, becomes DEFILEMENT."
+            },
+            "defilement": {
+                "name": "DEFILEMENT",
+                "title": "Defilement",
+                "description": "Starts at 0%. Belongs to the battlefield rather than to a player. Capped at 100%. Suppressed by the battlefield's PROVIDENCE. When consecrated, becomes PROVIDENCE."
+            },
+            "currEnlightenment": {
+                "name": "ENLIGHTENMENT",
+                "title": "Enlightenment",
+                "description": "Capped by MAX ENLIGHTENMENT. When replenishing ENLIGHTENMENT above the limit, gains INSIGHT instead. At TURN START, when ENLIGHTENMENT is 0, replenishes {missing} ENLIGHTENMENT, then taints TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 0.75% into TAINTED SOUL for every ENLIGHTENMENT replenished. Cannot replenish more than the remaining TARNISHED SIN and EMPYREAN VIRTUE can be tainted for."
+            },
+            "maxEnlightenment": {
+                "name": "MAX ENLIGHTENMENT",
+                "title": "Max Enlightenment",
+                "description": "Starts at 0. When losing MAX ENLIGHTENMENT, taints TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 2.5% into TAINTED SOUL for every MAX ENLIGHTENMENT lost."
+            },
+            "insight": {
+                "name": "INSIGHT",
+                "title": "Insight",
+                "description": "When losing ENLIGHTENMENT, loses INSIGHT on self first. When MAX ENLIGHTENMENT rises past {current} ENLIGHTENMENT, spends INSIGHT to replenish {missing} ENLIGHTENMENT. At TURN START, loses all INSIGHT on self, then tarnishes 0.25% of EMPYREAN VIRTUE on self for every INSIGHT lost, and consecrates 2.5% of the battlefield's DEFILEMENT for every INSIGHT lost."
+            },
+            "tarnishedSin": {
+                "name": "TARNISHED SIN",
+                "title": "Tarnished Sin",
+                "description": "Starts equal to the battlefield's DEFILEMENT. When the entity's CONDITION is reset, sets to the battlefield's DEFILEMENT. Capped at 100%. Suppressed by the entity's EMPYREAN VIRTUE and TAINTED SOUL. When absolved, becomes EMPYREAN VIRTUE. When tainted, becomes TAINTED SOUL."
+            },
+            "empyreanVirtue": {
+                "name": "EMPYREAN VIRTUE",
+                "title": "Empyrean Virtue",
+                "description": "Starts equal to the battlefield's PROVIDENCE. When the entity's CONDITION is reset, sets to the battlefield's PROVIDENCE. Capped at 100%. Suppressed by the entity's TARNISHED SIN and TAINTED SOUL. When tarnished, becomes TARNISHED SIN. When tainted, becomes TAINTED SOUL. At 0%, enters ABANDONED BY GRACE."
+            },
+            "taintedSoul": {
+                "name": "TAINTED SOUL",
+                "title": "Tainted Soul",
+                "description": "Starts at 0%. Capped at 100%. Cannot be lowered. Suppresses the entity's TARNISHED SIN and EMPYREAN VIRTUE. When tainting, converts TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values."
+            },
+            "abandonedByGrace": {
+                "name": "ABANDONED BY GRACE",
+                "title": "Abandoned by Grace",
+                "description": "Cannot act. TARNISHED SIN on self cannot be absolved. If there's no entity on ANOINTED PROXY on the battlefield, awakens the EYE OF HEAVENS and adds ANOINTMENT to the current ROUND cycle right after the current phase."
+            },
+            "anointment": {
+                "name": "ANOINTMENT",
+                "title": "Anointment",
+                "description": "If the EYE OF HEAVENS is CLOSED, sets it to OPEN. If both entities are on ABANDONED BY GRACE or have a deleted CONDITION, deletes the CONDITION of both entities and ends the MATCH in a draw. Otherwise, grants ANOINTED PROXY to the entity not on ABANDONED BY GRACE."
+            },
+            "anointedProxy": {
+                "name": "ANOINTED PROXY",
+                "title": "Anointed Proxy",
+                "description": "Cannot die. Adds PROSECUTION to the current ROUND cycle right after the current phase. Replaces all ACTIONS with JUDGEMENT."
+            },
+            "trial": {
+                "name": "PROSECUTION",
+                "title": "Prosecution",
+                "description": "Counts as an EXTRA TURN."
+            },
+            "judgement": {
+                "name": "JUDGEMENT",
+                "title": "Judgement",
+                "description": "Deletes the opponent's CONDITION. Then, exits ANOINTED PROXY."
+            },
+            "ascendanceOfSpirit": {
+                "name": "ASCENDANCE OF SPIRIT",
+                "title": "Ascendance of Spirit",
+                "description": "Cannot die. Replaces HEALTH and MANA with ENLIGHTENMENT. Replaces DAMAGE MODIFIERS with SPIRITUAL ORDINANCES. Converts PHYSICAL DAMAGE, PIERCING DAMAGE, TRUE DAMAGE, and LUNIC DAMAGE taken into PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION, respectively. Effects that ignore DEFENSE ignore FORTITUDE instead. Replaces all ACTIONS with CHASTEN, SUPPLICATE, DISCERN, and ATONE. Enables a side-menu for enabling or disabling EDICTS. Effects that replenish HEALTH or MANA directly will instead taint TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 1.25% into TAINTED SOUL for every HEALTH or MANA replenished. When TARNISHED SIN is higher than EMPYREAN VIRTUE, raises MALEDICTION and DISGRACE by half the difference. When EMPYREAN VIRTUE is higher than TARNISHED SIN, raises BENEDICTION and GRACE by half the difference. Raises BENEDICTION and DISGRACE by the entity's TAINTED SOUL. Upon exiting this state, exits the HEAVENLY CHOIRS and IMMACULATE, sets REVELATION and FORTITUDE to 0, and consumes all RESOURCES, then sets MAX HEALTH to MAX ENLIGHTENMENT and MAX ENLIGHTENMENT to 0, restores RESOURCES equal to the ENLIGHTENMENT consumed, gains SACRED FLAMES equal to the other RESOURCES consumed, raises STRENGTH by the REVELATION lowered this way and DEFENSE by the FORTITUDE lowered this way, then, finally, enters CUTOFF WINGS."
+            },
+            "cutoffWings": {
+                "name": "CUTOFF WINGS",
+                "title": "Cutoff Wings",
+                "description": "Cannot use AEGIS. Cannot exit this state."
+            },
+            "tribulationType": {
+                "name": "TRIBULATION TYPES",
+                "title": "Tribulation Types",
+                "description": "Includes PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION. All tribulation received has a minimum of 1. When tribulation would bring a target's ENLIGHTENMENT below 0 and it cannot be replenished, tarnishes 0.5% of their EMPYREAN VIRTUE for every point of excess tribulation instead. When tribulation would bring a target's MAX ENLIGHTENMENT below 0, taints their TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values instead, converting a total of 2.5% into TAINTED SOUL for every point of excess tribulation."
+            },
+            "physicalTarnishment": {
+                "name": "PHYSICAL TRIBULATION",
+                "title": "Physical Tribulation",
+                "description": "Converted from PHYSICAL DAMAGE. Reduces the target's ENLIGHTENMENT. Can be blocked by FORTITUDE, affected by SPIRITUAL ORDINANCES, and mitigated by certain MITIGATION RESOURCES."
+            },
+            "piercingTarnishment": {
+                "name": "MENTAL TRIBULATION",
+                "title": "Mental Tribulation",
+                "description": "Converted from PIERCING DAMAGE. Reduces the target's ENLIGHTENMENT. Ignores FORTITUDE, but can be affected by SPIRITUAL ORDINANCES and mitigated by certain MITIGATION RESOURCES."
+            },
+            "trueTarnishment": {
+                "name": "SPIRITUAL TRIBULATION",
+                "title": "Spiritual Tribulation",
+                "description": "Converted from TRUE DAMAGE. Reduces the target's ENLIGHTENMENT. Cannot be blocked by FORTITUDE, affected by SPIRITUAL ORDINANCES, or mitigated by MITIGATION RESOURCES."
+            },
+            "lunicTarnishment": {
+                "name": "CELESTIAL TRIBULATION",
+                "title": "Celestial Tribulation",
+                "description": "Converted from LUNIC DAMAGE. Reduces the target's MAX ENLIGHTENMENT. Cannot be blocked by FORTITUDE, affected by SPIRITUAL ORDINANCES, or mitigated by MITIGATION RESOURCES."
+            },
+            "spiritualOrdinance": {
+                "name": "SPIRITUAL ORDINANCES",
+                "title": "Spiritual Ordinances",
+                "description": "Includes MALEDICTION, BENEDICTION, GRACE, and DISGRACE. All different source types of SPIRITUAL ORDINANCES stack multiplicatively."
+            },
+            "malediction": {
+                "name": "MALEDICTION",
+                "title": "Malediction",
+                "description": "Defaults to 0%. ⌊Increases⌋ PHYSICAL TRIBULATION and MENTAL TRIBULATION inflicted by the percentage. While on ASCENDANCE OF SPIRIT, effects that raise DAMAGE BONUS raise MALEDICTION instead."
+            },
+            "benediction": {
+                "name": "BENEDICTION",
+                "title": "Benediction",
+                "description": "Defaults to 0%. ⌊Decreases⌋ PHYSICAL TRIBULATION and MENTAL TRIBULATION inflicted by the percentage. While on ASCENDANCE OF SPIRIT, effects that raise WEAKNESS raise BENEDICTION instead."
+            },
+            "grace": {
+                "name": "GRACE",
+                "title": "Grace",
+                "description": "Defaults to 0%. ⌊Decreases⌋ PHYSICAL TRIBULATION and MENTAL TRIBULATION received by the percentage. While on ASCENDANCE OF SPIRIT, effects that raise DAMAGE REDUCTION raise GRACE instead."
+            },
+            "disgrace": {
+                "name": "DISGRACE",
+                "title": "Disgrace",
+                "description": "Defaults to 0%. ⌊Increases⌋ PHYSICAL TRIBULATION and MENTAL TRIBULATION received by the percentage. While on ASCENDANCE OF SPIRIT, effects that raise FRAGILITY raise DISGRACE instead."
+            },
+            "heavenlyChoir": {
+                "name": "HEAVENLY CHOIRS",
+                "title": "Heavenly Choirs",
+                "description": "Includes HEAVENLY CHOIR: THE FIRST, HEAVENLY CHOIR: THE SECOND, HEAVENLY CHOIR: THE THIRD, HEAVENLY CHOIR: THE FOURTH, HEAVENLY CHOIR: THE FIFTH, HEAVENLY CHOIR: THE SIXTH, HEAVENLY CHOIR: THE SEVENTH, HEAVENLY CHOIR: THE EIGHTH, and HEAVENLY CHOIR: THE NINTH. Each of the HEAVENLY CHOIRS inherits the effects of all previous HEAVENLY CHOIRS. Upon initiating the HEAVENLY CHOIRS, enters HEAVENLY CHOIR: THE FIRST. Upon exiting the HEAVENLY CHOIRS, disables all EDICTS. Effects that trigger upon exiting the HEAVENLY CHOIRS are resolved in HEAVENLY CHOIRS order."
+            },
+            "chasten": {
+                "name": "CHASTEN",
+                "title": "Chasten",
+                "description": "Inflicts PHYSICAL TRIBULATION equal to the user's REVELATION. Then, gains PENITENCE equal to ⌊half⌋ the user's REVELATION."
+            },
+            "penitence": {
+                "name": "PENITENCE",
+                "title": "Penitence",
+                "description": "Lowers REVELATION by the entity's PENITENCE. At TURN END, loses all PENITENCE on self and tarnishes 0.25% of the entity's EMPYREAN VIRTUE for every PENITENCE lost."
+            },
+            "supplicate": {
+                "name": "SUPPLICATE",
+                "title": "Supplicate",
+                "description": "Restores RESOURCES on self equal to the user's FORTITUDE. Then, enters IMMACULATE."
+            },
+            "immaculate": {
+                "name": "IMMACULATE",
+                "title": "Immaculate",
+                "description": "⌊Lowers⌋ FORTITUDE by a percentage of itself equivalent to the battlefield's DEFILEMENT. At TURN START, exits this state."
+            },
+            "discern": {
+                "name": "DISCERN",
+                "title": "Discern",
+                "description": "Gains INSPIRATION for every 10% PROVIDENCE on the battlefield."
+            },
+            "inspiration": {
+                "name": "INSPIRATION",
+                "title": "Inspiration",
+                "description": "Raises REVELATION and FORTITUDE, alternating, starting with REVELATION, for every INSPIRATION on self. At TURN END, loses all INSPIRATION on self, then consecrates 2.5% of the battlefield's DEFILEMENT for every INSPIRATION lost."
+            },
+            "atone": {
+                "name": "ATONE",
+                "title": "Atone",
+                "description": "Exits ASCENDANCE OF SPIRIT. Absolves the user's TARNISHED SIN, up to the battlefield's PROVIDENCE, then defiles PROVIDENCE equal to the amount absolved. Raises BURDEN OF STIGMA rank by III."
+            },
+            "burdenOfStigma": {
+                "name": "BURDEN OF STIGMA",
+                "title": "Burden of Stigma",
+                "description": "Cannot die. At TURN START, lowers BURDEN OF STIGMA rank by I."
+            },
+            "edict": {
+                "name": "EDICTS",
+                "title": "Edicts",
+                "description": "Includes EDICT OF ANGELS, EDICT OF ARCHANGELS, EDICT OF PRINCIPALITIES, EDICT OF POWERS, EDICT OF VIRTUES, EDICT OF DOMINIONS, EDICT OF THRONES, EDICT OF CHERUBIM, and EDICT OF SERAPHIM. Multiple EDICTS may be enabled at a time."
+            },
+            "first": {
+                "name": "HEAVENLY CHOIR: THE FIRST",
+                "title": "Heavenly Choir: The First",
+                "description": "Unlocks EDICT OF ANGELS. At TURN START, becomes HEAVENLY CHOIR: THE SECOND."
+            },
+            "angels": {
+                "name": "EDICT OF ANGELS",
+                "title": "Edict of Angels",
+                "description": "When using CHASTEN, before inflicting PHYSICAL TRIBULATION, defiles a tenth of the battlefield's PROVIDENCE, then tarnishes EMPYREAN VIRTUE on all entities equal to half the PROVIDENCE defiled."
+            },
+            "second": {
+                "name": "HEAVENLY CHOIR: THE SECOND",
+                "title": "Heavenly Choir: The Second",
+                "description": "Unlocks EDICT OF ARCHANGELS. At TURN START, becomes HEAVENLY CHOIR: THE THIRD."
+            },
+            "archangels": {
+                "name": "EDICT OF ARCHANGELS",
+                "title": "Edict of Archangels",
+                "description": "When losing ENLIGHTENMENT or INSIGHT, gains MARTYR equal to the amount lost. Raises GRACE by the {missing} ENLIGHTENMENT percentage."
+            },
+            "martyr": {
+                "name": "MARTYR",
+                "title": "Martyr",
+                "description": "At TURN END, loses all MARTYR on self. Then, tarnishes 0.25% of the entity's EMPYREAN VIRTUE for every MARTYR lost and consecrates 2.5% of the battlefield's DEFILEMENT for every MARTYR lost."
+            },
+            "third": {
+                "name": "HEAVENLY CHOIR: THE THIRD",
+                "title": "Heavenly Choir: The Third",
+                "description": "Unlocks EDICT OF PRINCIPALITIES. At TURN START, becomes HEAVENLY CHOIR: THE FOURTH."
+            },
+            "principalities": {
+                "name": "EDICT OF PRINCIPALITIES",
+                "title": "Edict of Principalities",
+                "description": "When using SUPPLICATE, gains SANCTUARY instead of restoring RESOURCES."
+            },
+            "sanctuary": {
+                "name": "SANCTUARY",
+                "title": "Sanctuary",
+                "description": "When receiving PHYSICAL TRIBULATION or MENTAL TRIBULATION, spends SANCTUARY to reduce the tribulation received, then gains SACRILEGE equal to the amount spent. At TURN START, loses all SANCTUARY on self and consecrates 2.5% of the battlefield's DEFILEMENT for every SANCTUARY lost."
+            },
+            "sacrilege": {
+                "name": "SACRILEGE",
+                "title": "Sacrilege",
+                "description": "When using CHASTEN, spends all SACRILEGE to increase the {base} tribulation inflicted by the amount spent. At TURN END, loses all SACRILEGE on self and tarnishes 2.5% of the entity's EMPYREAN VIRTUE for every SACRILEGE lost."
+            },
+            "fourth": {
+                "name": "HEAVENLY CHOIR: THE FOURTH",
+                "title": "Heavenly Choir: The Fourth",
+                "description": "Unlocks EDICT OF POWERS. At TURN START, becomes HEAVENLY CHOIR: THE FIFTH."
+            },
+            "powers": {
+                "name": "EDICT OF POWERS",
+                "title": "Edict of Powers",
+                "description": "When using DISCERN, gains SACRED FLAMES for every 10% PROVIDENCE on the battlefield."
+            },
+            "sacredFlames": {
+                "name": "SACRED FLAMES",
+                "title": "Sacred Flames",
+                "description": "At TURN END, tarnishes 0.25% of the entity's EMPYREAN VIRTUE and restores RESOURCES on self for every SACRED FLAMES on self."
+            },
+            "fifth": {
+                "name": "HEAVENLY CHOIR: THE FIFTH",
+                "title": "Heavenly Choir: The Fifth",
+                "description": "Unlocks EDICT OF VIRTUES. At TURN START, becomes HEAVENLY CHOIR: THE SIXTH."
+            },
+            "virtues": {
+                "name": "EDICT OF VIRTUES",
+                "title": "Edict of Virtues",
+                "description": "When using ACTIONS, if not already a FREE ACTION, defiles 10% of the battlefield's PROVIDENCE to become a FREE ACTION. Increases the PROVIDENCE defiled by 10% for every time this effect has triggered on the current TURN. Does not activate if the battlefield does not have enough PROVIDENCE."
+            },
+            "sixth": {
+                "name": "HEAVENLY CHOIR: THE SIXTH",
+                "title": "Heavenly Choir: The Sixth",
+                "description": "Unlocks EDICT OF DOMINIONS and enables HALLOWED ECHOES. At TURN START, becomes HEAVENLY CHOIR: THE SEVENTH."
+            },
+            "dominions": {
+                "name": "EDICT OF DOMINIONS",
+                "title": "Edict of Dominions",
+                "description": "When using CHASTEN, lowers HALLOWED ECHOES by 10%. When using SUPPLICATE, raises HALLOWED ECHOES by 10%. When using DISCERN, inverts HALLOWED ECHOES."
+            },
+            "hallowedEchoes": {
+                "name": "HALLOWED ECHOES",
+                "title": "Hallowed Echoes",
+                "description": "Starts at 0%. Can go from -50% to 50%. Raises MALEDICTION and DISGRACE equal to the entity's HALLOWED ECHOES lower than 0%. Raises BENEDICTION and GRACE equal to the entity's HALLOWED ECHOES higher than 0%. At TURN START, or upon exiting the HEAVENLY CHOIRS, sets HALLOWED ECHOES to 0%."
+            },
+            "seventh": {
+                "name": "HEAVENLY CHOIR: THE SEVENTH",
+                "title": "Heavenly Choir: The Seventh",
+                "description": "Unlocks EDICT OF THRONES and enables the CODEX OF BLASPHEMY. At TURN START, becomes HEAVENLY CHOIR: THE EIGHTH."
+            },
+            "thrones": {
+                "name": "EDICT OF THRONES",
+                "title": "Edict of Thrones",
+                "description": "When using CHASTEN, SUPPLICATE, or DISCERN, adds BLASPHEMY OF YESTERDAY, BLASPHEMY OF TODAY, or BLASPHEMY OF TOMORROW to the CODEX OF BLASPHEMY, respectively."
+            },
+            "codexOfBlasphemy": {
+                "name": "CODEX OF BLASPHEMY",
+                "title": "Codex of Blasphemy",
+                "description": "Can hold up to three BLASPHEMIES. When a fourth one is added, expunges the oldest one to make space. Clicking on any of the BLASPHEMIES expunges it. Upon exiting the HEAVENLY CHOIRS, expunges all BLASPHEMIES, starting from the oldest."
+            },
+            "blasphemy": {
+                "name": "BLASPHEMIES",
+                "title": "Blasphemies",
+                "description": "Includes BLASPHEMY OF YESTERDAY, BLASPHEMY OF TODAY, and BLASPHEMY OF TOMORROW. When BLASPHEMIES are expunged, removes them from the CODEX OF BLASPHEMY."
+            },
+            "yesterday": {
+                "name": "BLASPHEMY OF YESTERDAY",
+                "title": "Blasphemy of Yesterday",
+                "description": "When expunged, if {missing} ENLIGHTENMENT is higher than {current} ENLIGHTENMENT, absolves TARNISHED SIN equal to a tenth of the {missing} ENLIGHTENMENT percentage. When expunged, if {current} ENLIGHTENMENT is higher than {missing} ENLIGHTENMENT, tarnishes EMPYREAN VIRTUE equal to a tenth of the percentage of MAX ENLIGHTENMENT filled by {current} ENLIGHTENMENT."
+            },
+            "today": {
+                "name": "BLASPHEMY OF TODAY",
+                "title": "Blasphemy of Today",
+                "description": "When expunged, if the battlefield's PROVIDENCE is higher than its DEFILEMENT, absolves TARNISHED SIN equal to a tenth of the battlefield's PROVIDENCE. When expunged, if the battlefield's DEFILEMENT is higher than its PROVIDENCE, tarnishes EMPYREAN VIRTUE equal to a tenth of the battlefield's DEFILEMENT."
+            },
+            "tomorrow": {
+                "name": "BLASPHEMY OF TOMORROW",
+                "title": "Blasphemy of Tomorrow",
+                "description": "When expunged, if TARNISHED SIN is higher than EMPYREAN VIRTUE, absolves a tenth of TARNISHED SIN on self, then tarnishes the opponent's EMPYREAN VIRTUE equal to the TARNISHED SIN absolved. When expunged, if EMPYREAN VIRTUE is higher than TARNISHED SIN, tarnishes a tenth of EMPYREAN VIRTUE on self, then absolves the opponent's TARNISHED SIN equal to the EMPYREAN VIRTUE tarnished."
+            },
+            "eighth": {
+                "name": "HEAVENLY CHOIR: THE EIGHTH",
+                "title": "Heavenly Choir: The Eighth",
+                "description": "Unlocks EDICT OF CHERUBIM. At TURN START, becomes HEAVENLY CHOIR: THE NINTH."
+            },
+            "cherubim": {
+                "name": "EDICT OF CHERUBIM",
+                "title": "Edict of Cherubim",
+                "description": "When the battlefield's PROVIDENCE is defiled, gains MOTES OF RUIN for every 2.5% defiled. When the battlefield's DEFILEMENT is consecrated, gains MOTES OF CREATION for every 2.5% consecrated."
+            },
+            "moteRuin": {
+                "name": "MOTES OF RUIN",
+                "title": "Motes of Ruin",
+                "description": "At TURN END, converts MOTES OF RUIN into STARS OF APOCALYPSE for every 4 MOTES OF RUIN on self."
+            },
+            "moteCreation": {
+                "name": "MOTES OF CREATION",
+                "title": "Motes of Creation",
+                "description": "At TURN START, converts MOTES OF CREATION into STARS OF GENESIS for every 4 MOTES OF CREATION on self."
+            },
+            "celestialStar": {
+                "name": "CELESTIAL STARS",
+                "title": "Celestial Stars",
+                "description": "Includes STARS OF APOCALYPSE and STARS OF GENESIS. Upon exiting the HEAVENLY CHOIRS, enacts all STARS OF GENESIS and STARS OF APOCALYPSE in this order."
+            },
+            "starsOfApocalypse": {
+                "name": "STARS OF APOCALYPSE",
+                "title": "Stars of Apocalypse",
+                "description": "Raises DISGRACE by 2.5% for every STARS OF APOCALYPSE on self. Clicking enacts a star, inflicting SPIRITUAL TRIBULATION on all entities. Right-clicking enacts in batches of 10."
+            },
+            "starsOfGenesis": {
+                "name": "STARS OF GENESIS",
+                "title": "Stars of Genesis",
+                "description": "Raises BENEDICTION by 2.5% for every STARS OF GENESIS on self. Clicking enacts a star, restoring RESOURCES to all entities. Right-clicking enacts in batches of 10."
+            },
+            "ninth": {
+                "name": "HEAVENLY CHOIR: THE NINTH",
+                "title": "Heavenly Choir: The Ninth",
+                "description": "Unlocks EDICT OF SERAPHIM. Upon entering this choir, awakens the EYE OF HEAVENS."
+            },
+            "eyeOfHeavens": {
+                "name": "EYE OF HEAVENS",
+                "title": "Eye of Heavens",
+                "description": "Can be CLOSED or OPEN. Awakens as OPEN. While awakened, adds RECKONING to the current ROUND cycle after ROUND START."
+            },
+            "reckoning": {
+                "name": "RECKONING",
+                "title": "Reckoning",
+                "description": "Added to ROUND after ROUND START. At RECKONING, if there is no entity on the battlefield on HEAVENLY CHOIR: THE NINTH, returns the EYE OF HEAVENS to dormancy."
+            },
+            "closed": {
+                "name": "CLOSED",
+                "title": "Closed",
+                "description": "At RECKONING, becomes OPEN."
+            },
+            "open": {
+                "name": "OPEN",
+                "title": "Open",
+                "description": "At RECKONING, becomes CLOSED."
+            },
+            "seraphim": {
+                "name": "EDICT OF SERAPHIM",
+                "title": "Edict of Seraphim",
+                "description": "When the EYE OF HEAVENS is OPEN: Raises BENEDICTION and GRACE by half the battlefield's PROVIDENCE. Raises MALEDICTION and DISGRACE by half the battlefield's DEFILEMENT. When the EYE OF HEAVENS is CLOSED: Raises MALEDICTION and DISGRACE by half the battlefield's PROVIDENCE. Raises BENEDICTION and GRACE by half the battlefield's DEFILEMENT."
+            }
+        }
+    },
+    "interface": {
+        "glossary": {
+            "groups": {
+                "game": "Game",
+                "turns": "Turns",
+                "actions": "Actions",
+                "resources": "Resources",
+                "combat": "Combat",
+                "terms": "Terms"
+            }
+        }
+    }
+}

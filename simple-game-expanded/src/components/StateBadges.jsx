@@ -2,7 +2,7 @@ import { useGame } from "../contexts/GameContext";
 
 import "./StateBadges.css";
 import { STATE_BADGE_KEYS } from "../utils/constants";
-import { DESCRIPTIONS } from "../utils/descriptions";
+import { DESCRIPTIONS } from "../utils/dictionary";
 
 function StateBadges({ entityKey }) {
     const { game } = useGame();

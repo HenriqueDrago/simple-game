@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useUI } from "../contexts/UIContext";
-import { DESCRIPTIONS } from "../utils/descriptions";
+import { DESCRIPTIONS } from "../utils/dictionary";
 import "./HoverName.css";
 
 const DELAY = 400;

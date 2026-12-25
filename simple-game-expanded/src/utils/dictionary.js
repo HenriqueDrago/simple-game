@@ -1,6 +1,24 @@
-import { coloredStars, roundPhasesMap, subphaseDescKeys } from "./constants.js";
-import { DESCRIPTIONS } from "./descriptions.js";
+import {
+    ENTRY_GROUPS,
+    coloredStars,
+    roundPhasesMap,
+    subphaseDescKeys,
+} from "./constants.js";
 import { commandKeys, effectKeys, eventKeys, starfallPhases } from "./enums.js";
+import en from "../locales/en.json";
+
+export const interfaceText = en.interface;
+
+// Type and text of every Glossary entry
+export const DESCRIPTIONS = {};
+// Group of every Glossary entry
+export const entryGroupMap = {};
+for (const [group, entries] of Object.entries(ENTRY_GROUPS)) {
+    for (const [key, type] of Object.entries(entries)) {
+        DESCRIPTIONS[key] = { ...en.entries[group][key], type };
+        entryGroupMap[key] = group;
+    }
+}
 
 // Combine all entries values (as an array without their keys)
 const allEntries = [...Object.entries(DESCRIPTIONS)];

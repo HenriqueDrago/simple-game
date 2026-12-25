@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import Parser from "./Parser";
 import "./TooltipDisplay.css";
-import { DESCRIPTIONS } from "../utils/descriptions";
+import { DESCRIPTIONS } from "../utils/dictionary";
 import { entryTypesMap, presetAi } from "../utils/constants";
 import { useUI } from "../contexts/UIContext";
 import { useGame } from "../contexts/GameContext";

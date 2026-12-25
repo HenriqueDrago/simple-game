@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import MenuKeyHint from "./MenuKeyHint";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
-import { DESCRIPTIONS } from "../utils/descriptions";
+import { DESCRIPTIONS } from "../utils/dictionary";
 import { getUndefeatedOpponents } from "../utils/entities";
 import { CHRONOMANCER_CODE } from "../utils/constants";
 import { entityKeys } from "../utils/enums";

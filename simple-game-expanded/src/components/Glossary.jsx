@@ -1,5 +1,12 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import {
+    Fragment,
+    useEffect,
+    useLayoutEffect,
+    useMemo,
+    useRef,
+    useState,
+} from "react";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import {
@@ -7,10 +14,15 @@ import {
     presetAi,
     ALL_CATEGORY_KEY,
     CHRONOMANCER_ENTRIES,
+    GENERAL_GROUPS,
     INITIAL_GLOSSARY_SPECS,
 } from "../utils/constants";
-import { DESCRIPTIONS } from "../utils/descriptions";
-import { removeMarkers } from "../utils/dictionary";
+import {
+    DESCRIPTIONS,
+    entryGroupMap,
+    interfaceText,
+    removeMarkers,
+} from "../utils/dictionary";
 import { aiKeys, progKeys } from "../utils/enums";
 import Backdrop from "./Backdrop";
 import "./Glossary.css";
@@ -31,6 +43,7 @@ function Glossary() {
     } = useUI();
 
     const detailRef = useRef(null);
+    const [readGroup, setReadGroup] = useState(null);
 
     const handleClose = () => {
         setUIElements((prev) => ({
@@ -148,6 +161,54 @@ function Glossary() {
         }
     }, [rawItems, glossarySpecs]);
 
+    // Search results are sorted by relevance, so they have no subheadings
+    const hasSubheadings =
+        !glossarySpecs?.searchQuery.trim() &&
+        [ALL_CATEGORY_KEY, aiKeys.HUMAN].includes(activeCategoryKey);
+
+    // Entries split by group, or all together without subheadings
+    const sections = [];
+    for (const itemKey of filteredItems) {
+        const group = hasSubheadings ? entryGroupMap[itemKey] : null;
+        if (sections.length === 0 || sections.at(-1).group !== group) {
+            sections.push({ group, items: [] });
+        }
+        sections.at(-1).items.push(itemKey);
+    }
+
+    // Group at the top of the view, marked in the sidebar
+    const activeGroup = sections.some(({ group }) => group === readGroup)
+        ? readGroup
+        : sections[0]?.group;
+
+    const handleScroll = () => {
+        const viewTop = detailRef.current.getBoundingClientRect().top;
+        const passed = [
+            ...detailRef.current.querySelectorAll("[data-group]"),
+        ].filter(
+            (section) => section.getBoundingClientRect().top - viewTop <= 40,
+        );
+        setReadGroup(passed.at(-1)?.dataset.group ?? null);
+    };
+
+    const handleSelectCategory = (category) => {
+        setGlossarySpecs((prev) => ({
+            ...prev,
+            selectedCategory: category,
+            scrollTarget: { scrollTop: 0 },
+        }));
+    };
+
+    // Goes to a group of the general entries
+    const handleSelectGroup = (group) => {
+        setGlossarySpecs((prev) => ({
+            ...prev,
+            searchQuery: "",
+            selectedCategory: aiKeys.HUMAN,
+            scrollTarget: { group },
+        }));
+    };
+
     // Search, category, and scroll position being shown
     const getCurrentPlace = () => ({
         selectedCategory: glossarySpecs.selectedCategory,
@@ -191,6 +252,13 @@ function Glossary() {
     const { scrollTarget } = glossarySpecs;
     useLayoutEffect(() => {
         if (!scrollTarget || !detailRef.current) {
+            return;
+        }
+
+        if (scrollTarget.group) {
+            detailRef.current
+                .querySelector(`[data-group="${scrollTarget.group}"]`)
+                ?.scrollIntoView({ block: "start" });
             return;
         }
 
@@ -263,10 +331,7 @@ function Glossary() {
                                     : ""
                             }`}
                             onClick={() =>
-                                setGlossarySpecs((prev) => ({
-                                    ...prev,
-                                    selectedCategory: ALL_CATEGORY_KEY,
-                                }))
+                                handleSelectCategory(ALL_CATEGORY_KEY)
                             }
                         >
                             <span>All</span>
@@ -278,26 +343,60 @@ function Glossary() {
                             const isSelected = aiKey === activeCategoryKey;
 
                             return (
-                                <button
-                                    key={aiKey}
-                                    className={`btn-item glossary-nav-item ${
-                                        isSelected ? "is-active" : ""
-                                    }`}
-                                    onClick={() =>
-                                        setGlossarySpecs((prev) => ({
-                                            ...prev,
-                                            selectedCategory: aiKey,
-                                        }))
-                                    }
-                                >
-                                    <span>{name}</span>
-                                </button>
+                                <Fragment key={aiKey}>
+                                    <button
+                                        className={`btn-item glossary-nav-item ${
+                                            isSelected ? "is-active" : ""
+                                        }`}
+                                        onClick={() =>
+                                            handleSelectCategory(aiKey)
+                                        }
+                                    >
+                                        <span>{name}</span>
+                                    </button>
+                                    {isSelected && aiKey === aiKeys.HUMAN && (
+                                        <div className="glossary-nav-groups">
+                                            {Object.keys(GENERAL_GROUPS).map(
+                                                (group) => (
+                                                    <button
+                                                        key={group}
+                                                        className={`btn-item glossary-nav-item glossary-nav-subitem ${
+                                                            group ===
+                                                            activeGroup
+                                                                ? "is-reading"
+                                                                : ""
+                                                        }`}
+                                                        onClick={() =>
+                                                            handleSelectGroup(
+                                                                group,
+                                                            )
+                                                        }
+                                                    >
+                                                        <span>
+                                                            {
+                                                                interfaceText
+                                                                    .glossary
+                                                                    .groups[
+                                                                    group
+                                                                ]
+                                                            }
+                                                        </span>
+                                                    </button>
+                                                ),
+                                            )}
+                                        </div>
+                                    )}
+                                </Fragment>
                             );
                         })}
                     </nav>
 
                     {/* Detail Content Area */}
-                    <div className="glossary-detail-view" ref={detailRef}>
+                    <div
+                        className="glossary-detail-view"
+                        ref={detailRef}
+                        onScroll={handleScroll}
+                    >
                         <div className="glossary-detail-header">
                             <h2>{activeCategoryName}</h2>
                             <div className="glossary-search-container">
@@ -378,45 +477,63 @@ function Glossary() {
                                     No matching entries found.
                                 </div>
                             ) : (
-                                filteredItems.map((item) => {
-                                    const descData = DESCRIPTIONS[item];
+                                sections.map(({ group, items }) => (
+                                    <section
+                                        key={group ?? "all"}
+                                        className="glossary-group"
+                                        data-group={group ?? undefined}
+                                    >
+                                        {group && (
+                                            <h3 className="glossary-subheading">
+                                                {interfaceText.glossary.groups[
+                                                    group
+                                                ] ?? presetAi[group].name}
+                                            </h3>
+                                        )}
+                                        {items.map((item) => {
+                                            const descData = DESCRIPTIONS[item];
 
-                                    if (!descData) {
-                                        return null;
-                                    }
+                                            if (!descData) {
+                                                return null;
+                                            }
 
-                                    return (
-                                        <div
-                                            className="glossary-item"
-                                            key={item}
-                                            data-entry={item}
-                                        >
-                                            <div className="glossary-item-header">
-                                                <span className="glossary-item-title">
-                                                    {descData.name}
-                                                </span>
-                                                <span className="glossary-item-type">
-                                                    {
-                                                        entryTypesMap[
-                                                            descData.type
-                                                        ]
-                                                    }
-                                                </span>
-                                            </div>
-                                            <div className="glossary-item-body">
-                                                <Parser
-                                                    rawText={
-                                                        descData.description
-                                                    }
-                                                    onSelect={handleSelectEntry}
-                                                    color={
-                                                        !!persistentUI?.colorfulText
-                                                    }
-                                                />
-                                            </div>
-                                        </div>
-                                    );
-                                })
+                                            return (
+                                                <div
+                                                    className="glossary-item"
+                                                    key={item}
+                                                    data-entry={item}
+                                                >
+                                                    <div className="glossary-item-header">
+                                                        <span className="glossary-item-title">
+                                                            {descData.name}
+                                                        </span>
+                                                        <span className="glossary-item-type">
+                                                            {
+                                                                entryTypesMap[
+                                                                    descData
+                                                                        .type
+                                                                ]
+                                                            }
+                                                        </span>
+                                                    </div>
+                                                    <div className="glossary-item-body">
+                                                        <Parser
+                                                            rawText={
+                                                                descData.description
+                                                            }
+                                                            onSelect={
+                                                                handleSelectEntry
+                                                            }
+                                                            color={
+                                                                !!persistentUI?.colorfulText
+                                                            }
+                                                        />
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </section>
+                                ))
                             )}
                         </div>
                     </div>

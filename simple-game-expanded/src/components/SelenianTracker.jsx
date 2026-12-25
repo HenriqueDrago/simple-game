@@ -9,7 +9,7 @@ import {
 } from "../utils/enums";
 import KeyHint from "./KeyHint";
 import "./SelenianTracker.css";
-import { DESCRIPTIONS } from "../utils/descriptions";
+import { DESCRIPTIONS } from "../utils/dictionary";
 
 const moonClassMap = {
     [moonKeys.HIDDEN]: "moon-hidden",

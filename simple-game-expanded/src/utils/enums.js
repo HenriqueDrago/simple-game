@@ -546,3 +546,12 @@ export const deathmatchKeys = Object.freeze({
     TIME_BANK: "timeBank",
     BANK_INCREMENT: "bankIncrement",
 });
+
+export const glossaryGroupKeys = Object.freeze({
+    GAME: "game",
+    TURNS: "turns",
+    ACTIONS: "actions",
+    RESOURCES: "resources",
+    COMBAT: "combat",
+    TERMS: "terms",
+});

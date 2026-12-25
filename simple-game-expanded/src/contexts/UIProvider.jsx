@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { DESCRIPTIONS } from "../utils/descriptions";
+import { DESCRIPTIONS } from "../utils/dictionary";
 import { UIContext } from "./UIContext";
 import {
     effectKeys,

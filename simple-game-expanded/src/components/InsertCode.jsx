@@ -11,7 +11,7 @@ import {
     presetAi,
     progressUnlockMap,
 } from "../utils/constants";
-import { DESCRIPTIONS } from "../utils/descriptions";
+import { DESCRIPTIONS } from "../utils/dictionary";
 import { progKeys } from "../utils/enums";
 import { createSetupCode, isSetupCode } from "../utils/planner";
 

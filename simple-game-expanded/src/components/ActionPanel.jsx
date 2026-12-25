@@ -22,7 +22,7 @@ import {
     getCurrActivePlayer,
     getOtherEntity,
 } from "../utils/entities";
-import { DESCRIPTIONS } from "../utils/descriptions";
+import { DESCRIPTIONS } from "../utils/dictionary";
 import FlameBar from "./FlameBar";
 import KeyHint from "./KeyHint";
 import MenuKeyHint from "./MenuKeyHint";

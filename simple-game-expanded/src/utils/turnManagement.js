@@ -4,7 +4,7 @@ import {
     constants,
     playerMap,
 } from "./constants.js";
-import { DESCRIPTIONS } from "./descriptions.js";
+import { DESCRIPTIONS } from "./dictionary.js";
 import { getCell, getLogCell, isSameCell, STARFALL_COLORS } from "./cells.js";
 import {
     addToHistory,

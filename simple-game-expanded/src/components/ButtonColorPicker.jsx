@@ -4,7 +4,7 @@ import {
     BUTTON_COLOR_SAMPLES,
     actionClassMap,
 } from "../utils/constants";
-import { DESCRIPTIONS } from "../utils/descriptions";
+import { DESCRIPTIONS } from "../utils/dictionary";
 import { actionKeys } from "../utils/enums";
 import { getActionStyle, getButtonColors } from "../utils/entities";
 import Switch from "./Switch";

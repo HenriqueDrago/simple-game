@@ -1,7 +1,7 @@
 import { Minus, Plus } from "lucide-react";
 import StarIcon from "./StarIcon";
 import KeyHint from "./KeyHint";
-import { DESCRIPTIONS } from "../utils/descriptions";
+import { DESCRIPTIONS } from "../utils/dictionary";
 import "./StarRow.css";
 import { effectKeys, keyHintKeys, numberModeKeys } from "../utils/enums";
 import { getNumberMode } from "../utils/entities";

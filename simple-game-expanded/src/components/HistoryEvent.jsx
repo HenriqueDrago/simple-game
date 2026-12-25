@@ -15,7 +15,7 @@ import {
     DEATHMATCH_PENALTIES,
 } from "../utils/constants";
 import { formatPenalty } from "../utils/general";
-import { DESCRIPTIONS } from "../utils/descriptions";
+import { DESCRIPTIONS } from "../utils/dictionary";
 
 const elementClassMap = {
     [elementalKeys.DULLED]: "history-element-dulled",

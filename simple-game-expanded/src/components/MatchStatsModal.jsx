@@ -2,7 +2,7 @@
 import { useEffect, useMemo } from "react";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
-import { DESCRIPTIONS } from "../utils/descriptions";
+import { DESCRIPTIONS } from "../utils/dictionary";
 import { entityKeys, turnStatus } from "../utils/enums";
 import { getEntityLabel } from "../utils/entities";
 import { formatStat } from "../utils/general";
