@@ -3,6 +3,9 @@ import MenuKeyHint from "./MenuKeyHint";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import "./NewcomerModal.css";
+import { interfaceText } from "../utils/constants";
+import { DESCRIPTIONS } from "../utils/dictionary";
+import { effectKeys } from "../utils/enums";
 
 export default function NewcomerModal() {
     const { handleSetupProgression, setGame } = useGame();
@@ -60,55 +63,63 @@ export default function NewcomerModal() {
         <div className="newcomer-modal-overlay">
             <div className="newcomer-modal-container">
                 <div className="newcomer-header">
-                    <span className="newcomer-subtitle">Welcome to</span>
-                    <h1 className="newcomer-title">Simple Game</h1>
+                    <span className="newcomer-subtitle">
+                        {interfaceText.screens.welcome.title}
+                    </span>
+                    <h1 className="newcomer-title">
+                        {DESCRIPTIONS[effectKeys.SIMPLE_GAME].title}
+                    </h1>
                 </div>
 
                 <div className="newcomer-divider" />
 
                 <p className="newcomer-introduction">
-                    A turn-based combat game. Distribute attributes, execute
-                    tactical choices, and defeat autonomous AI opponents in
-                    battle.
+                    {interfaceText.screens.welcome.description}
                 </p>
 
                 <div className="newcomer-divider" />
 
                 <div className="newcomer-modes-container">
                     <div className="newcomer-mode-card newcomer-recommended">
-                        <span className="newcomer-mode-badge">Recommended</span>
-                        <h2 className="newcomer-mode-title">Progression</h2>
+                        <span className="newcomer-mode-badge">
+                            {interfaceText.screens.welcome.recommended}
+                        </span>
+                        <h2 className="newcomer-mode-title">
+                            {interfaceText.screens.welcome.progression}
+                        </h2>
                         <p className="newcomer-mode-description">
-                            Battle autonomous AIs and unlock new abilities after
-                            every victory. Recommended for first-time players.
+                            {interfaceText.screens.welcome.progressionDesc}
                         </p>
                         <button
                             className="btn-main newcomer-sharp-btn newcomer-primary-btn"
                             onClick={handlePlayProgression}
                         >
-                            Play Progression
+                            {interfaceText.screens.welcome.playProgression}
                             <MenuKeyHint label="Space" />
                         </button>
                     </div>
 
                     <div className="newcomer-mode-card">
-                        <h2 className="newcomer-mode-title">Custom</h2>
+                        <h2 className="newcomer-mode-title">
+                            {interfaceText.screens.welcome.custom}
+                        </h2>
                         <p className="newcomer-mode-description">
-                            Jump straight into sandbox matches with full freedom
-                            to configure attributes and match conditions.
+                            {interfaceText.screens.welcome.customDesc}
                         </p>
                         <button
                             className="btn-main newcomer-sharp-btn"
                             onClick={handlePlayCustom}
                         >
-                            Play Custom
+                            {interfaceText.common.playCustom}
                             <MenuKeyHint label="M" />
                         </button>
                     </div>
                 </div>
 
                 <div className="newcomer-footer">
-                    <span className="newcomer-fun">Good Luck & Have Fun</span>
+                    <span className="newcomer-fun">
+                        {interfaceText.screens.welcome.goodLuck}
+                    </span>
                 </div>
             </div>
         </div>

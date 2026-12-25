@@ -1,3 +1,4 @@
+import FormattedText from "./FormattedText";
 import "./HistoryEvent.css";
 import {
     blasphemyKeys,
@@ -8,13 +9,15 @@ import {
     eventKeys,
     runeKeys,
     turnStatus,
+    roundPhases,
 } from "../utils/enums";
 import {
     actionsClass,
     coloredStars,
     DEATHMATCH_PENALTIES,
+    interfaceText,
 } from "../utils/constants";
-import { formatPenalty } from "../utils/general";
+import { formatPenalty, formatText } from "../utils/general";
 import { DESCRIPTIONS } from "../utils/dictionary";
 
 const elementClassMap = {
@@ -82,9 +85,13 @@ function buildHistory(event) {
     const renderPlayer = (key) =>
         key ? (
             key === entityKeys.PLAYER_ONE ? (
-                <span className="history-player-one">Player One</span>
+                <span className="history-player-one">
+                    {interfaceText.common.playerOne}
+                </span>
             ) : (
-                <span className="history-player-two">Player Two</span>
+                <span className="history-player-two">
+                    {interfaceText.common.playerTwo}
+                </span>
             )
         ) : null;
     const playerName = renderPlayer(event?.player);
@@ -95,178 +102,157 @@ function buildHistory(event) {
         </span>
     );
 
+    const { events } = interfaceText.history;
+    const render = (text, values) => (
+        <span>
+            <FormattedText
+                text={text}
+                values={{ player: playerName ?? fallback, ...values }}
+            />
+        </span>
+    );
+
     switch (eventKey) {
         case eventKeys.BATTLE_START:
-            return <span>Battle Start</span>;
+            return render(events.battleStart);
 
         case eventKeys.ROUND_START:
-            return (
-                <span>{`Round ${event?.roundCount ?? fallback} Start`}</span>
-            );
+            return render(events.roundStart, {
+                round: event?.roundCount ?? fallback,
+            });
 
         case eventKeys.PLAYER_TURN_START:
-            return <span>{playerName ?? fallback}'s Turn Start</span>;
+            return render(events.turnStart);
 
         case eventKeys.USE_ACTION:
-            return (
-                <span>
-                    {playerName ?? fallback} used {actionName}
-                </span>
-            );
+            return render(events.usedAction, { action: actionName });
 
         case eventKeys.FAILED_ACTION:
-            return (
-                <span>
-                    {playerName ?? fallback} failed to use {actionName}!
-                </span>
-            );
+            return render(events.failedAction, { action: actionName });
 
-        case eventKeys.SET_ELEMENT: {
-            return (
-                <span>
-                    {playerName ?? fallback} set element to{" "}
-                    {renderName(elementClassMap, event?.element, fallback)}
-                </span>
-            );
-        }
+        case eventKeys.SET_ELEMENT:
+            return render(events.setElement, {
+                element: renderName(elementClassMap, event?.element, fallback),
+            });
 
-        case eventKeys.TOOK_DMG: {
-            return (
-                <span>
-                    {playerName ?? fallback} took {event?.damage ?? fallback}{" "}
-                    {DESCRIPTIONS[event?.dmgType]?.title ?? fallback}!
-                </span>
-            );
-        }
+        case eventKeys.TOOK_DMG:
+            return render(events.tookDamage, {
+                amount: event?.damage ?? fallback,
+                damageType: DESCRIPTIONS[event?.dmgType]?.title ?? fallback,
+            });
 
         case eventKeys.TIME_DMG: {
-            const thiefName = renderPlayer(event?.thief);
-            const time = `${event?.amount ?? fallback} s`;
-            if (!thiefName) {
-                return (
-                    <span>
-                        {playerName ?? fallback} lost {time}
-                    </span>
-                );
-            }
-            return (
-                <span>
-                    {thiefName} stole {time} from {playerName ?? fallback}
-                </span>
-            );
+            const thief = renderPlayer(event?.thief);
+            const time = formatText(events.seconds, {
+                amount: event?.amount ?? fallback,
+            });
+            return render(thief ? events.stoleTime : events.lostTime, {
+                thief,
+                time,
+            });
         }
 
         case eventKeys.STARFALL_SUBPHASE: {
             const star = coloredStars.find(
                 (entry) => entry.star === event?.starKey,
             );
-            return (
-                <span>
-                    {playerName ?? fallback}'s {event?.normalStars ?? fallback}{" "}
-                    Normal and {event?.augmentedStars ?? fallback} Augmented{" "}
+            return render(events.starsFell, {
+                normal: event?.normalStars ?? fallback,
+                augmented: event?.augmentedStars ?? fallback,
+                star: (
                     <span
                         className="history-star"
                         style={{ "--history-star-color": star?.color }}
                     >
                         {DESCRIPTIONS[event?.starKey]?.title ?? fallback}
-                    </span>{" "}
-                    have fallen!
-                </span>
-            );
+                    </span>
+                ),
+            });
         }
 
-        case eventKeys.STARFALL_START: {
-            return <span>{playerName ?? fallback}'s Starfall Start</span>;
-        }
+        case eventKeys.STARFALL_START:
+            return render(events.starfallStart);
 
-        case eventKeys.SINGULARITY: {
-            return <span>{playerName ?? fallback}'s Singularity Start</span>;
-        }
+        case eventKeys.SINGULARITY:
+            return render(events.singularityStart);
 
-        case eventKeys.PROSECUTION: {
-            return <span>{playerName ?? fallback}'s Prosecution Start</span>;
-        }
+        case eventKeys.PROSECUTION:
+            return render(events.prosecutionStart);
 
         case eventKeys.MOON_PHASE:
-            return <span>{`Moon Phase`}</span>;
+            return render(DESCRIPTIONS[effectKeys.MOON_PHASE].title);
 
         case eventKeys.ANOINTMENT:
-            return <span>Anointment</span>;
+            return render(DESCRIPTIONS[roundPhases.ANOINTMENT].title);
 
         case eventKeys.RECKONING:
-            return <span>Reckoning</span>;
+            return render(DESCRIPTIONS[roundPhases.RECKONING].title);
 
         case eventKeys.ADD_RUNE:
-            return (
-                <span>
-                    {playerName ?? fallback} carved{" "}
-                    {renderName(runeClassMap, event?.rune, fallback)}
-                </span>
-            );
+            return render(events.carvedRune, {
+                rune: renderName(runeClassMap, event?.rune, fallback),
+            });
 
         case eventKeys.DETONATE_RUNE:
-            return (
-                <span>
-                    {playerName ?? fallback}'s{" "}
-                    {renderName(runeClassMap, event?.rune, fallback)} detonated!
-                </span>
-            );
+            return render(events.detonatedRune, {
+                rune: renderName(runeClassMap, event?.rune, fallback),
+            });
 
         case eventKeys.SET_EDICT:
-            return (
-                <span>
-                    {playerName ?? fallback}{" "}
-                    {event?.enabled ? "enabled" : "disabled"}{" "}
-                    <span
-                        className={
-                            event?.enabled
-                                ? "history-edict-enabled"
-                                : "history-edict-disabled"
-                        }
-                    >
-                        {DESCRIPTIONS[event?.edict]?.title ?? fallback}
-                    </span>
-                </span>
+            return render(
+                event?.enabled ? events.enabledEdict : events.disabledEdict,
+                {
+                    edict: (
+                        <span
+                            className={
+                                event?.enabled
+                                    ? "history-edict-enabled"
+                                    : "history-edict-disabled"
+                            }
+                        >
+                            {DESCRIPTIONS[event?.edict]?.title ?? fallback}
+                        </span>
+                    ),
+                },
             );
 
         case eventKeys.USE_CELESTIAL_STARS:
-            return (
-                <span>
-                    {playerName ?? fallback} used {event?.amount ?? fallback}{" "}
-                    {renderName(
-                        celestialStarClassMap,
-                        event?.starKey,
-                        fallback,
-                    )}
-                </span>
-            );
+            return render(events.usedStars, {
+                amount: event?.amount ?? fallback,
+                star: renderName(
+                    celestialStarClassMap,
+                    event?.starKey,
+                    fallback,
+                ),
+            });
 
         case eventKeys.EXPUNGE_BLASPHEMY:
-            return (
-                <span>
-                    {playerName ?? fallback} expunged{" "}
-                    {renderName(blasphemyClassMap, event?.blasphemy, fallback)}
-                </span>
-            );
+            return render(events.expunged, {
+                blasphemy: renderName(
+                    blasphemyClassMap,
+                    event?.blasphemy,
+                    fallback,
+                ),
+            });
 
         case eventKeys.ADD_BLASPHEMY:
-            return (
-                <span>
-                    {playerName ?? fallback} inscribed{" "}
-                    {renderName(blasphemyClassMap, event?.blasphemy, fallback)}
-                </span>
-            );
+            return render(events.inscribed, {
+                blasphemy: renderName(
+                    blasphemyClassMap,
+                    event?.blasphemy,
+                    fallback,
+                ),
+            });
 
         case eventKeys.TIMEOUT:
         case eventKeys.FULL_TIMEOUT:
-            return (
-                <span>
-                    {playerName ?? fallback} reached{" "}
+            return render(events.reachedTimeout, {
+                timeout: (
                     <span className="history-timeout">
                         {DESCRIPTIONS[eventKey]?.title ?? fallback}
                     </span>
-                </span>
-            );
+                ),
+            });
 
         case eventKeys.DEATHMATCH: {
             const changes = (event?.changes ?? []).map(({ key, value }) => {
@@ -286,31 +272,23 @@ function buildHistory(event) {
         }
 
         case eventKeys.GAME_OVER:
-            return event?.status === turnStatus.DRAW ? (
-                <span>Draw!</span>
-            ) : (
-                <span>{playerName ?? fallback} wins!</span>
+            return render(
+                event?.status === turnStatus.DRAW ? events.draw : events.wins,
             );
 
         case eventKeys.SET_CONSTELLATION:
-            return (
-                <span>
-                    {playerName ?? fallback} set constellation to{" "}
-                    {renderName(
-                        constellationClassMap,
-                        event?.constellation,
-                        fallback,
-                    )}
-                </span>
-            );
+            return render(events.setConstellation, {
+                constellation: renderName(
+                    constellationClassMap,
+                    event?.constellation,
+                    fallback,
+                ),
+            });
 
         case eventKeys.CHANGE_CONTROLLER:
-            return (
-                <span>
-                    {playerName ?? fallback} is now controlled by{" "}
-                    {DESCRIPTIONS[event?.controller]?.title ?? fallback}
-                </span>
-            );
+            return render(events.changedController, {
+                controller: DESCRIPTIONS[event?.controller]?.title ?? fallback,
+            });
 
         default:
             console.error(`error when building history`);

@@ -127,3 +127,8 @@ export function pickTextFile(onText, maxSize = Infinity) {
     };
     input.click();
 }
+
+// Text with its {placeholders} replaced by the values
+export function formatText(text, values) {
+    return text.replace(/\{(\w+)\}/g, (match, name) => values[name] ?? match);
+}

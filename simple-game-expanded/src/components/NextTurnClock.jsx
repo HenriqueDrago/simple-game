@@ -8,6 +8,7 @@ import {
 } from "../utils/entities";
 import { formatClock } from "../utils/general";
 import "./NextTurnClock.css";
+import { interfaceText } from "../utils/constants";
 
 export default function NextTurnClock({ entityKey }) {
     const { game, realGame, timerLimits } = useGame();
@@ -34,7 +35,9 @@ export default function NextTurnClock({ entityKey }) {
             className={`next-turn-clock${shift !== 0 ? changeClass : ""}`}
             data-tooltip={effectKeys.CHRONOMANCER}
         >
-            <span className="next-turn-clock-label">Next turn</span>
+            <span className="next-turn-clock-label">
+                {interfaceText.match.nextTurn}
+            </span>
             <Timer size={12} />
             <span>{formatClock(perTurn + shift)}</span>
             {shift !== 0 && (

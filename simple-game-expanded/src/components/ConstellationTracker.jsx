@@ -1,9 +1,10 @@
 import { useGame } from "../contexts/GameContext";
 import { canUseCombatInteractions } from "../utils/entities";
 import { effectKeys, numberModeKeys } from "../utils/enums";
-import { toRoman } from "../utils/general";
+import { toRoman, formatText } from "../utils/general";
 import KeyHint from "./KeyHint";
 import "./ConstellationTracker.css";
+import { interfaceText } from "../utils/constants";
 
 export default function ConstellationTracker({ entityKey }) {
     const { game, handleConstellation } = useGame();
@@ -33,7 +34,9 @@ export default function ConstellationTracker({ entityKey }) {
                 className="constellation-display"
                 data-tooltip={effectKeys.CONSTELLATION}
             >
-                Constellation: {toRoman(totalConstellation)}
+                {formatText(interfaceText.match.constellation, {
+                    rank: toRoman(totalConstellation),
+                })}
             </span>
             <div>
                 <button
@@ -47,7 +50,7 @@ export default function ConstellationTracker({ entityKey }) {
                     }
                     disabled={!buttonActive}
                 >
-                    Crimson
+                    {interfaceText.match.crimson}
                     <KeyHint
                         entityKey={entityKey}
                         mode={numberModeKeys.STARS}
@@ -65,7 +68,7 @@ export default function ConstellationTracker({ entityKey }) {
                     }
                     disabled={!buttonActive}
                 >
-                    Azure
+                    {interfaceText.match.azure}
                     <KeyHint
                         entityKey={entityKey}
                         mode={numberModeKeys.STARS}

@@ -15,8 +15,12 @@ import {
     isElementActive,
 } from "../utils/entities";
 
-import { constants, OVERHEAT_GRADIENT } from "../utils/constants";
-import { sampleGradient } from "../utils/general";
+import {
+    constants,
+    OVERHEAT_GRADIENT,
+    interfaceText,
+} from "../utils/constants";
+import { sampleGradient, formatText } from "../utils/general";
 import { useUI } from "../contexts/UIContext";
 import { useGame } from "../contexts/GameContext";
 
@@ -161,11 +165,11 @@ export default function AttrLine({ attr, entityKey }) {
         >
             {showControls ? (
                 <p className="changeable-status" data-tooltip={attr}>
-                    {`${attr.toUpperCase()}: ${displayVal}`}
+                    {`${interfaceText.common.attributes[attr]}: ${displayVal}`}
                 </p>
             ) : (
                 <p className="non-changeable-status" data-tooltip={attr}>
-                    {`${attr.toUpperCase()}: `}
+                    {`${interfaceText.common.attributes[attr]}: `}
                     <span
                         className={`${specialClass} ${
                             isValChanged ? "is-preview" : ""
@@ -180,7 +184,13 @@ export default function AttrLine({ attr, entityKey }) {
             {showControls && (
                 <div className="point-assign-container">
                     <button
-                        aria-label={`Lower ${attr.toUpperCase()}`}
+                        aria-label={formatText(
+                            interfaceText.setup.lowerAttribute,
+                            {
+                                attribute:
+                                    interfaceText.common.attributes[attr],
+                            },
+                        )}
                         className="btn-main"
                         onClick={() => {
                             handleUpdateStatsPoints(entityKey, attr, -1);
@@ -193,7 +203,13 @@ export default function AttrLine({ attr, entityKey }) {
                     <p>{entity.attributes[attr].points}</p>
 
                     <button
-                        aria-label={`Raise ${attr.toUpperCase()}`}
+                        aria-label={formatText(
+                            interfaceText.setup.raiseAttribute,
+                            {
+                                attribute:
+                                    interfaceText.common.attributes[attr],
+                            },
+                        )}
                         className="btn-main"
                         onClick={() => {
                             handleUpdateStatsPoints(entityKey, attr, 1);

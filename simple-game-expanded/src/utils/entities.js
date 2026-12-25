@@ -16,6 +16,7 @@ import {
     CELESTIAL_KEYS,
     actionClassMap,
     OVERHEAT_GRADIENT,
+    interfaceText,
 } from "./constants.js";
 import {
     sdmKeys,
@@ -44,7 +45,7 @@ import {
     setupOptionKeys,
     chronoModeKeys,
 } from "./enums.js";
-import { roundNumber, sampleGradient } from "./general.js";
+import { roundNumber, sampleGradient, formatText } from "./general.js";
 import { getCell } from "./cells.js";
 
 // has Permafrost or Frigid Blood
@@ -3681,7 +3682,9 @@ export function getEntityLabel(prev, entityKey) {
     const controller = prev.entities[entityKey].controller;
     if (controller === aiKeys.HUMAN) {
         label =
-            entityKey === entityKeys.PLAYER_ONE ? "Player One" : "Player Two";
+            entityKey === entityKeys.PLAYER_ONE
+                ? interfaceText.common.playerOne
+                : interfaceText.common.playerTwo;
     } else {
         const otherEntityKey =
             entityKey === entityKeys.PLAYER_ONE
@@ -3691,7 +3694,13 @@ export function getEntityLabel(prev, entityKey) {
         const otherController = prev.entities[otherEntityKey].controller;
 
         if (controller === otherController) {
-            label = `${presetAi[controller].name} ${entityKey === entityKeys.PLAYER_ONE ? "(Player One)" : "(Player Two)"}`;
+            label = formatText(interfaceText.common.controllerOfPlayer, {
+                controller: presetAi[controller].name,
+                player:
+                    entityKey === entityKeys.PLAYER_ONE
+                        ? interfaceText.common.playerOne
+                        : interfaceText.common.playerTwo,
+            });
         } else {
             label = `${presetAi[controller].name}`;
         }

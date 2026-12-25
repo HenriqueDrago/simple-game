@@ -1,8 +1,10 @@
 import { useEffect } from "react";
 import { useUI } from "../contexts/UIContext";
-import { shortcutList } from "../utils/constants";
+import { shortcutList, interfaceText } from "../utils/constants";
 import Backdrop from "./Backdrop";
 import "./ShortcutsPanel.css";
+import { DESCRIPTIONS } from "../utils/dictionary";
+import { effectKeys } from "../utils/enums";
 
 export default function ShortcutsPanel() {
     const { UIElements, setUIElements, persistentUI } = useUI();
@@ -43,10 +45,10 @@ export default function ShortcutsPanel() {
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="shortcuts-header">
-                    <span>Shortcuts</span>
+                    <span>{DESCRIPTIONS[effectKeys.SHORTCUTS].title}</span>
                     <button
                         className="btn-secondary btn-close"
-                        aria-label="Close"
+                        aria-label={interfaceText.common.close}
                         onClick={handleClose}
                     >
                         &times;
@@ -63,10 +65,10 @@ export default function ShortcutsPanel() {
                         }}
                     >
                         {shortcutList.map((s) => (
-                            <div key={s.keys} className="shortcuts-row">
+                            <div key={s.id} className="shortcuts-row">
                                 <span className="shortcuts-keys">
                                     {s.toggleSetting
-                                        ? `${s.keys} (${persistentUI[s.toggleSetting] ? "Toggle" : "Hold"})`
+                                        ? `${s.keys} (${persistentUI[s.toggleSetting] ? interfaceText.shortcuts.toggle : interfaceText.shortcuts.hold})`
                                         : s.keys}
                                 </span>
                                 <span className="shortcuts-desc">

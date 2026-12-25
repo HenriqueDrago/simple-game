@@ -1,6 +1,7 @@
 import { useGame } from "../contexts/GameContext";
 import { constants } from "../utils/constants";
 import { extractEntity, getVirtue } from "../utils/entities";
+import { DESCRIPTIONS } from "../utils/dictionary";
 import { effectKeys, entityKeys } from "../utils/enums";
 import { roundNumber } from "../utils/general";
 import DualTrack from "./DualTrack";
@@ -45,7 +46,7 @@ export default function VirtueSinBar({ entityKey }) {
                     data-tooltip={effectKeys.EMPYREAN_VIRTUE}
                 >
                     <span className="virtue-sin-label virtue-sin-label-virtue">
-                        Empyrean Virtue
+                        {DESCRIPTIONS[effectKeys.EMPYREAN_VIRTUE].title}
                     </span>
                     <span
                         className={`virtue-sin-value ${
@@ -62,7 +63,7 @@ export default function VirtueSinBar({ entityKey }) {
                     data-tooltip={effectKeys.TAINTED_SOUL}
                 >
                     <span className="virtue-sin-label virtue-sin-label-taint">
-                        Tainted Soul
+                        {DESCRIPTIONS[effectKeys.TAINTED_SOUL].title}
                     </span>
                     <span
                         className={`virtue-sin-value ${
@@ -77,7 +78,7 @@ export default function VirtueSinBar({ entityKey }) {
                     data-tooltip={effectKeys.TARNISHED_SIN}
                 >
                     <span className="virtue-sin-label virtue-sin-label-sin">
-                        Tarnished Sin
+                        {DESCRIPTIONS[effectKeys.TARNISHED_SIN].title}
                     </span>
                     <span
                         className={`virtue-sin-value ${

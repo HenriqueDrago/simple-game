@@ -8,6 +8,7 @@ import { entityKeys } from "../utils/enums";
 import HistoryControls from "./HistoryControls";
 import HistoryBlock from "./HistoryBlock";
 import TurnGroup from "./TurnGroup";
+import { interfaceText } from "../utils/constants";
 
 export default function History() {
     const {
@@ -95,10 +96,10 @@ export default function History() {
             className={`history-list-container${persistentUI.colorfulText ? " history-colorful" : ""}`}
         >
             <div className="history-header">
-                <span>History</span>
+                <span>{interfaceText.history.title}</span>
                 <button
                     className="btn-secondary"
-                    aria-label="Close"
+                    aria-label={interfaceText.common.close}
                     onClick={() => {
                         handleHistorySelect(null);
                         setPersistentUI((prev) => ({
@@ -117,7 +118,7 @@ export default function History() {
             >
                 {historyReplayFailed && (
                     <span className="history-warning">
-                        Past states can't be rebuilt for this match
+                        {interfaceText.history.unavailable}
                     </span>
                 )}
                 {groups.map((group) => (

@@ -16,36 +16,41 @@ import {
 import Backdrop from "./Backdrop";
 import MatchStatsTimeline from "./MatchStatsTimeline";
 import "./MatchStatsModal.css";
+import { interfaceText } from "../utils/constants";
 
 const PLAYERS = [
     {
         key: entityKeys.PLAYER_ONE,
-        short: "P1",
+        short: interfaceText.common.playerOneShort,
         color: "#fbbf24",
         dashed: false,
     },
     {
         key: entityKeys.PLAYER_TWO,
-        short: "P2",
+        short: interfaceText.common.playerTwoShort,
         color: "#c084fc",
         dashed: true,
     },
 ];
 const FIELD = {
     key: FIELD_KEY,
-    short: "BF",
-    label: "Battlefield",
+    short: interfaceText.statistics.battlefieldShort,
+    label: interfaceText.statistics.battlefield,
     color: "#e5e7eb",
     dashed: false,
 };
 
 const RESULT_TEXT = {
-    [turnStatus.VICTORY]: "P1 Wins",
-    [turnStatus.DEFEAT]: "P2 Wins",
-    [turnStatus.DRAW]: "Draw",
+    [turnStatus.VICTORY]: interfaceText.statistics.playerOneWins,
+    [turnStatus.DEFEAT]: interfaceText.statistics.playerTwoWins,
+    [turnStatus.DRAW]: interfaceText.statistics.draw,
 };
 
-const VALUE_GROUPS = ["Resources", "Stars", "Combat"];
+const VALUE_GROUPS = [
+    interfaceText.statistics.resources,
+    interfaceText.statistics.stars,
+    interfaceText.statistics.combat,
+];
 
 const titleOf = (key) => DESCRIPTIONS[key]?.title ?? key;
 
@@ -105,10 +110,10 @@ export default function MatchStatsModal() {
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="match-stats-header">
-                    <span>Match Statistics</span>
+                    <span>{interfaceText.statistics.title}</span>
                     <button
                         className="btn-secondary btn-close"
-                        aria-label="Close"
+                        aria-label={interfaceText.common.close}
                         onClick={handleClose}
                     >
                         &times;
@@ -128,7 +133,7 @@ export default function MatchStatsModal() {
 
                     <div className="match-stats-section">
                         <span className="match-stats-section-title">
-                            Timeline
+                            {interfaceText.statistics.timeline}
                         </span>
                         <MatchStatsTimeline
                             stats={stats}
@@ -137,8 +142,7 @@ export default function MatchStatsModal() {
                         />
                         {!stats.replayValid && (
                             <span className="match-stats-note">
-                                The match could not be replayed, so only damage
-                                and actions are shown.
+                                {interfaceText.statistics.notReplayed}
                             </span>
                         )}
                     </div>
@@ -171,10 +175,19 @@ export default function MatchStatsModal() {
                                         <>
                                             <div className="match-stats-block">
                                                 <span className="match-stats-section-title">
-                                                    Damage Taken
+                                                    {
+                                                        interfaceText.statistics
+                                                            .damageTaken
+                                                    }
                                                 </span>
                                                 <div className="match-stats-row is-total">
-                                                    <span>Total</span>
+                                                    <span>
+                                                        {
+                                                            interfaceText
+                                                                .statistics
+                                                                .total
+                                                        }
+                                                    </span>
                                                     <span>
                                                         {formatStat(
                                                             player.damage.total,
@@ -182,7 +195,13 @@ export default function MatchStatsModal() {
                                                     </span>
                                                 </div>
                                                 <div className="match-stats-row">
-                                                    <span>Largest hit</span>
+                                                    <span>
+                                                        {
+                                                            interfaceText
+                                                                .statistics
+                                                                .largestHit
+                                                        }
+                                                    </span>
                                                     <span>
                                                         {formatStat(
                                                             player.damage
@@ -211,11 +230,17 @@ export default function MatchStatsModal() {
 
                                             <div className="match-stats-block">
                                                 <span className="match-stats-section-title">
-                                                    Actions
+                                                    {
+                                                        interfaceText.statistics
+                                                            .actions
+                                                    }
                                                 </span>
                                                 {actions.length === 0 && (
                                                     <span className="match-stats-note">
-                                                        None
+                                                        {
+                                                            interfaceText
+                                                                .statistics.none
+                                                        }
                                                     </span>
                                                 )}
                                                 {actions.map(
@@ -235,7 +260,13 @@ export default function MatchStatsModal() {
                                                 )}
                                                 {player.failed > 0 && (
                                                     <div className="match-stats-row">
-                                                        <span>Failed</span>
+                                                        <span>
+                                                            {
+                                                                interfaceText
+                                                                    .statistics
+                                                                    .failed
+                                                            }
+                                                        </span>
                                                         <span>
                                                             {player.failed}
                                                         </span>
@@ -263,10 +294,31 @@ export default function MatchStatsModal() {
                                                 </span>
                                                 <div className="match-stats-row match-stats-values-head">
                                                     <span></span>
-                                                    <span>Gained</span>
-                                                    <span>Lost</span>
-                                                    <span>Peak</span>
-                                                    <span>End</span>
+                                                    <span>
+                                                        {
+                                                            interfaceText
+                                                                .statistics
+                                                                .gained
+                                                        }
+                                                    </span>
+                                                    <span>
+                                                        {
+                                                            interfaceText
+                                                                .statistics.lost
+                                                        }
+                                                    </span>
+                                                    <span>
+                                                        {
+                                                            interfaceText
+                                                                .statistics.peak
+                                                        }
+                                                    </span>
+                                                    <span>
+                                                        {
+                                                            interfaceText
+                                                                .statistics.end
+                                                        }
+                                                    </span>
                                                 </div>
                                                 {rows.map(([key, stat]) => {
                                                     const unit = isPercentStat(
@@ -311,11 +363,19 @@ export default function MatchStatsModal() {
                                     {player.choices.length > 0 && (
                                         <div className="match-stats-block">
                                             <span className="match-stats-section-title">
-                                                Persistent
+                                                {
+                                                    interfaceText.statistics
+                                                        .persistent
+                                                }
                                             </span>
                                             <div className="match-stats-row match-stats-choices-head">
                                                 <span></span>
-                                                <span>Rounds</span>
+                                                <span>
+                                                    {
+                                                        interfaceText.statistics
+                                                            .rounds
+                                                    }
+                                                </span>
                                             </div>
                                             {player.choices.map((choice) => (
                                                 <div

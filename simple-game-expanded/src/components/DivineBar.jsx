@@ -11,6 +11,7 @@ import { actionKeys, effectKeys, entityKeys } from "../utils/enums";
 import "./DivineBar.css";
 import GradientBar from "./GradientBar";
 import KeyHint from "./KeyHint";
+import { DESCRIPTIONS } from "../utils/dictionary";
 
 export default function DivineBar({ entityKey }) {
     const { game, actionWarnings, handleAction } = useGame();
@@ -39,7 +40,7 @@ export default function DivineBar({ entityKey }) {
         <div className="divine-bar">
             <div data-tooltip={effectKeys.DIVINE_SPARK}>
                 <GradientBar
-                    label={"Divine Spark"}
+                    label={DESCRIPTIONS[effectKeys.DIVINE_SPARK].title}
                     resourceKey={effectKeys.DIVINE_SPARK}
                     maxResource={constants.MAX_DIVINE_SPARK}
                     entityKey={entityKey}
@@ -70,7 +71,7 @@ export default function DivineBar({ entityKey }) {
                     !canUseCombatInteractions(game, entityKey, true, true)
                 }
             >
-                Ascend
+                {DESCRIPTIONS[actionKeys.ASCEND].title}
                 {canUseAscend && <KeyHint entityKey={entityKey} label="A" />}
             </button>
         </div>

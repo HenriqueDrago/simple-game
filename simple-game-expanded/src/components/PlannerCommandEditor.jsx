@@ -4,6 +4,7 @@ import {
     CELESTIAL_KEYS,
     coloredStars,
     COMMAND_KIND_LABELS,
+    interfaceText,
 } from "../utils/constants";
 import {
     canUseAction,
@@ -21,6 +22,7 @@ import {
 } from "../utils/enums";
 import { canApplyCommand } from "../utils/planner";
 import { getKeyName } from "../utils/dictionary";
+import { formatText } from "../utils/general";
 
 const ELEMENTS = Object.values(elementalKeys).filter(
     (key) => key !== elementalKeys.SHATTERED,
@@ -186,7 +188,9 @@ export default function PlannerCommandEditor({
                                 )
                             }
                         />
-                        <span className="planner-editor-hint">0 = all</span>
+                        <span className="planner-editor-hint">
+                            {interfaceText.planner.zeroIsAll}
+                        </span>
                     </>
                 );
             case commandKeys.EXPUNGE_BLAS: {
@@ -212,8 +216,12 @@ export default function PlannerCommandEditor({
                     >
                         {options[type].map((edict) => (
                             <option key={edict} value={edict}>
-                                {getKeyName(edict)} (
-                                {entity.edicts[edict] ? "on" : "off"})
+                                {formatText(
+                                    entity.edicts[edict]
+                                        ? interfaceText.planner.edictOn
+                                        : interfaceText.planner.edictOff,
+                                    { edict: getKeyName(edict) },
+                                )}
                             </option>
                         ))}
                     </select>
@@ -259,7 +267,7 @@ export default function PlannerCommandEditor({
                 </button>
                 {onCancel && (
                     <button className="btn-main" onClick={onCancel}>
-                        Cancel
+                        {interfaceText.common.cancel}
                     </button>
                 )}
             </div>

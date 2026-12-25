@@ -1,6 +1,7 @@
 import { getMaxShadows } from "../utils/entities";
 import { effectKeys } from "../utils/enums";
 import "./ShadowsBar.css";
+import { DESCRIPTIONS } from "../utils/dictionary";
 
 function ShadowsBar({ entity, simEntity }) {
     if (
@@ -51,7 +52,9 @@ function ShadowsBar({ entity, simEntity }) {
             data-tooltip={effectKeys.UNRELENTING_SHADOWS}
         >
             <div className="shadows-text-wrapper">
-                <span>{`Unrelenting Shadows`}</span>
+                <span>
+                    {DESCRIPTIONS[effectKeys.UNRELENTING_SHADOWS].title}
+                </span>
                 <div className="shadows-values">
                     <span
                         className={`shadows-value-display ${

@@ -24,6 +24,7 @@ import {
     coloredStars,
     presetAi,
     ATTRIBUTE_NAMES,
+    interfaceText,
 } from "./utils/constants.js";
 import {
     actionKeys,
@@ -227,7 +228,7 @@ function App() {
         pickTextFile((text) => {
             const error =
                 text === null
-                    ? "This file is over 1 MB. Larger files can be allowed in the settings."
+                    ? interfaceText.errors.fileTooLarge
                     : gameContextRef.current[handlerName](text);
             if (error) {
                 setUIElements((prev) => ({ ...prev, fileModal: error }));
@@ -991,8 +992,8 @@ function App() {
         <div className="app-container">
             {UIElements?.resetModal && (
                 <Modal
-                    mainText={"Do you wish to reset your progress?"}
-                    subText={"*This action is irreversible."}
+                    mainText={interfaceText.dialogs.resetProgress}
+                    subText={interfaceText.dialogs.irreversible}
                     isConfirmOnly={false}
                     rejectAction={() => {
                         setUIElements((prev) => ({
@@ -1008,17 +1009,15 @@ function App() {
                             resetModal: false,
                         }));
                     }}
-                    confirmText="Continue"
-                    rejectText={"Cancel"}
+                    confirmText={interfaceText.common.continue}
+                    rejectText={interfaceText.common.cancel}
                 />
             )}
 
             {UIElements?.hardResetModal && (
                 <Modal
-                    mainText={"Are you sure you wish to proceed?"}
-                    subText={
-                        "*This action will delete all game data. This action is irreversible."
-                    }
+                    mainText={interfaceText.dialogs.hardReset}
+                    subText={interfaceText.dialogs.hardResetNote}
                     isConfirmOnly={false}
                     rejectAction={() => {
                         setUIElements((prev) => ({
@@ -1035,14 +1034,14 @@ function App() {
                             settingsPanel: false,
                         }));
                     }}
-                    confirmText="Continue"
-                    rejectText={"Cancel"}
+                    confirmText={interfaceText.common.continue}
+                    rejectText={interfaceText.common.cancel}
                 />
             )}
 
             {UIElements?.fileModal && (
                 <Modal
-                    mainText={"The file couldn't be imported"}
+                    mainText={interfaceText.dialogs.importFailed}
                     subText={UIElements.fileModal}
                     confirmAction={() => {
                         setUIElements((prev) => ({ ...prev, fileModal: null }));
@@ -1052,14 +1051,14 @@ function App() {
 
             {UIElements?.playFromHereModal && (
                 <Modal
-                    mainText={"Do you wish to play from this step?"}
-                    subText={`*The rest of the match will be lost unless it was exported${
+                    mainText={interfaceText.dialogs.playFromHere}
+                    subText={
                         !isTurnTimerOn(realGame)
-                            ? "."
+                            ? interfaceText.dialogs.playFromHereNote
                             : restoresTimes
-                              ? ", and turn timers return to this step."
-                              : ", and turn timers start full."
-                    }`}
+                              ? interfaceText.dialogs.playFromHereTimersReturn
+                              : interfaceText.dialogs.playFromHereTimersFull
+                    }
                     isConfirmOnly={false}
                     rejectAction={() => {
                         setUIElements((prev) => ({
@@ -1075,8 +1074,8 @@ function App() {
                             playFromHereModal: false,
                         }));
                     }}
-                    confirmText="Continue"
-                    rejectText={"Cancel"}
+                    confirmText={interfaceText.common.continue}
+                    rejectText={interfaceText.common.cancel}
                     hasKeys
                 />
             )}

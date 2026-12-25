@@ -28,6 +28,12 @@ import {
     turnStatus,
     glossaryGroupKeys,
 } from "./enums.js";
+import en from "../locales/en.json";
+
+export const interfaceText = en.interface;
+
+// Text of every Glossary entry, without the groups
+export const entryTexts = Object.assign({}, ...Object.values(en.entries));
 
 export const ATTRIBUTE_NAMES = [effectKeys.STR, effectKeys.DEF];
 
@@ -569,7 +575,7 @@ export const ENTRY_GROUPS = {
 
 export const presetAi = {
     [aiKeys.HUMAN]: {
-        name: "Human (No AI)",
+        name: interfaceText.setup.human,
         best: {
             str: 5,
             def: 5,
@@ -577,7 +583,7 @@ export const presetAi = {
         desc: [...Object.keys(GENERAL_ENTRIES)],
     },
     [aiKeys.WARLOCK]: {
-        name: "Warlock",
+        name: entryTexts[aiKeys.WARLOCK].title,
         best: {
             str: 10,
             def: 0,
@@ -585,7 +591,7 @@ export const presetAi = {
         desc: [...Object.keys(WARLOCK_ENTRIES)],
     },
     [aiKeys.BLOODKNIGHT]: {
-        name: "Bloodknight",
+        name: entryTexts[aiKeys.BLOODKNIGHT].title,
         best: {
             str: 10,
             def: 0,
@@ -593,7 +599,7 @@ export const presetAi = {
         desc: [...Object.keys(BLOODKNIGHT_ENTRIES)],
     },
     [aiKeys.PALADIN]: {
-        name: "Paladin",
+        name: entryTexts[aiKeys.PALADIN].title,
         best: {
             str: 0,
             def: 10,
@@ -601,7 +607,7 @@ export const presetAi = {
         desc: [...Object.keys(PALADIN_ENTRIES)],
     },
     [aiKeys.SHADOW_SORCERER]: {
-        name: "Shadow Sorcerer",
+        name: entryTexts[aiKeys.SHADOW_SORCERER].title,
         best: {
             str: 10,
             def: 0,
@@ -609,7 +615,7 @@ export const presetAi = {
         desc: [...Object.keys(SHADOW_SORCERER_ENTRIES)],
     },
     [aiKeys.CYBORG]: {
-        name: "Cyborg",
+        name: entryTexts[aiKeys.CYBORG].title,
         best: {
             str: 0,
             def: 10,
@@ -617,7 +623,7 @@ export const presetAi = {
         desc: [...Object.keys(CYBORG_ENTRIES)],
     },
     [aiKeys.MAESTRO]: {
-        name: "Maestro",
+        name: entryTexts[aiKeys.MAESTRO].title,
         best: {
             str: 5,
             def: 5,
@@ -625,7 +631,7 @@ export const presetAi = {
         desc: [...Object.keys(MAESTRO_ENTRIES)],
     },
     [aiKeys.AUGUR]: {
-        name: "Augur",
+        name: entryTexts[aiKeys.AUGUR].title,
         best: {
             str: 10,
             def: 0,
@@ -633,7 +639,7 @@ export const presetAi = {
         desc: [...Object.keys(AUGUR_ENTRIES)],
     },
     [aiKeys.VOYAGER]: {
-        name: "Voyager",
+        name: entryTexts[aiKeys.VOYAGER].title,
         best: {
             str: 0,
             def: 10,
@@ -641,7 +647,7 @@ export const presetAi = {
         desc: [...Object.keys(VOYAGER_ENTRIES)],
     },
     [aiKeys.LUNATIC]: {
-        name: "Lunatic",
+        name: entryTexts[aiKeys.LUNATIC].title,
         best: {
             str: 0,
             def: 10,
@@ -649,7 +655,7 @@ export const presetAi = {
         desc: [...Object.keys(LUNATIC_ENTRIES)],
     },
     [aiKeys.SERAPH]: {
-        name: "Seraph",
+        name: entryTexts[aiKeys.SERAPH].title,
         best: {
             str: 0,
             def: 10,
@@ -819,106 +825,75 @@ export const subphaseDescKeys = {
 export const roundPhasesMap = {
     [roundPhases.ROUND_START]: {
         descKey: roundPhases.ROUND_START,
-        name: "Round Start",
+        name: entryTexts[roundPhases.ROUND_START].title,
         historyKey: eventKeys.ROUND_START,
     },
     [roundPhases.PLAYER_ONE_TURN]: {
         descKey: effectKeys.TURN,
-        name: "Player One Turn",
+        name: interfaceText.phases.playerOneTurn,
         owner: entityKeys.PLAYER_ONE,
     },
     [roundPhases.PLAYER_TWO_TURN]: {
         descKey: effectKeys.TURN,
-        name: "Player Two Turn",
+        name: interfaceText.phases.playerTwoTurn,
         owner: entityKeys.PLAYER_TWO,
     },
     [roundPhases.P1_STARS_TURN]: {
         descKey: effectKeys.STARFALL,
-        name: "Player One Starfall",
+        name: interfaceText.phases.playerOneStarfall,
         owner: entityKeys.PLAYER_ONE,
     },
     [roundPhases.MOON_TURN]: {
         descKey: effectKeys.MOON_PHASE,
-        name: "Moon Phase",
+        name: entryTexts[effectKeys.MOON_PHASE].title,
         historyKey: eventKeys.MOON_PHASE,
     },
     [roundPhases.P2_STARS_TURN]: {
         descKey: effectKeys.STARFALL,
-        name: "Player Two Starfall",
+        name: interfaceText.phases.playerTwoStarfall,
         owner: entityKeys.PLAYER_TWO,
     },
     [roundPhases.P1_SINGULARITY]: {
         descKey: effectKeys.SINGULARITY,
-        name: "Player One Singularity",
+        name: interfaceText.phases.playerOneSingularity,
         owner: entityKeys.PLAYER_ONE,
         historyKey: eventKeys.SINGULARITY,
     },
     [roundPhases.P2_SINGULARITY]: {
         descKey: effectKeys.SINGULARITY,
-        name: "Player Two Singularity",
+        name: interfaceText.phases.playerTwoSingularity,
         owner: entityKeys.PLAYER_TWO,
         historyKey: eventKeys.SINGULARITY,
     },
     [roundPhases.RECKONING]: {
         descKey: roundPhases.RECKONING,
-        name: "Reckoning",
+        name: entryTexts[roundPhases.RECKONING].title,
         historyKey: eventKeys.RECKONING,
     },
     [roundPhases.ANOINTMENT]: {
         descKey: roundPhases.ANOINTMENT,
-        name: "Anointment",
+        name: entryTexts[roundPhases.ANOINTMENT].title,
         historyKey: eventKeys.ANOINTMENT,
     },
     [roundPhases.P1_PROSECUTION]: {
         descKey: effectKeys.PROSECUTION,
-        name: "Player One Prosecution",
+        name: interfaceText.phases.playerOneProsecution,
         owner: entityKeys.PLAYER_ONE,
         historyKey: eventKeys.PROSECUTION,
     },
     [roundPhases.P2_PROSECUTION]: {
         descKey: effectKeys.PROSECUTION,
-        name: "Player Two Prosecution",
+        name: interfaceText.phases.playerTwoProsecution,
         owner: entityKeys.PLAYER_TWO,
         historyKey: eventKeys.PROSECUTION,
     },
     [roundPhases.ROUND_END]: {
         descKey: roundPhases.ROUND_END,
-        name: "Round End",
+        name: entryTexts[roundPhases.ROUND_END].title,
     },
 };
 
-export const entryTypesMap = {
-    [entryTypes.ACTION]: "ACTION",
-    [entryTypes.STATE]: "STATE",
-    [entryTypes.DAMAGE_TYPE]: "DAMAGE TYPE",
-    [entryTypes.FIELD_EFFECT]: "FIELD EFFECT",
-    [entryTypes.MECHANIC]: "MECHANIC",
-    [entryTypes.ATTRIBUTES]: "ATTRIBUTES",
-    [entryTypes.BASE_ATTRIBUTES]: "BASE ATTRIBUTES",
-    [entryTypes.SPECIAL_ATTRIBUTES]: "SPECIAL ATTRIBUTES",
-    [entryTypes.MITIGATION_RESOURCE]: "MITIGATION RESOURCE",
-    [entryTypes.FREE_RESOURCE]: "FREE RESOURCE",
-    [entryTypes.LIMITED_RESOURCE]: "LIMITED RESOURCE",
-    [entryTypes.CATEGORY]: "CATEGORY",
-    [entryTypes.BATTLE_PHASE]: "BATTLE PHASE",
-    [entryTypes.FIXED_RESOURCE]: "FIXED RESOURCE",
-    [entryTypes.STAR]: "STAR",
-    [entryTypes.RANKED_RESOURCE]: "RANKED RESOURCE",
-    [entryTypes.OVERFLOWN_RESOURCE]: "OVERFLOWN RESOURCE",
-    [entryTypes.DAMAGE_MODIFIERS]: "DAMAGE MODIFIER",
-    [entryTypes.OFFENSIVE_ACTION]: "OFFENSIVE ACTION",
-    [entryTypes.DEFENSIVE_ACTION]: "DEFENSIVE ACTION",
-    [entryTypes.TRANSFORMATIVE_ACTION]: "TRANSFORMATIVE ACTION",
-    [entryTypes.RUNES]: "RUNE",
-    [entryTypes.CONTROLLER]: "CONTROLLER",
-    [entryTypes.TRIBULATION_TYPE]: "TRIBULATION TYPE",
-    [entryTypes.SPIRITUAL_ORDINANCE]: "SPIRITUAL ORDINANCE",
-    [entryTypes.BLASPHEMY]: "BLASPHEMY",
-    [entryTypes.CELESTIAL_STAR]: "CELESTIAL STAR",
-    [entryTypes.JOINT_RESOURCE]: "JOINT RESOURCE",
-    [entryTypes.EDICT]: "EDICT",
-    [entryTypes.HEAVENLY_CHOIR]: "HEAVENLY CHOIR",
-};
+export const entryTypesMap = interfaceText.entryTypes;
 export const FIXED_RESOURCES = [
     effectKeys.DIVINE_SPARK,
     effectKeys.FLAME_OF_DIVINITY,
@@ -963,10 +938,10 @@ export const NUMBER_ROW = Object.freeze([
 ]);
 
 export const NUMBER_MODE_LABELS = Object.freeze({
-    [numberModeKeys.ACTIONS]: "Actions",
-    [numberModeKeys.ELEMENTS]: "Elements",
-    [numberModeKeys.STARS]: "Stars",
-    [numberModeKeys.EDICTS]: "Edicts",
+    [numberModeKeys.ACTIONS]: interfaceText.match.numberModes.actions,
+    [numberModeKeys.ELEMENTS]: interfaceText.match.numberModes.elements,
+    [numberModeKeys.STARS]: interfaceText.match.numberModes.stars,
+    [numberModeKeys.EDICTS]: interfaceText.match.numberModes.edicts,
 });
 
 export const ALL_CATEGORY_KEY = "ALL";
@@ -981,143 +956,73 @@ export const INITIAL_GLOSSARY_SPECS = {
     forwardStack: [],
 };
 
-export const shortcutList = Object.freeze([
-    {
-        keys: "Space",
-        description:
-            "Start or pause/resume a match, or continue after a win (Progression Mode)",
-    },
-    {
-        keys: "Middle Click",
-        description: "Open a tooltip on a term or element",
-    },
-    { keys: "Hover Action", description: "Simulate the action's outcome" },
-    {
-        keys: "Hover Blasphemy",
-        description: "Simulate the blasphemy's outcome",
-    },
-    {
-        keys: "Hover Celestial",
-        description: "Simulate the use of a celestial star",
-    },
-    {
-        keys: "Right / Alt / Ctrl + Click (Stars)",
-        description: "Add or subtract stars in batches of 10",
-    },
-    {
-        keys: "Right / Alt / Ctrl + Click (Celestial)",
-        description: "Use celestial stars in batches of 10",
-    },
-    { keys: "Hover Timeline", description: "Simulate up to the hovered phase" },
-    {
-        keys: "Click Timeline",
-        description: "Select the phase Shift simulates up to",
-    },
-    {
-        keys: "Shift",
-        toggleSetting: "shiftToggle",
-        description: "Simulate up to the selected phase",
-    },
-    { keys: "Shift + ← / →", description: "Move the selected phase" },
-    {
-        keys: "Ctrl / Cmd",
-        toggleSetting: "ctrlToggle",
-        description: "Show the next round",
-    },
-    { keys: "F", description: "Cycle game speed" },
-    { keys: "Shift + F / Click", description: "Cycle game speed backwards" },
-    { keys: "V", description: "Toggle Inf speed" },
-    { keys: "E", description: "Next number mode" },
-    { keys: "Shift + E", description: "Previous number mode" },
-    { keys: "1 to =", description: "Use the current number mode" },
-    { keys: "1 to 7 (Stars)", description: "Select a star color" },
-    {
-        keys: "- / = (Stars)",
-        description: "Subtract or add a star of the selected color",
-    },
-    {
-        keys: "Alt + - / = (Stars)",
-        description: "Subtract or add stars in batches of 10",
-    },
-    {
-        keys: "Alt + 8 / 9 (Celestial)",
-        description: "Use celestial stars in batches of 10",
-    },
-    {
-        keys: "Shift + 1 to =",
-        description: "Simulate an action, a blasphemy or a celestial star",
-    },
-    { keys: "A", description: "Ascend" },
-    { keys: "Z / X", description: "Undo or redo on the current turn" },
-    { keys: "G", description: "Toggle the Glossary" },
-    { keys: "H", description: "Toggle the History" },
-    {
-        keys: "C",
-        description:
-            "Toggle the Code panel, for unlock and setup codes (setup)",
-    },
-    { keys: "Q", description: "Toggle the Settings" },
-    { keys: "S", description: "Toggle the match statistics (match over)" },
-    { keys: "M", description: "Toggle Progression Mode (setup)" },
-    {
-        keys: "Esc",
-        description:
-            "Close a tooltip or panel, leave a step or setup option, or end a key simulation",
-    },
-    { keys: "K", description: "Toggle this panel" },
-    { keys: "Shift + R / Click", description: "Restart the current match" },
-    { keys: "Alt + R", description: "Reset the match to setup" },
-    { keys: "P", description: "Toggle the Planner" },
-    { keys: "↑ / ↓", description: "Browse the Planner or History steps" },
-    {
-        keys: "Home / End",
-        description: "Go to the first or last Planner or History step",
-    },
-    { keys: "L", description: "Play or stop the History steps" },
-    {
-        keys: "B",
-        description:
-            "Play from the selected History step (Space continues, Esc cancels)",
-    },
-    { keys: "O", description: "Export the match (paused or over)" },
-    { keys: "I", description: "Import a match (setup or match over)" },
-    {
-        keys: "Shift + O / I",
-        description: "Export or import a plan (Planner open)",
-    },
-    {
-        keys: "Space (screens)",
-        description:
-            "Press the main button of the welcome, continue and completion screens",
-    },
-    { keys: "M (welcome)", description: "Play Custom" },
-    { keys: "W", description: "Toggle who starts (setup)" },
-    { keys: "E (setup)", description: "Switch the selected player" },
-    { keys: "↑ / ↓ (setup)", description: "Select an option of the player" },
-    { keys: "← / → (setup)", description: "Change the selected option" },
-    {
-        keys: "R (setup)",
-        description: "Randomize the attributes of the selected player",
-    },
-    {
-        keys: "Right click (header)",
-        description: "Toggle the turn timer or deathmatch (setup)",
-    },
-    { keys: "T", description: "Toggle the turn timer (setup)" },
-    {
-        keys: "Shift + T",
-        description: "Toggle the turn timer settings (setup)",
-    },
-    {
-        keys: "D",
-        description:
-            "Toggle deathmatch (setup) or the deathmatch penalties (match)",
-    },
-    {
-        keys: "Shift + D",
-        description: "Toggle the deathmatch settings (setup)",
-    },
-]);
+// Shortcuts whose key can be held or toggled, by the setting that decides it
+const SHORTCUT_TOGGLES = { shift: "shiftToggle", ctrl: "ctrlToggle" };
+
+// Shortcuts panel, in order
+export const shortcutList = Object.freeze(
+    [
+        "space",
+        "middleClick",
+        "hoverAction",
+        "hoverBlasphemy",
+        "hoverCelestial",
+        "starsClick",
+        "celestialClick",
+        "hoverTimeline",
+        "clickTimeline",
+        "shift",
+        "movePhase",
+        "ctrl",
+        "speed",
+        "speedBack",
+        "infSpeed",
+        "nextMode",
+        "previousMode",
+        "useMode",
+        "starColor",
+        "changeStar",
+        "starsBatch",
+        "celestialBatch",
+        "simulateNumber",
+        "ascend",
+        "undoRedo",
+        "glossary",
+        "history",
+        "code",
+        "settings",
+        "statistics",
+        "progressionMode",
+        "escape",
+        "shortcuts",
+        "restart",
+        "reset",
+        "planner",
+        "browseSteps",
+        "edgeSteps",
+        "playSteps",
+        "playFromHere",
+        "exportMatch",
+        "importMatch",
+        "planFile",
+        "screenButton",
+        "playCustom",
+        "whoStarts",
+        "switchPlayer",
+        "selectOption",
+        "changeOption",
+        "randomize",
+        "headerClick",
+        "turnTimer",
+        "turnTimerSettings",
+        "deathmatch",
+        "deathmatchSettings",
+    ].map((id) => ({
+        id,
+        ...interfaceText.shortcuts.list[id],
+        toggleSetting: SHORTCUT_TOGGLES[id],
+    })),
+);
 
 // Color class of the actions with their own style
 export const actionClassMap = {
@@ -1145,7 +1050,7 @@ export const actionClassMap = {
 // Colors that can be turned off, isWhole groups only as a group
 export const BUTTON_COLOR_GROUPS = [
     {
-        title: "Runes",
+        title: interfaceText.settings.buttonColors.runes,
         actions: [
             actionKeys.GUARD,
             actionKeys.HEAL,
@@ -1154,7 +1059,7 @@ export const BUTTON_COLOR_GROUPS = [
         ],
     },
     {
-        title: "Lunar",
+        title: interfaceText.settings.buttonColors.lunar,
         actions: [
             actionKeys.LUNAR_STRIKE,
             actionKeys.LUNAR_SHROUD,
@@ -1167,21 +1072,21 @@ export const BUTTON_COLOR_GROUPS = [
         ],
     },
     {
-        title: "Sonority",
+        title: entryTexts[effectKeys.SONORITY].title,
         actions: [actionKeys.BABEL, actionKeys.SOUND_OF_SILENCE],
     },
     {
-        title: "Cyborg",
+        title: entryTexts[aiKeys.CYBORG].title,
         actions: [actionKeys.LASER, actionKeys.MELTDOWN],
         singles: [actionKeys.MELTDOWN],
     },
     {
-        title: "Seraph",
+        title: entryTexts[aiKeys.SERAPH].title,
         actions: [actionKeys.ASCEND, actionKeys.JUDGEMENT],
         singles: [actionKeys.JUDGEMENT],
     },
     {
-        title: "Ascended",
+        title: interfaceText.settings.buttonColors.ascended,
         actions: [
             actionKeys.CHASTEN,
             actionKeys.SUPPLICATE,
@@ -1194,7 +1099,7 @@ export const BUTTON_COLOR_GROUPS = [
         isWhole: true,
     },
     {
-        title: "Shadow Sorcerer",
+        title: entryTexts[aiKeys.SHADOW_SORCERER].title,
         actions: [
             actionKeys.BLACK_MAYHEM,
             actionKeys.SHADOW_MANTLE,
@@ -1366,53 +1271,53 @@ export const DEATHMATCH_PENALTIES = [
     {
         key: deathmatchKeys.MAX_HEALTH,
         descKey: effectKeys.MAX_HEALTH,
-        label: "Max Health",
-        desc: "Lunic Damage, % of current Max Health",
+        label: entryTexts[effectKeys.MAX_HEALTH].title,
+        desc: interfaceText.deathmatch.maxHealthDesc,
         unit: "%",
     },
     {
         key: deathmatchKeys.TRUE_DMG,
         descKey: dmgTypes.TRUE,
-        label: "True Damage",
-        desc: "Dealt to both players",
+        label: entryTexts[dmgTypes.TRUE].title,
+        desc: interfaceText.deathmatch.trueDmgDesc,
         unit: "",
     },
     {
         key: deathmatchKeys.FRAGILITY,
         descKey: effectKeys.FRAGILITY,
-        label: "Fragility",
-        desc: "Raised (Disgrace while ascended)",
+        label: entryTexts[effectKeys.FRAGILITY].title,
+        desc: interfaceText.deathmatch.fragilityDesc,
         unit: "%",
     },
     {
         key: deathmatchKeys.DAMAGE_REDUCTION,
         descKey: effectKeys.DAMAGE_REDUCTION,
-        label: "Damage Reduction",
-        desc: "Lowered (Grace while ascended)",
+        label: entryTexts[effectKeys.DAMAGE_REDUCTION].title,
+        desc: interfaceText.deathmatch.damageReductionDesc,
         unit: "%",
         isNegative: true,
     },
     {
         key: deathmatchKeys.TURN_TIME,
         descKey: effectKeys.TURN_TIMER,
-        label: "Time per turn",
-        desc: "Lowered, needs the turn timer",
+        label: interfaceText.timer.perTurn.label,
+        desc: interfaceText.deathmatch.turnTimeDesc,
         unit: "%",
         isNegative: true,
     },
     {
         key: deathmatchKeys.TIME_BANK,
         descKey: effectKeys.TURN_TIMER,
-        label: "Time bank",
-        desc: "Seconds lost, needs the turn timer",
+        label: interfaceText.timer.bank.label,
+        desc: interfaceText.deathmatch.timeBankDesc,
         unit: "s",
         isNegative: true,
     },
     {
         key: deathmatchKeys.BANK_INCREMENT,
         descKey: effectKeys.TURN_TIMER,
-        label: "No bank increment",
-        desc: "Disabled, needs the turn timer",
+        label: interfaceText.deathmatch.bankIncrement.label,
+        desc: interfaceText.deathmatch.bankIncrement.desc,
         unit: "",
     },
 ];
@@ -1521,52 +1426,52 @@ export const MAX_UNDO_DEPTH = 99;
 
 export const choirMap = {
     [choirKeys.NONE]: {
-        name: "Fallen",
+        name: interfaceText.match.choirs.fallen,
         color: "#5d4108",
         glow: "rgba(100, 72, 12, 0.3)",
     },
     [choirKeys.FIRST]: {
-        name: "First",
+        name: interfaceText.match.choirs.first,
         color: "#6e5210",
         glow: "rgba(110, 82, 16, 0.3)",
     },
     [choirKeys.SECOND]: {
-        name: "Second",
+        name: interfaceText.match.choirs.second,
         color: "#856314",
         glow: "rgba(133, 99, 20, 0.4)",
     },
     [choirKeys.THIRD]: {
-        name: "Third",
+        name: interfaceText.match.choirs.third,
         color: "#9c7418",
         glow: "rgba(156, 116, 24, 0.4)",
     },
     [choirKeys.FOURTH]: {
-        name: "Fourth",
+        name: interfaceText.match.choirs.fourth,
         color: "#b3851c",
         glow: "rgba(179, 133, 28, 0.5)",
     },
     [choirKeys.FIFTH]: {
-        name: "Fifth",
+        name: interfaceText.match.choirs.fifth,
         color: "#caa620",
         glow: "rgba(202, 166, 32, 0.5)",
     },
     [choirKeys.SIXTH]: {
-        name: "Sixth",
+        name: interfaceText.match.choirs.sixth,
         color: "#e1b724",
         glow: "rgba(225, 183, 36, 0.6)",
     },
     [choirKeys.SEVENTH]: {
-        name: "Seventh",
+        name: interfaceText.match.choirs.seventh,
         color: "#f8c828",
         glow: "rgba(248, 200, 40, 0.7)",
     },
     [choirKeys.EIGHTH]: {
-        name: "Eighth",
+        name: interfaceText.match.choirs.eighth,
         color: "#ffe159",
         glow: "rgba(255, 225, 89, 0.8)",
     },
     [choirKeys.NINTH]: {
-        name: "Ninth",
+        name: interfaceText.match.choirs.ninth,
         color: "#ffffff",
         glow: "rgba(255, 215, 0, 0.95)",
     },
@@ -1622,13 +1527,14 @@ export const CELESTIAL_KEYS = [
 ];
 
 export const COMMAND_KIND_LABELS = {
-    [commandKeys.USE_ACTION]: "Action",
-    [commandKeys.SET_ELEMENT]: "Element",
-    [commandKeys.ASSIGN_STARS]: "Stars",
-    [commandKeys.SET_CONSTELLATION]: "Constellation",
-    [commandKeys.TOGGLE_EDICT]: "Edict",
-    [commandKeys.EXPUNGE_BLAS]: "Blasphemy",
-    [commandKeys.USE_CELESTIAL_STARS]: "Celestial Stars",
+    [commandKeys.USE_ACTION]: interfaceText.commands.kinds.action,
+    [commandKeys.SET_ELEMENT]: interfaceText.commands.kinds.element,
+    [commandKeys.ASSIGN_STARS]: interfaceText.commands.kinds.stars,
+    [commandKeys.SET_CONSTELLATION]: interfaceText.commands.kinds.constellation,
+    [commandKeys.TOGGLE_EDICT]: interfaceText.commands.kinds.edict,
+    [commandKeys.EXPUNGE_BLAS]: interfaceText.commands.kinds.blasphemy,
+    [commandKeys.USE_CELESTIAL_STARS]:
+        interfaceText.commands.kinds.celestialStars,
 };
 
 // Maps

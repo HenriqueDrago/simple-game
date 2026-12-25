@@ -2,6 +2,7 @@ import { getMaxEnlit } from "../utils/entities";
 import { effectKeys } from "../utils/enums";
 import "./EnlightenmentBar.css";
 import MitigationTracker from "./MitigationTracker";
+import { DESCRIPTIONS } from "../utils/dictionary";
 
 function EnlightenmentBar({ entity, simEntity }) {
     const baseMaxEnlit = getMaxEnlit(entity);
@@ -81,7 +82,7 @@ function EnlightenmentBar({ entity, simEntity }) {
             <div className="enlightenment-text-wrapper">
                 <div className="enlightenment-label-group">
                     <span className="enlightenment-label">
-                        {`Enlightenment${insightTimes > 0 ? ` x${insightTimes}` : ""}`}
+                        {`${DESCRIPTIONS[effectKeys.ENLIGHTENMENT].title}${insightTimes > 0 ? ` x${insightTimes}` : ""}`}
                     </span>
                     <MitigationTracker entity={entity} simEntity={simEntity} />
                 </div>

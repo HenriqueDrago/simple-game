@@ -10,10 +10,12 @@ import {
     CHRONOMANCER_CODE,
     presetAi,
     progressUnlockMap,
+    interfaceText,
 } from "../utils/constants";
 import { DESCRIPTIONS } from "../utils/dictionary";
 import { progKeys } from "../utils/enums";
 import { createSetupCode, isSetupCode } from "../utils/planner";
+import { formatText } from "../utils/general";
 
 // What the code unlocks in the current progress
 function getUnlockMessage(game, aiKey) {
@@ -24,21 +26,32 @@ function getUnlockMessage(game, aiKey) {
     );
     const unlocked = [];
     if (progressStatus[aiKey] !== game.progressStatus[aiKey]) {
-        unlocked.push(`${DESCRIPTIONS[aiKey].title} actions`);
+        unlocked.push(
+            formatText(interfaceText.codes.unlockedActions, {
+                controller: DESCRIPTIONS[aiKey].title,
+            }),
+        );
     }
     for (const key of Object.keys(presetAi)) {
         if (
             game.progressStatus[key] === progKeys.LOCKED &&
             progressStatus[key] !== progKeys.LOCKED
         ) {
-            unlocked.push(`${DESCRIPTIONS[key].title} as an opponent`);
+            unlocked.push(
+                formatText(interfaceText.codes.unlockedOpponent, {
+                    controller: DESCRIPTIONS[key].title,
+                }),
+            );
         }
     }
     if (unlocked.length === 0) {
-        return "This code has nothing to unlock";
+        return interfaceText.codes.nothingToUnlock;
     }
 
-    return `${DESCRIPTIONS[aiKey].title} skipped. Unlocked in Progression Mode: ${unlocked.join(", ")}`;
+    return formatText(interfaceText.codes.skipped, {
+        controller: DESCRIPTIONS[aiKey].title,
+        unlocked: unlocked.join(", "),
+    });
 }
 
 export default function InsertCode() {
@@ -92,7 +105,7 @@ export default function InsertCode() {
             setErrorMessage("");
         } catch {
             setSuccessMessage("");
-            setErrorMessage("Copy failed, select the code instead");
+            setErrorMessage(interfaceText.codes.copyFailed);
         }
     };
 
@@ -116,16 +129,16 @@ export default function InsertCode() {
             }
             setSuccessMessage(
                 game.progressMode
-                    ? "Setup loaded. Progression Mode was turned off"
-                    : "Setup loaded",
+                    ? interfaceText.codes.setupLoadedProgressionOff
+                    : interfaceText.codes.setupLoaded,
             );
             setCodeValue("");
             setErrorMessage("");
         } else if (normalizedCode === CHRONOMANCER_CODE) {
             setSuccessMessage(
                 persistentUI.chronomancerUnlocked
-                    ? "This code has nothing to unlock"
-                    : "Chronomancer unlocked. Find it in the turn timer settings, outside of Progression Mode",
+                    ? interfaceText.codes.nothingToUnlock
+                    : interfaceText.codes.chronomancerUnlocked,
             );
             setPersistentUI((prev) => ({
                 ...prev,
@@ -142,7 +155,7 @@ export default function InsertCode() {
             setCodeValue("");
             setErrorMessage("");
         } else {
-            setErrorMessage("INVALID CODE");
+            setErrorMessage(interfaceText.codes.invalid);
         }
     };
 
@@ -169,13 +182,13 @@ export default function InsertCode() {
                             value={codeValue}
                             onChange={handleCodeChange}
                             onKeyDown={handleInputKeyDown}
-                            placeholder="ENTER CODE..."
+                            placeholder={interfaceText.codes.placeholder}
                         />
                         <button
                             className="btn-main insert-code-button"
                             onClick={handleCodeString}
                         >
-                            Submit
+                            {interfaceText.codes.submit}
                         </button>
                     </div>
                     {errorMessage && (
@@ -191,7 +204,7 @@ export default function InsertCode() {
                     {setupCode && (
                         <div className="insert-code-setup">
                             <span className="insert-code-setup-label">
-                                Current setup
+                                {interfaceText.codes.currentSetup}
                             </span>
                             <div className="insert-code-setup-row">
                                 <span className="insert-code-setup-value">
@@ -200,7 +213,9 @@ export default function InsertCode() {
                                 <button
                                     className="btn-main insert-code-copy"
                                     aria-label={
-                                        isCopied ? "Copied" : "Copy Setup Code"
+                                        isCopied
+                                            ? interfaceText.codes.copied
+                                            : interfaceText.codes.copy
                                     }
                                     data-hover-name
                                     onClick={handleCopy}

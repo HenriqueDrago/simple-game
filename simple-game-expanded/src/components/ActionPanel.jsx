@@ -9,7 +9,11 @@ import {
     roundPhases,
     turnStatus,
 } from "../utils/enums";
-import { FREE_ACTIONS, actionClassMap } from "../utils/constants";
+import {
+    FREE_ACTIONS,
+    actionClassMap,
+    interfaceText,
+} from "../utils/constants";
 import {
     getActionStyle,
     getActions,
@@ -63,7 +67,7 @@ function ActionPanel({ handleNextOpponent, handleMatchImport }) {
                         handleResetGame();
                     }}
                 >
-                    Reset
+                    {interfaceText.common.reset}
                     <MenuKeyHint label="Alt+R" />
                 </button>
                 {game?.progressMode &&
@@ -80,7 +84,7 @@ function ActionPanel({ handleNextOpponent, handleMatchImport }) {
                                 handleRetry();
                             }}
                         >
-                            Retry
+                            {interfaceText.common.retry}
                             <MenuKeyHint label="Shift+R" />
                         </button>
                     )}
@@ -90,13 +94,13 @@ function ActionPanel({ handleNextOpponent, handleMatchImport }) {
                             className="btn-main"
                             onClick={handleNextOpponent}
                         >
-                            Continue
+                            {interfaceText.common.continue}
                             <MenuKeyHint label="Space" />
                         </button>
                     )}
                 <button
                     className="btn-main action-panel-icon-button"
-                    aria-label="Match Statistics"
+                    aria-label={interfaceText.statistics.title}
                     data-hover-name
                     onClick={() => {
                         setUIElements((prev) => ({
@@ -109,7 +113,7 @@ function ActionPanel({ handleNextOpponent, handleMatchImport }) {
                     <MenuKeyHint label="S" />
                 </button>
                 <button
-                    aria-label="Export Match"
+                    aria-label={interfaceText.common.exportMatch}
                     data-hover-name
                     className="btn-main action-panel-icon-button"
                     onClick={handleMatchExport}
@@ -118,7 +122,7 @@ function ActionPanel({ handleNextOpponent, handleMatchImport }) {
                     <MenuKeyHint label="O" />
                 </button>
                 <button
-                    aria-label="Import Match"
+                    aria-label={interfaceText.common.importMatch}
                     data-hover-name
                     className="btn-main action-panel-icon-button"
                     onClick={handleMatchImport}
@@ -146,7 +150,7 @@ function ActionPanel({ handleNextOpponent, handleMatchImport }) {
 
     let waitLabel = null;
     if (battleState === turnStatus.STARFALL_TRANSITION) {
-        waitLabel = "Starfall";
+        waitLabel = DESCRIPTIONS[effectKeys.STARFALL].title;
     } else if (battleState !== turnStatus.ONGOING) {
         waitLabel = null;
     } else if (
@@ -159,13 +163,13 @@ function ActionPanel({ handleNextOpponent, handleMatchImport }) {
         currPhase === roundPhases.P1_STARS_TURN ||
         currPhase === roundPhases.P2_STARS_TURN
     ) {
-        waitLabel = "Starfall";
+        waitLabel = DESCRIPTIONS[effectKeys.STARFALL].title;
     } else if (currPhase === roundPhases.MOON_TURN) {
-        waitLabel = "Moon Phase";
+        waitLabel = DESCRIPTIONS[effectKeys.MOON_PHASE].title;
     } else if (currPhase === roundPhases.ANOINTMENT) {
-        waitLabel = "Anointment";
+        waitLabel = DESCRIPTIONS[roundPhases.ANOINTMENT].title;
     } else if (currPhase === roundPhases.RECKONING) {
-        waitLabel = "Reckoning";
+        waitLabel = DESCRIPTIONS[roundPhases.RECKONING].title;
     }
 
     // Process Action List & Classes dynamically via shared state logic
@@ -244,8 +248,7 @@ function ActionPanel({ handleNextOpponent, handleMatchImport }) {
                 >
                     {showHelperText && (
                         <span className="actions-mouse-wheel-explainer">
-                            Tip: You can mouse-wheel click on most things to see
-                            their tooltips...
+                            {interfaceText.match.tooltipTip}
                         </span>
                     )}
                     <FlameBar entityKey={currPlayerKey} />

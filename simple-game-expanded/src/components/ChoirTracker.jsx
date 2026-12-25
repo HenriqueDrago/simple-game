@@ -1,7 +1,8 @@
 import { useGame } from "../contexts/GameContext";
 import { entryTypes } from "../utils/enums";
 import "./ChoirTracker.css";
-import { choirMap } from "../utils/constants";
+import { choirMap, interfaceText } from "../utils/constants";
+import { formatText } from "../utils/general";
 
 export default function ChoirTracker({ entityKey }) {
     const { game } = useGame();
@@ -18,7 +19,9 @@ export default function ChoirTracker({ entityKey }) {
         <div className="choir-tracker" data-tooltip={currChoir}>
             <div className="choir-header">
                 <span className="choir-divider-line" />
-                <span className="choir-label">HEAVENLY CHOIR</span>
+                <span className="choir-label">
+                    {interfaceText.match.heavenlyChoir}
+                </span>
                 <span className="choir-divider-line" />
             </div>
             <div
@@ -30,7 +33,9 @@ export default function ChoirTracker({ entityKey }) {
                         : "none",
                 }}
             >
-                The {choirData?.name ?? "Unknown"}
+                {formatText(interfaceText.match.choir, {
+                    choir: choirData?.name ?? interfaceText.match.unknownChoir,
+                })}
             </div>
         </div>
     );

@@ -2,6 +2,7 @@ import { getEntityMaxHealth, isElementActive } from "../utils/entities";
 import { effectKeys, elementalKeys } from "../utils/enums";
 import "./HpBar.css";
 import MitigationTracker from "./MitigationTracker";
+import { DESCRIPTIONS } from "../utils/dictionary";
 
 function HpBar({ entity, simEntity }) {
     const baseMaxHp = getEntityMaxHealth(entity);
@@ -137,7 +138,7 @@ function HpBar({ entity, simEntity }) {
             <div className="hp-text-wrapper">
                 <div className="hp-label-group">
                     <span className="hp-label">
-                        {`Health${silverTimes > 0 ? ` x${silverTimes}` : ""}`}
+                        {`${DESCRIPTIONS[effectKeys.HEALTH].title}${silverTimes > 0 ? ` x${silverTimes}` : ""}`}
                     </span>
                     <MitigationTracker entity={entity} simEntity={simEntity} />
                 </div>

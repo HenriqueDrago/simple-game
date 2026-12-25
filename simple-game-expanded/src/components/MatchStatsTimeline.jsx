@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { coloredStars } from "../utils/constants";
+import { coloredStars, interfaceText } from "../utils/constants";
 import { effectKeys } from "../utils/enums";
 import {
     getStatTitle,
@@ -11,35 +11,40 @@ import {
 import StatsChart from "./StatsChart";
 import StatsStrips from "./StatsStrips";
 import "./MatchStatsTimeline.css";
+import { DESCRIPTIONS } from "../utils/dictionary";
+import { formatText } from "../utils/general";
 
 const TABS = [
     {
         key: "damage",
-        name: "Damage",
+        name: interfaceText.statistics.damage,
         views: [
-            { key: "perStep", name: "Per Step" },
-            { key: "total", name: "Cumulative" },
+            { key: "perStep", name: interfaceText.statistics.perStep },
+            { key: "total", name: interfaceText.statistics.cumulative },
         ],
     },
     {
         key: "resources",
-        name: "Resources",
+        name: interfaceText.statistics.resources,
         views: [
-            { key: "current", name: "Current" },
-            { key: "gained", name: "Total Gained" },
-            { key: "lost", name: "Total Lost" },
+            { key: "current", name: interfaceText.statistics.current },
+            { key: "gained", name: interfaceText.statistics.totalGained },
+            { key: "lost", name: interfaceText.statistics.totalLost },
         ],
     },
     {
         key: "stars",
-        name: "Stars",
+        name: interfaceText.statistics.stars,
         views: [
-            { key: "perStarfall", name: "Starfall" },
-            { key: "cumulative", name: "Cumulative" },
+            {
+                key: "perStarfall",
+                name: DESCRIPTIONS[effectKeys.STARFALL].title,
+            },
+            { key: "cumulative", name: interfaceText.statistics.cumulative },
         ],
     },
-    { key: "combat", name: "Combat", views: [] },
-    { key: "persistent", name: "Persistent", views: [] },
+    { key: "combat", name: interfaceText.statistics.combat, views: [] },
+    { key: "persistent", name: interfaceText.statistics.persistent, views: [] },
 ];
 const JOINT_LINES = [
     { key: effectKeys.PROVIDENCE, color: "#e5c158", dashed: false },
@@ -53,9 +58,13 @@ const STAR_COLORS = {
 const BOTH_PLAYERS = "both";
 const COLOR_KEYS = coloredStars.map((s) => s.star);
 const STAR_GROUPS = [
-    { key: "all", name: "All", stars: STAR_KEYS },
-    { key: "colors", name: "Colors", stars: COLOR_KEYS },
-    { key: STAR_TOTAL_KEY, name: "Total", stars: [STAR_TOTAL_KEY] },
+    { key: "all", name: interfaceText.common.all, stars: STAR_KEYS },
+    { key: "colors", name: interfaceText.statistics.colors, stars: COLOR_KEYS },
+    {
+        key: STAR_TOTAL_KEY,
+        name: interfaceText.statistics.total,
+        stars: [STAR_TOTAL_KEY],
+    },
 ];
 
 // Tabs of match charts
@@ -115,7 +124,10 @@ export default function MatchStatsTimeline({ stats, players, owners }) {
                     star === STAR_TOTAL_KEY
                         ? {
                               key: `${p.key}-${star}`,
-                              label: `${p.label} Total`,
+                              label: formatText(
+                                  interfaceText.statistics.playerTotal,
+                                  { player: p.label },
+                              ),
                               color: p.color,
                               dashed: p.dashed,
                           }
@@ -135,7 +147,7 @@ export default function MatchStatsTimeline({ stats, players, owners }) {
 
     const starPlayers = [
         ...players.map((p) => ({ key: p.key, name: p.label })),
-        { key: BOTH_PLAYERS, name: "Both" },
+        { key: BOTH_PLAYERS, name: interfaceText.statistics.both },
     ];
 
     return (
@@ -154,7 +166,9 @@ export default function MatchStatsTimeline({ stats, players, owners }) {
 
             {valueOptions.length > 0 && (
                 <div className="stats-timeline-row">
-                    <span className="stats-timeline-row-name">Value</span>
+                    <span className="stats-timeline-row-name">
+                        {interfaceText.statistics.value}
+                    </span>
                     <div className="stats-timeline-chips">
                         {valueOptions.map((key) => (
                             <button
@@ -176,7 +190,9 @@ export default function MatchStatsTimeline({ stats, players, owners }) {
 
             {tab.views.length > 0 && (
                 <div className="stats-timeline-row">
-                    <span className="stats-timeline-row-name">View</span>
+                    <span className="stats-timeline-row-name">
+                        {interfaceText.statistics.view}
+                    </span>
                     <div className="stats-timeline-chips">
                         {tab.views.map((v) => (
                             <button
@@ -198,7 +214,9 @@ export default function MatchStatsTimeline({ stats, players, owners }) {
 
             {tab.key === "stars" && (
                 <div className="stats-timeline-row">
-                    <span className="stats-timeline-row-name">Stars</span>
+                    <span className="stats-timeline-row-name">
+                        {interfaceText.statistics.stars}
+                    </span>
                     <div className="stats-timeline-chips">
                         {STAR_GROUPS.map((g) => (
                             <button
@@ -215,7 +233,9 @@ export default function MatchStatsTimeline({ stats, players, owners }) {
 
             {tab.key === "stars" && (
                 <div className="stats-timeline-row">
-                    <span className="stats-timeline-row-name">Player</span>
+                    <span className="stats-timeline-row-name">
+                        {interfaceText.statistics.player}
+                    </span>
                     <div className="stats-timeline-chips">
                         {starPlayers.map((p) => (
                             <button

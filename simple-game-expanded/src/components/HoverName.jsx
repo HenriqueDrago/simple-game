@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useUI } from "../contexts/UIContext";
 import { DESCRIPTIONS } from "../utils/dictionary";
 import "./HoverName.css";
+import { interfaceText } from "../utils/constants";
 
 const DELAY = 400;
 const GAP = 8;
@@ -131,7 +132,7 @@ export default function HoverName() {
             <span className="hover-name-title">{hovered.name}</span>
             {hovered.hasEntry && (
                 <span className="hover-name-hint">
-                    Middle click for details
+                    {interfaceText.common.middleClick}
                 </span>
             )}
         </div>

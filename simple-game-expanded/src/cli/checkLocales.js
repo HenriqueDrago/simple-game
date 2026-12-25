@@ -29,6 +29,15 @@ const expectedPaths = new Set([
     ...getTexts(en.interface, "interface.").map(([textPath]) => textPath),
 ]);
 
+const englishTexts = new Map(getTexts(en));
+
+function getPlaceholders(text) {
+    return [...String(text).matchAll(/\{\w+\}/g)]
+        .map(([placeholder]) => placeholder)
+        .sort()
+        .join();
+}
+
 function getProblems(locale) {
     const problems = [];
     const texts = new Map(getTexts(locale));
@@ -46,6 +55,14 @@ function getProblems(locale) {
         }
         if (typeof text !== "string" || !text.trim()) {
             problems.push(`empty: ${textPath}`);
+        }
+        const expectedText = englishTexts.get(textPath);
+        if (
+            textPath.startsWith("interface.") &&
+            expectedText !== undefined &&
+            getPlaceholders(text) !== getPlaceholders(expectedText)
+        ) {
+            problems.push(`different placeholders: ${textPath}`);
         }
         if (/^entries\..*\.name$/.test(textPath)) {
             if (pathsByName[text]) {

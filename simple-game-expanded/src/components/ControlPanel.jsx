@@ -1,6 +1,6 @@
 import "./ControlPanel.css";
 import MenuKeyHint from "./MenuKeyHint";
-import { presetAi } from "../utils/constants";
+import { presetAi, interfaceText } from "../utils/constants";
 import {
     effectKeys,
     entryTypes,
@@ -14,6 +14,8 @@ import { Dices } from "lucide-react";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import { getSetupCursor, getSetupValues } from "../utils/entities";
+import { DESCRIPTIONS } from "../utils/dictionary";
+import { formatText } from "../utils/general";
 
 function ControlPanel({ entityKey }) {
     const {
@@ -59,7 +61,7 @@ function ControlPanel({ entityKey }) {
                         className="control-box-label"
                         htmlFor={`distribution-mode-${entityKey}`}
                     >
-                        Attributes
+                        {interfaceText.setup.attributes}
                     </label>
                     <div className="control-box-input-group">
                         <select
@@ -72,16 +74,24 @@ function ControlPanel({ entityKey }) {
                                 )
                             }
                         >
-                            <option value={sdmKeys.CUSTOM}>Custom</option>
+                            <option value={sdmKeys.CUSTOM}>
+                                {interfaceText.setup.custom}
+                            </option>
                             <option
                                 value={sdmKeys.BEST}
                                 disabled={!distributions.includes(sdmKeys.BEST)}
                             >
-                                "Challenge"
+                                {interfaceText.setup.challenge}
                             </option>
-                            <option value={sdmKeys.FULL_DEF}>Full Def</option>
-                            <option value={sdmKeys.FULL_STR}>Full Str</option>
-                            <option value={sdmKeys.BALANCED}>Balanced</option>
+                            <option value={sdmKeys.FULL_DEF}>
+                                {interfaceText.setup.fullDef}
+                            </option>
+                            <option value={sdmKeys.FULL_STR}>
+                                {interfaceText.setup.fullStr}
+                            </option>
+                            <option value={sdmKeys.BALANCED}>
+                                {interfaceText.setup.balanced}
+                            </option>
                         </select>
 
                         <button
@@ -90,7 +100,7 @@ function ControlPanel({ entityKey }) {
                             disabled={
                                 entity.statDistributionMode !== sdmKeys.CUSTOM
                             }
-                            aria-label="Randomize Stats"
+                            aria-label={interfaceText.setup.randomizeStats}
                             data-hover-name
                         >
                             <Dices size={18} />
@@ -109,7 +119,7 @@ function ControlPanel({ entityKey }) {
                         className="control-box-label"
                         htmlFor={`player-ai-${entityKey}`}
                     >
-                        Controller
+                        {DESCRIPTIONS[effectKeys.CONTROLLER].title}
                     </label>
                     <div className="control-box-input-group">
                         <select
@@ -125,11 +135,14 @@ function ControlPanel({ entityKey }) {
                                     value={aiKey}
                                     disabled={!controllers.includes(aiKey)}
                                 >
-                                    {aiData.name}
                                     {game.progressMode &&
-                                        game.progressStatus[aiKey] ===
-                                            progKeys.SKIPPED &&
-                                        " (Skipped)"}
+                                    game.progressStatus[aiKey] ===
+                                        progKeys.SKIPPED
+                                        ? formatText(
+                                              interfaceText.setup.skipped,
+                                              { controller: aiData.name },
+                                          )
+                                        : aiData.name}
                                 </option>
                             ))}
                         </select>

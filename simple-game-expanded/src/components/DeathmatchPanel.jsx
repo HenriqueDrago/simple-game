@@ -1,13 +1,14 @@
 import { useEffect } from "react";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
-import { DEATHMATCH_PENALTIES } from "../utils/constants";
+import { DEATHMATCH_PENALTIES, interfaceText } from "../utils/constants";
 import { getDeathmatchLimit } from "../utils/entities";
-import { turnStatus } from "../utils/enums";
+import { turnStatus, effectKeys } from "../utils/enums";
 import Backdrop from "./Backdrop";
 import DeathmatchStatus from "./DeathmatchStatus";
 import Switch from "./Switch";
 import "./DeathmatchPanel.css";
+import { DESCRIPTIONS } from "../utils/dictionary";
 
 const FIELDS = ["start", "amount", "step", "gap", "max"];
 
@@ -86,8 +87,12 @@ export default function DeathmatchPanel() {
                         })
                     }
                 >
-                    <option value="fixed">Fixed</option>
-                    <option value="multiplier">Multiplier</option>
+                    <option value="fixed">
+                        {interfaceText.deathmatch.fixed}
+                    </option>
+                    <option value="multiplier">
+                        {interfaceText.deathmatch.multiplier}
+                    </option>
                 </select>
             );
         }
@@ -101,18 +106,18 @@ export default function DeathmatchPanel() {
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="deathmatch-panel-header">
-                    <span>Deathmatch</span>
+                    <span>{DESCRIPTIONS[effectKeys.DEATHMATCH].title}</span>
                     {isSetup && (
                         <button
                             className="btn-secondary deathmatch-panel-reset-button"
                             onClick={handleDeathmatchReset}
                         >
-                            Reset to defaults
+                            {interfaceText.common.resetDefaults}
                         </button>
                     )}
                     <button
                         className="btn-secondary btn-close"
-                        aria-label="Close"
+                        aria-label={interfaceText.common.close}
                         onClick={handleClose}
                     >
                         &times;
@@ -124,18 +129,14 @@ export default function DeathmatchPanel() {
                         <div className="deathmatch-panel-master">
                             <div className="deathmatch-panel-text">
                                 <span className="deathmatch-panel-label">
-                                    Enabled
+                                    {interfaceText.common.enabled}
                                 </span>
                                 <span className="deathmatch-panel-desc">
-                                    Penalties apply at every round start from
-                                    their start round. They begin at the start
-                                    amount and grow by the step every gap rounds
-                                    (step or gap 0: never grows, max 0: no
-                                    limit)
+                                    {interfaceText.deathmatch.enabledDesc}
                                 </span>
                             </div>
                             <Switch
-                                label="Enabled"
+                                label={interfaceText.common.enabled}
                                 checked={config.enabled}
                                 handleToggle={handleDeathmatchToggle}
                             />
@@ -144,14 +145,18 @@ export default function DeathmatchPanel() {
                         <table className="deathmatch-panel-table">
                             <thead>
                                 <tr>
-                                    <th>Penalty</th>
-                                    <th>On</th>
-                                    <th>Start round</th>
-                                    <th>Start amount</th>
-                                    <th>Step</th>
-                                    <th>Gap</th>
-                                    <th>Max</th>
-                                    <th>Option</th>
+                                    <th>{interfaceText.deathmatch.penalty}</th>
+                                    <th>{interfaceText.deathmatch.on}</th>
+                                    <th>
+                                        {interfaceText.deathmatch.startRound}
+                                    </th>
+                                    <th>
+                                        {interfaceText.deathmatch.startAmount}
+                                    </th>
+                                    <th>{interfaceText.deathmatch.step}</th>
+                                    <th>{interfaceText.deathmatch.gap}</th>
+                                    <th>{interfaceText.deathmatch.max}</th>
+                                    <th>{interfaceText.deathmatch.option}</th>
                                 </tr>
                             </thead>
                             <tbody>

@@ -3,6 +3,7 @@ import { constants } from "../utils/constants";
 import { effectKeys } from "../utils/enums";
 import "./FlameBar.css";
 import GradientBar from "./GradientBar";
+import { DESCRIPTIONS } from "../utils/dictionary";
 
 export default function FlameBar({ entityKey }) {
     const { game } = useGame();
@@ -16,7 +17,7 @@ export default function FlameBar({ entityKey }) {
     return (
         <div className="flame-bar" data-tooltip={effectKeys.FLAME_OF_DIVINITY}>
             <GradientBar
-                label={"Flame of Divinity"}
+                label={DESCRIPTIONS[effectKeys.FLAME_OF_DIVINITY].title}
                 resourceKey={effectKeys.FLAME_OF_DIVINITY}
                 maxResource={constants.MAX_FLAME_OF_DIVINITY}
                 entityKey={entityKey}

@@ -1,7 +1,7 @@
 import { useGame } from "../contexts/GameContext";
-import { DEATHMATCH_PENALTIES } from "../utils/constants";
+import { DEATHMATCH_PENALTIES, interfaceText } from "../utils/constants";
 import { deathmatchKeys } from "../utils/enums";
-import { formatPenalty } from "../utils/general";
+import { formatPenalty, formatText } from "../utils/general";
 import { getPenaltyOutlook, isPenaltyEnabled } from "../utils/entities";
 import "./DeathmatchStatus.css";
 
@@ -15,11 +15,22 @@ export default function DeathmatchStatus() {
             key,
         );
         const isToggle = key === deathmatchKeys.BANK_INCREMENT;
-        const rounds = `${roundsLeft} round${roundsLeft === 1 ? "" : "s"}`;
 
-        let next = "No more changes";
+        let next = interfaceText.deathmatch.noMoreChanges;
         if (roundsLeft !== null) {
-            next = isActive ? `Changes in ${rounds}` : `Starts in ${rounds}`;
+            const isOne = roundsLeft === 1;
+            const { changesInOne, changesInMany, startsInOne, startsInMany } =
+                interfaceText.deathmatch;
+            next = formatText(
+                isActive
+                    ? isOne
+                        ? changesInOne
+                        : changesInMany
+                    : isOne
+                      ? startsInOne
+                      : startsInMany,
+                { rounds: roundsLeft },
+            );
         } else if (isToggle) {
             next = "-";
         }
@@ -38,7 +49,7 @@ export default function DeathmatchStatus() {
                     {!isActive
                         ? "-"
                         : isToggle
-                          ? "On"
+                          ? interfaceText.deathmatch.on
                           : formatPenalty(penalty, current)}
                 </td>
                 <td>{next}</td>
@@ -55,10 +66,10 @@ export default function DeathmatchStatus() {
         <table className="deathmatch-panel-table deathmatch-status-table">
             <thead>
                 <tr>
-                    <th>Penalty</th>
-                    <th>Current</th>
-                    <th>Next</th>
-                    <th>Change</th>
+                    <th>{interfaceText.deathmatch.penalty}</th>
+                    <th>{interfaceText.deathmatch.current}</th>
+                    <th>{interfaceText.deathmatch.next}</th>
+                    <th>{interfaceText.deathmatch.change}</th>
                 </tr>
             </thead>
             <tbody>

@@ -11,6 +11,8 @@ import PlannerAddStep from "./PlannerAddStep";
 import PlannerAutoPhase from "./PlannerAutoPhase";
 import PlannerStep from "./PlannerStep";
 import TurnGroup from "./TurnGroup";
+import { interfaceText } from "../utils/constants";
+import { formatText } from "../utils/general";
 
 export default function PlannerPanel({ handlePlanImport }) {
     const {
@@ -66,11 +68,13 @@ export default function PlannerPanel({ handlePlanImport }) {
             className={`planner-container${persistentUI.colorfulText ? " history-colorful" : ""}`}
         >
             <div className="planner-header">
-                <span className="planner-title">Planner</span>
+                <span className="planner-title">
+                    {interfaceText.planner.title}
+                </span>
                 <div className="planner-header-buttons">
                     <button
                         className="btn-secondary"
-                        aria-label="Import Plan"
+                        aria-label={interfaceText.planner.importPlan}
                         data-hover-name
                         disabled={game.progressMode}
                         onClick={handlePlanImport}
@@ -80,7 +84,7 @@ export default function PlannerPanel({ handlePlanImport }) {
                     </button>
                     <button
                         className="btn-secondary"
-                        aria-label="Export Plan"
+                        aria-label={interfaceText.planner.exportPlan}
                         data-hover-name
                         disabled={stepCount === 0}
                         onClick={handlePlanExport}
@@ -90,7 +94,7 @@ export default function PlannerPanel({ handlePlanImport }) {
                     </button>
                     <button
                         className="btn-secondary"
-                        aria-label="Close"
+                        aria-label={interfaceText.common.close}
                         onClick={() => {
                             handlePlanSelect(null);
                             setPersistentUI((prev) => ({
@@ -107,7 +111,7 @@ export default function PlannerPanel({ handlePlanImport }) {
             {!planRun ? (
                 <div className="planner-empty">
                     <button className="btn-main" onClick={handlePlanStart}>
-                        Plan from the current state
+                        {interfaceText.planner.planFromCurrent}
                     </button>
                 </div>
             ) : (
@@ -121,31 +125,33 @@ export default function PlannerPanel({ handlePlanImport }) {
                             }
                             onClick={() => handlePlanAutoPlay(!plan.autoPlay)}
                         >
-                            Auto-play
+                            {interfaceText.planner.autoPlay}
                         </button>
                         <button
                             className="btn-main"
                             disabled={planInSync}
                             onClick={handlePlanRebase}
                         >
-                            Update to current
+                            {interfaceText.planner.updateToCurrent}
                         </button>
                         <button
                             className="btn-main"
                             disabled={plan.steps.length === 0 && planInSync}
                             onClick={handlePlanClear}
                         >
-                            Clear
+                            {interfaceText.planner.clear}
                         </button>
                     </div>
                     {plan.notice && (
                         <span className="planner-warning">
-                            Auto-play stopped: {plan.notice}
+                            {formatText(interfaceText.planner.stopped, {
+                                reason: plan.notice,
+                            })}
                         </span>
                     )}
                     {!planInSync && (
                         <span className="planner-warning">
-                            The game has moved on since this plan was made
+                            {interfaceText.planner.outdated}
                         </span>
                     )}
 
@@ -154,7 +160,9 @@ export default function PlannerPanel({ handlePlanImport }) {
                             className={`planner-start${plan.selected === -1 ? " planner-step-selected" : ""}`}
                             onClick={() => handlePlanSelect(-1)}
                         >
-                            Start · {getCellLabel(getCell(planRun.start))}
+                            {formatText(interfaceText.planner.start, {
+                                phase: getCellLabel(getCell(planRun.start)),
+                            })}
                         </div>
 
                         {planTimeline.map((group) => (
@@ -193,7 +201,7 @@ export default function PlannerPanel({ handlePlanImport }) {
                     <div className="planner-next">
                         {hasInvalid ? (
                             <span className="planner-warning">
-                                Fix or remove the invalid step to keep planning
+                                {interfaceText.planner.fixInvalid}
                             </span>
                         ) : planRun.nextPlayer ? (
                             <PlannerAddStep
@@ -206,7 +214,7 @@ export default function PlannerPanel({ handlePlanImport }) {
                             />
                         ) : (
                             <span className="planner-warning">
-                                The match ends here
+                                {interfaceText.planner.matchEnds}
                             </span>
                         )}
                     </div>

@@ -7,6 +7,8 @@ import { effectKeys, keyHintKeys, numberModeKeys } from "../utils/enums";
 import { getNumberMode } from "../utils/entities";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
+import { interfaceText } from "../utils/constants";
+import { formatText } from "../utils/general";
 
 function StarRow({
     entityKey,
@@ -68,7 +70,9 @@ function StarRow({
         >
             <div className="star-row-buttons">
                 <button
-                    aria-label={`Subtract ${DESCRIPTIONS[starKey].title}`}
+                    aria-label={formatText(interfaceText.match.subtractStar, {
+                        star: DESCRIPTIONS[starKey].title,
+                    })}
                     onClick={(e) => {
                         handleStarChange(
                             entityKey,
@@ -105,7 +109,9 @@ function StarRow({
                 </span>
 
                 <button
-                    aria-label={`Add ${DESCRIPTIONS[starKey].title}`}
+                    aria-label={formatText(interfaceText.match.addStar, {
+                        star: DESCRIPTIONS[starKey].title,
+                    })}
                     onClick={(e) => {
                         handleStarChange(
                             entityKey,

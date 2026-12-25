@@ -1479,7 +1479,507 @@
         }
     },
     "interface": {
+        "common": {
+            "ok": "Ok",
+            "cancel": "Cancel",
+            "continue": "Continue",
+            "close": "Close",
+            "reset": "Reset",
+            "retry": "Retry",
+            "enabled": "Enabled",
+            "resetDefaults": "Reset to defaults",
+            "all": "All",
+            "hardReset": "Hard Reset",
+            "playCustom": "Play Custom",
+            "exportMatch": "Export Match",
+            "importMatch": "Import Match",
+            "middleClick": "Middle click for details",
+            "playerOne": "Player One",
+            "playerTwo": "Player Two",
+            "playerOneShort": "P1",
+            "playerTwoShort": "P2",
+            "controllerOfPlayer": "{controller} ({player})",
+            "matchStart": "Match Start",
+            "round": "Round {round}",
+            "roundPhase": "Round {round} · {phase}",
+            "attributes": {
+                "str": "STR",
+                "def": "DEF"
+            }
+        },
+        "header": {
+            "whoStarts": "Who goes first:",
+            "random": "Random",
+            "progressionMode": "Progression Mode:",
+            "resetProgression": "Reset Progression Data",
+            "deathmatchPenalties": "Deathmatch Penalties",
+            "start": "Start",
+            "pause": "Pause",
+            "resume": "Resume",
+            "undo": "Undo",
+            "redo": "Redo",
+            "gameSpeed": "Game Speed: {speed}",
+            "round": "ROUND {round}",
+            "playerOneWins": "P1 WINS!",
+            "playerTwoWins": "P2 WINS!",
+            "draw": "DRAW!"
+        },
+        "setup": {
+            "attributes": "Attributes",
+            "human": "Human (No AI)",
+            "skipped": "{controller} (Skipped)",
+            "custom": "Custom",
+            "challenge": "\"Challenge\"",
+            "fullDef": "Full Def",
+            "fullStr": "Full Str",
+            "balanced": "Balanced",
+            "randomizeStats": "Randomize Stats",
+            "lowerAttribute": "Lower {attribute}",
+            "raiseAttribute": "Raise {attribute}"
+        },
+        "timer": {
+            "tab": "Timer",
+            "enabledDesc": "Times human players during the match",
+            "perTurn": {
+                "label": "Time per turn",
+                "desc": "Seconds for each turn; running out skips the action (0: no limit)"
+            },
+            "bank": {
+                "label": "Time bank",
+                "desc": "Seconds for the whole match; running out loses the match (0: no bank)"
+            },
+            "increment": {
+                "label": "Bank increment",
+                "desc": "Seconds added to the bank at turn start"
+            },
+            "minTime": {
+                "label": "Minimum time per turn",
+                "desc": "The fewest seconds a turn can be reduced to"
+            },
+            "extraMinTime": {
+                "label": "Minimum time per extra turn",
+                "desc": "The fewest seconds an extra turn starts with"
+            },
+            "endlessBank": "The bank never runs out, since the increment covers a whole turn.",
+            "needsTimer": "Chronomancer only works with the turn timer on.",
+            "immemorialOff": "Time Immemorial is off, since damage can't take time from the bank."
+        },
+        "chronomancer": {
+            "enabledDesc": "Damage and tribulation also take time from the target",
+            "timeSteal": {
+                "label": "Time steal",
+                "desc": "Time lost goes to the player who dealt the damage"
+            },
+            "timeImmemorialDesc": "Players only lose from a full timeout (needs the time bank)",
+            "mode": {
+                "label": "Mode",
+                "desc": "Time changed by damage; turns only change once"
+            },
+            "both": "Both",
+            "secondsPerPoint": "Seconds for each point taken"
+        },
+        "deathmatch": {
+            "enabledDesc": "Penalties apply at every round start from their start round. They begin at the start amount and grow by the step every gap rounds (step or gap 0: never grows, max 0: no limit)",
+            "penalty": "Penalty",
+            "on": "On",
+            "startRound": "Start round",
+            "startAmount": "Start amount",
+            "step": "Step",
+            "gap": "Gap",
+            "max": "Max",
+            "option": "Option",
+            "fixed": "Fixed",
+            "multiplier": "Multiplier",
+            "current": "Current",
+            "next": "Next",
+            "change": "Change",
+            "noMoreChanges": "No more changes",
+            "changesInOne": "Changes in {rounds} round",
+            "changesInMany": "Changes in {rounds} rounds",
+            "startsInOne": "Starts in {rounds} round",
+            "startsInMany": "Starts in {rounds} rounds",
+            "maxHealthDesc": "Lunic Damage, % of current Max Health",
+            "trueDmgDesc": "Dealt to both players",
+            "fragilityDesc": "Raised (Disgrace while ascended)",
+            "damageReductionDesc": "Lowered (Grace while ascended)",
+            "turnTimeDesc": "Lowered, needs the turn timer",
+            "timeBankDesc": "Seconds lost, needs the turn timer",
+            "bankIncrement": {
+                "label": "No bank increment",
+                "desc": "Disabled, needs the turn timer"
+            }
+        },
+        "codes": {
+            "title": "Code",
+            "placeholder": "ENTER CODE...",
+            "submit": "Submit",
+            "currentSetup": "Current setup",
+            "copy": "Copy Setup Code",
+            "copied": "Copied",
+            "copyFailed": "Copy failed, select the code instead",
+            "invalid": "INVALID CODE",
+            "setupLoaded": "Setup loaded",
+            "setupLoadedProgressionOff": "Setup loaded. Progression Mode was turned off",
+            "nothingToUnlock": "This code has nothing to unlock",
+            "chronomancerUnlocked": "Chronomancer unlocked. Find it in the turn timer settings, outside of Progression Mode",
+            "unlockedActions": "{controller} actions",
+            "unlockedOpponent": "{controller} as an opponent",
+            "skipped": "{controller} skipped. Unlocked in Progression Mode: {unlocked}"
+        },
+        "settings": {
+            "title": "Settings",
+            "version": "Version {version}",
+            "off": "Off",
+            "onCtrl": "On Ctrl",
+            "onMode": "On mode",
+            "previews": "Previews",
+            "match": "Match",
+            "colors": "Colors",
+            "display": "Display",
+            "hoverSimulations": {
+                "label": "Hover simulations",
+                "desc": "Hovering an action, a blasphemy or a celestial star simulates it"
+            },
+            "timelineSimulations": {
+                "label": "Timeline simulations",
+                "desc": "Hovering a Timeline phase simulates up to it"
+            },
+            "shiftSimulations": {
+                "label": "Shift simulations",
+                "desc": "Shift simulates up to the selected phase, and Shift + a number key simulates its action"
+            },
+            "shiftToggle": {
+                "label": "Toggle Shift",
+                "desc": "Shift turns its simulation on and off instead of being held"
+            },
+            "nextRound": {
+                "label": "Next round",
+                "desc": "Ctrl / Cmd shows the next round on the Timeline"
+            },
+            "ctrlToggle": {
+                "label": "Toggle Ctrl / Cmd",
+                "desc": "Ctrl / Cmd turns on and off instead of being held"
+            },
+            "numberShortcuts": {
+                "label": "Number shortcuts",
+                "desc": "The number keys act on the current mode, and E changes the mode"
+            },
+            "actionShortcuts": {
+                "label": "Action shortcuts",
+                "desc": "The number keys have a mode for actions"
+            },
+            "ascendShortcut": {
+                "label": "Ascend shortcut",
+                "desc": "A uses Ascend in any mode"
+            },
+            "actionKeyHints": {
+                "label": "Keys on actions",
+                "desc": "Actions show their keys"
+            },
+            "interactionKeyHints": {
+                "label": "Keys on other interactions",
+                "desc": "Elements, stars, edicts and other interactions show their keys"
+            },
+            "menuKeyHints": {
+                "label": "Keys on menu buttons",
+                "desc": "The buttons outside of the combat show their keys"
+            },
+            "pauseOnBlur": {
+                "label": "Pause on focus loss",
+                "desc": "The match pauses when the window loses focus"
+            },
+            "pauseStopsTimer": {
+                "label": "Pause stops the turn timer",
+                "desc": "The turn timer stops while the match is paused"
+            },
+            "controllerChange": {
+                "label": "Controller change",
+                "desc": "Controllers can be changed during the match while it's paused"
+            },
+            "unpausedControllerChange": {
+                "label": "Unpaused controller change",
+                "desc": "The controller of a human player can be changed during the match without pausing it"
+            },
+            "largeImports": {
+                "label": "Large import files",
+                "desc": "Match and plan files over 1 MB can be imported"
+            },
+            "plannerDesc": "The Planner is available during the match",
+            "plannerAutoPlayDesc": "The Planner can play its steps in the match",
+            "plannerAi": {
+                "label": "AI steps",
+                "desc": "The Planner can let an AI choose the next steps"
+            },
+            "colorfulText": {
+                "label": "Colorful text",
+                "desc": "The Glossary, History and Planner show their terms in color"
+            },
+            "coloredButtons": {
+                "label": "Colored buttons",
+                "desc": "Actions show their colors"
+            },
+            "lethalColor": {
+                "label": "Lethal",
+                "desc": "Actions that kill their user are red"
+            },
+            "taintColor": {
+                "label": "Abandoned and tainted",
+                "desc": "Actions that abandon or taint their user are red or purple"
+            },
+            "hoverNames": {
+                "label": "Hover names",
+                "desc": "Hovering an element shows its name, and if it has a tooltip"
+            },
+            "showGithub": {
+                "label": "Show GitHub link",
+                "desc": "The GitHub link appears at the bottom of the page"
+            },
+            "showVersion": {
+                "label": "Show game version",
+                "desc": "The game version appears at the bottom of the page"
+            },
+            "buttonColors": {
+                "runes": "Runes",
+                "lunar": "Lunar",
+                "ascended": "Ascended"
+            }
+        },
+        "shortcuts": {
+            "toggle": "Toggle",
+            "hold": "Hold",
+            "list": {
+                "space": {
+                    "keys": "Space",
+                    "description": "Start or pause/resume a match, or continue after a win (Progression Mode)"
+                },
+                "middleClick": {
+                    "keys": "Middle Click",
+                    "description": "Open a tooltip on a term or element"
+                },
+                "hoverAction": {
+                    "keys": "Hover Action",
+                    "description": "Simulate the action's outcome"
+                },
+                "hoverBlasphemy": {
+                    "keys": "Hover Blasphemy",
+                    "description": "Simulate the blasphemy's outcome"
+                },
+                "hoverCelestial": {
+                    "keys": "Hover Celestial",
+                    "description": "Simulate the use of a celestial star"
+                },
+                "starsClick": {
+                    "keys": "Right / Alt / Ctrl + Click (Stars)",
+                    "description": "Add or subtract stars in batches of 10"
+                },
+                "celestialClick": {
+                    "keys": "Right / Alt / Ctrl + Click (Celestial)",
+                    "description": "Use celestial stars in batches of 10"
+                },
+                "hoverTimeline": {
+                    "keys": "Hover Timeline",
+                    "description": "Simulate up to the hovered phase"
+                },
+                "clickTimeline": {
+                    "keys": "Click Timeline",
+                    "description": "Select the phase Shift simulates up to"
+                },
+                "shift": {
+                    "keys": "Shift",
+                    "description": "Simulate up to the selected phase"
+                },
+                "movePhase": {
+                    "keys": "Shift + ← / →",
+                    "description": "Move the selected phase"
+                },
+                "ctrl": {
+                    "keys": "Ctrl / Cmd",
+                    "description": "Show the next round"
+                },
+                "speed": {
+                    "keys": "F",
+                    "description": "Cycle game speed"
+                },
+                "speedBack": {
+                    "keys": "Shift + F / Click",
+                    "description": "Cycle game speed backwards"
+                },
+                "infSpeed": {
+                    "keys": "V",
+                    "description": "Toggle Inf speed"
+                },
+                "nextMode": {
+                    "keys": "E",
+                    "description": "Next number mode"
+                },
+                "previousMode": {
+                    "keys": "Shift + E",
+                    "description": "Previous number mode"
+                },
+                "useMode": {
+                    "keys": "1 to =",
+                    "description": "Use the current number mode"
+                },
+                "starColor": {
+                    "keys": "1 to 7 (Stars)",
+                    "description": "Select a star color"
+                },
+                "changeStar": {
+                    "keys": "- / = (Stars)",
+                    "description": "Subtract or add a star of the selected color"
+                },
+                "starsBatch": {
+                    "keys": "Alt + - / = (Stars)",
+                    "description": "Subtract or add stars in batches of 10"
+                },
+                "celestialBatch": {
+                    "keys": "Alt + 8 / 9 (Celestial)",
+                    "description": "Use celestial stars in batches of 10"
+                },
+                "simulateNumber": {
+                    "keys": "Shift + 1 to =",
+                    "description": "Simulate an action, a blasphemy or a celestial star"
+                },
+                "ascend": {
+                    "keys": "A",
+                    "description": "Ascend"
+                },
+                "undoRedo": {
+                    "keys": "Z / X",
+                    "description": "Undo or redo on the current turn"
+                },
+                "glossary": {
+                    "keys": "G",
+                    "description": "Toggle the Glossary"
+                },
+                "history": {
+                    "keys": "H",
+                    "description": "Toggle the History"
+                },
+                "code": {
+                    "keys": "C",
+                    "description": "Toggle the Code panel, for unlock and setup codes (setup)"
+                },
+                "settings": {
+                    "keys": "Q",
+                    "description": "Toggle the Settings"
+                },
+                "statistics": {
+                    "keys": "S",
+                    "description": "Toggle the match statistics (match over)"
+                },
+                "progressionMode": {
+                    "keys": "M",
+                    "description": "Toggle Progression Mode (setup)"
+                },
+                "escape": {
+                    "keys": "Esc",
+                    "description": "Close a tooltip or panel, leave a step or setup option, or end a key simulation"
+                },
+                "shortcuts": {
+                    "keys": "K",
+                    "description": "Toggle this panel"
+                },
+                "restart": {
+                    "keys": "Shift + R / Click",
+                    "description": "Restart the current match"
+                },
+                "reset": {
+                    "keys": "Alt + R",
+                    "description": "Reset the match to setup"
+                },
+                "planner": {
+                    "keys": "P",
+                    "description": "Toggle the Planner"
+                },
+                "browseSteps": {
+                    "keys": "↑ / ↓",
+                    "description": "Browse the Planner or History steps"
+                },
+                "edgeSteps": {
+                    "keys": "Home / End",
+                    "description": "Go to the first or last Planner or History step"
+                },
+                "playSteps": {
+                    "keys": "L",
+                    "description": "Play or stop the History steps"
+                },
+                "playFromHere": {
+                    "keys": "B",
+                    "description": "Play from the selected History step (Space continues, Esc cancels)"
+                },
+                "exportMatch": {
+                    "keys": "O",
+                    "description": "Export the match (paused or over)"
+                },
+                "importMatch": {
+                    "keys": "I",
+                    "description": "Import a match (setup or match over)"
+                },
+                "planFile": {
+                    "keys": "Shift + O / I",
+                    "description": "Export or import a plan (Planner open)"
+                },
+                "screenButton": {
+                    "keys": "Space (screens)",
+                    "description": "Press the main button of the welcome, continue and completion screens"
+                },
+                "playCustom": {
+                    "keys": "M (welcome)",
+                    "description": "Play Custom"
+                },
+                "whoStarts": {
+                    "keys": "W",
+                    "description": "Toggle who starts (setup)"
+                },
+                "switchPlayer": {
+                    "keys": "E (setup)",
+                    "description": "Switch the selected player"
+                },
+                "selectOption": {
+                    "keys": "↑ / ↓ (setup)",
+                    "description": "Select an option of the player"
+                },
+                "changeOption": {
+                    "keys": "← / → (setup)",
+                    "description": "Change the selected option"
+                },
+                "randomize": {
+                    "keys": "R (setup)",
+                    "description": "Randomize the attributes of the selected player"
+                },
+                "headerClick": {
+                    "keys": "Right click (header)",
+                    "description": "Toggle the turn timer or deathmatch (setup)"
+                },
+                "turnTimer": {
+                    "keys": "T",
+                    "description": "Toggle the turn timer (setup)"
+                },
+                "turnTimerSettings": {
+                    "keys": "Shift + T",
+                    "description": "Toggle the turn timer settings (setup)"
+                },
+                "deathmatch": {
+                    "keys": "D",
+                    "description": "Toggle deathmatch (setup) or the deathmatch penalties (match)"
+                },
+                "deathmatchSettings": {
+                    "keys": "Shift + D",
+                    "description": "Toggle the deathmatch settings (setup)"
+                }
+            }
+        },
         "glossary": {
+            "title": "Glossary",
+            "general": "General",
+            "back": "Back",
+            "forward": "Forward",
+            "search": "Search entries...",
+            "clearSearch": "Clear Search",
+            "matchCase": "Match Case",
+            "matchWholeWord": "Match Whole Word",
+            "noResults": "No matching entries found.",
             "groups": {
                 "game": "Game",
                 "turns": "Turns",
@@ -1488,6 +1988,279 @@
                 "combat": "Combat",
                 "terms": "Terms"
             }
+        },
+        "entryTypes": {
+            "action": "ACTION",
+            "state": "STATE",
+            "damageType": "DAMAGE TYPE",
+            "fieldEffect": "FIELD EFFECT",
+            "mechanic": "MECHANIC",
+            "stat": "ATTRIBUTES",
+            "baseStats": "BASE ATTRIBUTES",
+            "alternateStats": "SPECIAL ATTRIBUTES",
+            "mitigationResource": "MITIGATION RESOURCE",
+            "freeResource": "FREE RESOURCE",
+            "limitedResource": "LIMITED RESOURCE",
+            "category": "CATEGORY",
+            "battlePhase": "BATTLE PHASE",
+            "fixedResource": "FIXED RESOURCE",
+            "star": "STAR",
+            "rankedResource": "RANKED RESOURCE",
+            "overflownResource": "OVERFLOWN RESOURCE",
+            "damageModifiers": "DAMAGE MODIFIER",
+            "offensiveActions": "OFFENSIVE ACTION",
+            "defensiveActions": "DEFENSIVE ACTION",
+            "transformativeActions": "TRANSFORMATIVE ACTION",
+            "runes": "RUNE",
+            "controller": "CONTROLLER",
+            "tribulationType": "TRIBULATION TYPE",
+            "spiritualOrdinance": "SPIRITUAL ORDINANCE",
+            "blasphemy": "BLASPHEMY",
+            "celestialStar": "CELESTIAL STAR",
+            "jointResource": "JOINT RESOURCE",
+            "edict": "EDICT",
+            "heavenlyChoir": "HEAVENLY CHOIR"
+        },
+        "match": {
+            "tooltipTip": "Tip: You can mouse-wheel click on most things to see their tooltips...",
+            "nextTurn": "Next turn",
+            "revelationShort": "REV",
+            "fortitudeShort": "FORT",
+            "heavenlyChoir": "HEAVENLY CHOIR",
+            "choir": "The {choir}",
+            "unknownChoir": "Unknown",
+            "energyLevel": "ENERGY LEVEL",
+            "constellation": "Constellation: {rank}",
+            "crimson": "Crimson",
+            "azure": "Azure",
+            "addStar": "Add {star}",
+            "subtractStar": "Subtract {star}",
+            "numberModes": {
+                "actions": "Actions",
+                "elements": "Elements",
+                "stars": "Stars",
+                "edicts": "Edicts"
+            },
+            "choirs": {
+                "fallen": "Fallen",
+                "first": "First",
+                "second": "Second",
+                "third": "Third",
+                "fourth": "Fourth",
+                "fifth": "Fifth",
+                "sixth": "Sixth",
+                "seventh": "Seventh",
+                "eighth": "Eighth",
+                "ninth": "Ninth"
+            }
+        },
+        "phases": {
+            "playerOneTurn": "Player One Turn",
+            "playerTwoTurn": "Player Two Turn",
+            "playerOneStarfall": "Player One Starfall",
+            "playerTwoStarfall": "Player Two Starfall",
+            "playerOneSingularity": "Player One Singularity",
+            "playerTwoSingularity": "Player Two Singularity",
+            "playerOneProsecution": "Player One Prosecution",
+            "playerTwoProsecution": "Player Two Prosecution",
+            "starfallStart": "STARFALL START",
+            "starfallEnd": "STARFALL END"
+        },
+        "commands": {
+            "element": "Element: {element}",
+            "stars": "Stars: {stars}",
+            "edicts": "Edicts: {edicts}",
+            "none": "none",
+            "all": "all",
+            "failed": "{action} (failed)",
+            "enableEdict": "Enable {edict}",
+            "disableEdict": "Disable {edict}",
+            "toggleEdict": "Toggle {edict}",
+            "expunge": "Expunge {blasphemy}",
+            "controller": "Controller: {controller}",
+            "unknown": "Unknown",
+            "kinds": {
+                "action": "Action",
+                "element": "Element",
+                "stars": "Stars",
+                "constellation": "Constellation",
+                "edict": "Edict",
+                "blasphemy": "Blasphemy",
+                "celestialStars": "Celestial Stars"
+            }
+        },
+        "history": {
+            "title": "History",
+            "unavailable": "Past states can't be rebuilt for this match",
+            "firstStep": "First Step",
+            "previousStep": "Previous Step",
+            "nextStep": "Next Step",
+            "lastStep": "Last Step",
+            "playSteps": "Play Steps",
+            "stopPlayback": "Stop Playback",
+            "playFromHere": "Play from here",
+            "events": {
+                "battleStart": "Battle Start",
+                "roundStart": "Round {round} Start",
+                "turnStart": "{player}'s Turn Start",
+                "usedAction": "{player} used {action}",
+                "failedAction": "{player} failed to use {action}!",
+                "setElement": "{player} set element to {element}",
+                "tookDamage": "{player} took {amount} {damageType}!",
+                "seconds": "{amount} s",
+                "lostTime": "{player} lost {time}",
+                "stoleTime": "{thief} stole {time} from {player}",
+                "starsFell": "{player}'s {normal} Normal and {augmented} Augmented {star} have fallen!",
+                "starfallStart": "{player}'s Starfall Start",
+                "singularityStart": "{player}'s Singularity Start",
+                "prosecutionStart": "{player}'s Prosecution Start",
+                "carvedRune": "{player} carved {rune}",
+                "detonatedRune": "{player}'s {rune} detonated!",
+                "enabledEdict": "{player} enabled {edict}",
+                "disabledEdict": "{player} disabled {edict}",
+                "usedStars": "{player} used {amount} {star}",
+                "expunged": "{player} expunged {blasphemy}",
+                "inscribed": "{player} inscribed {blasphemy}",
+                "reachedTimeout": "{player} reached {timeout}",
+                "draw": "Draw!",
+                "wins": "{player} wins!",
+                "setConstellation": "{player} set constellation to {constellation}",
+                "changedController": "{player} is now controlled by {controller}"
+            }
+        },
+        "planner": {
+            "title": "Planner",
+            "importPlan": "Import Plan",
+            "exportPlan": "Export Plan",
+            "planFromCurrent": "Plan from the current state",
+            "autoPlay": "Auto-play",
+            "updateToCurrent": "Update to current",
+            "clear": "Clear",
+            "stopped": "Auto-play stopped: {reason}",
+            "gameLeft": "The game left the plan",
+            "planDone": "The plan is done",
+            "cantPlayNext": "The next step can't be played",
+            "outdated": "The game has moved on since this plan was made",
+            "start": "Start · {phase}",
+            "fixInvalid": "Fix or remove the invalid step to keep planning",
+            "matchEnds": "The match ends here",
+            "next": "Next: {player}",
+            "addStep": "Add step",
+            "thinking": "Thinking...",
+            "letAiChoose": "Let AI choose",
+            "zeroIsAll": "0 = all",
+            "edictOn": "{edict} (on)",
+            "edictOff": "{edict} (off)",
+            "edit": "Edit",
+            "save": "Save",
+            "removeStep": "Remove Step",
+            "source": "by {controller}",
+            "notRun": "Not run: an earlier step is invalid",
+            "noOneCanAct": "No one can act",
+            "notThisPlayer": "Not this player's input",
+            "notAvailable": "Not available here"
+        },
+        "statistics": {
+            "title": "Match Statistics",
+            "timeline": "Timeline",
+            "battlefield": "Battlefield",
+            "battlefieldShort": "BF",
+            "playerOneWins": "P1 Wins",
+            "playerTwoWins": "P2 Wins",
+            "draw": "Draw",
+            "notReplayed": "The match could not be replayed, so only damage and actions are shown.",
+            "damageTaken": "Damage Taken",
+            "largestHit": "Largest hit",
+            "actions": "Actions",
+            "action": "Action",
+            "none": "None",
+            "failed": "Failed",
+            "gained": "Gained",
+            "lost": "Lost",
+            "peak": "Peak",
+            "end": "End",
+            "rounds": "Rounds",
+            "damage": "Damage",
+            "resources": "Resources",
+            "stars": "Stars",
+            "combat": "Combat",
+            "persistent": "Persistent",
+            "perStep": "Per Step",
+            "cumulative": "Cumulative",
+            "current": "Current",
+            "totalGained": "Total Gained",
+            "totalLost": "Total Lost",
+            "colors": "Colors",
+            "total": "Total",
+            "playerTotal": "{player} Total",
+            "both": "Both",
+            "value": "Value",
+            "view": "View",
+            "player": "Player",
+            "jointResources": "Providence / Defilement",
+            "noData": "No data",
+            "nothingToShow": "Nothing to show"
+        },
+        "dialogs": {
+            "resetProgress": "Do you wish to reset your progress?",
+            "irreversible": "*This action is irreversible.",
+            "hardReset": "Are you sure you wish to proceed?",
+            "hardResetNote": "*This action will delete all game data. This action is irreversible.",
+            "importFailed": "The file couldn't be imported",
+            "playFromHere": "Do you wish to play from this step?",
+            "playFromHereNote": "*The rest of the match will be lost unless it was exported.",
+            "playFromHereTimersReturn": "*The rest of the match will be lost unless it was exported, and turn timers return to this step.",
+            "playFromHereTimersFull": "*The rest of the match will be lost unless it was exported, and turn timers start full."
+        },
+        "screens": {
+            "cover": {
+                "simple": "SIMPLE",
+                "game": "GAME",
+                "subtitle": "TURN-BASED COMBAT"
+            },
+            "welcome": {
+                "title": "Welcome to",
+                "description": "A turn-based combat game. Distribute attributes, execute tactical choices, and defeat autonomous AI opponents in battle.",
+                "recommended": "Recommended",
+                "progression": "Progression",
+                "progressionDesc": "Battle autonomous AIs and unlock new abilities after every victory. Recommended for first-time players.",
+                "playProgression": "Play Progression",
+                "custom": "Custom",
+                "customDesc": "Jump straight into sandbox matches with full freedom to configure attributes and match conditions.",
+                "goodLuck": "Good Luck & Have Fun"
+            },
+            "continue": {
+                "found": "An ongoing game state was found. Do you wish to continue the match?",
+                "hardResetTip": "If your game is currently broken, you may also try a Hard Reset.",
+                "hardResetWarning": "Warning: This will clear all your progress and settings."
+            },
+            "completion": {
+                "opponentDefeated": "Final Opponent Defeated",
+                "campaignComplete": "Campaign Complete",
+                "congratulations": "Congratulations!",
+                "opponentsLeft": "Opponents left to defeat: {opponents}.",
+                "allDefeated": "You have conquered every opponent and mastered all paths.",
+                "defeatAll": "Defeat all of them to reveal a secret.",
+                "secretCode": "Secret code:",
+                "resetProgress": "Reset Progress"
+            }
+        },
+        "errors": {
+            "fileTooLarge": "This file is over 1 MB. Larger files can be allowed in the settings.",
+            "plansInProgression": "Plans can't be imported in Progression Mode.",
+            "codesOnlyInSetup": "Setup codes can only be used during setup",
+            "importUnavailable": "Matches can only be imported during setup or after a match ends.",
+            "invalidJson": "This is not a valid JSON file.",
+            "isPlanFile": "This is a plan file. Import it from the Planner.",
+            "isMatchFile": "This is a match file. Import it during setup or after a match ends.",
+            "otherFile": "This file is not from Simple Game.",
+            "codeFromOtherVersion": "This setup code is from another version",
+            "invalidSetupCode": "Invalid setup code",
+            "matchFromOtherVersion": "This match was played on version {matchVersion}, which can't be replayed on version {gameVersion}.",
+            "unknownVersion": "unknown",
+            "damagedMatch": "This match file is damaged.",
+            "changedMatch": "This match can't be rebuilt. The file was changed, or the game rules are different now.",
+            "damagedPlan": "This plan file is damaged."
         }
     }
 }

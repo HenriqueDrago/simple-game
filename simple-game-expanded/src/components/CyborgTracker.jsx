@@ -1,8 +1,13 @@
 import { useGame } from "../contexts/GameContext";
-import { constants, OVERHEAT_GRADIENT } from "../utils/constants";
+import {
+    constants,
+    OVERHEAT_GRADIENT,
+    interfaceText,
+} from "../utils/constants";
 import { effectKeys } from "../utils/enums";
 import "./CyborgTracker.css";
 import GradientBar from "./GradientBar";
+import { DESCRIPTIONS } from "../utils/dictionary";
 
 export default function CyborgTracker({ entityKey }) {
     const { game } = useGame();
@@ -34,7 +39,7 @@ export default function CyborgTracker({ entityKey }) {
             <div data-tooltip={effectKeys.ENERGY_LEVEL}>
                 <div className="energy-line-row">
                     <span className="energy-line-label">
-                        ENERGY LEVEL
+                        {interfaceText.match.energyLevel}
                         {simLasers > 0 && (
                             <span className="laser-use-count">
                                 x{simLasers}
@@ -52,7 +57,7 @@ export default function CyborgTracker({ entityKey }) {
             <div className="cyborg-gauges-grid">
                 <div className="gauge-card overheat-card">
                     <GradientBar
-                        label={"Overheat"}
+                        label={DESCRIPTIONS[effectKeys.OVERHEAT].title}
                         resourceKey={effectKeys.OVERHEAT}
                         maxResource={constants.MAX_OVERHEAT}
                         entityKey={entityKey}
@@ -68,7 +73,7 @@ export default function CyborgTracker({ entityKey }) {
 
                 <div className="gauge-card dynamo-card">
                     <GradientBar
-                        label={"Dynamo"}
+                        label={DESCRIPTIONS[effectKeys.DYNAMO].title}
                         resourceKey={effectKeys.DYNAMO}
                         maxResource={constants.MAX_DYNAMO}
                         entityKey={entityKey}

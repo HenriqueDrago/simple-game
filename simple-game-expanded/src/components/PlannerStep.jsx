@@ -1,11 +1,12 @@
 import "./PlannerStep.css";
 import { useState } from "react";
-import { presetAi } from "../utils/constants";
+import { presetAi, interfaceText } from "../utils/constants";
 import { extractEntity, getEntityLabel } from "../utils/entities";
 import { effectKeys } from "../utils/enums";
 import { describeCommand } from "../utils/dictionary";
 import HistoryEvent from "./HistoryEvent";
 import PlannerCommandEditor from "./PlannerCommandEditor";
+import { formatText } from "../utils/general";
 
 export default function PlannerStep({
     index,
@@ -39,7 +40,7 @@ export default function PlannerStep({
                     <span className="planner-step-meta">
                         {before ? getEntityLabel(before, step.player) : ""}
                         {step.source
-                            ? ` · by ${presetAi[step.source]?.name ?? step.source}`
+                            ? ` · ${formatText(interfaceText.planner.source, { controller: presetAi[step.source]?.name ?? step.source })}`
                             : ""}
                     </span>
                 </div>
@@ -52,11 +53,11 @@ export default function PlannerStep({
                                 setIsEditing((prev) => !prev);
                             }}
                         >
-                            Edit
+                            {interfaceText.planner.edit}
                         </button>
                     )}
                     <button
-                        aria-label="Remove Step"
+                        aria-label={interfaceText.planner.removeStep}
                         className="btn-main"
                         onClick={(e) => {
                             e.stopPropagation();
@@ -73,7 +74,7 @@ export default function PlannerStep({
             )}
             {status === "skipped" && (
                 <span className="planner-step-reason">
-                    Not run: an earlier step is invalid
+                    {interfaceText.planner.notRun}
                 </span>
             )}
 
@@ -82,7 +83,7 @@ export default function PlannerStep({
                     state={before}
                     player={step.player}
                     initial={step.command}
-                    submitLabel="Save"
+                    submitLabel={interfaceText.planner.save}
                     onSubmit={(command) => {
                         onEdit(index, command);
                         setIsEditing(false);

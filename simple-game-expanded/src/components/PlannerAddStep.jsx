@@ -1,12 +1,13 @@
 import "./PlannerAddStep.css";
 import { useState } from "react";
 import { useGame } from "../contexts/GameContext";
-import { presetAi } from "../utils/constants";
+import { presetAi, interfaceText } from "../utils/constants";
 import { extractEntity, getEntityLabel } from "../utils/entities";
 import { aiKeys } from "../utils/enums";
 import { getCellLabel } from "../utils/dictionary";
 import { getCell } from "../utils/cells";
 import PlannerCommandEditor from "./PlannerCommandEditor";
+import { formatText } from "../utils/general";
 
 const AI_OPTIONS = Object.keys(presetAi).filter((key) => key !== aiKeys.HUMAN);
 
@@ -27,7 +28,11 @@ export default function PlannerAddStep({
     return (
         <div className="planner-add">
             <div className="planner-add-title">
-                <span>Next: {getEntityLabel(state, player)}</span>
+                <span>
+                    {formatText(interfaceText.planner.next, {
+                        player: getEntityLabel(state, player),
+                    })}
+                </span>
                 <span className="planner-add-cell">
                     {getCellLabel(getCell(state))}
                 </span>
@@ -37,7 +42,7 @@ export default function PlannerAddStep({
                 key={stepCount}
                 state={state}
                 player={player}
-                submitLabel="Add step"
+                submitLabel={interfaceText.planner.addStep}
                 onSubmit={(command) => onAdd(player, command)}
             />
 
@@ -63,7 +68,9 @@ export default function PlannerAddStep({
                         disabled={busy}
                         onClick={() => onSuggest(aiKey)}
                     >
-                        {busy ? "Thinking..." : "Let AI choose"}
+                        {busy
+                            ? interfaceText.planner.thinking
+                            : interfaceText.planner.letAiChoose}
                     </button>
                 </div>
             )}

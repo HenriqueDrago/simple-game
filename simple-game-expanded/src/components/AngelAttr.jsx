@@ -7,6 +7,7 @@ import {
     replaceEntity,
 } from "../utils/entities";
 import "./AngelAttr.css";
+import { interfaceText } from "../utils/constants";
 
 const WHITE = [255, 255, 255];
 const TARNISHED = [255, 77, 94];
@@ -81,7 +82,9 @@ export default function AngelAttr({ entityKey }) {
     return (
         <div className={`angel-attr-bar ${isInspired ? "is-inspired" : ""}`}>
             <div className="attr-node" data-tooltip={effectKeys.REVELATION}>
-                <span className="attr-title">REV</span>
+                <span className="attr-title">
+                    {interfaceText.match.revelationShort}
+                </span>
                 <span
                     className={`attr-count ${isRevChanged ? "is-preview" : ""}`}
                     style={revStyle}
@@ -97,7 +100,9 @@ export default function AngelAttr({ entityKey }) {
             </div>
 
             <div className="attr-node" data-tooltip={effectKeys.FORTITUDE}>
-                <span className="attr-title">FORT</span>
+                <span className="attr-title">
+                    {interfaceText.match.fortitudeShort}
+                </span>
                 <span
                     className={`attr-count ${isFortChanged ? "is-preview" : ""}`}
                     style={fortStyle}

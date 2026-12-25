@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { getRoundLabelIndices, getRoundStartIndices } from "../utils/planner";
 import "./StatsStrips.css";
+import { interfaceText } from "../utils/constants";
+import { formatText } from "../utils/general";
 
 const WIDTH = 640;
 const LABEL_WIDTH = 150;
@@ -59,7 +61,11 @@ export default function StatsStrips({ points, tracks, owners }) {
     const [hoverIndex, setHoverIndex] = useState(null);
 
     if (points.length === 0 || tracks.length === 0) {
-        return <div className="stats-strips-empty">Nothing to show</div>;
+        return (
+            <div className="stats-strips-empty">
+                {interfaceText.statistics.nothingToShow}
+            </div>
+        );
     }
 
     // Owner groups and their positions
@@ -218,7 +224,10 @@ export default function StatsStrips({ points, tracks, owners }) {
                     }}
                 >
                     <span className="stats-strips-tooltip-title">
-                        {hovered.label ?? `Round ${hovered.round}`}
+                        {hovered.label ??
+                            formatText(interfaceText.common.round, {
+                                round: hovered.round,
+                            })}
                     </span>
                     {groups.map((group) =>
                         group.tracks

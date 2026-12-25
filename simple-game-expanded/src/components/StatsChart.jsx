@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { formatStat } from "../utils/general";
+import { formatStat, formatText } from "../utils/general";
 import {
     getRoundLabelIndices,
     getRoundStartIndices,
     getTurnRuns,
 } from "../utils/planner";
 import "./StatsChart.css";
+import { interfaceText } from "../utils/constants";
 
 const WIDTH = 640;
 const HEIGHT = 220;
@@ -35,7 +36,11 @@ export default function StatsChart({
     const [focusKey, setFocusKey] = useState(null);
 
     if (points.length === 0) {
-        return <div className="stats-chart-empty">No data</div>;
+        return (
+            <div className="stats-chart-empty">
+                {interfaceText.statistics.noData}
+            </div>
+        );
     }
 
     const plotWidth = WIDTH - PAD.left - PAD.right;
@@ -249,7 +254,10 @@ export default function StatsChart({
                         }}
                     >
                         <span className="stats-chart-tooltip-title">
-                            {hovered.label ?? `Round ${hovered.round}`}
+                            {hovered.label ??
+                                formatText(interfaceText.common.round, {
+                                    round: hovered.round,
+                                })}
                         </span>
                         {shown.map((s) => (
                             <span key={s.key}>

@@ -10,6 +10,7 @@ import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import MenuKeyHint from "./MenuKeyHint";
 import "./HistoryControls.css";
+import { interfaceText } from "../utils/constants";
 
 // Playback of the History steps
 export default function HistoryControls() {
@@ -26,10 +27,26 @@ export default function HistoryControls() {
         handleStepBrowse(direction, { plannerOpen: false, historyOpen: true });
 
     const steps = [
-        { label: "First Step", Icon: ChevronsLeft, direction: -Infinity },
-        { label: "Previous Step", Icon: ChevronLeft, direction: -1 },
-        { label: "Next Step", Icon: ChevronRight, direction: 1 },
-        { label: "Last Step", Icon: ChevronsRight, direction: Infinity },
+        {
+            label: interfaceText.history.firstStep,
+            Icon: ChevronsLeft,
+            direction: -Infinity,
+        },
+        {
+            label: interfaceText.history.previousStep,
+            Icon: ChevronLeft,
+            direction: -1,
+        },
+        {
+            label: interfaceText.history.nextStep,
+            Icon: ChevronRight,
+            direction: 1,
+        },
+        {
+            label: interfaceText.history.lastStep,
+            Icon: ChevronsRight,
+            direction: Infinity,
+        },
     ].map(({ label, Icon, direction }) => (
         <button
             key={label}
@@ -47,7 +64,11 @@ export default function HistoryControls() {
             {steps.slice(0, 2)}
             <button
                 className="btn-secondary"
-                aria-label={isPlaying ? "Stop Playback" : "Play Steps"}
+                aria-label={
+                    isPlaying
+                        ? interfaceText.history.stopPlayback
+                        : interfaceText.history.playSteps
+                }
                 data-hover-name
                 onClick={handlePlayback}
             >
@@ -66,7 +87,7 @@ export default function HistoryControls() {
                     }));
                 }}
             >
-                Play from here
+                {interfaceText.history.playFromHere}
                 <MenuKeyHint label="B" />
             </button>
         </div>

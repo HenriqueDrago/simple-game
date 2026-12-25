@@ -5,6 +5,7 @@ import "./RunicArray.css";
 import othala from "../assets/Runic_letter_othalan.svg";
 import jera from "../assets/Runic_letter_jeran.svg";
 import naudiz from "../assets/Runic_letter_naudiz.svg";
+import { DESCRIPTIONS } from "../utils/dictionary";
 
 const runeClassMap = {
     [runeKeys.URD]: "rune-urd",
@@ -15,13 +16,25 @@ const runeClassMap = {
 const runeMap = {
     [runeKeys.EMPTY]: <Diamond className="empty-rune-icon" />,
     [runeKeys.URD]: (
-        <img src={othala} alt="Rune of Urd" className="rune-icon" />
+        <img
+            src={othala}
+            alt={DESCRIPTIONS[runeKeys.URD].title}
+            className="rune-icon"
+        />
     ),
     [runeKeys.VERDANDI]: (
-        <img src={jera} alt="Rune of Verdandi" className="rune-icon" />
+        <img
+            src={jera}
+            alt={DESCRIPTIONS[runeKeys.VERDANDI].title}
+            className="rune-icon"
+        />
     ),
     [runeKeys.SKULD]: (
-        <img src={naudiz} alt="Rune of Skuld" className="rune-icon" />
+        <img
+            src={naudiz}
+            alt={DESCRIPTIONS[runeKeys.SKULD].title}
+            className="rune-icon"
+        />
     ),
 };
 

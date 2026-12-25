@@ -3,6 +3,7 @@ import MenuKeyHint from "./MenuKeyHint";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import "./ContinueModal.css";
+import { interfaceText } from "../utils/constants";
 
 export default function ContinueModal() {
     const { handleResetGame, handleHardResetGame, setGame } = useGame();
@@ -67,22 +68,21 @@ export default function ContinueModal() {
         <div className="continue-modal-container">
             <div className="continue-modal-section">
                 <span className="continue-modal-main-text">
-                    An ongoing game state was found. Do you wish to continue the
-                    match?
+                    {interfaceText.screens.continue.found}
                 </span>
                 <div className="continue-modal-buttons">
                     <button
                         className="btn-main continue-modal-btn"
                         onClick={handleContinueMatch}
                     >
-                        Continue
+                        {interfaceText.common.continue}
                         <MenuKeyHint label="Space" />
                     </button>
                     <button
                         className="btn-main continue-modal-btn"
                         onClick={handleReset}
                     >
-                        Reset
+                        {interfaceText.common.reset}
                         <MenuKeyHint label="Alt+R" />
                     </button>
                 </div>
@@ -92,11 +92,10 @@ export default function ContinueModal() {
 
             <div className="continue-modal-section danger-section">
                 <span className="continue-modal-secondary-text">
-                    If your game is currently broken, you may also try a Hard
-                    Reset.
+                    {interfaceText.screens.continue.hardResetTip}
                 </span>
                 <span className="continue-modal-sub-text">
-                    Warning: This will clear all your progress and settings.
+                    {interfaceText.screens.continue.hardResetWarning}
                 </span>
                 <button
                     className="btn-danger continue-modal-btn"
@@ -111,7 +110,7 @@ export default function ContinueModal() {
                         handleHardResetGame();
                     }}
                 >
-                    Hard Reset
+                    {interfaceText.common.hardReset}
                 </button>
             </div>
         </div>

@@ -1,5 +1,5 @@
 import { useGame } from "../contexts/GameContext";
-import { CHRONO_TYPES } from "../utils/constants";
+import { CHRONO_TYPES, interfaceText } from "../utils/constants";
 import { DESCRIPTIONS } from "../utils/dictionary";
 import { isTimeImmemorialAvailable } from "../utils/entities";
 import { chronoModeKeys, effectKeys } from "../utils/enums";
@@ -8,26 +8,26 @@ import Switch from "./Switch";
 import "./ChronomancerSettings.css";
 
 const MODE_LABELS = {
-    [chronoModeKeys.BANK]: "Time bank",
-    [chronoModeKeys.TURN]: "Time per turn",
-    [chronoModeKeys.BOTH]: "Both",
+    [chronoModeKeys.BANK]: interfaceText.timer.bank.label,
+    [chronoModeKeys.TURN]: interfaceText.timer.perTurn.label,
+    [chronoModeKeys.BOTH]: interfaceText.chronomancer.both,
 };
 
 const SWITCHES = [
     {
         key: "enabled",
-        label: "Enabled",
-        desc: "Damage and tribulation also take time from the target",
+        label: interfaceText.common.enabled,
+        desc: interfaceText.chronomancer.enabledDesc,
     },
     {
         key: "timeSteal",
-        label: "Time steal",
-        desc: "Time lost goes to the player who dealt the damage",
+        label: interfaceText.chronomancer.timeSteal.label,
+        desc: interfaceText.chronomancer.timeSteal.desc,
     },
     {
         key: "timeImmemorial",
-        label: "Time Immemorial",
-        desc: "Players only lose from a full timeout (needs the time bank)",
+        label: DESCRIPTIONS[effectKeys.TIME_IMMEMORIAL].title,
+        desc: interfaceText.chronomancer.timeImmemorialDesc,
         descKey: effectKeys.TIME_IMMEMORIAL,
     },
 ];
@@ -72,14 +72,16 @@ export default function ChronomancerSettings({ isHidden }) {
 
             <div className="timer-panel-row">
                 <div className="timer-panel-row-text">
-                    <span className="timer-panel-row-label">Mode</span>
+                    <span className="timer-panel-row-label">
+                        {interfaceText.chronomancer.mode.label}
+                    </span>
                     <span className="timer-panel-row-desc">
-                        Time changed by damage; turns only change once
+                        {interfaceText.chronomancer.mode.desc}
                     </span>
                 </div>
                 <select
                     className="timer-panel-input chronomancer-mode"
-                    aria-label="Mode"
+                    aria-label={interfaceText.chronomancer.mode.label}
                     value={config.mode}
                     onChange={(e) =>
                         handleChronomancerChange({ mode: e.target.value })
@@ -95,7 +97,7 @@ export default function ChronomancerSettings({ isHidden }) {
 
             <div className="chronomancer-multipliers">
                 <span className="timer-panel-row-label">
-                    Seconds for each point taken
+                    {interfaceText.chronomancer.secondsPerPoint}
                 </span>
                 <div className="chronomancer-multiplier-grid">
                     {CHRONO_TYPES.map((type) => (

@@ -2,12 +2,13 @@ import { useEffect, useRef } from "react";
 import Backdrop from "./Backdrop";
 import MenuKeyHint from "./MenuKeyHint";
 import "./Modal.css";
+import { interfaceText } from "../utils/constants";
 
 function Modal({
     isConfirmOnly = true,
     mainText,
     subText = null,
-    confirmText = "Ok",
+    confirmText = interfaceText.common.ok,
     rejectText,
     confirmAction = () => {},
     rejectAction = () => {},

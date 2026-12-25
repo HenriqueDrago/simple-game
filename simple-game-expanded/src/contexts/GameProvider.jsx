@@ -44,6 +44,7 @@ import {
     MAX_UNDO_DEPTH,
     playerMap,
     presetAi,
+    interfaceText,
 } from "../utils/constants";
 import {
     getActionInfo,
@@ -361,7 +362,7 @@ function usePlanner(game, setGame, applyRealCommand) {
     // Error message, null when the plan was loaded
     function handlePlanImport(text) {
         if (gameRef.current.progressMode) {
-            return "Plans can't be imported in Progression Mode.";
+            return interfaceText.errors.plansInProgression;
         }
 
         const { steps, error } = readPlanFile(text);
@@ -572,7 +573,7 @@ function usePlanner(game, setGame, applyRealCommand) {
                 ? later(() =>
                       consumeSteps(reached + 1, planRun.results[reached].state),
                   )
-                : later(() => stopAutoPlay("The game left the plan"));
+                : later(() => stopAutoPlay(interfaceText.planner.gameLeft));
         }
 
         const player = getInputPlayer(game);
@@ -583,10 +584,12 @@ function usePlanner(game, setGame, applyRealCommand) {
         const first = plan.steps[0];
         const result = planRun.results[0];
         if (!first) {
-            return later(() => stopAutoPlay("The plan is done"));
+            return later(() => stopAutoPlay(interfaceText.planner.planDone));
         }
         if (result?.status !== "valid" || first.player !== player) {
-            return later(() => stopAutoPlay("The next step can't be played"));
+            return later(() =>
+                stopAutoPlay(interfaceText.planner.cantPlayNext),
+            );
         }
 
         return later(
@@ -1416,7 +1419,7 @@ export default function GameProvider({ children }) {
     // Error message, null when the setup was loaded
     function handleSetupCode(code) {
         if (game.status !== turnStatus.SETUP) {
-            return "Setup codes can only be used during setup";
+            return interfaceText.errors.codesOnlyInSetup;
         }
 
         const { game: loaded, error } = readSetupCode(code, game);
@@ -2139,7 +2142,7 @@ export default function GameProvider({ children }) {
     // Error message, null when the match was loaded
     function handleMatchImport(text) {
         if (!canImportMatch) {
-            return "Matches can only be imported during setup or after a match ends.";
+            return interfaceText.errors.importUnavailable;
         }
 
         const { game: loaded, clocks, error } = readMatchFile(text, game);

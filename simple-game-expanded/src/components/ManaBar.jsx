@@ -1,6 +1,7 @@
 import { getMaxMana } from "../utils/entities";
 import { effectKeys } from "../utils/enums";
 import "./ManaBar.css";
+import { DESCRIPTIONS } from "../utils/dictionary";
 
 function ManaBar({ entity, simEntity }) {
     const baseMaxMana = getMaxMana(entity);
@@ -79,7 +80,7 @@ function ManaBar({ entity, simEntity }) {
     return (
         <div className="mana-bar-container" data-tooltip={effectKeys.MANA}>
             <div className="mana-text-wrapper">
-                <span>{`Mana${overTimes > 0 ? ` x${overTimes}` : ""}`}</span>
+                <span>{`${DESCRIPTIONS[effectKeys.MANA].title}${overTimes > 0 ? ` x${overTimes}` : ""}`}</span>
                 <div className="mana-values">
                     <span
                         className={`mana-value-display ${

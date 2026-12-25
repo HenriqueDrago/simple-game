@@ -6,6 +6,7 @@ import EyeOfHeavens from "./EyeOfHeavens";
 import DualTrack from "./DualTrack";
 import "./FieldTracker.css";
 import { roundNumber } from "../utils/general";
+import { DESCRIPTIONS } from "../utils/dictionary";
 
 export default function FieldTracker() {
     const { game } = useGame();
@@ -44,7 +45,9 @@ export default function FieldTracker() {
                     className="btt-readout btt-readout-left"
                     data-tooltip={effectKeys.PROVIDENCE}
                 >
-                    <span className="btt-label">Providence</span>
+                    <span className="btt-label">
+                        {DESCRIPTIONS[effectKeys.PROVIDENCE].title}
+                    </span>
                     <span
                         className={`btt-numeric-value ${
                             isProvChanged ? "is-preview" : ""
@@ -65,7 +68,7 @@ export default function FieldTracker() {
                         {roundNumber(displayDefil, 2)}%
                     </span>
                     <span className="btt-label btt-label-defilement">
-                        Defilement
+                        {DESCRIPTIONS[effectKeys.DEFILEMENT].title}
                     </span>
                 </div>
             </div>

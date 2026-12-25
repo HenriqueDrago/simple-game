@@ -4,6 +4,7 @@ import { isChoirActive } from "../utils/entities";
 import { choirKeys, effectKeys } from "../utils/enums";
 import "./HallowedEchoesBar.css";
 import { roundNumber } from "../utils/general";
+import { DESCRIPTIONS } from "../utils/dictionary";
 
 export default function HallowedEchoesBar({ entityKey }) {
     const { game } = useGame();
@@ -43,7 +44,9 @@ export default function HallowedEchoesBar({ entityKey }) {
             data-tooltip={effectKeys.HALLOWED_ECHOES}
         >
             <div className="hallowed-echoes-upper-labels">
-                <span className="hallowed-echoes-title">HALLOWED ECHOES</span>
+                <span className="hallowed-echoes-title">
+                    {DESCRIPTIONS[effectKeys.HALLOWED_ECHOES].name}
+                </span>
                 <span
                     className={`hallowed-echoes-value ${
                         isChanged ? "is-preview" : ""

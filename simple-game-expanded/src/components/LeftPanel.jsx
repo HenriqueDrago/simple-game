@@ -10,45 +10,46 @@ import { effectKeys, entryTypes, turnStatus } from "../utils/enums";
 import GradientBar from "./GradientBar";
 import RankedCounter from "./RankedCounter";
 import "./LeftPanel.css";
+import { DESCRIPTIONS } from "../utils/dictionary";
 
 const FIXED_BARS_CONFIG = {
     [effectKeys.LUNACY]: {
-        label: "Lunacy",
+        label: DESCRIPTIONS[effectKeys.LUNACY].title,
         maxResource: constants.MAX_LUNACY,
         trackStyle: {
             backgroundImage: `linear-gradient(90deg, #9aa4b0 0%, #c2c9d2 35%, #e6eaf0 50%, #c2c9d2 65%, #9aa4b0 100%)`,
         },
     },
     [effectKeys.GRAVITATION]: {
-        label: "Gravitation",
+        label: DESCRIPTIONS[effectKeys.GRAVITATION].title,
         maxResource: constants.MAX_GRAVITATION,
         trackStyle: {
             backgroundImage: `linear-gradient(90deg, #311b92 0%, #512da8 25%, #673ab7 50%, #512da8 75%, #311b92 100%)`,
         },
     },
     [effectKeys.ACCRETION]: {
-        label: "Accretion",
+        label: DESCRIPTIONS[effectKeys.ACCRETION].title,
         maxResource: constants.MAX_ACCRETION,
         trackStyle: {
             backgroundImage: `linear-gradient(90deg, #3e2723 0%, #d84315 35%, #ffb300 50%, #d84315 65%, #3e2723 100%)`,
         },
     },
     [effectKeys.RECOLLECTION]: {
-        label: "Recollection",
+        label: DESCRIPTIONS[effectKeys.RECOLLECTION].title,
         maxResource: constants.MAX_RECOLLECTION,
         trackStyle: {
             backgroundImage: `linear-gradient(90deg, #00838f 0%, #00f0ff 35%, #80deea 50%, #00f0ff 65%, #00838f 100%)`,
         },
     },
     [effectKeys.BAD_OMEN]: {
-        label: "Bad Omen",
+        label: DESCRIPTIONS[effectKeys.BAD_OMEN].title,
         maxResource: constants.MAX_BAD_OMEN,
         trackStyle: {
             backgroundImage: `linear-gradient(90deg, #291508 0%, #78350f 35%, #b45309 50%, #78350f 65%, #291508 100%)`,
         },
     },
     [effectKeys.IRRADIATION]: {
-        label: "Irradiation",
+        label: DESCRIPTIONS[effectKeys.IRRADIATION].title,
         maxResource: constants.MAX_IRRADIATION,
         trackStyle: {
             backgroundImage: `linear-gradient(90deg, #002171 0%, #0d47a1 35%, #29b6f6 50%, #0d47a1 65%, #002171 100%)`,
@@ -58,7 +59,7 @@ const FIXED_BARS_CONFIG = {
 
 const RANKED_COUNTERS_CONFIG = {
     [effectKeys.STARGATE]: {
-        label: "Stargate",
+        label: DESCRIPTIONS[effectKeys.STARGATE].title,
         style: {
             color: "#ea80fc",
             borderColor: "#e040fb",
@@ -66,7 +67,7 @@ const RANKED_COUNTERS_CONFIG = {
         rankStyle: { backgroundColor: "rgba(224, 64, 251, 0.3)" },
     },
     [effectKeys.BURDEN_OF_STIGMA]: {
-        label: "Burden of Stigma",
+        label: DESCRIPTIONS[effectKeys.BURDEN_OF_STIGMA].title,
         style: {
             color: "#e0a96d",
             borderColor: "#b87333",
@@ -77,7 +78,7 @@ const RANKED_COUNTERS_CONFIG = {
 
 const FREE_STACKS_CONFIG = {
     [effectKeys.MARTYR]: {
-        label: "Martyr",
+        label: DESCRIPTIONS[effectKeys.MARTYR].title,
         style: {
             color: "#f48fb1",
             borderColor: "#ad1457",
@@ -85,7 +86,7 @@ const FREE_STACKS_CONFIG = {
         },
     },
     [effectKeys.SACRILEGE]: {
-        label: "Sacrilege",
+        label: DESCRIPTIONS[effectKeys.SACRILEGE].title,
         style: {
             color: "#ff1744",
             borderColor: "#d50000",
@@ -93,7 +94,7 @@ const FREE_STACKS_CONFIG = {
         },
     },
     [effectKeys.SACRED_FLAMES]: {
-        label: "Sacred Flames",
+        label: DESCRIPTIONS[effectKeys.SACRED_FLAMES].title,
         style: {
             color: "#ffd700",
             borderColor: "#ffab00",
@@ -101,7 +102,7 @@ const FREE_STACKS_CONFIG = {
         },
     },
     [effectKeys.PENITENCE]: {
-        label: "Penitence",
+        label: DESCRIPTIONS[effectKeys.PENITENCE].title,
         style: {
             color: "#f59e0b",
             borderColor: "#d97706",
@@ -109,7 +110,7 @@ const FREE_STACKS_CONFIG = {
         },
     },
     [effectKeys.PROPHECY_OF_DOOM]: {
-        label: "Prophecy of Doom",
+        label: DESCRIPTIONS[effectKeys.PROPHECY_OF_DOOM].title,
         style: {
             color: "#fb923c",
             borderColor: "#c2410c",
@@ -117,7 +118,7 @@ const FREE_STACKS_CONFIG = {
         },
     },
     [effectKeys.SHADOWFLAME]: {
-        label: "Shadowflame",
+        label: DESCRIPTIONS[effectKeys.SHADOWFLAME].title,
         style: {
             color: "#d500f9",
             borderColor: "#d500f9",
@@ -125,7 +126,7 @@ const FREE_STACKS_CONFIG = {
         },
     },
     [effectKeys.LINGERING_EMBER]: {
-        label: "Lingering Ember",
+        label: DESCRIPTIONS[effectKeys.LINGERING_EMBER].title,
         style: {
             color: "#f50057",
             borderColor: "#f50057",
@@ -133,7 +134,7 @@ const FREE_STACKS_CONFIG = {
         },
     },
     [effectKeys.CINDERS]: {
-        label: "Cinders",
+        label: DESCRIPTIONS[effectKeys.CINDERS].title,
         style: {
             color: "#e0e0e0",
             borderColor: "#9e9e9e",
@@ -141,7 +142,7 @@ const FREE_STACKS_CONFIG = {
         },
     },
     [effectKeys.RADIANCE]: {
-        label: "Radiance",
+        label: DESCRIPTIONS[effectKeys.RADIANCE].title,
         style: {
             color: "#ffea00",
             borderColor: "#ffea00",
@@ -149,7 +150,7 @@ const FREE_STACKS_CONFIG = {
         },
     },
     [effectKeys.HALO]: {
-        label: "Halo",
+        label: DESCRIPTIONS[effectKeys.HALO].title,
         style: {
             color: "#fff59d",
             borderColor: "#fff59d",
@@ -157,7 +158,7 @@ const FREE_STACKS_CONFIG = {
         },
     },
     [effectKeys.STARDUST]: {
-        label: "Stardust",
+        label: DESCRIPTIONS[effectKeys.STARDUST].title,
         style: {
             color: "#ff8a65",
             borderColor: "#ff8a65",
@@ -165,7 +166,7 @@ const FREE_STACKS_CONFIG = {
         },
     },
     [effectKeys.MOONSHINE]: {
-        label: "Moonshine",
+        label: DESCRIPTIONS[effectKeys.MOONSHINE].title,
         style: {
             color: "#e1f5fe",
             borderColor: "#e1f5fe",
@@ -173,7 +174,7 @@ const FREE_STACKS_CONFIG = {
         },
     },
     [effectKeys.THIN_ICE]: {
-        label: "Thin Ice",
+        label: DESCRIPTIONS[effectKeys.THIN_ICE].title,
         style: {
             color: "#9fd8ff",
             borderColor: "#9fd8ff",
@@ -181,7 +182,7 @@ const FREE_STACKS_CONFIG = {
         },
     },
     [effectKeys.MOONLIT_TEARS]: {
-        label: "Moonlit Tears",
+        label: DESCRIPTIONS[effectKeys.MOONLIT_TEARS].title,
         style: {
             color: "#e8e4f5",
             borderColor: "#e8e4f5",
@@ -189,7 +190,7 @@ const FREE_STACKS_CONFIG = {
         },
     },
     [effectKeys.INSPIRATION]: {
-        label: "Inspiration",
+        label: DESCRIPTIONS[effectKeys.INSPIRATION].title,
         style: {
             color: "#fffcbf",
             borderColor: "#fffcbf",
@@ -197,7 +198,7 @@ const FREE_STACKS_CONFIG = {
         },
     },
     [effectKeys.DISSONANCE]: {
-        label: "Dissonance",
+        label: DESCRIPTIONS[effectKeys.DISSONANCE].title,
         style: {
             color: "#ff3333",
             borderColor: "#ff3333",
@@ -205,7 +206,7 @@ const FREE_STACKS_CONFIG = {
         },
     },
     [effectKeys.PRECOGNITION]: {
-        label: "Precognition",
+        label: DESCRIPTIONS[effectKeys.PRECOGNITION].title,
         style: {
             color: "#00e5ff",
             borderColor: "#00b4d8",
@@ -213,7 +214,7 @@ const FREE_STACKS_CONFIG = {
         },
     },
     [effectKeys.MOTES_OF_RUIN]: {
-        label: "Motes of Ruin",
+        label: DESCRIPTIONS[effectKeys.MOTES_OF_RUIN].title,
         style: {
             color: "#ff4d4d",
             borderColor: "#ff4d4d",
@@ -221,7 +222,7 @@ const FREE_STACKS_CONFIG = {
         },
     },
     [effectKeys.MOTES_OF_CREATION]: {
-        label: "Motes of Creation",
+        label: DESCRIPTIONS[effectKeys.MOTES_OF_CREATION].title,
         style: {
             color: "#80d8ff",
             borderColor: "#80d8ff",
@@ -275,7 +276,7 @@ export default function LeftPanel({ entityKey }) {
                         className="resource-section-label"
                         data-tooltip={entryTypes.FIXED_RESOURCE}
                     >
-                        Fixed Resources
+                        {DESCRIPTIONS[entryTypes.FIXED_RESOURCE].title}
                     </span>
                     {activeBars.map((key) => {
                         const config = FIXED_BARS_CONFIG[key];
@@ -303,7 +304,7 @@ export default function LeftPanel({ entityKey }) {
                         className="resource-section-label"
                         data-tooltip={entryTypes.RANKED_RESOURCE}
                     >
-                        Ranked Resources
+                        {DESCRIPTIONS[entryTypes.RANKED_RESOURCE].title}
                     </span>
                     {activeCounters.map((key) => {
                         const config = RANKED_COUNTERS_CONFIG[key];
@@ -331,7 +332,7 @@ export default function LeftPanel({ entityKey }) {
                         className="resource-section-label"
                         data-tooltip={entryTypes.FREE_RESOURCE}
                     >
-                        Free Resources
+                        {DESCRIPTIONS[entryTypes.FREE_RESOURCE].title}
                     </span>
                     {activeStacks.map((key) => {
                         const counter = FREE_STACKS_CONFIG[key];

@@ -4,9 +4,10 @@ import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import { DESCRIPTIONS } from "../utils/dictionary";
 import { getUndefeatedOpponents } from "../utils/entities";
-import { CHRONOMANCER_CODE } from "../utils/constants";
+import { CHRONOMANCER_CODE, interfaceText } from "../utils/constants";
 import { entityKeys } from "../utils/enums";
 import "./CompletionModal.css";
+import { formatText } from "../utils/general";
 
 export default function CompletionModal() {
     const { game, setGame, handleAiChange, handleResetProgression } = useGame();
@@ -59,26 +60,31 @@ export default function CompletionModal() {
                 <div className="completion-header">
                     <span className="completion-subtitle">
                         {opponentsLeft
-                            ? "Final Opponent Defeated"
-                            : "Campaign Complete"}
+                            ? interfaceText.screens.completion.opponentDefeated
+                            : interfaceText.screens.completion.campaignComplete}
                     </span>
-                    <h1 className="completion-title">Congratulations!</h1>
+                    <h1 className="completion-title">
+                        {interfaceText.screens.completion.congratulations}
+                    </h1>
                 </div>
 
                 <div className="completion-divider" />
 
                 <p className="completion-description">
                     {opponentsLeft
-                        ? `Opponents left to defeat: ${opponentsLeft}.`
-                        : "You have conquered every opponent and mastered all paths."}
+                        ? formatText(
+                              interfaceText.screens.completion.opponentsLeft,
+                              { opponents: opponentsLeft },
+                          )
+                        : interfaceText.screens.completion.allDefeated}
                 </p>
 
                 <p className="completion-description">
                     {opponentsLeft ? (
-                        "Defeat all of them to reveal a secret."
+                        interfaceText.screens.completion.defeatAll
                     ) : (
                         <>
-                            Secret code:{" "}
+                            {interfaceText.screens.completion.secretCode}{" "}
                             <span className="completion-code">
                                 {CHRONOMANCER_CODE}
                             </span>
@@ -93,7 +99,7 @@ export default function CompletionModal() {
                         className="btn-main completion-sharp-btn completion-primary-btn"
                         onClick={handlePlayCustom}
                     >
-                        Play Custom
+                        {interfaceText.common.playCustom}
                         <MenuKeyHint label="Space" />
                     </button>
                     <button
@@ -115,7 +121,9 @@ export default function CompletionModal() {
                             }
                         }}
                     >
-                        {opponentsLeft ? "Continue" : "Reset Progress"}
+                        {opponentsLeft
+                            ? interfaceText.common.continue
+                            : interfaceText.screens.completion.resetProgress}
                     </button>
                 </div>
             </div>

@@ -7,13 +7,16 @@ import OptionSwitch from "./OptionSwitch";
 import Switch from "./Switch";
 import { releaseKeys } from "../utils/cells";
 import { createInitialGameState } from "../utils/entities";
-import { keyHintKeys } from "../utils/enums";
+import { keyHintKeys, effectKeys } from "../utils/enums";
 import "./SettingsPanel.css";
+import { interfaceText } from "../utils/constants";
+import { DESCRIPTIONS } from "../utils/dictionary";
+import { formatText } from "../utils/general";
 
 const KEY_HINT_OPTIONS = [
-    { key: keyHintKeys.OFF, label: "Off" },
-    { key: keyHintKeys.CTRL, label: "On Ctrl" },
-    { key: keyHintKeys.MODE, label: "On mode" },
+    { key: keyHintKeys.OFF, label: interfaceText.settings.off },
+    { key: keyHintKeys.CTRL, label: interfaceText.settings.onCtrl },
+    { key: keyHintKeys.MODE, label: interfaceText.settings.onMode },
 ];
 
 export default function SettingsPanel() {
@@ -54,43 +57,43 @@ export default function SettingsPanel() {
 
     const sections = [
         {
-            title: "Previews",
+            title: interfaceText.settings.previews,
             rows: [
                 {
-                    label: "Hover simulations",
-                    desc: "Hovering an action, a blasphemy or a celestial star simulates it",
+                    label: interfaceText.settings.hoverSimulations.label,
+                    desc: interfaceText.settings.hoverSimulations.desc,
                     checked: gameSettings.hoverSimulations,
                     toggle: toggleGame("hoverSimulations"),
                 },
                 {
-                    label: "Timeline simulations",
-                    desc: "Hovering a Timeline phase simulates up to it",
+                    label: interfaceText.settings.timelineSimulations.label,
+                    desc: interfaceText.settings.timelineSimulations.desc,
                     checked: gameSettings.timelineSimulations,
                     toggle: toggleGame("timelineSimulations"),
                 },
                 {
-                    label: "Shift simulations",
-                    desc: "Shift simulates up to the selected phase, and Shift + a number key simulates its action",
+                    label: interfaceText.settings.shiftSimulations.label,
+                    desc: interfaceText.settings.shiftSimulations.desc,
                     checked: gameSettings.shiftSimulations,
                     toggle: toggleShift,
                 },
                 {
-                    label: "Toggle Shift",
-                    desc: "Shift turns its simulation on and off instead of being held",
+                    label: interfaceText.settings.shiftToggle.label,
+                    desc: interfaceText.settings.shiftToggle.desc,
                     checked: persistentUI.shiftToggle,
                     toggle: toggleUI("shiftToggle"),
                     isSub: true,
                     disabled: !gameSettings.shiftSimulations,
                 },
                 {
-                    label: "Next round",
-                    desc: "Ctrl / Cmd shows the next round on the Timeline",
+                    label: interfaceText.settings.nextRound.label,
+                    desc: interfaceText.settings.nextRound.desc,
                     checked: gameSettings.nextRound,
                     toggle: toggleGame("nextRound"),
                 },
                 {
-                    label: "Toggle Ctrl / Cmd",
-                    desc: "Ctrl / Cmd turns on and off instead of being held",
+                    label: interfaceText.settings.ctrlToggle.label,
+                    desc: interfaceText.settings.ctrlToggle.desc,
                     checked: persistentUI.ctrlToggle,
                     toggle: toggleUI("ctrlToggle"),
                     isSub: true,
@@ -99,33 +102,33 @@ export default function SettingsPanel() {
             ],
         },
         {
-            title: "Shortcuts",
+            title: DESCRIPTIONS[effectKeys.SHORTCUTS].title,
             rows: [
                 {
-                    label: "Number shortcuts",
-                    desc: "The number keys act on the current mode, and E changes the mode",
+                    label: interfaceText.settings.numberShortcuts.label,
+                    desc: interfaceText.settings.numberShortcuts.desc,
                     checked: persistentUI.numberShortcuts,
                     toggle: toggleUI("numberShortcuts"),
                 },
                 {
-                    label: "Action shortcuts",
-                    desc: "The number keys have a mode for actions",
+                    label: interfaceText.settings.actionShortcuts.label,
+                    desc: interfaceText.settings.actionShortcuts.desc,
                     checked: persistentUI.actionShortcuts,
                     toggle: toggleUI("actionShortcuts"),
                     isSub: true,
                     disabled: !persistentUI.numberShortcuts,
                 },
                 {
-                    label: "Ascend shortcut",
-                    desc: "A uses Ascend in any mode",
+                    label: interfaceText.settings.ascendShortcut.label,
+                    desc: interfaceText.settings.ascendShortcut.desc,
                     checked: persistentUI.ascendShortcut,
                     toggle: toggleUI("ascendShortcut"),
                     isSub: true,
                     disabled: !persistentUI.numberShortcuts,
                 },
                 {
-                    label: "Keys on actions",
-                    desc: "Actions show their keys",
+                    label: interfaceText.settings.actionKeyHints.label,
+                    desc: interfaceText.settings.actionKeyHints.desc,
                     value: persistentUI.actionKeyHints,
                     options: KEY_HINT_OPTIONS,
                     select: setUI("actionKeyHints"),
@@ -133,8 +136,8 @@ export default function SettingsPanel() {
                     disabled: !persistentUI.numberShortcuts,
                 },
                 {
-                    label: "Keys on other interactions",
-                    desc: "Elements, stars, edicts and other interactions show their keys",
+                    label: interfaceText.settings.interactionKeyHints.label,
+                    desc: interfaceText.settings.interactionKeyHints.desc,
                     value: persistentUI.interactionKeyHints,
                     options: KEY_HINT_OPTIONS,
                     select: setUI("interactionKeyHints"),
@@ -142,70 +145,71 @@ export default function SettingsPanel() {
                     disabled: !persistentUI.numberShortcuts,
                 },
                 {
-                    label: "Keys on menu buttons",
-                    desc: "The buttons outside of the combat show their keys",
+                    label: interfaceText.settings.menuKeyHints.label,
+                    desc: interfaceText.settings.menuKeyHints.desc,
                     checked: persistentUI.menuKeyHints,
                     toggle: toggleUI("menuKeyHints"),
                 },
             ],
         },
         {
-            title: "Match",
+            title: interfaceText.settings.match,
             rows: [
                 {
-                    label: "Pause on focus loss",
-                    desc: "The match pauses when the window loses focus",
+                    label: interfaceText.settings.pauseOnBlur.label,
+                    desc: interfaceText.settings.pauseOnBlur.desc,
                     checked: persistentUI.pauseOnBlur,
                     toggle: toggleUI("pauseOnBlur"),
                 },
                 {
-                    label: "Pause stops the turn timer",
-                    desc: "The turn timer stops while the match is paused",
+                    label: interfaceText.settings.pauseStopsTimer.label,
+                    desc: interfaceText.settings.pauseStopsTimer.desc,
                     checked: gameSettings.pauseStopsTimer,
                     toggle: toggleGame("pauseStopsTimer"),
                 },
                 {
-                    label: "Controller change",
-                    desc: "Controllers can be changed during the match while it's paused",
+                    label: interfaceText.settings.controllerChange.label,
+                    desc: interfaceText.settings.controllerChange.desc,
                     checked: gameSettings.controllerChange,
                     toggle: toggleGame("controllerChange"),
                 },
                 {
-                    label: "Unpaused controller change",
-                    desc: "The controller of a human player can be changed during the match without pausing it",
+                    label: interfaceText.settings.unpausedControllerChange
+                        .label,
+                    desc: interfaceText.settings.unpausedControllerChange.desc,
                     checked: gameSettings.humanControllerChange,
                     toggle: toggleGame("humanControllerChange"),
                     isSub: true,
                     disabled: !gameSettings.controllerChange,
                 },
                 {
-                    label: "Large import files",
-                    desc: "Match and plan files over 1 MB can be imported",
+                    label: interfaceText.settings.largeImports.label,
+                    desc: interfaceText.settings.largeImports.desc,
                     checked: gameSettings.largeImports,
                     toggle: toggleGame("largeImports"),
                 },
             ],
         },
         {
-            title: "Planner",
+            title: interfaceText.planner.title,
             rows: [
                 {
-                    label: "Planner",
-                    desc: "The Planner is available during the match",
+                    label: interfaceText.planner.title,
+                    desc: interfaceText.settings.plannerDesc,
                     checked: gameSettings.planner,
                     toggle: togglePlanner("planner"),
                 },
                 {
-                    label: "Auto-play",
-                    desc: "The Planner can play its steps in the match",
+                    label: interfaceText.planner.autoPlay,
+                    desc: interfaceText.settings.plannerAutoPlayDesc,
                     checked: gameSettings.plannerAutoPlay,
                     toggle: togglePlanner("plannerAutoPlay"),
                     isSub: true,
                     disabled: !gameSettings.planner,
                 },
                 {
-                    label: "AI steps",
-                    desc: "The Planner can let an AI choose the next steps",
+                    label: interfaceText.settings.plannerAi.label,
+                    desc: interfaceText.settings.plannerAi.desc,
                     checked: gameSettings.plannerAi,
                     toggle: togglePlanner("plannerAi"),
                     isSub: true,
@@ -214,31 +218,31 @@ export default function SettingsPanel() {
             ],
         },
         {
-            title: "Colors",
+            title: interfaceText.settings.colors,
             rows: [
                 {
-                    label: "Colorful text",
-                    desc: "The Glossary, History and Planner show their terms in color",
+                    label: interfaceText.settings.colorfulText.label,
+                    desc: interfaceText.settings.colorfulText.desc,
                     checked: persistentUI.colorfulText,
                     toggle: toggleUI("colorfulText"),
                 },
                 {
-                    label: "Colored buttons",
-                    desc: "Actions show their colors",
+                    label: interfaceText.settings.coloredButtons.label,
+                    desc: interfaceText.settings.coloredButtons.desc,
                     checked: persistentUI.coloredButtons,
                     toggle: toggleUI("coloredButtons"),
                 },
                 {
-                    label: "Lethal",
-                    desc: "Actions that kill their user are red",
+                    label: interfaceText.settings.lethalColor.label,
+                    desc: interfaceText.settings.lethalColor.desc,
                     checked: persistentUI.lethalColors,
                     toggle: toggleUI("lethalColors"),
                     isSub: true,
                     disabled: !persistentUI.coloredButtons,
                 },
                 {
-                    label: "Abandoned and tainted",
-                    desc: "Actions that abandon or taint their user are red or purple",
+                    label: interfaceText.settings.taintColor.label,
+                    desc: interfaceText.settings.taintColor.desc,
                     checked: persistentUI.graceColors,
                     toggle: toggleUI("graceColors"),
                     isSub: true,
@@ -248,23 +252,23 @@ export default function SettingsPanel() {
             extra: <ButtonColorPicker />,
         },
         {
-            title: "Display",
+            title: interfaceText.settings.display,
             rows: [
                 {
-                    label: "Hover names",
-                    desc: "Hovering an element shows its name, and if it has a tooltip",
+                    label: interfaceText.settings.hoverNames.label,
+                    desc: interfaceText.settings.hoverNames.desc,
                     checked: persistentUI.hoverNames,
                     toggle: toggleUI("hoverNames"),
                 },
                 {
-                    label: "Show GitHub link",
-                    desc: "The GitHub link appears at the bottom of the page",
+                    label: interfaceText.settings.showGithub.label,
+                    desc: interfaceText.settings.showGithub.desc,
                     checked: persistentUI.showGithub,
                     toggle: toggleUI("showGithub"),
                 },
                 {
-                    label: "Show game version",
-                    desc: "The game version appears at the bottom of the page",
+                    label: interfaceText.settings.showVersion.label,
+                    desc: interfaceText.settings.showVersion.desc,
                     checked: persistentUI.showVersion,
                     toggle: toggleUI("showVersion"),
                 },
@@ -308,10 +312,10 @@ export default function SettingsPanel() {
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="settings-header">
-                    <span>Settings</span>
+                    <span>{interfaceText.settings.title}</span>
                     <button
                         className="btn-secondary btn-close"
-                        aria-label="Close"
+                        aria-label={interfaceText.common.close}
                         onClick={handleClose}
                     >
                         &times;
@@ -373,7 +377,9 @@ export default function SettingsPanel() {
 
                 <div className="settings-footer">
                     <span className="settings-version">
-                        Version {createInitialGameState().ivn}
+                        {formatText(interfaceText.settings.version, {
+                            version: createInitialGameState().ivn,
+                        })}
                     </span>
                     <button
                         className="btn-danger settings-hard-reset-button"
@@ -384,7 +390,7 @@ export default function SettingsPanel() {
                             }));
                         }}
                     >
-                        Hard Reset
+                        {interfaceText.common.hardReset}
                     </button>
                 </div>
             </div>

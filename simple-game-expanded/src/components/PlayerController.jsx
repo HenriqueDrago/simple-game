@@ -3,6 +3,7 @@ import { presetAi } from "../utils/constants";
 import { canChangeController } from "../utils/interactions";
 import { aiKeys, effectKeys } from "../utils/enums";
 import "./PlayerController.css";
+import { DESCRIPTIONS } from "../utils/dictionary";
 
 export default function PlayerController({ entityKey }) {
     const {
@@ -28,7 +29,7 @@ export default function PlayerController({ entityKey }) {
                 className="control-box-label"
                 htmlFor={`player-controller-${entityKey}`}
             >
-                Controller
+                {DESCRIPTIONS[effectKeys.CONTROLLER].title}
             </label>
             <select
                 id={`player-controller-${entityKey}`}

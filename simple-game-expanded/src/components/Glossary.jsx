@@ -16,11 +16,11 @@ import {
     CHRONOMANCER_ENTRIES,
     GENERAL_GROUPS,
     INITIAL_GLOSSARY_SPECS,
+    interfaceText,
 } from "../utils/constants";
 import {
     DESCRIPTIONS,
     entryGroupMap,
-    interfaceText,
     removeMarkers,
 } from "../utils/dictionary";
 import { aiKeys, progKeys } from "../utils/enums";
@@ -115,9 +115,9 @@ function Glossary() {
 
     const activeCategoryName =
         activeCategoryKey === ALL_CATEGORY_KEY
-            ? "All"
+            ? interfaceText.common.all
             : activeCategoryKey === aiKeys.HUMAN
-              ? "General"
+              ? interfaceText.glossary.general
               : presetAi[activeCategoryKey]?.name;
 
     const filteredItems = useMemo(() => {
@@ -291,13 +291,13 @@ function Glossary() {
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="glossary-header-container">
-                    <span>Glossary</span>
+                    <span>{interfaceText.glossary.title}</span>
                     <div className="glossary-history-buttons">
                         <button
                             className="btn-secondary glossary-history-button"
                             onClick={handleBack}
                             disabled={glossarySpecs.backStack.length === 0}
-                            aria-label="Back"
+                            aria-label={interfaceText.glossary.back}
                             data-hover-name
                         >
                             <ArrowLeft size={18} />
@@ -306,7 +306,7 @@ function Glossary() {
                             className="btn-secondary glossary-history-button"
                             onClick={handleForward}
                             disabled={glossarySpecs.forwardStack.length === 0}
-                            aria-label="Forward"
+                            aria-label={interfaceText.glossary.forward}
                             data-hover-name
                         >
                             <ArrowRight size={18} />
@@ -314,7 +314,7 @@ function Glossary() {
                     </div>
                     <button
                         className="btn-secondary btn-close"
-                        aria-label="Close"
+                        aria-label={interfaceText.common.close}
                         onClick={handleClose}
                     >
                         &times;
@@ -334,12 +334,14 @@ function Glossary() {
                                 handleSelectCategory(ALL_CATEGORY_KEY)
                             }
                         >
-                            <span>All</span>
+                            <span>{interfaceText.common.all}</span>
                         </button>
 
                         {availableCategories.map(([aiKey, aiObj]) => {
                             const name =
-                                aiKey === aiKeys.HUMAN ? "General" : aiObj.name;
+                                aiKey === aiKeys.HUMAN
+                                    ? interfaceText.glossary.general
+                                    : aiObj.name;
                             const isSelected = aiKey === activeCategoryKey;
 
                             return (
@@ -404,7 +406,9 @@ function Glossary() {
                                     <input
                                         type="text"
                                         className="glossary-search-input"
-                                        placeholder="Search entries..."
+                                        placeholder={
+                                            interfaceText.glossary.search
+                                        }
                                         value={glossarySpecs?.searchQuery ?? ""}
                                         onChange={(e) =>
                                             setGlossarySpecs((prev) => ({
@@ -416,7 +420,10 @@ function Glossary() {
                                     {glossarySpecs?.searchQuery && (
                                         <button
                                             className="glossary-search-clear"
-                                            aria-label="Clear Search"
+                                            aria-label={
+                                                interfaceText.glossary
+                                                    .clearSearch
+                                            }
                                             onClick={() =>
                                                 setGlossarySpecs((prev) => ({
                                                     ...prev,
@@ -443,7 +450,9 @@ function Glossary() {
                                                 matchCase: !prev?.matchCase,
                                             }))
                                         }
-                                        aria-label="Match Case"
+                                        aria-label={
+                                            interfaceText.glossary.matchCase
+                                        }
                                         data-hover-name
                                     >
                                         Aa
@@ -462,7 +471,10 @@ function Glossary() {
                                                     !prev?.matchWholeWord,
                                             }))
                                         }
-                                        aria-label="Match Whole Word"
+                                        aria-label={
+                                            interfaceText.glossary
+                                                .matchWholeWord
+                                        }
                                         data-hover-name
                                     >
                                         "W"
@@ -474,7 +486,7 @@ function Glossary() {
                         <div className="glossary-detail-items">
                             {filteredItems.length === 0 ? (
                                 <div className="glossary-no-results">
-                                    No matching entries found.
+                                    {interfaceText.glossary.noResults}
                                 </div>
                             ) : (
                                 sections.map(({ group, items }) => (

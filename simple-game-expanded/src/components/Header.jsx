@@ -24,7 +24,11 @@ import {
 } from "../utils/enums";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
-import { gameSpeeds, INITIAL_GLOSSARY_SPECS } from "../utils/constants";
+import {
+    gameSpeeds,
+    INITIAL_GLOSSARY_SPECS,
+    interfaceText,
+} from "../utils/constants";
 import {
     isDeathmatchOn,
     isMatchOver,
@@ -32,7 +36,8 @@ import {
     isPenaltyEnabled,
     isTurnTimerOn,
 } from "../utils/entities";
-import { formatClock } from "../utils/general";
+import { formatClock, formatText } from "../utils/general";
+import { DESCRIPTIONS } from "../utils/dictionary";
 
 function Header({ handleMatchImport }) {
     const {
@@ -66,13 +71,15 @@ function Header({ handleMatchImport }) {
 
     let announcement = null;
     if (battleState === turnStatus.VICTORY) {
-        announcement = "P1 WINS!";
+        announcement = interfaceText.header.playerOneWins;
     } else if (battleState === turnStatus.DEFEAT) {
-        announcement = "P2 WINS!";
+        announcement = interfaceText.header.playerTwoWins;
     } else if (battleState === turnStatus.DRAW) {
-        announcement = "DRAW!";
+        announcement = interfaceText.header.draw;
     } else if (!isSetup) {
-        announcement = `ROUND ${game.roundCount}`;
+        announcement = formatText(interfaceText.header.round, {
+            round: game.roundCount,
+        });
     }
 
     const matchOver = isMatchOver(realGame);
@@ -104,7 +111,7 @@ function Header({ handleMatchImport }) {
                     className="hdr-main-title"
                     data-tooltip={effectKeys.SIMPLE_GAME}
                 >
-                    Simple Game
+                    {DESCRIPTIONS[effectKeys.SIMPLE_GAME].title}
                 </span>
                 <KeyTags />
             </div>
@@ -119,7 +126,7 @@ function Header({ handleMatchImport }) {
                         >
                             <MenuKeyHint label="W" />
                             <label htmlFor="who-starts-select">
-                                Who goes first:
+                                {interfaceText.header.whoStarts}
                             </label>
                             <select
                                 id="who-starts-select"
@@ -130,13 +137,13 @@ function Header({ handleMatchImport }) {
                                 }
                             >
                                 <option value={whoStartsKeys.PLAYER_ONE}>
-                                    Player One
+                                    {interfaceText.common.playerOne}
                                 </option>
                                 <option value={whoStartsKeys.PLAYER_TWO}>
-                                    Player Two
+                                    {interfaceText.common.playerTwo}
                                 </option>
                                 <option value={whoStartsKeys.RANDOM}>
-                                    Random
+                                    {interfaceText.header.random}
                                 </option>
                             </select>
                         </div>
@@ -146,10 +153,16 @@ function Header({ handleMatchImport }) {
                             data-tooltip={effectKeys.PROGRESSION_MODE}
                         >
                             <MenuKeyHint label="M" />
-                            <label>Progression Mode:</label>
+                            <label>
+                                {interfaceText.header.progressionMode}
+                            </label>
                             <div className="hdr-switch-help-container">
                                 <Switch
-                                    label="Progression Mode"
+                                    label={
+                                        DESCRIPTIONS[
+                                            effectKeys.PROGRESSION_MODE
+                                        ].title
+                                    }
                                     checked={game.progressMode}
                                     handleToggle={handleProgressToggle}
                                     disabled={game.status !== turnStatus.SETUP}
@@ -165,7 +178,9 @@ function Header({ handleMatchImport }) {
                                         };
                                     });
                                 }}
-                                aria-label="Reset Progression Data"
+                                aria-label={
+                                    interfaceText.header.resetProgression
+                                }
                                 data-hover-name
                             >
                                 <RotateCcw size={16} strokeWidth={2.5} />
@@ -173,7 +188,9 @@ function Header({ handleMatchImport }) {
                         </div>
 
                         <button
-                            aria-label="Turn Timer"
+                            aria-label={
+                                DESCRIPTIONS[effectKeys.TURN_TIMER].title
+                            }
                             className={`btn-main hdr-btn hdr-icon-btn hdr-option-btn${
                                 game.turnTimer?.enabled ? "" : " is-off"
                             }`}
@@ -200,7 +217,9 @@ function Header({ handleMatchImport }) {
                         </button>
 
                         <button
-                            aria-label="Deathmatch"
+                            aria-label={
+                                DESCRIPTIONS[effectKeys.DEATHMATCH].title
+                            }
                             className={`btn-main hdr-btn hdr-icon-btn hdr-option-btn${
                                 game.deathmatch?.enabled ? "" : " is-off"
                             }`}
@@ -260,7 +279,9 @@ function Header({ handleMatchImport }) {
                         )}
                         {showDeathmatch && (
                             <button
-                                aria-label="Deathmatch Penalties"
+                                aria-label={
+                                    interfaceText.header.deathmatchPenalties
+                                }
                                 className={`btn-main hdr-deathmatch${
                                     isDeathmatchActive ? " is-active" : ""
                                 }`}
@@ -281,7 +302,11 @@ function Header({ handleMatchImport }) {
             <div className="hdr-right">
                 {!isSetup && (
                     <button
-                        aria-label={game?.paused ? "Resume" : "Pause"}
+                        aria-label={
+                            game?.paused
+                                ? interfaceText.header.resume
+                                : interfaceText.header.pause
+                        }
                         data-hover-name
                         className="btn-main hdr-btn hdr-icon-btn"
                         onClick={handlePause}
@@ -297,7 +322,7 @@ function Header({ handleMatchImport }) {
 
                 {!isSetup && (
                     <button
-                        aria-label="Undo"
+                        aria-label={interfaceText.header.undo}
                         data-hover-name
                         className="btn-main hdr-btn hdr-icon-btn"
                         onClick={() => {
@@ -316,7 +341,7 @@ function Header({ handleMatchImport }) {
 
                 {!isSetup && (
                     <button
-                        aria-label="Redo"
+                        aria-label={interfaceText.header.redo}
                         data-hover-name
                         className="btn-main hdr-btn hdr-icon-btn"
                         onClick={() => {
@@ -335,7 +360,9 @@ function Header({ handleMatchImport }) {
 
                 {!isSetup && (
                     <button
-                        aria-label={`Game Speed: ${gameSpeeds?.[game?.speed]?.label ?? ""}`}
+                        aria-label={formatText(interfaceText.header.gameSpeed, {
+                            speed: gameSpeeds?.[game?.speed]?.label ?? "",
+                        })}
                         data-hover-name
                         className="btn-main hdr-btn hdr-icon-btn hdr-speed-btn"
                         onClick={(e) => {
@@ -354,7 +381,7 @@ function Header({ handleMatchImport }) {
 
                 {isSetup ? (
                     <button className="btn-main hdr-btn" onClick={handleStart}>
-                        Start
+                        {interfaceText.header.start}
                         <MenuKeyHint label="Space" />
                     </button>
                 ) : (
@@ -375,10 +402,10 @@ function Header({ handleMatchImport }) {
                     >
                         <span className="hdr-reset-labels">
                             <span className={heldKeys.shift ? "is-hidden" : ""}>
-                                Reset
+                                {interfaceText.common.reset}
                             </span>
                             <span className={heldKeys.shift ? "" : "is-hidden"}>
-                                Retry
+                                {interfaceText.common.retry}
                             </span>
                         </span>
                         <MenuKeyHint
@@ -397,7 +424,7 @@ function Header({ handleMatchImport }) {
                         }));
                     }}
                 >
-                    Glossary
+                    {interfaceText.glossary.title}
                     <MenuKeyHint label="G" />
                 </button>
 
@@ -415,7 +442,7 @@ function Header({ handleMatchImport }) {
                             }));
                         }}
                     >
-                        Planner
+                        {interfaceText.planner.title}
                         <MenuKeyHint label="P" />
                     </button>
                 )}
@@ -430,7 +457,7 @@ function Header({ handleMatchImport }) {
                             }));
                         }}
                     >
-                        History
+                        {interfaceText.history.title}
                         <MenuKeyHint label="H" />
                     </button>
                 )}
@@ -445,14 +472,14 @@ function Header({ handleMatchImport }) {
                             }));
                         }}
                     >
-                        Code
+                        {interfaceText.codes.title}
                         <MenuKeyHint label="C" />
                     </button>
                 )}
 
                 {isSetup ? (
                     <button
-                        aria-label="Import Match"
+                        aria-label={interfaceText.common.importMatch}
                         data-hover-name
                         className="btn-main hdr-btn hdr-icon-btn"
                         onClick={handleMatchImport}
@@ -462,7 +489,7 @@ function Header({ handleMatchImport }) {
                     </button>
                 ) : (
                     <button
-                        aria-label="Export Match"
+                        aria-label={interfaceText.common.exportMatch}
                         data-hover-name
                         className="btn-main hdr-btn hdr-icon-btn"
                         disabled={!canExportMatch}
@@ -474,7 +501,7 @@ function Header({ handleMatchImport }) {
                 )}
 
                 <button
-                    aria-label="Shortcuts"
+                    aria-label={DESCRIPTIONS[effectKeys.SHORTCUTS].title}
                     className="btn-main hdr-btn hdr-icon-btn"
                     onClick={() => {
                         setUIElements((prev) => ({
@@ -489,7 +516,7 @@ function Header({ handleMatchImport }) {
                 </button>
 
                 <button
-                    aria-label="Settings"
+                    aria-label={interfaceText.settings.title}
                     data-hover-name
                     className="btn-main hdr-btn hdr-icon-btn"
                     onClick={() => {

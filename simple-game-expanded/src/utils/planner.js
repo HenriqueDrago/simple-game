@@ -74,8 +74,9 @@ import {
     SETUP_CODE_PENALTIES,
     SETUP_CODE_STARTS,
     SETUP_CODE_TIMER,
+    interfaceText,
 } from "./constants.js";
-import { getFileStamp, isSaveCompatible } from "./general.js";
+import { getFileStamp, isSaveCompatible, formatText } from "./general.js";
 import {
     DESCRIPTIONS,
     describeEvent,
@@ -206,11 +207,11 @@ export function runPlan(base, steps) {
         const cell = getCell(sim);
         let reason = null;
         if (!player) {
-            reason = "No one can act";
+            reason = interfaceText.planner.noOneCanAct;
         } else if (player !== step.player) {
-            reason = "Not this player's input";
+            reason = interfaceText.planner.notThisPlayer;
         } else if (!canApplyCommand(sim, player, step.command)) {
-            reason = "Not available here";
+            reason = interfaceText.planner.notAvailable;
         }
 
         if (reason) {
@@ -537,21 +538,21 @@ function parseFile(text, type) {
     try {
         data = JSON.parse(text);
     } catch {
-        return { error: "This is not a valid JSON file." };
+        return { error: interfaceText.errors.invalidJson };
     }
 
     if (data?.type === type) {
         return { data };
     }
     if (data?.type === fileKeys.PLAN) {
-        return { error: "This is a plan file. Import it from the Planner." };
+        return { error: interfaceText.errors.isPlanFile };
     }
     if (data?.type === fileKeys.MATCH) {
         return {
-            error: "This is a match file. Import it during setup or after a match ends.",
+            error: interfaceText.errors.isMatchFile,
         };
     }
-    return { error: "This file is not from Simple Game." };
+    return { error: interfaceText.errors.otherFile };
 }
 
 // Same text for equal values, whatever the order of their keys
@@ -936,7 +937,7 @@ export function readSetupCode(text, current) {
         .toUpperCase()
         .split("-");
     if (format !== `S${SETUP_CODE_FORMAT}`) {
-        return { error: "This setup code is from another version" };
+        return { error: interfaceText.errors.codeFromOtherVersion };
     }
 
     const playerOne = readPlayerCode(playerOneCode, entityKeys.PLAYER_ONE);
@@ -967,7 +968,7 @@ export function readSetupCode(text, current) {
         !penalties ||
         (!hasDeathmatch && options.length > 0)
     ) {
-        return { error: "Invalid setup code" };
+        return { error: interfaceText.errors.invalidSetupCode };
     }
 
     // Options that are off keep their current values
@@ -1041,13 +1042,17 @@ export function readMatchFile(text, current) {
     const base = createInitialGameState();
     if (!isSaveCompatible(data.version, base.ivn)) {
         return {
-            error: `This match was played on version ${data.version ?? "unknown"}, which can't be replayed on version ${base.ivn}.`,
+            error: formatText(interfaceText.errors.matchFromOtherVersion, {
+                matchVersion:
+                    data.version ?? interfaceText.errors.unknownVersion,
+                gameVersion: base.ivn,
+            }),
         };
     }
 
     const start = readMatchStart(data.matchStart);
     if (!start || !areInputsValid(data.inputLog) || !isObject(data.end)) {
-        return { error: "This match file is damaged." };
+        return { error: interfaceText.errors.damagedMatch };
     }
 
     const own = {
@@ -1072,7 +1077,7 @@ export function readMatchFile(text, current) {
             toSortedJson(getPoint(end)) !== toSortedJson(fillStates(data.end))
         ) {
             return {
-                error: "This match can't be rebuilt. The file was changed, or the game rules are different now.",
+                error: interfaceText.errors.changedMatch,
             };
         }
 
@@ -1087,7 +1092,7 @@ export function readMatchFile(text, current) {
         };
     } catch (err) {
         console.error("Failed to rebuild the match:", err);
-        return { error: "This match file is damaged." };
+        return { error: interfaceText.errors.damagedMatch };
     }
 }
 
@@ -1166,7 +1171,7 @@ export function readPlanFile(text) {
     return steps.length > 0 &&
         steps.every((step) => step.command && isOneOf(entityKeys, step.player))
         ? { steps }
-        : { error: "This plan file is damaged." };
+        : { error: interfaceText.errors.damagedPlan };
 }
 
 // === Match statistics ===
@@ -1247,10 +1252,10 @@ export function getTurnRuns(points) {
 // Name of a statistic
 export function getStatTitle(key) {
     if (key === ACTION_KEY) {
-        return "Action";
+        return interfaceText.statistics.action;
     }
     if (key === JOINT_KEY) {
-        return "Providence / Defilement";
+        return interfaceText.statistics.jointResources;
     }
     return titleOrKey(key);
 }
@@ -1270,11 +1275,11 @@ export function isPercentStat(key) {
 // Values table section of a value
 export function getStatGroup(key) {
     if (STAR_KEYS.includes(key)) {
-        return "Stars";
+        return interfaceText.statistics.stars;
     }
     return COMBAT_TYPES.includes(DESCRIPTIONS[key]?.type)
-        ? "Combat"
-        : "Resources";
+        ? interfaceText.statistics.combat
+        : interfaceText.statistics.resources;
 }
 
 // Tracked values of a player
@@ -1424,7 +1429,7 @@ function getTimelinePoint({ state, input, cell: inputCell }) {
     if (!cell) {
         return {
             round: 0,
-            label: "Match Start",
+            label: interfaceText.common.matchStart,
             turn: null,
             starfallStart: false,
         };

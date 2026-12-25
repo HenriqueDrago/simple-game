@@ -5,10 +5,15 @@ import { useUI } from "../contexts/UIContext";
 import Backdrop from "./Backdrop";
 import ChronomancerSettings from "./ChronomancerSettings";
 import Switch from "./Switch";
-import { INITIAL_CHRONOMANCER, INITIAL_TURN_TIMER } from "../utils/constants";
+import {
+    INITIAL_CHRONOMANCER,
+    INITIAL_TURN_TIMER,
+    interfaceText,
+} from "../utils/constants";
 import { isChronomancerOn, isTimeImmemorialAvailable } from "../utils/entities";
-import { chronoModeKeys } from "../utils/enums";
+import { chronoModeKeys, effectKeys } from "../utils/enums";
 import "./TimerPanel.css";
+import { DESCRIPTIONS } from "../utils/dictionary";
 
 const TABS = { TIMER: "timer", CHRONOMANCER: "chronomancer" };
 
@@ -22,14 +27,14 @@ function getWarnings(game) {
             perTurn > 0 &&
             increment >= perTurn &&
             !(isChronoOn && mode !== chronoModeKeys.TURN) &&
-            "The bank never runs out, since the increment covers a whole turn.",
+            interfaceText.timer.endlessBank,
         game.chronomancer.enabled &&
             !isChronoOn &&
-            "Chronomancer only works with the turn timer on.",
+            interfaceText.timer.needsTimer,
         isChronoOn &&
             timeImmemorial &&
             !isTimeImmemorialAvailable(game) &&
-            "Time Immemorial is off, since damage can't take time from the bank.",
+            interfaceText.timer.immemorialOff,
     ].filter(Boolean);
 }
 
@@ -81,30 +86,30 @@ export default function TimerPanel() {
     const fields = [
         {
             key: "perTurn",
-            label: "Time per turn",
-            desc: "Seconds for each turn; running out skips the action (0: no limit)",
+            label: interfaceText.timer.perTurn.label,
+            desc: interfaceText.timer.perTurn.desc,
         },
         {
             key: "bank",
-            label: "Time bank",
-            desc: "Seconds for the whole match; running out loses the match (0: no bank)",
+            label: interfaceText.timer.bank.label,
+            desc: interfaceText.timer.bank.desc,
         },
         {
             key: "increment",
-            label: "Bank increment",
-            desc: "Seconds added to the bank at turn start",
+            label: interfaceText.timer.increment.label,
+            desc: interfaceText.timer.increment.desc,
             disabled: !(config.bank > 0),
         },
         {
             key: "minTime",
-            label: "Minimum time per turn",
-            desc: "The fewest seconds a turn can be reduced to",
+            label: interfaceText.timer.minTime.label,
+            desc: interfaceText.timer.minTime.desc,
             disabled: !(config.perTurn > 0),
         },
         {
             key: "extraMinTime",
-            label: "Minimum time per extra turn",
-            desc: "The fewest seconds an extra turn starts with",
+            label: interfaceText.timer.extraMinTime.label,
+            desc: interfaceText.timer.extraMinTime.desc,
             disabled: !(config.perTurn > 0),
         },
     ];
@@ -116,7 +121,7 @@ export default function TimerPanel() {
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="timer-panel-header">
-                    <span>Turn Timer</span>
+                    <span>{DESCRIPTIONS[effectKeys.TURN_TIMER].title}</span>
                     <button
                         className="btn-secondary timer-panel-reset-button"
                         onClick={() =>
@@ -131,11 +136,11 @@ export default function TimerPanel() {
                                   })
                         }
                     >
-                        Reset to defaults
+                        {interfaceText.common.resetDefaults}
                     </button>
                     <button
                         className="btn-secondary btn-close"
-                        aria-label="Close"
+                        aria-label={interfaceText.common.close}
                         onClick={handleClose}
                     >
                         &times;
@@ -148,13 +153,13 @@ export default function TimerPanel() {
                             className={`btn-item timer-panel-tab${isChronoTab ? "" : " is-active"}`}
                             onClick={() => setTab(TABS.TIMER)}
                         >
-                            Timer
+                            {interfaceText.timer.tab}
                         </button>
                         <button
                             className={`btn-item timer-panel-tab${isChronoTab ? " is-active" : ""}`}
                             onClick={() => setTab(TABS.CHRONOMANCER)}
                         >
-                            Chronomancer
+                            {DESCRIPTIONS[effectKeys.CHRONOMANCER].title}
                         </button>
                     </div>
                 )}
@@ -166,14 +171,14 @@ export default function TimerPanel() {
                         <div className="timer-panel-row">
                             <div className="timer-panel-row-text">
                                 <span className="timer-panel-row-label">
-                                    Enabled
+                                    {interfaceText.common.enabled}
                                 </span>
                                 <span className="timer-panel-row-desc">
-                                    Times human players during the match
+                                    {interfaceText.timer.enabledDesc}
                                 </span>
                             </div>
                             <Switch
-                                label="Enabled"
+                                label={interfaceText.common.enabled}
                                 checked={config.enabled}
                                 handleToggle={handleTurnTimerToggle}
                             />
