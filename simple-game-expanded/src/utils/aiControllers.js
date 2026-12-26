@@ -1009,7 +1009,9 @@ export function shadowSorcererAI(context) {
     }
 
     // Umbral Entry
-    return actionKeys.SHADOW_PACT;
+    return canUseAction(prev, agentKey, actionKeys.SHADOW_PACT)
+        ? actionKeys.SHADOW_PACT
+        : paladinAI(context);
 }
 
 export function cyborgAI(context) {

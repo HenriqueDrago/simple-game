@@ -581,3 +581,15 @@ export const glossaryGroupKeys = Object.freeze({
     COMBAT: "combat",
     TERMS: "terms",
 });
+
+// Shared with other games on some sites, so every key has the prefix
+export const STORAGE_PREFIX = "simple-game-hd:";
+
+export const storageKeys = Object.freeze({
+    CHECKPOINT: `${STORAGE_PREFIX}gameCheckpoint`,
+    PROGRESSION: `${STORAGE_PREFIX}gameProgression`,
+    SETTINGS: `${STORAGE_PREFIX}gameSettings`,
+    PERSISTENT_UI: `${STORAGE_PREFIX}persistentUI`,
+    TURN_CLOCKS: `${STORAGE_PREFIX}turnClocks`,
+    LANGUAGE: `${STORAGE_PREFIX}language`,
+});

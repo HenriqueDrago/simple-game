@@ -28,6 +28,7 @@ import {
     turnStatus,
     glossaryGroupKeys,
     languageKeys,
+    storageKeys,
 } from "./enums.js";
 import en from "../locales/en.json";
 import ptBR from "../locales/pt-BR.json";
@@ -36,8 +37,6 @@ const LOCALES = {
     [languageKeys.EN]: en,
     [languageKeys.PT_BR]: ptBR,
 };
-
-export const LANGUAGE_STORAGE_KEY = "language";
 
 // Each language with its own name
 export const LANGUAGE_OPTIONS = Object.entries(LOCALES).map(
@@ -50,7 +49,7 @@ export const LANGUAGE_OPTIONS = Object.entries(LOCALES).map(
 // Workers and the command line have no storage, and use English
 function loadLanguage() {
     try {
-        const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+        const saved = localStorage.getItem(storageKeys.LANGUAGE);
         return LOCALES[saved] ? saved : languageKeys.EN;
     } catch {
         return languageKeys.EN;

@@ -32,6 +32,7 @@ import {
     sdmKeys,
     simSourceKeys,
     speedKeys,
+    storageKeys,
     turnStatus,
     whoStartsKeys,
     deathmatchKeys,
@@ -95,7 +96,7 @@ import {
     replayMatch,
     runPlan,
 } from "../utils/planner";
-import { downloadJson, isSaveCompatible } from "../utils/general";
+import { clearStorage, downloadJson, isSaveCompatible } from "../utils/general";
 
 // Auxiliary Functions
 function resetGameState(prev) {
@@ -146,7 +147,7 @@ function mergeDeathmatch(saved) {
 
 function loadProgress() {
     try {
-        const savedProgress = localStorage.getItem("gameProgression");
+        const savedProgress = localStorage.getItem(storageKeys.PROGRESSION);
         if (savedProgress) {
             return {
                 ...createInitialGameState().progressStatus,
@@ -161,7 +162,7 @@ function loadProgress() {
 
 function loadGameSettings() {
     try {
-        const savedSettings = localStorage.getItem("gameSettings");
+        const savedSettings = localStorage.getItem(storageKeys.SETTINGS);
         if (savedSettings) {
             return {
                 ...INITIAL_GAME_SETTINGS,
@@ -739,7 +740,6 @@ function useHistoryPreview(game, onPlaybackStart) {
 }
 
 // === Turn timer ===
-const CLOCKS_STORAGE_KEY = "turnClocks";
 const CLOCK_TICK_MS = 100;
 
 // Milliseconds, null when the limit is off
@@ -780,7 +780,7 @@ function readClocks(saved, game) {
 
 function loadClocks() {
     try {
-        const saved = localStorage.getItem(CLOCKS_STORAGE_KEY);
+        const saved = localStorage.getItem(storageKeys.TURN_CLOCKS);
         if (saved) {
             return JSON.parse(saved);
         }
@@ -1053,7 +1053,10 @@ function useTurnTimer(game, { clocksRef, stopped, onTimeout, onFullTimeout }) {
 
     useEffect(() => {
         try {
-            localStorage.setItem(CLOCKS_STORAGE_KEY, JSON.stringify(clocks));
+            localStorage.setItem(
+                storageKeys.TURN_CLOCKS,
+                JSON.stringify(clocks),
+            );
         } catch (error) {
             console.error("Failed to save turn clocks:", error);
         }
@@ -1107,7 +1110,7 @@ export default function GameProvider({ children }) {
 
         // try getting saved data
         try {
-            const savedData = localStorage.getItem("gameCheckpoint");
+            const savedData = localStorage.getItem(storageKeys.CHECKPOINT);
             if (savedData) {
                 const parsed = JSON.parse(savedData);
                 let savedGame = {
@@ -1344,8 +1347,8 @@ export default function GameProvider({ children }) {
         setGame(createInitialGameState());
 
         // Clear again on exit, after any late save
-        window.addEventListener("pagehide", () => localStorage.clear());
-        localStorage.clear();
+        window.addEventListener("pagehide", clearStorage);
+        clearStorage();
 
         // Reload clears everything kept in memory
         window.location.reload();
@@ -1872,7 +1875,7 @@ export default function GameProvider({ children }) {
         if (game.progressStatus) {
             try {
                 localStorage.setItem(
-                    "gameProgression",
+                    storageKeys.PROGRESSION,
                     JSON.stringify(game.progressStatus),
                 );
             } catch (error) {
@@ -1886,7 +1889,7 @@ export default function GameProvider({ children }) {
             const baseGame = game.undoPile?.[0] ?? game;
 
             localStorage.setItem(
-                "gameCheckpoint",
+                storageKeys.CHECKPOINT,
                 JSON.stringify({
                     ...baseGame,
                     speed: game.speed,
@@ -1906,7 +1909,10 @@ export default function GameProvider({ children }) {
     // Game settings
     useEffect(() => {
         try {
-            localStorage.setItem("gameSettings", JSON.stringify(gameSettings));
+            localStorage.setItem(
+                storageKeys.SETTINGS,
+                JSON.stringify(gameSettings),
+            );
         } catch (error) {
             console.error("Failed to save game settings:", error);
         }

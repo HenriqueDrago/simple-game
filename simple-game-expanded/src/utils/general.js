@@ -1,4 +1,5 @@
 import { language } from "./constants.js";
+import { STORAGE_PREFIX } from "./enums.js";
 
 // Roman numerals helper
 export function toRoman(num) {
@@ -146,4 +147,13 @@ export function pickTextFile(onText, maxSize = Infinity) {
 // Text with its {placeholders} replaced by the values
 export function formatText(text, values) {
     return text.replace(/\{(\w+)\}/g, (match, name) => values[name] ?? match);
+}
+
+// Deletes only the data of this game
+export function clearStorage() {
+    for (let key of Object.keys(localStorage)) {
+        if (key.startsWith(STORAGE_PREFIX)) {
+            localStorage.removeItem(key);
+        }
+    }
 }

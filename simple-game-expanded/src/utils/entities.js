@@ -2476,6 +2476,16 @@ export function canUseAction(prev, entityKey, action) {
         if (states[effectKeys.BLEAK_DECEPTION]) {
             return false;
         }
+        // Attributes are read after exiting all states
+        const pactGains = getPactGains(
+            extractEntity(
+                exitAllStates(prev, entityKey, getOtherEntity(entityKey)),
+                entityKey,
+            ),
+        );
+        if (pactGains.shadowflame + pactGains.ember <= 0) {
+            return false;
+        }
         return !isProgLocked(aiKeys.SHADOW_SORCERER);
     }
     if (action === actionKeys.CARVE) {
@@ -3620,6 +3630,14 @@ export function loseMaxHealth(entity, amount) {
     }
 
     return draftEntity;
+}
+
+// Shadowflame and Lingering Ember gained from Shadow Pact
+export function getPactGains(entity) {
+    return {
+        shadowflame: Math.floor(getEntityStr(entity) * constants.PACT_STR_GAIN),
+        ember: Math.floor(getEntityDef(entity) * constants.PACT_DEF_GAIN),
+    };
 }
 
 export function processExitUmbral(prev, targetKey) {
@@ -5231,7 +5249,7 @@ export function createInitialGameState() {
         redoPile: [],
         aiQueue: [],
         newcomer: true,
-        ivn: "2.2.0",
+        ivn: "2.3.0",
         simSpecs: null,
 
         speed: speedKeys.ONE,

@@ -60,7 +60,7 @@
                 "name": "MORTE SÚBITA",
                 "title": "Morte Súbita",
                 "description": "Impede que uma PARTIDA se prolongue demais. A partir de uma RODADA escolhida, todos os jogadores sofrem penalidades em todo COMEÇO DA RODADA, que podem ficar mais fortes ao longo da PARTIDA. As penalidades podem causar DANO SELÊNICO e DANO VERDADEIRO, aumentar FRAGILIDADE, diminuir REDUÇÃO DE DANO e tirar tempo do CRONÔMETRO. Enquanto em ELEVAÇÃO DO ESPÍRITO, aumenta DESGRAÇA e diminui GRAÇA em vez disso. Indisponível no MODO PROGRESSÃO.",
-                "interaction": "Durante a PREPARAÇÃO, clicar no botão de caveira na parte superior da tela abre as configurações, e clicar nele com o botão direito liga ou desliga a MORTE SÚBITA. Durante uma PARTIDA, clicar no botão de caveira mostra as penalidades. O número nele indica quantas RODADAS faltam para a primeira começar, e ele fica vermelho quando alguma está ativa. No teclado, D a liga ou desliga durante a PREPARAÇÃO e mostra as penalidades durante uma PARTIDA, e Shift + D abre as configurações."
+                "interaction": "Durante a PREPARAÇÃO, clicar no botão de caveira na parte superior da tela abre as configurações, e clicar nele com o botão direito liga ou desliga a MORTE SÚBITA. Durante uma PARTIDA, clicar no botão de caveira mostra as penalidades. O número nele é a contagem até a RODADA em que a primeira começa, e ele fica vermelho quando alguma está ativa. No teclado, D a liga ou desliga durante a PREPARAÇÃO e mostra as penalidades durante uma PARTIDA, e Shift + D abre as configurações."
             }
         },
         "tools": {
@@ -80,7 +80,7 @@
                 "name": "SIMULAÇÃO",
                 "title": "Simulação",
                 "description": "Uma prévia do resultado de um efeito, exibida nos painéis dos dois jogadores antes que ele aconteça.",
-                "interaction": "Passar o mouse sobre AÇÕES, exceto ASCENSÃO, ou sobre BLASFÊMIAS e ESTRELAS CELESTIAIS simula o seu uso. Passar o mouse sobre uma fase futura na LINHA DO TEMPO simula até ela. Os números nos painéis mudam para os simulados e, nas barras, a parte que seria perdida escurece, e a parte que seria ganha clareia. As AÇÕES que matariam ou abandonariam quem as usa aparecem em vermelho, e as AÇÕES que o corromperiam, em roxo. Cada uma dessas opções pode ser desativada nas Configurações. No teclado, segurar Shift simula até a fase selecionada, e Shift + uma tecla numérica simula o que essa tecla usaria no modo Ações."
+                "interaction": "Passar o mouse sobre AÇÕES, exceto ASCENSÃO, ou sobre BLASFÊMIAS e ESTRELAS CELESTIAIS simula o seu uso. Passar o mouse sobre uma fase futura na LINHA DO TEMPO simula até ela. Os números nos painéis mudam para os simulados e, nas barras, a parte que seria perdida escurece, e a parte que seria ganha clareia. As AÇÕES que matariam ou abandonariam quem as usa aparecem em vermelho, e as AÇÕES que o corromperiam, em roxo. Cada uma dessas opções pode ser desativada nas CONFIGURAÇÕES. No teclado, segurar Shift simula até a fase selecionada, e Shift + uma tecla numérica simula o que essa tecla usaria no modo Ações."
             },
             "timeline": {
                 "name": "LINHA DO TEMPO",
@@ -121,14 +121,14 @@
             "settings": {
                 "name": "CONFIGURAÇÕES",
                 "title": "Configurações",
-                "description": "Opções que mudam a aparência e o funcionamento de SIMPLE GAME, como SIMULAÇÕES, ATALHOS, cores e idioma.",
+                "description": "Opções que mudam a aparência e o funcionamento de SIMPLE GAME, como ATALHOS, cores, idioma e quando mostrar uma SIMULAÇÃO.",
                 "interaction": "Abertas pelo botão de engrenagem na parte superior da tela. No teclado, Q as abre ou fecha."
             },
             "shorcuts": {
                 "name": "ATALHOS",
                 "title": "Atalhos",
                 "description": "SIMPLE GAME vem equipado com alguns atalhos para uma melhor experiência de jogo.",
-                "interaction": "A lista completa fica no painel Atalhos, aberto pelo botão de teclado na parte superior da tela. A maioria dos botões mostra sua própria tecla, o que pode ser desativado nas Configurações. Durante uma PARTIDA, as teclas Ctrl, Shift e Alt que estão sendo seguradas aparecem abaixo do título. No teclado, K o abre ou fecha."
+                "interaction": "A lista completa fica no painel Atalhos, aberto pelo botão de teclado na parte superior da tela. A maioria dos botões mostra sua própria tecla, o que pode ser desativado nas CONFIGURAÇÕES. Durante uma PARTIDA, as teclas Ctrl, Shift e Alt que estão sendo seguradas aparecem abaixo do título. No teclado, K o abre ou fecha."
             }
         },
         "turns": {
@@ -195,7 +195,7 @@
                 "name": "AÇÕES",
                 "title": "Ações",
                 "description": "Habilidades que um jogador pode escolher usar durante a FASE ATIVA do seu TURNO. Podem ser subdivididas em AÇÕES OFENSIVAS, AÇÕES DEFENSIVAS e AÇÕES TRANSFORMATIVAS. A maioria das AÇÕES avança automaticamente a fase do TURNO para o FINAL DO TURNO, a menos que seja uma AÇÃO LIVRE. As AÇÕES básicas de um jogador incluem: ATAQUE, GUARDA, CURA, ATAQUE ESPECIAL, SACRIFÍCIO, AEGIS, PACTO DAS SOMBRAS, ARMAMENTO, AFINAÇÃO, ENTALHE, NAVEGAÇÃO e REFRAÇÃO.",
-                "interaction": "Durante a FASE ATIVA ou o TURNO EXTRA de um jogador HUMANO, as AÇÕES disponíveis para ele aparecem como botões no painel de ações, na parte inferior da tela, abaixo dos painéis dos dois jogadores. Os botões mudam conforme a CONDIÇÃO do jogador, e os das AÇÕES que não podem ser usadas ficam desativados. Suas cores podem ser alteradas ou desativadas nas Configurações. Clicar em um deles usa a habilidade correspondente. Passar o mouse sobre ele mostra uma SIMULAÇÃO do resultado. No teclado, no modo Ações, as teclas numéricas as usam na ordem exibida."
+                "interaction": "Durante a FASE ATIVA ou o TURNO EXTRA de um jogador HUMANO, as AÇÕES disponíveis para ele aparecem como botões no painel de ações, na parte inferior da tela, abaixo dos painéis dos dois jogadores. Os botões mudam conforme a CONDIÇÃO do jogador, e os das AÇÕES que não podem ser usadas ficam desativados. Suas cores podem ser alteradas ou desativadas nas CONFIGURAÇÕES. Clicar em um deles usa a habilidade correspondente. Passar o mouse sobre ele mostra uma SIMULAÇÃO do resultado. No teclado, no modo Ações, as teclas numéricas as usam na ordem exibida."
             },
             "offensiveActions": {
                 "name": "AÇÕES OFENSIVAS",
@@ -254,7 +254,7 @@
             "overflownResource": {
                 "name": "RECURSOS TRANSBORDANTES",
                 "title": "Recursos Transbordantes",
-                "description": "Um subconjunto de RECURSOS que podem ser ganhos ao restaurar RECURSOS LIMITADOS acima do limite. Inclui CLAREZA, SANGUE PRATEADO e MANA TRANSBORDANTE. Ao consumir RECURSOS LIMITADOS, consome primeiro os RECURSOS TRANSBORDANTES correspondentes.",
+                "description": "Um subconjunto de RECURSOS que podem ser ganhos ao restaurar RECURSOS LIMITADOS acima do {limite}. Inclui CLAREZA, SANGUE PRATEADO e MANA TRANSBORDANTE. Ao consumir RECURSOS LIMITADOS, consome primeiro os RECURSOS TRANSBORDANTES correspondentes.",
                 "interaction": "Cada um divide a barra dos RECURSOS LIMITADOS dos quais transborda, preenchendo-a de novo desde o começo, por cima das outras cores. Ele é somado à quantia que o jogador tem, portanto esse número pode ser maior que o {limite}."
             },
             "manaOverflow": {
@@ -586,7 +586,7 @@
             "shadowPact": {
                 "name": "PACTO DAS SOMBRAS",
                 "title": "Pacto das Sombras",
-                "description": "Sai de todos os ESTADOS. Entra em NÚCLEO UMBRAL. Ganha CHAMA SOMBRIA igual à FORÇA do usuário. Ganha BRASA REMANESCENTE igual à DEFESA do usuário. Define SOMBRAS IMPLACÁVEIS MÁXIMAS como 15."
+                "description": "Sai de todos os ESTADOS. Entra em NÚCLEO UMBRAL. Ganha CHAMA SOMBRIA igual à FORÇA do usuário. Ganha BRASA REMANESCENTE igual à DEFESA do usuário. Define SOMBRAS IMPLACÁVEIS MÁXIMAS como 15. Não pode ser usada se fosse resultar em 0 de CHAMA SOMBRIA e 0 de BRASA REMANESCENTE."
             },
             "umbralCore": {
                 "name": "NÚCLEO UMBRAL",

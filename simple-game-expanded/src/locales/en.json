@@ -60,7 +60,7 @@
                 "name": "DEATHMATCH",
                 "title": "Deathmatch",
                 "description": "Keeps a MATCH from going on for too long. From a chosen ROUND onward, all players suffer penalties at every ROUND START, which can grow stronger as the MATCH goes on. Penalties can deal LUNIC DAMAGE and TRUE DAMAGE, raise FRAGILITY, lower DAMAGE REDUCTION, and take time from the TURN TIMER. While on ASCENDANCE OF SPIRIT, raises DISGRACE and lowers GRACE instead. Unavailable in PROGRESSION MODE.",
-                "interaction": "During SETUP, clicking the skull button at the top of the screen opens its settings, and right-clicking it turns DEATHMATCH on or off. During a MATCH, clicking the skull button shows the penalties. The number on it is how many ROUNDS are left until the first one starts, and it turns red once any is active. On the keyboard, D turns it on or off during SETUP and shows the penalties during a MATCH, and Shift + D opens its settings."
+                "interaction": "During SETUP, clicking the skull button at the top of the screen opens its settings, and right-clicking it turns DEATHMATCH on or off. During a MATCH, clicking the skull button shows the penalties. The number on it counts down to the ROUND when the first one starts, and it turns red once any is active. On the keyboard, D turns it on or off during SETUP and shows the penalties during a MATCH, and Shift + D opens its settings."
             }
         },
         "tools": {
@@ -80,7 +80,7 @@
                 "name": "SIMULATION",
                 "title": "Simulation",
                 "description": "A preview of the outcome of an effect, shown on both players' panels before it happens.",
-                "interaction": "Hovering over ACTIONS, except ASCEND, or over BLASPHEMIES and CELESTIAL STARS simulates their use. Hovering over a future phase on the TIMELINE simulates up to it. The numbers on the panels change to the simulated ones, and on the bars, the part that would be lost is darkened, and the part that would be gained is lightened. ACTIONS that would kill or abandon their user are shown in red, and ACTIONS that would taint them in purple. Each of these can be turned off in the Settings. On the keyboard, holding Shift simulates up to the selected phase, and Shift + a number key simulates what that key would use in Actions mode."
+                "interaction": "Hovering over ACTIONS, except ASCEND, or over BLASPHEMIES and CELESTIAL STARS simulates their use. Hovering over a future phase on the TIMELINE simulates up to it. The numbers on the panels change to the simulated ones, and on the bars, the part that would be lost is darkened, and the part that would be gained is lightened. ACTIONS that would kill or abandon their user are shown in red, and ACTIONS that would taint them in purple. Each of these can be turned off in the SETTINGS. On the keyboard, holding Shift simulates up to the selected phase, and Shift + a number key simulates what that key would use in Actions mode."
             },
             "timeline": {
                 "name": "TIMELINE",
@@ -121,14 +121,14 @@
             "settings": {
                 "name": "SETTINGS",
                 "title": "Settings",
-                "description": "Options that change how SIMPLE GAME looks and plays, such as SIMULATIONS, SHORTCUTS, colors, and language.",
+                "description": "Options that change how SIMPLE GAME looks and plays, such as SHORTCUTS, colors, language, and when to show a SIMULATION.",
                 "interaction": "Opened by the gear button at the top of the screen. On the keyboard, Q opens or closes them."
             },
             "shorcuts": {
                 "name": "SHORTCUTS",
                 "title": "Shortcuts",
                 "description": "SIMPLE GAME comes equipped with a few shortcuts for an improved game experience.",
-                "interaction": "The full list is in the Shortcuts panel, opened by the keyboard button at the top of the screen. Most buttons show their own key, which can be turned off in the Settings. During a MATCH, the Ctrl, Shift, and Alt keys being held appear below the title. On the keyboard, K opens or closes it."
+                "interaction": "The full list is in the Shortcuts panel, opened by the keyboard button at the top of the screen. Most buttons show their own key, which can be turned off in the SETTINGS. During a MATCH, the Ctrl, Shift, and Alt keys being held appear below the title. On the keyboard, K opens or closes it."
             }
         },
         "turns": {
@@ -195,7 +195,7 @@
                 "name": "ACTIONS",
                 "title": "Actions",
                 "description": "Abilities a player may choose to use during the ACTION PHASE of their TURN. Can be subdivided into OFFENSIVE ACTIONS, DEFENSIVE ACTIONS, and TRANSFORMATIVE ACTIONS. Most ACTIONS automatically advance the TURN phase to TURN END, unless it is a FREE ACTION. A player's base ACTIONS include: ATTACK, GUARD, HEAL, SPECIAL ATTACK, SACRIFICE, AEGIS, SHADOW PACT, DEPLOY, ATTUNE, CARVE, CHART, and REFRACT.",
-                "interaction": "During a HUMAN player's ACTION PHASE or EXTRA TURN, the ACTIONS available to them appear as buttons on the action panel, at the bottom of the screen, below both players' panels. The buttons change with the player's CONDITION, and those of ACTIONS that cannot be used are disabled. Their colors can be changed or turned off in the Settings. Clicking one uses it. Hovering over it shows a SIMULATION of the outcome. On the keyboard, in Actions mode, the number keys use them in the order shown."
+                "interaction": "During a HUMAN player's ACTION PHASE or EXTRA TURN, the ACTIONS available to them appear as buttons on the action panel, at the bottom of the screen, below both players' panels. The buttons change with the player's CONDITION, and those of ACTIONS that cannot be used are disabled. Their colors can be changed or turned off in the SETTINGS. Clicking one uses it. Hovering over it shows a SIMULATION of the outcome. On the keyboard, in Actions mode, the number keys use them in the order shown."
             },
             "offensiveActions": {
                 "name": "OFFENSIVE ACTIONS",
@@ -254,7 +254,7 @@
             "overflownResource": {
                 "name": "OVERFLOWN RESOURCES",
                 "title": "Overflown Resources",
-                "description": "A subset of RESOURCES that can be gained when restoring LIMITED RESOURCES above their cap. Includes INSIGHT, SILVER BLOOD, and MANA OVERFLOW. When consuming LIMITED RESOURCES, consumes the corresponding OVERFLOWN RESOURCES first.",
+                "description": "A subset of RESOURCES that can be gained when restoring LIMITED RESOURCES above their {cap}. Includes INSIGHT, SILVER BLOOD, and MANA OVERFLOW. When consuming LIMITED RESOURCES, consumes the corresponding OVERFLOWN RESOURCES first.",
                 "interaction": "Each one shares the bar of the LIMITED RESOURCES it overflows from, filling it from the start again, over the other colors. It is added to the amount held, so that number can be higher than the {cap}."
             },
             "manaOverflow": {
@@ -399,7 +399,7 @@
             "entity": {
                 "name": "ENTITY",
                 "title": "Entity",
-                "description": "Either player in a MATCH. The user is the one using an ACTION, and the target is the one an ACTION or damage affects. In other effects, \"the entity\" and \"self\" refer to the one who has the effect. \"All entities\" includes self."
+                "description": "Either player in a MATCH. The user is the one using ACTIONS, and the target is the one affected by ACTIONS or damage. In other effects, \"the entity\" and \"self\" refer to the one who has the effect. \"All entities\" includes self."
             },
             "capResource": {
                 "name": "CAP",
@@ -580,7 +580,7 @@
             "shadowPact": {
                 "name": "SHADOW PACT",
                 "title": "Shadow Pact",
-                "description": "Exits all STATES. Enters UMBRAL CORE. Gains SHADOWFLAME equal to the user's STRENGTH. Gains LINGERING EMBER equal to the user's DEFENSE. Sets MAX UNRELENTING SHADOWS to 15."
+                "description": "Exits all STATES. Enters UMBRAL CORE. Gains SHADOWFLAME equal to the user's STRENGTH. Gains LINGERING EMBER equal to the user's DEFENSE. Sets MAX UNRELENTING SHADOWS to 15. Cannot be used if it would result in 0 SHADOWFLAME and 0 LINGERING EMBER."
             },
             "umbralCore": {
                 "name": "UMBRAL CORE",

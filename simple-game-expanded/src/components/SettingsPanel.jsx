@@ -7,14 +7,9 @@ import OptionSwitch from "./OptionSwitch";
 import Switch from "./Switch";
 import { releaseKeys } from "../utils/cells";
 import { createInitialGameState } from "../utils/entities";
-import { keyHintKeys, effectKeys } from "../utils/enums";
+import { keyHintKeys, effectKeys, storageKeys } from "../utils/enums";
 import "./SettingsPanel.css";
-import {
-    LANGUAGE_OPTIONS,
-    LANGUAGE_STORAGE_KEY,
-    interfaceText,
-    language,
-} from "../utils/constants";
+import { LANGUAGE_OPTIONS, interfaceText, language } from "../utils/constants";
 import { DESCRIPTIONS } from "../utils/dictionary";
 import { formatText } from "../utils/general";
 
@@ -30,7 +25,7 @@ function handleLanguage(key) {
         return;
     }
     try {
-        localStorage.setItem(LANGUAGE_STORAGE_KEY, key);
+        localStorage.setItem(storageKeys.LANGUAGE, key);
         window.location.reload();
     } catch (error) {
         console.error("Failed to save language:", error);

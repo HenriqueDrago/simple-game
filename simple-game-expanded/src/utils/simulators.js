@@ -6,6 +6,7 @@ import {
     loseMana,
     gainHp,
     exitAllStates,
+    getPactGains,
     getEntityDef,
     getEntityStr,
     loseHp,
@@ -374,6 +375,7 @@ function simulateShadowPact({ prev, agentKey, nonAgentKey }) {
     let post = exitAllStates(prev, agentKey, nonAgentKey);
 
     let draftAgent = extractEntity(post, agentKey);
+    const { shadowflame, ember } = getPactGains(draftAgent);
 
     draftAgent = {
         ...draftAgent,
@@ -381,11 +383,9 @@ function simulateShadowPact({ prev, agentKey, nonAgentKey }) {
         resources: {
             ...draftAgent.resources,
             [effectKeys.LINGERING_EMBER]:
-                draftAgent.resources[effectKeys.LINGERING_EMBER] +
-                Math.floor(getEntityDef(draftAgent) * constants.PACT_DEF_GAIN),
+                draftAgent.resources[effectKeys.LINGERING_EMBER] + ember,
             [effectKeys.SHADOWFLAME]:
-                draftAgent.resources[effectKeys.SHADOWFLAME] +
-                Math.floor(getEntityStr(draftAgent) * constants.PACT_STR_GAIN),
+                draftAgent.resources[effectKeys.SHADOWFLAME] + shadowflame,
         },
         states: {
             ...draftAgent.states,

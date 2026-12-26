@@ -5,6 +5,7 @@ import {
     effectKeys,
     entityKeys,
     numberModeKeys,
+    storageKeys,
     turnStatus,
 } from "../utils/enums";
 import { isSaveCompatible } from "../utils/general";
@@ -25,7 +26,7 @@ const NO_HELD_KEYS = {
 
 function hasOngoingSavedGame() {
     try {
-        const savedData = localStorage.getItem("gameCheckpoint");
+        const savedData = localStorage.getItem(storageKeys.CHECKPOINT);
         if (!savedData) {
             return false;
         }
@@ -48,7 +49,7 @@ function hasOngoingSavedGame() {
 
 function isNewcomer() {
     try {
-        const savedData = localStorage.getItem("gameCheckpoint");
+        const savedData = localStorage.getItem(storageKeys.CHECKPOINT);
         if (!savedData) {
             return true;
         }
@@ -62,7 +63,7 @@ function isNewcomer() {
 
 function loadPersistentUI() {
     try {
-        const savedData = localStorage.getItem("persistentUI");
+        const savedData = localStorage.getItem(storageKeys.PERSISTENT_UI);
         if (!savedData) {
             return { ...INITIAL_PERSISTENT_UI };
         }
@@ -283,7 +284,7 @@ export default function UIProvider({ children }) {
         if (persistentUI) {
             try {
                 localStorage.setItem(
-                    "persistentUI",
+                    storageKeys.PERSISTENT_UI,
                     JSON.stringify(persistentUI),
                 );
             } catch (error) {
