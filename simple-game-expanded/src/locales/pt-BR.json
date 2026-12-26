@@ -1071,7 +1071,7 @@
             "lunacy": {
                 "name": "LOUCURA",
                 "title": "Loucura",
-                "description": "Limitado a 100%. Aumenta BÔNUS DE DANO e FRAGILIDADE pela LOUCURA da entidade. Com 100% de LOUCURA, define o elemento dos CRISTAIS ELEMENTAIS como ESTILHAÇADO. Ao aumentar LOUCURA acima de 100%, ganha LÁGRIMAS ENLUARADAS para cada 2,5% de excesso."
+                "description": "Limitado a 100%. Aumenta BÔNUS DE DANO e FRAGILIDADE pela LOUCURA da entidade. Com 100% de LOUCURA, define o elemento dos CRISTAIS ELEMENTAIS como ESTILHAÇADO. Ao aumentar LOUCURA acima de 100%, ganha LÁGRIMAS ENLUARADAS para cada 1,25% de excesso."
             },
             "nature": {
                 "name": "NATUREZA",
@@ -1146,7 +1146,7 @@
             "funeraryUrn": {
                 "name": "URNA FUNERÁRIA",
                 "title": "Urna Funerária",
-                "description": "Ao sofrer DANO FÍSICO ou DANO PERFURANTE, gasta URNA FUNERÁRIA para reduzir o dano sofrido. No COMEÇO DO TURNO, perde toda a URNA FUNERÁRIA em si."
+                "description": "Ao sofrer DANO FÍSICO ou DANO PERFURANTE, gasta URNA FUNERÁRIA para reduzir o dano sofrido. No COMEÇO DO TURNO, converte toda a URNA FUNERÁRIA em si em LÁGRIMAS ENLUARADAS."
             },
             "lunarSmite": {
                 "name": "IMPACTO LUNAR",

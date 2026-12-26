@@ -105,6 +105,9 @@ export function processUpkeep(prev, targetKey, nonTargetKey) {
             ...draftTarget,
             resources: {
                 ...draftTarget.resources,
+                [effectKeys.MOONLIT_TEARS]:
+                    (draftTarget.resources[effectKeys.MOONLIT_TEARS] ?? 0) +
+                    draftTarget.resources[effectKeys.FUNERARY_URN],
                 [effectKeys.FUNERARY_URN]: 0,
             },
         };

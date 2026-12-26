@@ -3018,6 +3018,11 @@ export function lunaticAI(context) {
             preferred = [elementalKeys.SCORCH];
         }
 
+        // Special Attack
+        if (action === actionKeys.SPECIAL_ATTACK) {
+            preferred = [elementalKeys.ASH];
+        }
+
         // Aegis
         if (action === actionKeys.AEGIS) {
             preferred = [elementalKeys.SCORCH];

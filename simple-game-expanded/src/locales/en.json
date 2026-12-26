@@ -1065,7 +1065,7 @@
             "lunacy": {
                 "name": "LUNACY",
                 "title": "Lunacy",
-                "description": "Capped at 100%. Raises DAMAGE BONUS and FRAGILITY equal to the entity's LUNACY. At 100% LUNACY, sets ELEMENTAL CRYSTALS to SHATTERED. When raising LUNACY above 100%, gains MOONLIT TEARS for every 2.5% excess."
+                "description": "Capped at 100%. Raises DAMAGE BONUS and FRAGILITY equal to the entity's LUNACY. At 100% LUNACY, sets ELEMENTAL CRYSTALS to SHATTERED. When raising LUNACY above 100%, gains MOONLIT TEARS for every 1.25% excess."
             },
             "nature": {
                 "name": "NATURE",
@@ -1140,7 +1140,7 @@
             "funeraryUrn": {
                 "name": "FUNERARY URN",
                 "title": "Funerary Urn",
-                "description": "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends FUNERARY URN to reduce the damage taken. At TURN START, loses all FUNERARY URN on self."
+                "description": "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends FUNERARY URN to reduce the damage taken. At TURN START, converts all FUNERARY URN on self into MOONLIT TEARS."
             },
             "lunarSmite": {
                 "name": "LUNAR SMITE",
