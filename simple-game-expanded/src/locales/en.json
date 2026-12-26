@@ -396,6 +396,11 @@
                 "title": "Mechanic",
                 "description": "A core gameplay system."
             },
+            "entity": {
+                "name": "ENTITY",
+                "title": "Entity",
+                "description": "Either player in a MATCH. The user is the one using an ACTION, and the target is the one an ACTION or damage affects. In other effects, \"the entity\" and \"self\" refer to the one who has the effect. \"All entities\" includes self."
+            },
             "capResource": {
                 "name": "CAP",
                 "title": "Cap",
@@ -854,7 +859,7 @@
             "star": {
                 "name": "STARS",
                 "title": "Stars",
-                "description": "Includes WHITE STARS, GRAY STARS, RED STARS, ORANGE STARS, YELLOW STARS, GREEN STARS, BLUE STARS, INDIGO STARS, and VIOLET STARS. The latter seven are labeled colored STARS and have two forms: normal and {augmented}.",
+                "description": "Includes WHITE STARS, GRAY STARS, RED STARS, ORANGE STARS, YELLOW STARS, GREEN STARS, BLUE STARS, INDIGO STARS, and VIOLET STARS. The latter seven are labeled colored STARS and have two forms: normal and {augmented}. The master of the STARS is the one who holds them.",
                 "interaction": "While on STARGAZER, clicking the plus button of a color converts one of the WHITE STARS into it, and clicking the minus button converts it back. Right-clicking either button, or clicking it while holding Ctrl or Alt, converts up to 10 at once. On the keyboard, in Stars mode, 1 to 7 select a color, - and = remove and add one, and holding Alt changes up to 10 at once."
             },
             "starfall": {

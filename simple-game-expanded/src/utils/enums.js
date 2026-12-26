@@ -328,6 +328,7 @@ export const effectKeys = Object.freeze({
     ROUNDED_DOWN: "roundedDown",
     ROUNDED_UP: "roundedUp",
     FOR_EVERY: "forEvery",
+    ENTITY: "entity",
     CAP: "capResource",
     FILL: "fillResource",
     MISSING: "missingAmount",

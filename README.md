@@ -1,109 +1,99 @@
 # Simple Game
 
-A turn-based combat and resource-management game built with React and Vite. Both players take turns executing actions, managing resource pools, and countering their opponent. A match ends when either player's health or max health reaches 0, ending in victory, defeat, or a draw.
+A turn-based combat game between two players, built with React and Vite. The rules start simple: attack, guard, heal, and manage your mana. Each enemy you defeat adds a new way to fight, and any of them can be combined.
 
-![Setup Print](readme-assets/simple-game-setup.png)
+**Play it at [simple-game-hd.vercel.app](https://simple-game-hd.vercel.app/)**, in English or Brazilian Portuguese.
 
-Simple Game Expanded can be played at: https://simple-game-hd.vercel.app/
+![The setup of a match](readme-assets/simple-game-setup.png)
 
-## Pre-Battle Setup & Attribute Allocation
+## How a match works
 
-Before starting a match, players configure battle settings during the setup phase:
+Each player distributes 10 points between two attributes: **Strength**, which increases the damage of certain actions, and **Defense**, which decreases the physical damage taken.
 
-* **Attribute Allocation:** Players have 10 base attribute points to distribute freely between two core attributes:
-  * **Str (Strength):** Increases the damage dealt by certain offensive actions.
-  * **Def (Defense):** Decreases the physical damage taken.
-* **Stat Distribution Modes:** Stat points can be allocated manually or assigned through preset distribution modes:
-  * **Custom:** Manual point distribution, with an optional random roller.
-  * **Challenge:** Assigns the preset attribute distribution used by the controller in Progression Mode.
-  * **Balanced:** Splits points evenly between Str and Def.
-  * **Full Str / Full Def:** Assigns all 10 available points into a single attribute.
-* **Match Configuration:** Players choose who takes the first turn (Player One, Player Two, or Random) and set the controller for each entity (Human manual control or autonomous AI archetypes).
+In every round, each player has a turn to act. Most actions end the turn, but some are free. A player whose Health or Max Health reaches 0 loses, and if it happens to both at once, the match ends in a draw.
 
-## Battle Structure
+You don't need to learn the rules beforehand:
 
-A basic round consists of the following phases, though rounds can be extended with additional transitional phases:
+- **Tooltips:** middle-click almost anything on the screen to see what it does. Highlighted terms open their own tooltips.
+- **Glossary:** every rule in the game, with search.
+- **Simulations:** hover over an action to see its exact outcome before using it.
 
-* **Round Start:** A transitional phase at the start of a round.
-* **Turn:** An active player's sequence, subdivided into three subphases:
-  * **Upkeep:** Applies turn-start triggers, states, and resource conversions.
-  * **Plan:** The player executes available actions and manages combat interactions.
-  * **Commit:** Applies turn-end effects, resource decays, and damage over time.
-* **Round End:** A transitional phase concluding the active round.
+## Game modes
 
-## Resources
+- **Progression Mode:** face ten AIs, one at a time, unlocking new actions along the way. Recommended for new players.
+- **Custom matches:** every action is available from the start. Each side can be played by a person or by any of the AIs, so you can play against a friend on the same screen, or watch two AIs fight.
 
-Abilities that consume resources draw from **Mitigation Resources**, **Free Resources**, and **Limited Resources** in that order, while resource restoration occurs in reverse:
+### The enemies
 
-* **Mitigation Resources:** Temporary defensive pools that absorb incoming physical and piercing damage before health is lost.
-* **Free Resources:** Uncapped pools used to scale damage, fuel actions, or trigger mechanical effects.
-* **Limited Resources:** Primary capacity pools (health and mana) with non-fixed caps that route overflow recovery into secondary pools.
-* **Overflown Resources:** Secondary pools gained when restoring limited resources above their cap, consumed before primary resources.
-* **Fixed Resources:** Percentage-based meters with strict limits that track mechanic progress, trigger state transformations, or modify damage parameters.
-* **Ranked Resources:** Tier-based counters that scale the strength of specific effects.
-* **Global Resources:** Shared battleground pools that affect both players.
+| Enemy               | Fights with                                     |
+| ------------------- | ----------------------------------------------- |
+| **Warlock**         | A mana advantage that strengthens its attacks   |
+| **Bloodknight**     | Its own health, traded for attributes           |
+| **Paladin**         | Shields that build up divine power              |
+| **Shadow Sorcerer** | Flames that burn both players                   |
+| **Cyborg**          | Lasers, and the heat they build up              |
+| **Maestro**         | The balance between offense and defense         |
+| **Augur**           | Runes that are stored, then detonated           |
+| **Voyager**         | Stars of seven colors, each with its own effect |
+| **Lunatic**         | Elemental crystals and the phases of the moon   |
+| **Seraph**          | Ascension, virtue, and sin                      |
 
-## Progression Mode
+### Secret codes
 
-- **Warlock:** Focuses on Special Attack damage scaling based on mana imbalance.
-- **Bloodknight:** Uses Sacrifice to convert health into extra attributes.
-- **Paladin:** Generates mitigation shields and builds divine energy to scale Strength and restore resources.
-- **Shadow Sorcerer:** Enters Umbral Core to manage self-damaging burn loops and restoration triggers.
-- **Cyborg:** Fires laser attacks while managing heat buildup and dynamo charge.
-- **Maestro:** Manipulates Sonority through offensive and defensive actions, using Babel and The Sound of Silence to invert its polarity.
-- **Augur:** Sockets runes into an array through actions and detonates them with Curse.
-- **Voyager:** Assigns colored stars to resolve Starfall effects.
-- **Lunatic:** Configures elemental crystal combinations and adapts actions according to the mirrored moon phase.
-- **Seraph:** Ascend through the Heavenly Choirs, managing Edicts and Tarnishment to deliver the final Judgement.
+During the setup, the Code panel (**C**) accepts codes that skip an enemy of Progression Mode. The code is the name of the enemy, such as `WARLOCK` or `SHADOW SORCERER`. It unlocks the action and the next enemy that defeating it would, but the skipped enemy doesn't count as defeated.
 
-## Controls & Shortcuts
+There is one more code, which unlocks something else. It's revealed at the end of Progression Mode, to those who defeat all ten enemies.
 
-* **Spacebar:** Starts a match, pauses/resumes automatic turn progression timers during a match, or continues to the next opponent after a win in Progression Mode.
-* **Welcome, continue, and completion screens:** Spacebar presses the main button. M plays Custom on the welcome screen, and Alt + R resets the match on the continue screen.
-* **Middle Mouse Click (Wheel):** Click on any term or UI element to open a tooltip; clicking highlighted terms inside opens nested tooltips. Hovering an element shows its name, which can be turned off in the settings.
-* **Hover Over Actions:** Simulates the immediate outcome of an action (can be combined with Shift). Can be turned off in the settings.
-* **Shift (Hold):** Simulates turn-end effects and upcoming Starfall resolutions. Can be set to toggle or turned off in the settings.
-* **Ctrl / Cmd (Hold):** Shows the next round on the timeline. Can be set to toggle or turned off in the settings.
-* **F / Shift + F:** Cycle through game speed settings (1x, 1.5x, 2x, or 4x) forwards or backwards.
-* **V:** Toggle Inf speed.
-* **E / Shift + E:** Switch to the next or previous number mode available (Actions, Elements, Stars, or Edicts).
-* **1 to 9, 0, -, =:** Use the action or interaction of the current number mode. The keys are shown on the buttons, and can be configured in the settings.
-* **Stars mode:** 1 to 7 select a color, - / = subtract or add a star (Alt for batches of 10), and 8 / 9 toggle the Crimson or Azure Constellation.
-* **Actions mode while ascended:** 1 to 4 use an action, 5 to 7 expunge a blasphemy, and 8 / 9 use a Star of Apocalypse or Genesis (Alt for batches of 10).
-* **Shift + number key (Actions mode):** Simulate it instead. The simulation stays after releasing Shift, and pressing the same keys again ends it.
-* **A:** Ascend, in any number mode.
-* **Z / X:** Undo or redo the previous action on the current turn.
-* **G / H / C:** Toggle the Glossary, History, or Code Insert panels.
-* **Setup codes:** The Code panel shows a code with the current setup (controllers, attributes, starting player, turn timer, and deathmatch), such as `S2-HUMAN.7.3-SERAPH.BEST-P1`. Entering it in the same panel loads that setup, and turns off Progression Mode.
-* **Q / K:** Toggle the Settings or the Shortcuts list.
-* **S:** Toggle the match statistics (after a match).
-* **M:** Toggle Progression Mode (setup screen).
-* **Esc:** Close the open tooltip or panel, leave the selected Planner or History step, hide the setup selection, or end the simulation of a number key.
-* **P:** Toggle the Planner, where you build a plan step by step (by hand or by an AI) and see the result of each step.
-* **↑ / ↓:** Browse the steps of the open Planner or History (the one with a selected step, if both are open).
-* **Home / End:** Go to the first or last step of the open Planner or History.
-* **L:** Play or stop the steps of the open History, at the current game speed.
-* **B:** Play from the selected History step: the match goes back to it, paused. Spacebar confirms and Esc cancels. Not available in Progression Mode.
-* **O / I:** Export the match to a file (while paused or after it ends), or import one (setup screen or after a match). An imported match can be browsed in the History, and continued if it wasn't over.
-* **Shift + O / I:** Export the steps of the open Planner to a file, or import them on top of the current state. Importing is not available in Progression Mode.
-* **Shift + R:** Restart the current match.
-* **Alt + R:** Reset the match and return to the setup screen.
-* **W:** Toggle which player starts a match (setup screen).
-* **E (setup screen):** Switch the selected player.
-* **↑ / ↓ (setup screen):** Move between the options of the selected player (Attributes, Controller, STR, and DEF).
-* **← / → (setup screen):** Change the selected option.
-* **R (setup screen):** Randomize the attributes of the selected player (Custom attributes only).
+## Features
 
-## Getting Started
+- **Timeline:** shows every phase of the round, and simulates the match up to any of them.
+- **Planner:** tests a sequence of moves for both players without changing the match.
+- **History:** goes back to any point of the match, and plays again from there.
+- **Statistics:** charts of the damage, actions, and resources of a finished match.
+- **Match files:** export a match to keep, share, or continue it.
+- **Setup codes:** share a setup as a short text, such as `S2-HUMAN.7.3-SERAPH.BEST-P1`, loaded in the same Code panel.
+- **Turn timer and Deathmatch:** optional limits for faster matches.
 
-### Prerequisites
+## Controls
 
-* Node.js (v18 or higher recommended)
-* npm
+Everything can be played with the mouse, and almost everything with the keyboard. These are the main keys, and **K** shows the full list in the game.
 
-### Installation
+| Key          | Effect                                 |
+| ------------ | -------------------------------------- |
+| Middle click | Open a tooltip                         |
+| Space        | Start, pause, or resume the match      |
+| 1 to =       | Use an action or interaction           |
+| E            | Change what the number keys do         |
+| Shift (hold) | Simulate up to the selected phase      |
+| Z / X        | Undo or redo                           |
+| F            | Change the game speed                  |
+| G / H / P    | Open the Glossary, History, or Planner |
+| Q            | Open the Settings                      |
 
-1. Clone the repository:
+## Running it locally
+
+Requires [Node.js](https://nodejs.org/) 20.19 or higher (22.13 or higher on version 22) and npm.
+
 ```bash
-git clone <repository-url>
-cd <project-folder>
+git clone https://github.com/HenriqueDrago/simple-game.git
+cd simple-game/simple-game-expanded
+npm install
+npm run dev
+```
+
+| Command                   | Effect                                                                       |
+| ------------------------- | ---------------------------------------------------------------------------- |
+| `npm run dev`             | Starts the development server                                                |
+| `npm run build`           | Builds the game to `dist/`                                                   |
+| `npm run preview`         | Serves the build                                                             |
+| `npm run lint`            | Runs ESLint                                                                  |
+| `npx tsx src/cli/eval.js` | Plays the AIs against each other and saves the results, to check the balance |
+
+## Project structure
+
+- `simple-game-expanded/`: the current game.
+    - `src/utils/`: the game engine and the AIs.
+    - `src/components/` and `src/contexts/`: the interface.
+    - `src/locales/`: every text of the game, one file per language, with writing guidelines.
+    - `src/cli/`: scripts that run the engine without the interface.
+- `simple-game-classic/`: the original version, in plain HTML, CSS, and JavaScript.

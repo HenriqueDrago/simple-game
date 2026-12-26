@@ -336,6 +336,7 @@ export const GENERAL_GROUPS = {
     [glossaryGroupKeys.TERMS]: {
         [entryTypes.CATEGORY]: entryTypes.CATEGORY,
         [entryTypes.MECHANIC]: entryTypes.CATEGORY,
+        [effectKeys.ENTITY]: entryTypes.MECHANIC,
         [effectKeys.CAP]: entryTypes.MECHANIC,
         [effectKeys.FILL]: entryTypes.MECHANIC,
         [effectKeys.MISSING]: entryTypes.MECHANIC,

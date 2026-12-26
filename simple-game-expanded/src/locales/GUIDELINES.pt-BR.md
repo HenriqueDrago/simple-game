@@ -256,6 +256,7 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | ------------ | ---------------------- |
 | CATEGORY     | CATEGORIA              |
 | MECHANIC     | MECÂNICA               |
+| ENTITY       | ENTIDADE               |
 | CAP          | LIMITE                 |
 | FILL         | PREENCHIMENTO          |
 | MISSING      | FALTANTE               |

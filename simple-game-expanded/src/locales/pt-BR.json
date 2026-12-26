@@ -396,6 +396,11 @@
                 "title": "Mecânica",
                 "description": "Um sistema central do jogo."
             },
+            "entity": {
+                "name": "ENTIDADE",
+                "title": "Entidade",
+                "description": "Qualquer um dos jogadores em uma PARTIDA. O usuário é quem usa uma das AÇÕES, e o alvo é quem é afetado por uma das AÇÕES ou por dano. Em outros efeitos, \"a entidade\" e \"si\" se referem a quem tem o efeito. \"Todas as entidades\" inclui a si."
+            },
             "capResource": {
                 "name": "LIMITE",
                 "title": "Limite",
@@ -860,7 +865,7 @@
             "star": {
                 "name": "ESTRELAS",
                 "title": "Estrelas",
-                "description": "Inclui ESTRELAS BRANCAS, ESTRELAS CINZA, ESTRELAS VERMELHAS, ESTRELAS LARANJA, ESTRELAS AMARELAS, ESTRELAS VERDES, ESTRELAS AZUIS, ESTRELAS ÍNDIGO e ESTRELAS VIOLETA. As sete últimas são chamadas de ESTRELAS coloridas e têm duas formas: normal e {aprimorada}.",
+                "description": "Inclui ESTRELAS BRANCAS, ESTRELAS CINZA, ESTRELAS VERMELHAS, ESTRELAS LARANJA, ESTRELAS AMARELAS, ESTRELAS VERDES, ESTRELAS AZUIS, ESTRELAS ÍNDIGO e ESTRELAS VIOLETA. As sete últimas são chamadas de ESTRELAS coloridas e têm duas formas: normal e {aprimorada}. O mestre das ESTRELAS é quem as possui.",
                 "interaction": "Enquanto em OBSERVADOR DAS ESTRELAS, clicar no botão de mais de uma cor converte uma das ESTRELAS BRANCAS nela, e clicar no de menos a converte de volta. Clicar com o botão direito em qualquer um dos dois, ou clicar neles segurando Ctrl ou Alt, converte até 10 de uma vez. No teclado, no modo Estrelas, 1 a 7 selecionam uma cor, - e = removem e adicionam uma, e segurar Alt altera até 10 de uma vez."
             },
             "starfall": {
