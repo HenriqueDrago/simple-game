@@ -3,10 +3,15 @@ import Switch from "./Switch";
 import MenuKeyHint from "./MenuKeyHint";
 import KeyTags from "./KeyTags";
 import {
+    BookOpen,
+    Code,
+    History,
     Keyboard,
+    ListChecks,
     Pause,
     Play,
     Redo2,
+    RefreshCw,
     RotateCcw,
     Settings,
     ChevronsLeft,
@@ -63,8 +68,13 @@ function Header({ handleMatchImport }) {
         timerLimits,
         turnTimeLeft,
     } = useGame();
-    const { setUIElements, setGlossarySpecs, setPersistentUI, heldKeys } =
-        useUI();
+    const {
+        setUIElements,
+        setGlossarySpecs,
+        persistentUI,
+        setPersistentUI,
+        heldKeys,
+    } = useUI();
 
     const battleState = game.status;
     const isSetup = battleState === turnStatus.SETUP;
@@ -107,16 +117,139 @@ function Header({ handleMatchImport }) {
         setUIElements((prev) => ({ ...prev, deathmatchPanel: true }));
     };
 
+    const openGlossary = () => {
+        setGlossarySpecs(INITIAL_GLOSSARY_SPECS);
+        setUIElements((prev) => ({ ...prev, glossary: true }));
+    };
+
+    const isPlannerOpen = gameSettings.planner && persistentUI.planner;
+
     return (
         <header className="hdr-scoreboard-bar">
             <div className="hdr-left">
-                <span
-                    className="hdr-main-title"
-                    data-tooltip={effectKeys.SIMPLE_GAME}
-                >
-                    {DESCRIPTIONS[effectKeys.SIMPLE_GAME].title}
-                </span>
-                <KeyTags />
+                <div className="hdr-title-box">
+                    <span
+                        className="hdr-main-title"
+                        data-tooltip={effectKeys.SIMPLE_GAME}
+                    >
+                        {DESCRIPTIONS[effectKeys.SIMPLE_GAME].title}
+                    </span>
+                    <KeyTags />
+                </div>
+
+                {isSetup ? (
+                    <button className="btn-main hdr-btn" onClick={handleStart}>
+                        {interfaceText.header.start}
+                        <MenuKeyHint label="Space" />
+                    </button>
+                ) : (
+                    <div className="hdr-group">
+                        <button
+                            aria-label={
+                                game?.paused
+                                    ? interfaceText.header.resume
+                                    : interfaceText.header.pause
+                            }
+                            data-hover-name
+                            className="btn-main hdr-btn hdr-icon-btn"
+                            onClick={handlePause}
+                        >
+                            <MenuKeyHint label="Space" />
+                            {game?.paused ? (
+                                <Play size={18} />
+                            ) : (
+                                <Pause size={18} />
+                            )}
+                        </button>
+
+                        <button
+                            aria-label={interfaceText.header.undo}
+                            data-hover-name
+                            className="btn-main hdr-btn hdr-icon-btn"
+                            onClick={() => {
+                                handleUndo();
+                            }}
+                            disabled={
+                                matchOver ||
+                                !game?.undoPile ||
+                                game.undoPile.length <= 0
+                            }
+                        >
+                            <Undo2 size={18} />
+                            <MenuKeyHint label="Z" />
+                        </button>
+
+                        <button
+                            aria-label={interfaceText.header.redo}
+                            data-hover-name
+                            className="btn-main hdr-btn hdr-icon-btn"
+                            onClick={() => {
+                                handleRedo();
+                            }}
+                            disabled={
+                                matchOver ||
+                                !game?.redoPile ||
+                                game.redoPile.length <= 0
+                            }
+                        >
+                            <Redo2 size={18} />
+                            <MenuKeyHint label="X" />
+                        </button>
+
+                        <button
+                            aria-label={formatText(
+                                interfaceText.header.gameSpeed,
+                                {
+                                    speed: speedLabel,
+                                },
+                            )}
+                            data-hover-name
+                            className="btn-main hdr-btn hdr-icon-btn hdr-speed-btn"
+                            onClick={(e) => {
+                                handleSpeed(e.shiftKey ? -1 : 1);
+                            }}
+                        >
+                            {speedLabel}
+                            <MenuKeyHint label="F" />
+                            {heldKeys.shift && (
+                                <span className="hdr-shift-badge">
+                                    <ChevronsLeft size={10} strokeWidth={3} />
+                                </span>
+                            )}
+                        </button>
+
+                        <button
+                            aria-label={
+                                heldKeys.shift
+                                    ? interfaceText.common.retry
+                                    : interfaceText.common.reset
+                            }
+                            data-hover-name
+                            className="btn-main hdr-btn hdr-icon-btn hdr-reset-btn"
+                            onClick={(e) => {
+                                setUIElements((prev) => ({
+                                    ...prev,
+
+                                    continueModal: false,
+                                }));
+                                if (e.shiftKey) {
+                                    handleRetry();
+                                } else {
+                                    handleResetGame();
+                                }
+                            }}
+                        >
+                            {heldKeys.shift ? (
+                                <RefreshCw size={18} />
+                            ) : (
+                                <RotateCcw size={18} />
+                            )}
+                            <MenuKeyHint
+                                label={heldKeys.shift ? "Shift+R" : "Alt+R"}
+                            />
+                        </button>
+                    </div>
+                )}
             </div>
 
             <div className="hdr-center">
@@ -303,235 +436,125 @@ function Header({ handleMatchImport }) {
             </div>
 
             <div className="hdr-right">
-                {!isSetup && (
+                <div className="hdr-group">
+                    {isSetup ? (
+                        <button
+                            aria-label={interfaceText.codes.title}
+                            data-hover-name
+                            className="btn-main hdr-btn hdr-icon-btn"
+                            onClick={() => {
+                                setUIElements((prev) => ({
+                                    ...prev,
+                                    insertCode: !prev.insertCode,
+                                }));
+                            }}
+                        >
+                            <Code size={18} />
+                            <MenuKeyHint label="C" />
+                        </button>
+                    ) : (
+                        <>
+                            <button
+                                aria-label={interfaceText.planner.title}
+                                aria-pressed={isPlannerOpen}
+                                data-hover-name
+                                className={`btn-main hdr-btn hdr-icon-btn${isPlannerOpen ? " is-open" : ""}`}
+                                disabled={!gameSettings.planner}
+                                onClick={() => {
+                                    if (!plan) {
+                                        handlePlanStart();
+                                    }
+                                    setPersistentUI((prev) => ({
+                                        ...prev,
+                                        planner: !prev.planner,
+                                    }));
+                                }}
+                            >
+                                <ListChecks size={18} />
+                                <MenuKeyHint label="P" />
+                            </button>
+                            <button
+                                aria-label={interfaceText.history.title}
+                                aria-pressed={persistentUI.history}
+                                data-hover-name
+                                className={`btn-main hdr-btn hdr-icon-btn${persistentUI.history ? " is-open" : ""}`}
+                                onClick={() => {
+                                    setPersistentUI((prev) => ({
+                                        ...prev,
+                                        history: !prev.history,
+                                    }));
+                                }}
+                            >
+                                <History size={18} />
+                                <MenuKeyHint label="H" />
+                            </button>
+                        </>
+                    )}
                     <button
-                        aria-label={
-                            game?.paused
-                                ? interfaceText.header.resume
-                                : interfaceText.header.pause
-                        }
+                        aria-label={interfaceText.glossary.title}
                         data-hover-name
                         className="btn-main hdr-btn hdr-icon-btn"
-                        onClick={handlePause}
+                        onClick={openGlossary}
                     >
-                        <MenuKeyHint label="Space" />
-                        {game?.paused ? (
-                            <Play size={18} />
-                        ) : (
-                            <Pause size={18} />
-                        )}
+                        <BookOpen size={18} />
+                        <MenuKeyHint label="G" />
                     </button>
-                )}
+                </div>
 
-                {!isSetup && (
+                <div className="hdr-group">
+                    {isSetup ? (
+                        <button
+                            aria-label={interfaceText.common.importMatch}
+                            data-hover-name
+                            className="btn-main hdr-btn hdr-icon-btn"
+                            onClick={handleMatchImport}
+                        >
+                            <Upload size={18} />
+                            <MenuKeyHint label="I" />
+                        </button>
+                    ) : (
+                        <button
+                            aria-label={interfaceText.common.exportMatch}
+                            data-hover-name
+                            className="btn-main hdr-btn hdr-icon-btn"
+                            disabled={!canExportMatch}
+                            onClick={handleMatchExport}
+                        >
+                            <Download size={18} />
+                            <MenuKeyHint label="O" />
+                        </button>
+                    )}
+
                     <button
-                        aria-label={interfaceText.header.undo}
-                        data-hover-name
+                        aria-label={DESCRIPTIONS[effectKeys.SHORTCUTS].title}
                         className="btn-main hdr-btn hdr-icon-btn"
-                        onClick={() => {
-                            handleUndo();
-                        }}
-                        disabled={
-                            matchOver ||
-                            !game?.undoPile ||
-                            game.undoPile.length <= 0
-                        }
-                    >
-                        <Undo2 size={18} />
-                        <MenuKeyHint label="Z" />
-                    </button>
-                )}
-
-                {!isSetup && (
-                    <button
-                        aria-label={interfaceText.header.redo}
-                        data-hover-name
-                        className="btn-main hdr-btn hdr-icon-btn"
-                        onClick={() => {
-                            handleRedo();
-                        }}
-                        disabled={
-                            matchOver ||
-                            !game?.redoPile ||
-                            game.redoPile.length <= 0
-                        }
-                    >
-                        <Redo2 size={18} />
-                        <MenuKeyHint label="X" />
-                    </button>
-                )}
-
-                {!isSetup && (
-                    <button
-                        aria-label={formatText(interfaceText.header.gameSpeed, {
-                            speed: speedLabel,
-                        })}
-                        data-hover-name
-                        className="btn-main hdr-btn hdr-icon-btn hdr-speed-btn"
-                        onClick={(e) => {
-                            handleSpeed(e.shiftKey ? -1 : 1);
-                        }}
-                    >
-                        {speedLabel}
-                        <MenuKeyHint label="F" />
-                        {heldKeys.shift && (
-                            <span className="hdr-shift-badge">
-                                <ChevronsLeft size={10} strokeWidth={3} />
-                            </span>
-                        )}
-                    </button>
-                )}
-
-                {isSetup ? (
-                    <button className="btn-main hdr-btn" onClick={handleStart}>
-                        {interfaceText.header.start}
-                        <MenuKeyHint label="Space" />
-                    </button>
-                ) : (
-                    <button
-                        className="btn-main hdr-btn"
-                        onClick={(e) => {
-                            setUIElements((prev) => ({
-                                ...prev,
-
-                                continueModal: false,
-                            }));
-                            if (e.shiftKey) {
-                                handleRetry();
-                            } else {
-                                handleResetGame();
-                            }
-                        }}
-                    >
-                        <span className="hdr-reset-labels">
-                            <span className={heldKeys.shift ? "is-hidden" : ""}>
-                                {interfaceText.common.reset}
-                            </span>
-                            <span className={heldKeys.shift ? "" : "is-hidden"}>
-                                {interfaceText.common.retry}
-                            </span>
-                        </span>
-                        <MenuKeyHint
-                            label={heldKeys.shift ? "Shift+R" : "Alt+R"}
-                        />
-                    </button>
-                )}
-
-                <button
-                    className="btn-main hdr-btn"
-                    onClick={() => {
-                        setGlossarySpecs(INITIAL_GLOSSARY_SPECS);
-                        setUIElements((prev) => ({
-                            ...prev,
-                            glossary: true,
-                        }));
-                    }}
-                >
-                    {interfaceText.glossary.title}
-                    <MenuKeyHint label="G" />
-                </button>
-
-                {!isSetup && (
-                    <button
-                        className="btn-main hdr-btn"
-                        disabled={!gameSettings.planner}
-                        onClick={() => {
-                            if (!plan) {
-                                handlePlanStart();
-                            }
-                            setPersistentUI((prev) => ({
-                                ...prev,
-                                planner: !prev.planner,
-                            }));
-                        }}
-                    >
-                        {interfaceText.planner.title}
-                        <MenuKeyHint label="P" />
-                    </button>
-                )}
-
-                {!isSetup && (
-                    <button
-                        className="btn-main hdr-btn"
-                        onClick={() => {
-                            setPersistentUI((prev) => ({
-                                ...prev,
-                                history: !prev.history,
-                            }));
-                        }}
-                    >
-                        {interfaceText.history.title}
-                        <MenuKeyHint label="H" />
-                    </button>
-                )}
-
-                {isSetup && (
-                    <button
-                        className="btn-main hdr-btn"
                         onClick={() => {
                             setUIElements((prev) => ({
                                 ...prev,
-                                insertCode: !prev.insertCode,
+                                shortcutsPanel: true,
+                            }));
+                        }}
+                        data-tooltip={effectKeys.SHORTCUTS}
+                    >
+                        <Keyboard size={18} />
+                        <MenuKeyHint label="K" />
+                    </button>
+
+                    <button
+                        aria-label={interfaceText.settings.title}
+                        data-hover-name
+                        className="btn-main hdr-btn hdr-icon-btn"
+                        onClick={() => {
+                            setUIElements((prev) => ({
+                                ...prev,
+                                settingsPanel: true,
                             }));
                         }}
                     >
-                        {interfaceText.codes.title}
-                        <MenuKeyHint label="C" />
+                        <Settings size={18} />
+                        <MenuKeyHint label="Q" />
                     </button>
-                )}
-
-                {isSetup ? (
-                    <button
-                        aria-label={interfaceText.common.importMatch}
-                        data-hover-name
-                        className="btn-main hdr-btn hdr-icon-btn"
-                        onClick={handleMatchImport}
-                    >
-                        <Upload size={18} />
-                        <MenuKeyHint label="I" />
-                    </button>
-                ) : (
-                    <button
-                        aria-label={interfaceText.common.exportMatch}
-                        data-hover-name
-                        className="btn-main hdr-btn hdr-icon-btn"
-                        disabled={!canExportMatch}
-                        onClick={handleMatchExport}
-                    >
-                        <Download size={18} />
-                        <MenuKeyHint label="O" />
-                    </button>
-                )}
-
-                <button
-                    aria-label={DESCRIPTIONS[effectKeys.SHORTCUTS].title}
-                    className="btn-main hdr-btn hdr-icon-btn"
-                    onClick={() => {
-                        setUIElements((prev) => ({
-                            ...prev,
-                            shortcutsPanel: true,
-                        }));
-                    }}
-                    data-tooltip={effectKeys.SHORTCUTS}
-                >
-                    <Keyboard size={18} />
-                    <MenuKeyHint label="K" />
-                </button>
-
-                <button
-                    aria-label={interfaceText.settings.title}
-                    data-hover-name
-                    className="btn-main hdr-btn hdr-icon-btn"
-                    onClick={() => {
-                        setUIElements((prev) => ({
-                            ...prev,
-                            settingsPanel: true,
-                        }));
-                    }}
-                >
-                    <Settings size={18} />
-                    <MenuKeyHint label="Q" />
-                </button>
+                </div>
             </div>
         </header>
     );

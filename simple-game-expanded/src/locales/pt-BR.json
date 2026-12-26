@@ -1719,7 +1719,7 @@
         "codes": {
             "title": "Código",
             "placeholder": "DIGITE O CÓDIGO...",
-            "submit": "Enviar",
+            "submit": "Aplicar",
             "currentSetup": "Preparação atual",
             "copy": "Copiar código de preparação",
             "copied": "Copiado",
