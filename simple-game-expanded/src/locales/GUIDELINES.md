@@ -9,7 +9,7 @@ Never address the reader directly. Describe what happens to "self", "the user", 
 - Bad: "You gain 1 MANA."
 - Good: "Gains 1 MANA."
 
-Exception: the descriptions of the enemies tell the player how to unlock what comes next, with this sentence: "In PROGRESSION MODE, defeat this enemy to unlock SACRIFICE and the PALADIN enemy."
+Exception: the descriptions of the enemies tell the player how to unlock what comes next, with this sentence: "In PROGRESSION MODE, defeat this enemy to unlock SACRIFICE and the PALADIN enemy." "Enemy" is only needed to tell the enemy apart from the ACTION in the same sentence. The WARLOCK unlocks no ACTION, so its sentence leaves it out: "In PROGRESSION MODE, defeat this enemy to unlock the BLOODKNIGHT."
 
 ## Rule 2
 
@@ -120,7 +120,7 @@ Refer to entities as follows:
 - In STATES, ELEMENTAL CRYSTALS elements, EDICTS, RUNES, and BLASPHEMIES entries, assume self; only specify the entity when it is someone else.
   - Example: "Raises DAMAGE REDUCTION by 50%." (GUARDING), "Raises DEFENSE by MOONLIGHT." (FROST)
 - For DAMAGE MODIFIERS, SPIRITUAL ORDINANCES, and ATTRIBUTES being changed, assume self unless stated otherwise. ATTRIBUTES used as a scaling source still name their owner.
-  - Example: "Raises WEAKNESS and FRAGILITY equal to the entity's BAD OMEN."
+  - Example: "Raises WEAKNESS and FRAGILITY by the entity's BAD OMEN."
   - Example: "Raises DEFENSE by the user's STRENGTH."
 - When a rate counts an amount the entity holds ("for every"), write "X on self" (or "X on the battlefield" for JOINT RESOURCES that belong to the battlefield) instead of the possessive form.
   - Bad: "Raises STRENGTH for every 5% of the entity's DIVINE SPARK."
@@ -174,7 +174,7 @@ When referring to amounts of a LIMITED RESOURCE:
 - Use "missing" for the gap between its max and its current amount.
   - Example: "Replenishes missing MANA by 30% of the user's MAX MANA."
 - Use "current" for the filled amount, explicitly excluding its OVERFLOWN RESOURCES.
-  - Example: "Converts current MANA equal to 30% of the user's MAX MANA into PAST MEMORIES." (RUNE OF URD)
+  - Example: "Converts current MANA equal to 30% of MAX MANA into PAST MEMORIES." (RUNE OF URD)
 - Use "total" to include its OVERFLOWN RESOURCES, only where leaving it out would be ambiguous, such as effects that halve or compare it.
   - Example: "Halves the user's total HEALTH." (SACRIFICE, LUNAR SHED)
   - Example: "Halves the entity's total ENLIGHTENMENT." (EDICT OF ANGELS)
@@ -184,7 +184,7 @@ When referring to amounts of a LIMITED RESOURCE:
 Use these verbs when something becomes available:
 
 - "enables" when an entry passively causes a unique UI segment to be displayed.
-  - Example: "Enables RUNIC ARRAY." (VISIONARY), "Enables the CODEX OF BLASPHEMY."
+  - Example: "Enables the RUNIC ARRAY." (VISIONARY), "Enables the CODEX OF BLASPHEMY."
 - "enables" / "disables" when effects are turned on or off.
   - Example: "Enables the effects of FROST, NATURE, …" (SHATTERED), "Disables LUNACY's FRAGILITY."
 - "unlocks" when an option becomes selectable.

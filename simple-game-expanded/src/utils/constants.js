@@ -280,6 +280,7 @@ export const GENERAL_GROUPS = {
     },
     [glossaryGroupKeys.TURNS]: {
         [effectKeys.MATCH]: entryTypes.MECHANIC,
+        [effectKeys.GAME_OVER]: entryTypes.MECHANIC,
         [entryTypes.BATTLE_PHASE]: entryTypes.CATEGORY,
         [effectKeys.ROUND]: entryTypes.BATTLE_PHASE,
         [roundPhases.ROUND_START]: entryTypes.BATTLE_PHASE,

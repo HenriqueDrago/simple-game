@@ -28,8 +28,15 @@ export const keywordDictionary = {};
 // Entries by lowercase term, matched inside braces
 export const termDictionary = {};
 for (const [originalKey, entry] of allEntries) {
-    const { name, description, interaction, type } = entry;
-    const linked = { name, description, interaction, type, originalKey };
+    const { name, description, unlockedDescription, interaction, type } = entry;
+    const linked = {
+        name,
+        description,
+        unlockedDescription,
+        interaction,
+        type,
+        originalKey,
+    };
     keywordDictionary[name] = linked;
     for (const term of entry.terms ?? []) {
         termDictionary[term.toLowerCase()] = linked;
@@ -52,6 +59,11 @@ export const markerRegex = /(⌊[^⌋]*⌋|⌈[^⌉]*⌉|\{[^}]*\})/g;
 
 export function removeMarkers(text) {
     return text.replace(/[⌊⌋⌈⌉{}]/g, "");
+}
+
+// Description of an entry, with the Chronomancer entries once unlocked
+export function getDescription(entry, isChronoUnlocked) {
+    return (isChronoUnlocked && entry.unlockedDescription) || entry.description;
 }
 
 export function getKeyName(key) {

@@ -31,20 +31,22 @@ export default function PlayerController({ entityKey }) {
             >
                 {DESCRIPTIONS[effectKeys.CONTROLLER].title}
             </label>
-            <select
-                id={`player-controller-${entityKey}`}
-                value={controller}
-                disabled={!canChange}
-                onChange={(e) =>
-                    handleControllerChange(e.target.value, entityKey)
-                }
-            >
-                {Object.entries(presetAi).map(([aiKey, { name }]) => (
-                    <option key={aiKey} value={aiKey}>
-                        {name}
-                    </option>
-                ))}
-            </select>
+            <div className="player-controller-menu" data-tooltip={controller}>
+                <select
+                    id={`player-controller-${entityKey}`}
+                    value={controller}
+                    disabled={!canChange}
+                    onChange={(e) =>
+                        handleControllerChange(e.target.value, entityKey)
+                    }
+                >
+                    {Object.entries(presetAi).map(([aiKey, { name }]) => (
+                        <option key={aiKey} value={aiKey}>
+                            {name}
+                        </option>
+                    ))}
+                </select>
+            </div>
         </div>
     );
 }

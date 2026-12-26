@@ -1,5 +1,5 @@
 /* global process */
-import { ENTRY_GROUPS } from "../utils/constants";
+import { CHRONOMANCER_ENTRIES, ENTRY_GROUPS } from "../utils/constants";
 import en from "../locales/en.json";
 import fs from "node:fs";
 import path from "node:path";
@@ -19,7 +19,7 @@ function getTexts(node, prefix = "") {
     );
 }
 
-// The code decides the entries, and English decides which have an interaction and the interface texts
+// The code decides the entries, and English decides which have an interaction or unlocked description and the interface texts
 const expectedPaths = new Set([
     ...Object.entries(ENTRY_GROUPS).flatMap(([group, entries]) =>
         Object.keys(entries).flatMap((key) =>
@@ -30,7 +30,9 @@ const expectedPaths = new Set([
     ),
     ...getTexts(en.entries, "entries.")
         .map(([textPath]) => textPath)
-        .filter((textPath) => textPath.endsWith(".interaction")),
+        .filter((textPath) =>
+            /\.(interaction|unlockedDescription)$/.test(textPath),
+        ),
     ...getTexts(en.interface, "interface.").map(([textPath]) => textPath),
 ]);
 
@@ -79,7 +81,34 @@ function getProblems(locale) {
         }
     }
 
-    return [...problems, ...getLinkProblems(locale)];
+    return [
+        ...problems,
+        ...getUnlockedProblems(locale),
+        ...getLinkProblems(locale),
+    ];
+}
+
+// Unlocked descriptions only add the names of the Chronomancer entries
+function getUnlockedProblems(locale) {
+    const names = CHRONOMANCER_ENTRIES.map(
+        (key) => locale.entries.game?.[key]?.name,
+    ).filter(Boolean);
+
+    return Object.entries(locale.entries).flatMap(([group, items]) =>
+        Object.entries(items)
+            .filter(
+                ([, { description, unlockedDescription }]) =>
+                    unlockedDescription !== undefined &&
+                    names.reduce(
+                        (text, name) => text.replaceAll(`${name}, `, ""),
+                        String(unlockedDescription),
+                    ) !== description,
+            )
+            .map(
+                ([key]) =>
+                    `different from description: entries.${group}.${key}.unlockedDescription`,
+            ),
+    );
 }
 
 // Terms and words in braces
@@ -119,7 +148,11 @@ function getLinkProblems(locale) {
     }
 
     for (const { entryPath, entry } of entries) {
-        for (const field of ["description", "interaction"]) {
+        for (const field of [
+            "description",
+            "unlockedDescription",
+            "interaction",
+        ]) {
             for (const [, word] of (entry[field] ?? "").matchAll(
                 /\{([^}]*)\}/g,
             )) {

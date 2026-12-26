@@ -6,6 +6,12 @@
     min-width: 0;
 }
 
+.player-controller-menu {
+    display: flex;
+    min-width: 0;
+    max-width: 100%;
+}
+
 .player-controller select {
     min-width: 0;
     padding: 2px 8px;
@@ -24,7 +30,7 @@
     border-color: #ffffff;
 }
 
-/* Same size as the enabled one */
+/* Same size as the enabled one, the mouse reaches the menu's tooltip */
 .player-controller select:disabled {
     background-color: transparent;
     color: rgba(255, 255, 255, 0.7);

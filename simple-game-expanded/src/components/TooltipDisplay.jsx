@@ -2,7 +2,11 @@ import { useEffect, useRef } from "react";
 import InteractionBox from "./InteractionBox";
 import Parser from "./Parser";
 import "./TooltipDisplay.css";
-import { DESCRIPTIONS, keywordDictionary } from "../utils/dictionary";
+import {
+    DESCRIPTIONS,
+    getDescription,
+    keywordDictionary,
+} from "../utils/dictionary";
 import { entryTypesMap, presetAi } from "../utils/constants";
 import { useUI } from "../contexts/UIContext";
 import { useGame } from "../contexts/GameContext";
@@ -11,7 +15,7 @@ import { progKeys } from "../utils/enums";
 function TooltipDisplay() {
     const scrollRef = useRef(null);
 
-    const { tooltipStack, handleSetTooltip } = useUI();
+    const { tooltipStack, handleSetTooltip, persistentUI } = useUI();
     const { game } = useGame();
 
     // Scroll to the start of the newest definition
@@ -96,7 +100,11 @@ function TooltipDisplay() {
 
                         <div className="tooltip-body">
                             <Parser
-                                rawText={activeTooltip.description}
+                                rawText={getDescription(
+                                    keywordDictionary[activeTooltip.keyword] ??
+                                        activeTooltip,
+                                    persistentUI.chronomancerUnlocked,
+                                )}
                                 depth={depth}
                             />
                         </div>

@@ -121,7 +121,10 @@ function ControlPanel({ entityKey }) {
                     >
                         {DESCRIPTIONS[effectKeys.CONTROLLER].title}
                     </label>
-                    <div className="control-box-input-group">
+                    <div
+                        className="control-box-input-group"
+                        data-tooltip={entity.controller}
+                    >
                         <select
                             id={`player-ai-${entityKey}`}
                             value={entity.controller}

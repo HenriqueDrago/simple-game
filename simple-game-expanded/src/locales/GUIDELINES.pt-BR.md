@@ -106,7 +106,7 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | At TURN START,                         | No COMEÇO DO TURNO,                    |
 | During ACTION PHASE,                   | Durante a FASE ATIVA,                  |
 | X. Then, Y.                            | X. Em seguida, Y.                      |
-| X, then Y.                             | X, depois Y.                           |
+| X, then Y.                             | X, então Y.                            |
 | becomes X                              | torna-se X                             |
 | instead / instead of                   | em vez disso / em vez de               |
 | Capped at 100%.                        | Limitado a 100%.                       |
@@ -118,6 +118,11 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | Cannot be used                         | Não pode ser usada                     |
 | This is a FREE ACTION.                 | Esta é uma AÇÃO LIVRE.                 |
 
+- "Then" entre dois efeitos da mesma frase é ", então", porque "depois" pode parecer que o segundo efeito acontece mais tarde e se confunde com "Depois de usar X,". Casos em que não se usa "então":
+    - No começo da frase, "Then," é "Em seguida,": "Em seguida, sai de EMISSÁRIO UNGIDO."
+    - Nas estratégias dos inimigos, em que o segundo passo vem mais tarde na PARTIDA, use "depois": "Usa SACRIFÍCIO para aumentar sua DEFESA, depois AEGIS para bloquear dano".
+    - Na ordem entre dois nomes, e não entre dois efeitos, use "depois": "para esgotar sua PRECOGNIÇÃO, depois sua MANA".
+- Depois de "então", o pronome vem antes do verbo: "então se torna CRESCENTE", e não "então torna-se CRESCENTE".
 - Una preposição e artigo normalmente: "igual à FORÇA do usuário", "igual ao dobro da DEFESA do usuário".
 - Quando o nome é plural, use "no valor de" em vez de "igual a": "Ganha LABAREDAS no valor da quantia total queimada."
 - Quando o valor é uma contagem de ESTRELAS, escreva "igual à quantia de": "Ganha DOMO FRATURADO igual à quantia de ESTRELAS AZUIS normais convertidas."
@@ -189,6 +194,7 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | Inglês              | Português             |
 | ------------------- | --------------------- |
 | MATCH               | PARTIDA               |
+| GAME OVER           | FIM DE JOGO           |
 | BATTLE PHASES       | FASES DE BATALHA      |
 | ROUND               | RODADA                |
 | ROUND START         | COMEÇO DA RODADA      |

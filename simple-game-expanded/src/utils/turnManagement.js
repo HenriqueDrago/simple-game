@@ -65,7 +65,6 @@ import {
     eyeKeys,
     whoStartsKeys,
     aiKeys,
-    progKeys,
     speedKeys,
     deathmatchKeys,
 } from "./enums.js";
@@ -1599,8 +1598,7 @@ export function startGame(prev) {
     if (
         post?.progressMode &&
         extractEntity(post, entityKeys.PLAYER_TWO)?.controller ===
-            aiKeys.BLOODKNIGHT &&
-        post?.progressStatus?.[aiKeys.BLOODKNIGHT] === progKeys.OPEN_UNDEFEATED
+            aiKeys.BLOODKNIGHT
     ) {
         const enemy = extractEntity(post, entityKeys.PLAYER_TWO);
         post = replaceEntity(

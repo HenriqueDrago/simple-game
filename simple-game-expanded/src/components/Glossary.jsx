@@ -21,6 +21,7 @@ import {
 import {
     DESCRIPTIONS,
     entryGroupMap,
+    getDescription,
     removeMarkers,
 } from "../utils/dictionary";
 import { aiKeys, progKeys } from "../utils/enums";
@@ -148,7 +149,9 @@ function Glossary() {
 
                 const nameMatch = regex.test(descData.name || "");
                 const descMatch = regex.test(
-                    removeMarkers(descData.description || ""),
+                    removeMarkers(
+                        getDescription(descData, isChronoUnlocked) || "",
+                    ),
                 );
                 const interactionMatch = regex.test(
                     removeMarkers(descData.interaction || ""),
@@ -164,7 +167,7 @@ function Glossary() {
         } catch {
             return rawItems;
         }
-    }, [rawItems, glossarySpecs]);
+    }, [rawItems, glossarySpecs, isChronoUnlocked]);
 
     // Search results are sorted by relevance, so they have no subheadings
     const hasSubheadings =
@@ -535,9 +538,10 @@ function Glossary() {
                                                     </div>
                                                     <div className="glossary-item-body">
                                                         <Parser
-                                                            rawText={
-                                                                descData.description
-                                                            }
+                                                            rawText={getDescription(
+                                                                descData,
+                                                                isChronoUnlocked,
+                                                            )}
                                                             onSelect={
                                                                 handleSelectEntry
                                                             }
