@@ -38,7 +38,7 @@
             "timeout": {
                 "name": "TIMEOUT",
                 "title": "Timeout",
-                "description": "Happens when a player under the TURN TIMER spends all their time per TURN. Their ACTION PHASE, or EXTRA TURN, ends with no ACTIONS used."
+                "description": "Happens when a player under the TURN TIMER runs out of time on their TURN. Their ACTION PHASE or EXTRA TURN ends immediately."
             },
             "fullTimeout": {
                 "name": "FULL TIMEOUT",
@@ -54,7 +54,7 @@
             "timeImmemorial": {
                 "name": "TIME IMMEMORIAL",
                 "title": "Time Immemorial",
-                "description": "Entered at the beginning of the MATCH by both players when enabled in CHRONOMANCER, which requires the time to be lost from the time bank. The user cannot die, and only loses the MATCH through a FULL TIMEOUT. Cannot be exited. When the user's CONDITION is reset or deleted, re-enter TIME IMMEMORIAL."
+                "description": "Entered at the beginning of the MATCH by both players when enabled in CHRONOMANCER, which requires the time to be lost from the time bank. The user cannot die, and only loses the MATCH through a FULL TIMEOUT. Cannot be exited. When the user's CONDITION is reset or deleted, re-enters TIME IMMEMORIAL."
             },
             "deathmatch": {
                 "name": "DEATHMATCH",
@@ -346,7 +346,7 @@
             "condition": {
                 "name": "CONDITION",
                 "title": "Condition",
-                "description": "Everything a player has in a MATCH, including their ATTRIBUTES, RESOURCES, and STATES. When a player's CONDITION is reset, everything returns to how it was at the start of the MATCH. When it is deleted, everything is removed without triggering any effects, and BASE ATTRIBUTES, MAX HEALTH, and MAX MANA become 0. That player can no longer act and loses the MATCH, unless they cannot die. If the CONDITION of both players is deleted, the MATCH ends in a draw."
+                "description": "Everything a player has in a MATCH, including their ATTRIBUTES, RESOURCES, and STATES. When a player's CONDITION is reset, everything returns to its starting value. When it is deleted, everything is removed without triggering any effects, and BASE ATTRIBUTES, MAX HEALTH, and MAX MANA become 0. That player can no longer act and loses the MATCH, unless they cannot die. If the CONDITION of both players is deleted, the MATCH ends in a draw."
             }
         },
         "terms": {
@@ -435,7 +435,7 @@
             "warlock": {
                 "name": "WARLOCK",
                 "title": "Warlock",
-                "description": "The first challenge. Focuses on the use of SPECIAL ATTACK and on replenishing MANA for maximizing its damage, utilizing HEAL or GUARD when at low HEALTH. In PROGRESSION MODE, defeating this enemy unlocks the BLOODKNIGHT enemy, alongside the new enemy's GLOSSARY entries and TOOLTIPS."
+                "description": "The first challenge. Uses GUARD to keep its MANA higher than the opponent's and strengthen SPECIAL ATTACK, switching to HEAL when at low HEALTH. In PROGRESSION MODE, defeat this enemy to unlock the BLOODKNIGHT."
             },
             "attack": {
                 "name": "ATTACK",
@@ -467,7 +467,7 @@
             "bloodknight": {
                 "name": "BLOODKNIGHT",
                 "title": "Bloodknight",
-                "description": "The second challenge. Uses SACRIFICE to increase its own STRENGTH, utilizing ATTACK and SPECIAL ATTACK to pressure the opponent or DEFENSIVE ACTIONS when at low HEALTH. In PROGRESSION MODE, defeating this enemy unlocks the SACRIFICE action and the PALADIN enemy, alongside the new enemy's GLOSSARY entries and TOOLTIPS. In PROGRESSION MODE, if this enemy hasn't been defeated yet, enters TUTORIAL at the beginning of the MATCH."
+                "description": "The second challenge. Uses SACRIFICE while at high HEALTH to raise its STRENGTH, then pressures the opponent with ATTACK and SPECIAL ATTACK. In PROGRESSION MODE, defeat this enemy to unlock SACRIFICE and the PALADIN enemy. If it hasn't been defeated yet in PROGRESSION MODE, enters TUTORIAL at the beginning of the MATCH."
             },
             "tutorial": {
                 "name": "TUTORIAL",
@@ -487,14 +487,14 @@
             "bloodSacrifice": {
                 "name": "BLOOD SACRIFICE",
                 "title": "Blood Sacrifice",
-                "description": "Capped by MAX HEALTH. Cannot be replenished. {Clogs} the HEALTH bar, preventing further healing. Raises ATTRIBUTES by the entity's BLOOD SACRIFICE. Raises DAMAGE REDUCTION by the percentage of the entity's MAX HEALTH filled by BLOOD SACRIFICE. When using HEAL, converts all the entity's BLOOD SACRIFICE back into HEALTH."
+                "description": "Capped by MAX HEALTH. Cannot be replenished. {Clogs} the HEALTH bar. Raises ATTRIBUTES by the entity's BLOOD SACRIFICE. Raises DAMAGE REDUCTION by the percentage of the entity's MAX HEALTH filled by BLOOD SACRIFICE. When using HEAL, converts all the entity's BLOOD SACRIFICE back into HEALTH."
             }
         },
         "paladin": {
             "paladin": {
                 "name": "PALADIN",
                 "title": "Paladin",
-                "description": "The third challenge. Focuses on the use of AEGIS to build up DIVINE SPARK, utilizing ATTACK to deal damage and dispose of harmful RADIANCE when suitable; after building enough DIVINE SPARK, shifts focus to SPECIAL ATTACK, utilizing AEGIS to restore RESOURCES via DIVINE SPARK overflow rules. In PROGRESSION MODE, defeating this enemy unlocks the AEGIS action and the SHADOW SORCERER enemy, alongside the new enemy's GLOSSARY entries and TOOLTIPS."
+                "description": "The third challenge. Uses SACRIFICE to raise its DEFENSE, then AEGIS to block damage and build up DIVINE SPARK, spending the MANA restored by its excess on SPECIAL ATTACK. In PROGRESSION MODE, defeat this enemy to unlock AEGIS and the SHADOW SORCERER enemy."
             },
             "aegis": {
                 "name": "AEGIS",
@@ -527,7 +527,7 @@
             "shadowSorcerer": {
                 "name": "SHADOW SORCERER",
                 "title": "Shadow Sorcerer",
-                "description": "The fourth challenge. Focuses on managing SHADOWFLAME, using SHADOW MANTLE to restore RESOURCES when at low amounts, and RITUAL OF ASH to convert SHADOWFLAME when at risk of losing control; uses BLACK MAYHEM to build CINDERS and pressure the opponent, eventually finishing with either BLACK MAYHEM burning or a DARK PROMISE restoration bomb. In PROGRESSION MODE, defeating this enemy unlocks the SHADOW PACT action and the CYBORG enemy, alongside the new enemy's GLOSSARY entries and TOOLTIPS."
+                "description": "The fourth challenge. Uses BLACK MAYHEM to burn both players while it is safe to do so, falling back on SHADOW MANTLE and RITUAL OF ASH when in danger, and on DARK PROMISE when the opponent would not survive it. In PROGRESSION MODE, defeat this enemy to unlock SHADOW PACT and the CYBORG enemy."
             },
             "shadowPact": {
                 "name": "SHADOW PACT",
@@ -604,7 +604,7 @@
             "cyborg": {
                 "name": "CYBORG",
                 "title": "Cyborg",
-                "description": "The fifth challenge. Focuses on the use of LASER, ending turns with DEFENSIVE ACTIONS for maximizing DYNAMO generation; avoids THERMAL OVERLOAD unless its opponent can be killed via MELTDOWN. In PROGRESSION MODE, defeating this enemy unlocks the DEPLOY action and the MAESTRO enemy, alongside the new enemy's GLOSSARY entries and TOOLTIPS."
+                "description": "The fifth challenge. Uses LASER to build up OVERHEAT, then DEFENSIVE ACTIONS to convert it into DYNAMO and CHARGE BARRIER, protecting itself while raising its ENERGY LEVEL, until it can kill the opponent with LASER or MELTDOWN. In PROGRESSION MODE, defeat this enemy to unlock DEPLOY and the MAESTRO enemy."
             },
             "deploy": {
                 "name": "DEPLOY",
@@ -661,7 +661,7 @@
             "maestro": {
                 "name": "MAESTRO",
                 "title": "Maestro",
-                "description": "The sixth challenge. Focuses on the use of LASER to shift SONORITY to its extremes; changing focus to BABEL and THE SOUND OF SILENCE when enough SONORITY has been built. In PROGRESSION MODE, defeating this enemy unlocks the ATTUNE action and the AUGUR enemy, alongside the new enemy's GLOSSARY entries and TOOLTIPS."
+                "description": "The sixth challenge. Uses LASER to bring its SONORITY to the minimum, then inverts it back and forth, using THE SOUND OF SILENCE to restore RESOURCES through HARMONY, and BABEL to consume them and wear the opponent down with DISSONANCE. In PROGRESSION MODE, defeat this enemy to unlock ATTUNE and the AUGUR enemy."
             },
             "attune": {
                 "name": "ATTUNE",
@@ -708,7 +708,7 @@
             "augur": {
                 "name": "AUGUR",
                 "title": "Augur",
-                "description": "The seventh challenge. Cycles through the use of GUARD to buff itself or SPECIAL ATTACK to deal direct PIERCING DAMAGE, while utilizing HEAL to maintain survivability; eventually detonating RUNES via CURSE to clear debuffs and trigger special effects. In PROGRESSION MODE, defeating this enemy unlocks the CARVE action and the VOYAGER enemy, alongside the new enemy's GLOSSARY entries and TOOLTIPS."
+                "description": "The seventh challenge. Uses GUARD, HEAL, and SPECIAL ATTACK to gain RUNES and strengthen itself with their effects, then CURSE to detonate them, triggering their special effects and clearing their penalties. In PROGRESSION MODE, defeat this enemy to unlock CARVE and the VOYAGER enemy."
             },
             "carve": {
                 "name": "CARVE",
@@ -748,7 +748,7 @@
             "pastMemories": {
                 "name": "PAST MEMORIES",
                 "title": "Past Memories",
-                "description": "Capped by MAX MANA. Cannot be replenished. {Clogs} the MANA bar, preventing further MANA replenishment. Counts as MANA. When consuming MANA, consumes PAST MEMORIES last. Raises STRENGTH by the entity's PAST MEMORIES."
+                "description": "Capped by MAX MANA. Cannot be replenished. {Clogs} the MANA bar. Counts as MANA. When consuming MANA, consumes PAST MEMORIES last. Raises STRENGTH by the entity's PAST MEMORIES."
             },
             "verdandi": {
                 "name": "RUNE OF VERDANDI",
@@ -785,7 +785,7 @@
             "voyager": {
                 "name": "VOYAGER",
                 "title": "Voyager",
-                "description": "The eighth challenge. Focuses on the use of CHART, alongside ORANGE STARS, INDIGO STARS, and VIOLET STARS for maximizing STARS generation and the use of GREEN STARS and BLUE STARS for defensive utility; upon acquiring enough STARS, attempts to kill the opponent using RED STARS, ORANGE STARS, YELLOW STARS, or VIOLET STARS alongside DEFENSIVE ACTIONS to mitigate the STARS effects or OFFENSIVE ACTIONS to maximize damage dealt. In PROGRESSION MODE, defeating this enemy unlocks the CHART action and the LUNATIC enemy, alongside the new enemy's GLOSSARY entries and TOOLTIPS."
+                "description": "The eighth challenge. Uses CHART to gain STARS, assigning only as many GREEN STARS and BLUE STARS as it needs to survive and investing the others in ORANGE STARS and INDIGO STARS to gain even more, until it has enough to kill the opponent in a single STARFALL. In PROGRESSION MODE, defeat this enemy to unlock CHART and the LUNATIC enemy."
             },
             "chart": {
                 "name": "CHART",
@@ -881,7 +881,7 @@
             "singularity": {
                 "name": "SINGULARITY",
                 "title": "Singularity",
-                "description": "Counts as an EXTRA TURN. Added to ROUND after the corresponding entity's STARFALL. Cannot assign STARS during this phase."
+                "description": "Counts as an EXTRA TURN. Added to the current ROUND cycle after the corresponding entity's STARFALL. Cannot assign STARS during this phase."
             },
             "accretion": {
                 "name": "ACCRETION",
@@ -954,7 +954,7 @@
             "lunatic": {
                 "name": "LUNATIC",
                 "title": "Lunatic",
-                "description": "The ninth challenge. Focuses on the use of MIRROR, LUNAR SHROUD, and LUNAR SHED to build LUNACY and MOONLIGHT according to the current ATTRIBUTES, MOONLIGHT, and MIRRORED MOON phase; utilizing LUNAR TIDE or LUNAR GROWTH when in danger, and LUNAR STRIKE when it can finish the opponent; eventually using SHATTER to finish the fight with CHALK once enough MOONLIGHT and LUNACY have been accumulated. In PROGRESSION MODE, defeating this enemy unlocks the REFRACT action and the SERAPH enemy, alongside the new enemy's GLOSSARY entries and TOOLTIPS."
+                "description": "The ninth challenge. Changes its ELEMENTAL CRYSTALS to make use of their effects and the ACTIONS they replace, going on the offensive while the MIRRORED MOON is WAXING and on the defensive while it is WANING to build up MOONLIGHT and LUNACY. In PROGRESSION MODE, defeat this enemy to unlock REFRACT and the SERAPH enemy."
             },
             "refract": {
                 "name": "REFRACT",
@@ -1009,7 +1009,7 @@
             "moonPhase": {
                 "name": "MOON PHASE",
                 "title": "Moon Phase",
-                "description": "A special phase where the MIRRORED MOON changes. Added to ROUND before ROUND END."
+                "description": "A special phase where the MIRRORED MOON changes. Added to the current ROUND cycle before ROUND END."
             },
             "elementalCrystals": {
                 "name": "ELEMENTAL CRYSTALS",
@@ -1030,12 +1030,12 @@
             "permafrost": {
                 "name": "PERMAFROST",
                 "title": "Permafrost",
-                "description": "Capped by MAX HEALTH. {Clogs} the HEALTH bar, preventing further healing. Cannot die. Cannot be consumed. When replenishing HEALTH, gaining SILVER BLOOD, or restoring RESOURCES, gains THIN ICE equal to the full amount instead. At TURN END, loses all PERMAFROST on self."
+                "description": "Capped by MAX HEALTH. {Clogs} the HEALTH bar. Cannot die. Cannot be consumed. When replenishing HEALTH, gaining SILVER BLOOD, or restoring RESOURCES, gains THIN ICE equal to the full amount instead. At TURN END, loses all PERMAFROST on self."
             },
             "frigidBlood": {
                 "name": "FRIGID BLOOD",
                 "title": "Frigid Blood",
-                "description": "Capped by MAX HEALTH. {Clogs} the HEALTH bar, preventing further healing. Cannot die. Cannot be consumed. Raises DAMAGE REDUCTION by the percentage of the entity's MAX HEALTH filled by FRIGID BLOOD. When replenishing HEALTH, gaining SILVER BLOOD, or restoring RESOURCES, gains THIN ICE equal to the full amount instead. At TURN START, while on SELENIAN, converts all BLOOD SACRIFICE on self into FRIGID BLOOD instead of HEALTH. At TURN END, loses all FRIGID BLOOD on self."
+                "description": "Capped by MAX HEALTH. {Clogs} the HEALTH bar. Cannot die. Cannot be consumed. Raises DAMAGE REDUCTION by the percentage of the entity's MAX HEALTH filled by FRIGID BLOOD. When replenishing HEALTH, gaining SILVER BLOOD, or restoring RESOURCES, gains THIN ICE equal to the full amount instead. At TURN START, while on SELENIAN, converts all BLOOD SACRIFICE on self into FRIGID BLOOD instead of HEALTH. At TURN END, loses all FRIGID BLOOD on self."
             },
             "thinIce": {
                 "name": "THIN ICE",
@@ -1177,7 +1177,7 @@
             "seraph": {
                 "name": "SERAPH",
                 "title": "Seraph",
-                "description": "The tenth and final challenge. Focuses on building up DIVINE SPARK via AEGIS, choosing to ASCEND when suitable; after ascension, optimizes EDICTS and ACTIONS to maximize its offense, defense, and scaling, choosing to use ATONE when cornered. In PROGRESSION MODE, defeating this enemy unlocks the ASCEND action."
+                "description": "The tenth and final challenge. Uses AEGIS to build up DIVINE SPARK for ASCEND, then combines EDICTS with CHASTEN, SUPPLICATE, and DISCERN to tarnish the opponent's EMPYREAN VIRTUE while keeping its own in balance with its TARNISHED SIN. In PROGRESSION MODE, defeat this enemy to unlock ASCEND."
             },
             "ascend": {
                 "name": "ASCEND",
@@ -1560,7 +1560,7 @@
             "reckoning": {
                 "name": "RECKONING",
                 "title": "Reckoning",
-                "description": "Added to ROUND after ROUND START. At RECKONING, if there is no entity on the BATTLEFIELD on HEAVENLY CHOIR: THE NINTH, returns the EYE OF HEAVENS to dormancy."
+                "description": "Added to the current ROUND cycle after ROUND START. At RECKONING, if there is no entity on the BATTLEFIELD on HEAVENLY CHOIR: THE NINTH, returns the EYE OF HEAVENS to dormancy."
             },
             "closed": {
                 "name": "CLOSED",

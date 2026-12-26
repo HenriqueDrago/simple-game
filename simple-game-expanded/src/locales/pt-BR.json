@@ -38,7 +38,7 @@
             "timeout": {
                 "name": "TIMEOUT",
                 "title": "Timeout",
-                "description": "Acontece quando um jogador sob o CRONÔMETRO gasta todo o seu tempo por TURNO. Sua FASE ATIVA, ou seu TURNO EXTRA, termina sem que ele use nenhuma das AÇÕES."
+                "description": "Acontece quando um jogador sob o CRONÔMETRO fica sem tempo no seu TURNO. Sua FASE ATIVA ou seu TURNO EXTRA termina imediatamente."
             },
             "fullTimeout": {
                 "name": "TIMEOUT COMPLETO",
@@ -346,7 +346,7 @@
             "condition": {
                 "name": "CONDIÇÃO",
                 "title": "Condição",
-                "description": "Tudo o que um jogador tem em uma PARTIDA, incluindo seus ATRIBUTOS, RECURSOS e ESTADOS. Quando a CONDIÇÃO de um jogador é redefinida, tudo volta a ser como era no início da PARTIDA. Quando é apagada, tudo é removido sem acionar nenhum efeito, e ATRIBUTOS BASE, VIDA MÁXIMA e MANA MÁXIMA passam a ser 0. Esse jogador não pode mais agir e perde a PARTIDA, a menos que não possa morrer. Se a CONDIÇÃO dos dois jogadores for apagada, a PARTIDA termina em empate."
+                "description": "Tudo o que um jogador tem em uma PARTIDA, incluindo seus ATRIBUTOS, RECURSOS e ESTADOS. Quando a CONDIÇÃO de um jogador é redefinida, tudo volta ao seu valor inicial. Quando é apagada, tudo é removido sem acionar nenhum efeito, e ATRIBUTOS BASE, VIDA MÁXIMA e MANA MÁXIMA passam a ser 0. Esse jogador não pode mais agir e perde a PARTIDA, a menos que não possa morrer. Se a CONDIÇÃO dos dois jogadores for apagada, a PARTIDA termina em empate."
             }
         },
         "terms": {
@@ -441,7 +441,7 @@
             "warlock": {
                 "name": "BRUXO",
                 "title": "Bruxo",
-                "description": "O primeiro desafio. Foca no uso de ATAQUE ESPECIAL e em repor MANA para maximizar seu dano, recorrendo a CURA ou GUARDA quando está com pouca VIDA. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia o inimigo CAVALEIRO DE SANGUE, junto com as entradas do GLOSSÁRIO e as DESCRIÇÕES correspondentes ao novo inimigo."
+                "description": "O primeiro desafio. Usa GUARDA para manter sua MANA acima da do oponente e fortalecer ATAQUE ESPECIAL, passando a usar CURA quando está com pouca VIDA. No MODO PROGRESSÃO, derrote este inimigo para desbloquear o CAVALEIRO DE SANGUE."
             },
             "attack": {
                 "name": "ATAQUE",
@@ -473,7 +473,7 @@
             "bloodknight": {
                 "name": "CAVALEIRO DE SANGUE",
                 "title": "Cavaleiro de Sangue",
-                "description": "O segundo desafio. Usa SACRIFÍCIO para aumentar a própria FORÇA, recorrendo a ATAQUE e ATAQUE ESPECIAL para pressionar o oponente ou a AÇÕES DEFENSIVAS quando está com pouca VIDA. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia a ação SACRIFÍCIO e o inimigo PALADINO, junto com as entradas do GLOSSÁRIO e as DESCRIÇÕES correspondentes ao novo inimigo. No MODO PROGRESSÃO, se este inimigo ainda não foi derrotado, entra em TUTORIAL no início da PARTIDA."
+                "description": "O segundo desafio. Usa SACRIFÍCIO enquanto está com muita VIDA para aumentar sua FORÇA, depois pressiona o oponente com ATAQUE e ATAQUE ESPECIAL. No MODO PROGRESSÃO, derrote este inimigo para desbloquear SACRIFÍCIO e o inimigo PALADINO. Se ainda não foi derrotado no MODO PROGRESSÃO, entra em TUTORIAL no início da PARTIDA."
             },
             "tutorial": {
                 "name": "TUTORIAL",
@@ -493,14 +493,14 @@
             "bloodSacrifice": {
                 "name": "SACRIFÍCIO DE SANGUE",
                 "title": "Sacrifício de Sangue",
-                "description": "Limitado pela VIDA MÁXIMA. Não pode ser reposto. {Obstrui} a barra de VIDA, impedindo mais cura. Aumenta ATRIBUTOS pelo SACRIFÍCIO DE SANGUE da entidade. Aumenta REDUÇÃO DE DANO pela porcentagem da VIDA MÁXIMA da entidade preenchida por SACRIFÍCIO DE SANGUE. Ao usar CURA, converte todo o SACRIFÍCIO DE SANGUE da entidade de volta em VIDA."
+                "description": "Limitado pela VIDA MÁXIMA. Não pode ser reposto. {Obstrui} a barra de VIDA. Aumenta ATRIBUTOS pelo SACRIFÍCIO DE SANGUE da entidade. Aumenta REDUÇÃO DE DANO pela porcentagem da VIDA MÁXIMA da entidade preenchida por SACRIFÍCIO DE SANGUE. Ao usar CURA, converte todo o SACRIFÍCIO DE SANGUE da entidade de volta em VIDA."
             }
         },
         "paladin": {
             "paladin": {
                 "name": "PALADINO",
                 "title": "Paladino",
-                "description": "O terceiro desafio. Foca no uso de AEGIS para acumular CENTELHA DIVINA, recorrendo a ATAQUE para causar dano e se livrar da RADIÂNCIA nociva quando convém; depois de acumular CENTELHA DIVINA suficiente, muda o foco para ATAQUE ESPECIAL, recorrendo a AEGIS para restaurar RECURSOS pelas regras de excesso da CENTELHA DIVINA. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia a ação AEGIS e o inimigo FEITICEIRO DAS SOMBRAS, junto com as entradas do GLOSSÁRIO e as DESCRIÇÕES correspondentes ao novo inimigo."
+                "description": "O terceiro desafio. Usa SACRIFÍCIO para aumentar sua DEFESA, depois AEGIS para bloquear dano e acumular CENTELHA DIVINA, gastando em ATAQUE ESPECIAL a MANA restaurada pelo excesso dela. No MODO PROGRESSÃO, derrote este inimigo para desbloquear AEGIS e o inimigo FEITICEIRO DAS SOMBRAS."
             },
             "aegis": {
                 "name": "AEGIS",
@@ -533,7 +533,7 @@
             "shadowSorcerer": {
                 "name": "FEITICEIRO DAS SOMBRAS",
                 "title": "Feiticeiro das Sombras",
-                "description": "O quarto desafio. Foca em administrar a CHAMA SOMBRIA, usando MANTO DAS SOMBRAS para restaurar RECURSOS quando está com poucos e RITUAL DAS CINZAS para converter a CHAMA SOMBRIA quando corre o risco de perder o controle; usa CAOS NEGRO para acumular LABAREDAS e pressionar o oponente, até finalizar com a queima de CAOS NEGRO ou com uma bomba de restauração de PROMESSA SOMBRIA. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia a ação PACTO DAS SOMBRAS e o inimigo CIBORGUE, junto com as entradas do GLOSSÁRIO e as DESCRIÇÕES correspondentes ao novo inimigo."
+                "description": "O quarto desafio. Usa CAOS NEGRO para queimar os dois jogadores enquanto é seguro, recorrendo a MANTO DAS SOMBRAS e RITUAL DAS CINZAS quando está em perigo, e a PROMESSA SOMBRIA quando o oponente não sobreviveria a ela. No MODO PROGRESSÃO, derrote este inimigo para desbloquear PACTO DAS SOMBRAS e o inimigo CIBORGUE."
             },
             "shadowPact": {
                 "name": "PACTO DAS SOMBRAS",
@@ -610,7 +610,7 @@
             "cyborg": {
                 "name": "CIBORGUE",
                 "title": "Ciborgue",
-                "description": "O quinto desafio. Foca no uso de LASER, terminando os turnos com AÇÕES DEFENSIVAS para maximizar a geração de DÍNAMO; evita SOBRECARGA TÉRMICA, a menos que possa matar o oponente com COLAPSO. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia a ação ARMAMENTO e o inimigo MAESTRO, junto com as entradas do GLOSSÁRIO e as DESCRIÇÕES correspondentes ao novo inimigo."
+                "description": "O quinto desafio. Usa LASER para acumular SUPERAQUECIMENTO, depois AÇÕES DEFENSIVAS para convertê-lo em DÍNAMO e BARREIRA DE CARGA, protegendo-se enquanto aumenta seu NÍVEL DE ENERGIA, até poder matar o oponente com LASER ou COLAPSO. No MODO PROGRESSÃO, derrote este inimigo para desbloquear ARMAMENTO e o inimigo MAESTRO."
             },
             "deploy": {
                 "name": "ARMAMENTO",
@@ -667,7 +667,7 @@
             "maestro": {
                 "name": "MAESTRO",
                 "title": "Maestro",
-                "description": "O sexto desafio. Foca no uso de LASER para levar a SONORIDADE aos seus extremos; muda o foco para BABEL e SOM DO SILÊNCIO quando acumula SONORIDADE suficiente. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia a ação AFINAÇÃO e o inimigo ÁUGURE, junto com as entradas do GLOSSÁRIO e as DESCRIÇÕES correspondentes ao novo inimigo."
+                "description": "O sexto desafio. Usa LASER para levar sua SONORIDADE ao mínimo, depois a inverte de um lado para o outro, usando SOM DO SILÊNCIO para restaurar RECURSOS com HARMONIA, e BABEL para consumi-los e desgastar o oponente com DISSONÂNCIA. No MODO PROGRESSÃO, derrote este inimigo para desbloquear AFINAÇÃO e o inimigo ÁUGURE."
             },
             "attune": {
                 "name": "AFINAÇÃO",
@@ -714,7 +714,7 @@
             "augur": {
                 "name": "ÁUGURE",
                 "title": "Áugure",
-                "description": "O sétimo desafio. Alterna entre o uso de GUARDA para se fortalecer e o de ATAQUE ESPECIAL para causar DANO PERFURANTE direto, recorrendo a CURA para se manter vivo; em algum momento, detona as RUNAS com AZARAÇÃO para remover penalidades e acionar efeitos especiais. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia a ação ENTALHE e o inimigo VIAJANTE, junto com as entradas do GLOSSÁRIO e as DESCRIÇÕES correspondentes ao novo inimigo."
+                "description": "O sétimo desafio. Usa GUARDA, CURA e ATAQUE ESPECIAL para ganhar RUNAS e se fortalecer com seus efeitos, depois AZARAÇÃO para detoná-las, acionando seus efeitos especiais e removendo suas penalidades. No MODO PROGRESSÃO, derrote este inimigo para desbloquear ENTALHE e o inimigo VIAJANTE."
             },
             "carve": {
                 "name": "ENTALHE",
@@ -754,7 +754,7 @@
             "pastMemories": {
                 "name": "MEMÓRIAS DO PASSADO",
                 "title": "Memórias do Passado",
-                "description": "Limitado pela MANA MÁXIMA. Não pode ser reposto. {Obstrui} a barra de MANA, impedindo mais reposição de MANA. Conta como MANA. Ao consumir MANA, consome MEMÓRIAS DO PASSADO por último. Aumenta FORÇA pelas MEMÓRIAS DO PASSADO da entidade."
+                "description": "Limitado pela MANA MÁXIMA. Não pode ser reposto. {Obstrui} a barra de MANA. Conta como MANA. Ao consumir MANA, consome MEMÓRIAS DO PASSADO por último. Aumenta FORÇA pelas MEMÓRIAS DO PASSADO da entidade."
             },
             "verdandi": {
                 "name": "RUNA DE VERDANDI",
@@ -791,7 +791,7 @@
             "voyager": {
                 "name": "VIAJANTE",
                 "title": "Viajante",
-                "description": "O oitavo desafio. Foca no uso de NAVEGAÇÃO, junto com ESTRELAS LARANJA, ESTRELAS ÍNDIGO e ESTRELAS VIOLETA para maximizar a geração de ESTRELAS, e no uso de ESTRELAS VERDES e ESTRELAS AZUIS como utilidade defensiva; ao adquirir ESTRELAS suficientes, tenta matar o oponente usando ESTRELAS VERMELHAS, ESTRELAS LARANJA, ESTRELAS AMARELAS ou ESTRELAS VIOLETA junto com AÇÕES DEFENSIVAS para mitigar os efeitos das ESTRELAS ou AÇÕES OFENSIVAS para maximizar o dano causado. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia a ação NAVEGAÇÃO e o inimigo LUNÁTICO, junto com as entradas do GLOSSÁRIO e as DESCRIÇÕES correspondentes ao novo inimigo."
+                "description": "O oitavo desafio. Usa NAVEGAÇÃO para ganhar ESTRELAS, atribuindo apenas as ESTRELAS VERDES e ESTRELAS AZUIS necessárias para sobreviver e investindo as outras em ESTRELAS LARANJA e ESTRELAS ÍNDIGO para ganhar ainda mais, até ter o suficiente para matar o oponente em uma única CHUVA ESTELAR. No MODO PROGRESSÃO, derrote este inimigo para desbloquear NAVEGAÇÃO e o inimigo LUNÁTICO."
             },
             "chart": {
                 "name": "NAVEGAÇÃO",
@@ -887,7 +887,7 @@
             "singularity": {
                 "name": "SINGULARIDADE",
                 "title": "Singularidade",
-                "description": "Conta como um TURNO EXTRA. Adicionada à RODADA depois da CHUVA ESTELAR da entidade correspondente. Não é possível atribuir ESTRELAS durante esta fase."
+                "description": "Conta como um TURNO EXTRA. Adicionada ao ciclo da RODADA atual depois da CHUVA ESTELAR da entidade correspondente. Não é possível atribuir ESTRELAS durante esta fase."
             },
             "accretion": {
                 "name": "ACREÇÃO",
@@ -960,7 +960,7 @@
             "lunatic": {
                 "name": "LUNÁTICO",
                 "title": "Lunático",
-                "description": "O nono desafio. Foca no uso de REFLEXÃO, VÉU LUNAR e SANGRIA LUNAR para acumular LOUCURA e LUAR de acordo com os ATRIBUTOS, o LUAR e a fase da LUA ESPELHADA atuais; recorre a MARÉ LUNAR ou FLORAÇÃO LUNAR quando está em perigo e a GOLPE LUNAR quando ele pode finalizar o oponente; em algum momento, usa RUPTURA para encerrar a luta com GIZ quando já acumulou LUAR e LOUCURA suficientes. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia a ação REFRAÇÃO e o inimigo SERAFIM, junto com as entradas do GLOSSÁRIO e as DESCRIÇÕES correspondentes ao novo inimigo."
+                "description": "O nono desafio. Muda seus CRISTAIS ELEMENTAIS para aproveitar os efeitos deles e as AÇÕES que eles substituem, partindo para o ataque enquanto a LUA ESPELHADA está CRESCENTE e para a defesa enquanto está MINGUANTE, para acumular LUAR e LOUCURA. No MODO PROGRESSÃO, derrote este inimigo para desbloquear REFRAÇÃO e o inimigo SERAFIM."
             },
             "refract": {
                 "name": "REFRAÇÃO",
@@ -1015,7 +1015,7 @@
             "moonPhase": {
                 "name": "FASE DA LUA",
                 "title": "Fase da Lua",
-                "description": "Uma fase especial em que a LUA ESPELHADA muda. Adicionada à RODADA antes do FINAL DA RODADA."
+                "description": "Uma fase especial em que a LUA ESPELHADA muda. Adicionada ao ciclo da RODADA atual antes do FINAL DA RODADA."
             },
             "elementalCrystals": {
                 "name": "CRISTAIS ELEMENTAIS",
@@ -1036,12 +1036,12 @@
             "permafrost": {
                 "name": "PERMAFROST",
                 "title": "Permafrost",
-                "description": "Limitado pela VIDA MÁXIMA. {Obstrui} a barra de VIDA, impedindo mais cura. Não pode morrer. Não pode ser consumido. Ao repor VIDA, ganhar SANGUE PRATEADO ou restaurar RECURSOS, ganha GELO FINO igual à quantia total em vez disso. No FINAL DO TURNO, perde todo o PERMAFROST em si."
+                "description": "Limitado pela VIDA MÁXIMA. {Obstrui} a barra de VIDA. Não pode morrer. Não pode ser consumido. Ao repor VIDA, ganhar SANGUE PRATEADO ou restaurar RECURSOS, ganha GELO FINO igual à quantia total em vez disso. No FINAL DO TURNO, perde todo o PERMAFROST em si."
             },
             "frigidBlood": {
                 "name": "SANGUE GÉLIDO",
                 "title": "Sangue Gélido",
-                "description": "Limitado pela VIDA MÁXIMA. {Obstrui} a barra de VIDA, impedindo mais cura. Não pode morrer. Não pode ser consumido. Aumenta REDUÇÃO DE DANO pela porcentagem da VIDA MÁXIMA da entidade preenchida por SANGUE GÉLIDO. Ao repor VIDA, ganhar SANGUE PRATEADO ou restaurar RECURSOS, ganha GELO FINO igual à quantia total em vez disso. No COMEÇO DO TURNO, enquanto em SELENITA, converte todo o SACRIFÍCIO DE SANGUE em si em SANGUE GÉLIDO em vez de VIDA. No FINAL DO TURNO, perde todo o SANGUE GÉLIDO em si."
+                "description": "Limitado pela VIDA MÁXIMA. {Obstrui} a barra de VIDA. Não pode morrer. Não pode ser consumido. Aumenta REDUÇÃO DE DANO pela porcentagem da VIDA MÁXIMA da entidade preenchida por SANGUE GÉLIDO. Ao repor VIDA, ganhar SANGUE PRATEADO ou restaurar RECURSOS, ganha GELO FINO igual à quantia total em vez disso. No COMEÇO DO TURNO, enquanto em SELENITA, converte todo o SACRIFÍCIO DE SANGUE em si em SANGUE GÉLIDO em vez de VIDA. No FINAL DO TURNO, perde todo o SANGUE GÉLIDO em si."
             },
             "thinIce": {
                 "name": "GELO FINO",
@@ -1183,7 +1183,7 @@
             "seraph": {
                 "name": "SERAFIM",
                 "title": "Serafim",
-                "description": "O décimo e último desafio. Foca em acumular CENTELHA DIVINA com AEGIS, escolhendo usar ASCENSÃO quando convém; depois da ascensão, otimiza ÉDITOS e AÇÕES para maximizar seu ataque, sua defesa e seu crescimento, escolhendo usar EXPIAÇÃO quando está encurralado. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia a ação ASCENSÃO."
+                "description": "O décimo e último desafio. Usa AEGIS para acumular CENTELHA DIVINA para ASCENSÃO, depois combina ÉDITOS com CASTIGO, SÚPLICA e DISCERNIMENTO para macular a VIRTUDE EMPÍREA do oponente, mantendo a sua em equilíbrio com seu PECADO MACULADO. No MODO PROGRESSÃO, derrote este inimigo para desbloquear ASCENSÃO."
             },
             "ascend": {
                 "name": "ASCENSÃO",
@@ -1566,7 +1566,7 @@
             "reckoning": {
                 "name": "JUÍZO",
                 "title": "Juízo",
-                "description": "Adicionado à RODADA depois do COMEÇO DA RODADA. No JUÍZO, se não houver nenhuma entidade no CAMPO DE BATALHA em CORO CELESTE: NONO, devolve o OLHO DOS CÉUS à dormência."
+                "description": "Adicionado ao ciclo da RODADA atual depois do COMEÇO DA RODADA. No JUÍZO, se não houver nenhuma entidade no CAMPO DE BATALHA em CORO CELESTE: NONO, devolve o OLHO DOS CÉUS à dormência."
             },
             "closed": {
                 "name": "FECHADO",

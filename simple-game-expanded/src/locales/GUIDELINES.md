@@ -9,6 +9,8 @@ Never address the reader directly. Describe what happens to "self", "the user", 
 - Bad: "You gain 1 MANA."
 - Good: "Gains 1 MANA."
 
+Exception: the descriptions of the enemies tell the player how to unlock what comes next, with this sentence: "In PROGRESSION MODE, defeat this enemy to unlock SACRIFICE and the PALADIN enemy."
+
 ## Rule 2
 
 Write effects as verbs in the third-person singular present tense (the "-s" form), with the subject implied.

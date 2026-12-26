@@ -10,6 +10,7 @@ Regras para traduzir `en.json` para o português do Brasil. O texto original é 
 - Se o texto em inglês for ambíguo ou estiver errado, corrija primeiro o inglês e só depois traduza.
 - Quando um texto mudar em inglês, atualize a tradução junto.
 - Nunca se dirija ao leitor ("você", "seu").
+    - Exceção: as descrições dos inimigos dizem ao jogador como desbloquear o que vem depois, com esta frase: "No MODO PROGRESSÃO, derrote este inimigo para desbloquear SACRIFÍCIO e o inimigo PALADINO."
 
 ## 2. Nomes
 
