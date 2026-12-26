@@ -328,7 +328,7 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | ENERGY LEVEL       | NÍVEL DE ENERGIA   |
 | DYNAMO             | DÍNAMO             |
 | CHARGE BARRIER     | BARREIRA DE CARGA  |
-| OVERHEAT           | SUPERAQUECIMENTO   |
+| OVERHEAT           | CALOR              |
 | THERMAL OVERLOAD   | SOBRECARGA TÉRMICA |
 | MELTDOWN           | COLAPSO            |
 

@@ -477,6 +477,12 @@ export const setupOptionKeys = Object.freeze({
     CONTROLLER: "controller",
 });
 
+// Same as the names of the locale files
+export const languageKeys = Object.freeze({
+    EN: "en",
+    PT_BR: "pt-BR",
+});
+
 export const keyHintKeys = Object.freeze({
     OFF: "off",
     CTRL: "ctrl",

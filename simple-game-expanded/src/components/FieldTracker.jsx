@@ -5,7 +5,7 @@ import { effectKeys, entityKeys } from "../utils/enums";
 import EyeOfHeavens from "./EyeOfHeavens";
 import DualTrack from "./DualTrack";
 import "./FieldTracker.css";
-import { roundNumber } from "../utils/general";
+import { formatNumber, roundNumber } from "../utils/general";
 import { DESCRIPTIONS } from "../utils/dictionary";
 
 export default function FieldTracker() {
@@ -53,7 +53,7 @@ export default function FieldTracker() {
                             isProvChanged ? "is-preview" : ""
                         }`}
                     >
-                        {roundNumber(displayProv, 2)}%
+                        {formatNumber(displayProv)}%
                     </span>
                 </div>
                 <div
@@ -65,7 +65,7 @@ export default function FieldTracker() {
                             isProvChanged ? "is-preview" : ""
                         }`}
                     >
-                        {roundNumber(displayDefil, 2)}%
+                        {formatNumber(displayDefil)}%
                     </span>
                     <span className="btt-label btt-label-defilement">
                         {DESCRIPTIONS[effectKeys.DEFILEMENT].title}

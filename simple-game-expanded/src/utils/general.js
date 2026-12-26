@@ -1,3 +1,5 @@
+import { language } from "./constants.js";
+
 // Roman numerals helper
 export function toRoman(num) {
     if (!num || num <= 0) {
@@ -34,6 +36,11 @@ export function roundNumber(num, houses) {
     const divider = Math.pow(10, Math.max(0, houses));
 
     return divider > 0 ? Math.round(num * divider) / divider : Math.round(num);
+}
+
+// Whole word pattern that counts accented letters, for regexes with the u flag
+export function toWholeWord(pattern) {
+    return `(?<![\\p{L}\\p{N}_])${pattern}(?![\\p{L}\\p{N}_])`;
 }
 
 // Semantic version helper
@@ -74,14 +81,22 @@ export function sampleGradient(stops, t) {
     return `rgb(${channel(16)}, ${channel(8)}, ${channel(0)})`;
 }
 
+const numberFormat = new Intl.NumberFormat(language, { useGrouping: false });
+
+// Number written in the current language, only for display
+export function formatNumber(value, houses = 2) {
+    // Adding 0 removes the sign of -0
+    return numberFormat.format(roundNumber(value, houses) + 0);
+}
+
 // Statistic rounded to one decimal
 export function formatStat(value) {
-    return Math.round(value * 10) / 10;
+    return formatNumber(value, 1);
 }
 
 // Deathmatch penalty value with sign and unit
 export function formatPenalty({ unit, isNegative }, value) {
-    return `${isNegative ? "-" : ""}${value}${unit}`;
+    return `${isNegative ? "-" : ""}${formatNumber(value)}${unit}`;
 }
 
 // Milliseconds as m:ss, rounded up

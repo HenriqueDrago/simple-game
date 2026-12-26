@@ -8,7 +8,7 @@ import {
     getGrace,
     getDisgrace,
 } from "../utils/entities";
-import { roundNumber } from "../utils/general";
+import { formatNumber, roundNumber } from "../utils/general";
 
 export default function OrdinancesTracker({ entityKey }) {
     const { game } = useGame();
@@ -59,28 +59,28 @@ export default function OrdinancesTracker({ entityKey }) {
                 data-tooltip={effectKeys.MALEDICTION}
             >
                 <Sword size={18} />
-                {displayMale}%
+                {formatNumber(displayMale)}%
             </span>
             <span
                 className={`ordinance-bene ${isBeneChanged ? "is-preview" : ""}`}
                 data-tooltip={effectKeys.BENEDICTION}
             >
                 <ChevronsDown size={18} />
-                {displayBene}%
+                {formatNumber(displayBene)}%
             </span>
             <span
                 className={`ordinance-grace ${isGraceChanged ? "is-preview" : ""}`}
                 data-tooltip={effectKeys.GRACE}
             >
                 <Shield size={18} />
-                {displayGrace}%
+                {formatNumber(displayGrace)}%
             </span>
             <span
                 className={`ordinance-disgrace ${isDisgraceChanged ? "is-preview" : ""}`}
                 data-tooltip={effectKeys.DISGRACE}
             >
                 <HeartCrack size={18} />
-                {displayDisgrace}%
+                {formatNumber(displayDisgrace)}%
             </span>
         </div>
     );

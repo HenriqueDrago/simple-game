@@ -17,7 +17,7 @@ import {
     DEATHMATCH_PENALTIES,
     interfaceText,
 } from "../utils/constants";
-import { formatPenalty, formatText } from "../utils/general";
+import { formatNumber, formatPenalty, formatText } from "../utils/general";
 import { DESCRIPTIONS } from "../utils/dictionary";
 
 const elementClassMap = {
@@ -144,7 +144,9 @@ function buildHistory(event) {
         case eventKeys.TIME_DMG: {
             const thief = renderPlayer(event?.thief);
             const time = formatText(events.seconds, {
-                amount: event?.amount ?? fallback,
+                amount: Number.isFinite(event?.amount)
+                    ? formatNumber(event.amount)
+                    : fallback,
             });
             return render(thief ? events.stoleTime : events.lostTime, {
                 thief,

@@ -3,7 +3,7 @@ import { constants } from "../utils/constants";
 import { isChoirActive } from "../utils/entities";
 import { choirKeys, effectKeys } from "../utils/enums";
 import "./HallowedEchoesBar.css";
-import { roundNumber } from "../utils/general";
+import { formatNumber } from "../utils/general";
 import { DESCRIPTIONS } from "../utils/dictionary";
 
 export default function HallowedEchoesBar({ entityKey }) {
@@ -53,8 +53,8 @@ export default function HallowedEchoesBar({ entityKey }) {
                     }`}
                 >
                     {displayEchoes > 0
-                        ? `+${roundNumber(displayEchoes, 2)}%`
-                        : `${roundNumber(displayEchoes, 2)}%`}
+                        ? `+${formatNumber(displayEchoes)}%`
+                        : `${formatNumber(displayEchoes)}%`}
                 </span>
             </div>
 

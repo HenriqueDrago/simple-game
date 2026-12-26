@@ -36,7 +36,7 @@ import {
     isPenaltyEnabled,
     isTurnTimerOn,
 } from "../utils/entities";
-import { formatClock, formatText } from "../utils/general";
+import { formatClock, formatNumber, formatText } from "../utils/general";
 import { DESCRIPTIONS } from "../utils/dictionary";
 
 function Header({ handleMatchImport }) {
@@ -68,6 +68,9 @@ function Header({ handleMatchImport }) {
 
     const battleState = game.status;
     const isSetup = battleState === turnStatus.SETUP;
+
+    const speed = gameSpeeds[game.speed];
+    const speedLabel = speed?.label ?? `${formatNumber(speed?.value ?? 1)}x`;
 
     let announcement = null;
     if (battleState === turnStatus.VICTORY) {
@@ -361,7 +364,7 @@ function Header({ handleMatchImport }) {
                 {!isSetup && (
                     <button
                         aria-label={formatText(interfaceText.header.gameSpeed, {
-                            speed: gameSpeeds?.[game?.speed]?.label ?? "",
+                            speed: speedLabel,
                         })}
                         data-hover-name
                         className="btn-main hdr-btn hdr-icon-btn hdr-speed-btn"
@@ -369,7 +372,7 @@ function Header({ handleMatchImport }) {
                             handleSpeed(e.shiftKey ? -1 : 1);
                         }}
                     >
-                        {gameSpeeds?.[game?.speed]?.label ?? "SPD"}
+                        {speedLabel}
                         <MenuKeyHint label="F" />
                         {heldKeys.shift && (
                             <span className="hdr-shift-badge">

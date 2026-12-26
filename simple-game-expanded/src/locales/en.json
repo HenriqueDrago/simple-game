@@ -1827,6 +1827,11 @@
                 "label": "Abandoned and tainted",
                 "desc": "Actions that abandon or taint their user are red or purple"
             },
+            "languageName": "English",
+            "language": {
+                "label": "Language",
+                "desc": "Changing it reloads the page"
+            },
             "hoverNames": {
                 "label": "Hover names",
                 "desc": "Hovering an element shows its name, and if it has a tooltip"

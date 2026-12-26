@@ -27,13 +27,46 @@ import {
     moonKeys,
     turnStatus,
     glossaryGroupKeys,
+    languageKeys,
 } from "./enums.js";
 import en from "../locales/en.json";
+import ptBR from "../locales/pt-BR.json";
 
-export const interfaceText = en.interface;
+const LOCALES = {
+    [languageKeys.EN]: en,
+    [languageKeys.PT_BR]: ptBR,
+};
+
+export const LANGUAGE_STORAGE_KEY = "language";
+
+// Each language with its own name
+export const LANGUAGE_OPTIONS = Object.entries(LOCALES).map(
+    ([key, locale]) => ({
+        key,
+        label: locale.interface.settings.languageName,
+    }),
+);
+
+// Workers and the command line have no storage, and use English
+function loadLanguage() {
+    try {
+        const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+        return LOCALES[saved] ? saved : languageKeys.EN;
+    } catch {
+        return languageKeys.EN;
+    }
+}
+
+// Chosen when the page loads
+export const language = loadLanguage();
+
+export const interfaceText = LOCALES[language].interface;
 
 // Text of every Glossary entry, without the groups
-export const entryTexts = Object.assign({}, ...Object.values(en.entries));
+export const entryTexts = Object.assign(
+    {},
+    ...Object.values(LOCALES[language].entries),
+);
 
 export const ATTRIBUTE_NAMES = [effectKeys.STR, effectKeys.DEF];
 
@@ -802,19 +835,19 @@ export const OVERHEAT_GRADIENT = [
 
 export const gameSpeeds = Object.freeze({
     [speedKeys.ONE]: {
-        label: "1x",
+        value: 1,
         mod: 1,
     },
     [speedKeys.ONE_AND_HALF]: {
-        label: "1.5x",
+        value: 1.5,
         mod: 2 / 3,
     },
     [speedKeys.TWO]: {
-        label: "2x",
+        value: 2,
         mod: 0.5,
     },
     [speedKeys.FOUR]: {
-        label: "4x",
+        value: 4,
         mod: 0.25,
     },
     [speedKeys.INF]: {

@@ -24,6 +24,7 @@ import {
     removeMarkers,
 } from "../utils/dictionary";
 import { aiKeys, progKeys } from "../utils/enums";
+import { toWholeWord } from "../utils/general";
 import Backdrop from "./Backdrop";
 import "./Glossary.css";
 import InteractionBox from "./InteractionBox";
@@ -128,9 +129,9 @@ function Glossary() {
         try {
             const escaped = escapeRegExp(query);
             const pattern = glossarySpecs?.matchWholeWord
-                ? `\\b${escaped}\\b`
+                ? toWholeWord(escaped)
                 : escaped;
-            const flags = glossarySpecs?.matchCase ? "" : "i";
+            const flags = glossarySpecs?.matchCase ? "u" : "iu";
             const regex = new RegExp(pattern, flags);
 
             const exactName = new RegExp(`^${escaped}$`, flags);

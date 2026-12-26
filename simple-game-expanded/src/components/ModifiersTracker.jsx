@@ -8,7 +8,7 @@ import {
     getEntityFragility,
     getEntityWeakness,
 } from "../utils/entities";
-import { roundNumber } from "../utils/general";
+import { formatNumber, roundNumber } from "../utils/general";
 
 export default function ModifiersTracker({ entityKey }) {
     const { game } = useGame();
@@ -59,28 +59,28 @@ export default function ModifiersTracker({ entityKey }) {
                 data-tooltip={effectKeys.DAMAGE_BONUS}
             >
                 <Sword size={18} />
-                {displayDmg}%
+                {formatNumber(displayDmg)}%
             </span>
             <span
                 className={isWeakChanged ? "is-preview" : ""}
                 data-tooltip={effectKeys.WEAKNESS}
             >
                 <ChevronsDown size={18} />
-                {displayWeak}%
+                {formatNumber(displayWeak)}%
             </span>
             <span
                 className={isDRChanged ? "is-preview" : ""}
                 data-tooltip={effectKeys.DAMAGE_REDUCTION}
             >
                 <Shield size={18} />
-                {displayDR}%
+                {formatNumber(displayDR)}%
             </span>
             <span
                 className={isFragChanged ? "is-preview" : ""}
                 data-tooltip={effectKeys.FRAGILITY}
             >
                 <HeartCrack size={18} />
-                {displayFrag}%
+                {formatNumber(displayFrag)}%
             </span>
         </div>
     );

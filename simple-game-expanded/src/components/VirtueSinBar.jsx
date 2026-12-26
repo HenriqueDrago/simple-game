@@ -3,7 +3,7 @@ import { constants } from "../utils/constants";
 import { extractEntity, getVirtue } from "../utils/entities";
 import { DESCRIPTIONS } from "../utils/dictionary";
 import { effectKeys, entityKeys } from "../utils/enums";
-import { roundNumber } from "../utils/general";
+import { formatNumber } from "../utils/general";
 import DualTrack from "./DualTrack";
 import "./VirtueSinBar.css";
 
@@ -53,7 +53,7 @@ export default function VirtueSinBar({ entityKey }) {
                             isChanged ? "is-preview" : ""
                         }`}
                     >
-                        {roundNumber(simVirtue, 2)}%
+                        {formatNumber(simVirtue)}%
                     </span>
                 </div>
                 <div
@@ -70,7 +70,7 @@ export default function VirtueSinBar({ entityKey }) {
                             isTaintChanged ? "is-preview" : ""
                         }`}
                     >
-                        {roundNumber(simTaint, 2)}%
+                        {formatNumber(simTaint)}%
                     </span>
                 </div>
                 <div
@@ -85,7 +85,7 @@ export default function VirtueSinBar({ entityKey }) {
                             isSinChanged ? "is-preview" : ""
                         }`}
                     >
-                        {roundNumber(simSin, 2)}%
+                        {formatNumber(simSin)}%
                     </span>
                 </div>
             </div>

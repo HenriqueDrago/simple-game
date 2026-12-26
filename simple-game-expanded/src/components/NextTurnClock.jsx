@@ -6,7 +6,7 @@ import {
     isActionPhase,
     isChronomancerOn,
 } from "../utils/entities";
-import { formatClock } from "../utils/general";
+import { formatClock, formatNumber } from "../utils/general";
 import "./NextTurnClock.css";
 import { interfaceText } from "../utils/constants";
 
@@ -43,7 +43,7 @@ export default function NextTurnClock({ entityKey }) {
             {shift !== 0 && (
                 <span>
                     ({shift < 0 ? "-" : "+"}
-                    {seconds} s)
+                    {formatNumber(seconds)} s)
                 </span>
             )}
         </div>

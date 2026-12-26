@@ -243,7 +243,7 @@
             "fixedResource": {
                 "name": "RECURSOS FIXOS",
                 "title": "Recursos Fixos",
-                "description": "Um subconjunto de RECURSOS que variam dentro de um intervalo fixo e são exibidos como porcentagens. Inclui CENTELHA DIVINA, CHAMA DA DIVINDADE, SUPERAQUECIMENTO, DÍNAMO, SONORIDADE, MAU PRESSÁGIO, RECORDAÇÃO, GRAVITAÇÃO, ACREÇÃO, RADIAÇÃO, LOUCURA e ECOS SACROS."
+                "description": "Um subconjunto de RECURSOS que variam dentro de um intervalo fixo e são exibidos como porcentagens. Inclui CENTELHA DIVINA, CHAMA DA DIVINDADE, CALOR, DÍNAMO, SONORIDADE, MAU PRESSÁGIO, RECORDAÇÃO, GRAVITAÇÃO, ACREÇÃO, RADIAÇÃO, LOUCURA e ECOS SACROS."
             },
             "mitigationResource": {
                 "name": "RECURSOS DE MITIGAÇÃO",
@@ -610,7 +610,7 @@
             "cyborg": {
                 "name": "CIBORGUE",
                 "title": "Ciborgue",
-                "description": "O quinto desafio. Usa LASER para acumular SUPERAQUECIMENTO, depois AÇÕES DEFENSIVAS para convertê-lo em DÍNAMO e BARREIRA DE CARGA, protegendo-se enquanto aumenta seu NÍVEL DE ENERGIA, até poder matar o oponente com LASER ou COLAPSO. No MODO PROGRESSÃO, derrote este inimigo para desbloquear ARMAMENTO e o inimigo MAESTRO."
+                "description": "O quinto desafio. Usa LASER para acumular CALOR, depois AÇÕES DEFENSIVAS para convertê-lo em DÍNAMO e BARREIRA DE CARGA, protegendo-se enquanto aumenta seu NÍVEL DE ENERGIA, até poder matar o oponente com LASER ou COLAPSO. No MODO PROGRESSÃO, derrote este inimigo para desbloquear ARMAMENTO e o inimigo MAESTRO."
             },
             "deploy": {
                 "name": "ARMAMENTO",
@@ -625,12 +625,12 @@
             "weaponsDeployed": {
                 "name": "ARMAS A POSTOS",
                 "title": "Armas a Postos",
-                "description": "Ativa NÍVEL DE ENERGIA, SUPERAQUECIMENTO e DÍNAMO. Substitui ARMAMENTO por LASER. Ao sair deste estado, define NÍVEL DE ENERGIA como 1, SUPERAQUECIMENTO e DÍNAMO como 0% e BARREIRA DE CARGA como 0."
+                "description": "Ativa NÍVEL DE ENERGIA, CALOR e DÍNAMO. Substitui ARMAMENTO por LASER. Ao sair deste estado, define NÍVEL DE ENERGIA como 1, CALOR e DÍNAMO como 0% e BARREIRA DE CARGA como 0."
             },
             "laser": {
                 "name": "LASER",
                 "title": "Laser",
-                "description": "Causa DANO PERFURANTE igual ao NÍVEL DE ENERGIA do usuário. Aumenta o DÍNAMO e o SUPERAQUECIMENTO do usuário em 10%. Aumenta SUPERAQUECIMENTO em mais 10% para cada LASER anterior usado neste TURNO. Esta é uma AÇÃO LIVRE."
+                "description": "Causa DANO PERFURANTE igual ao NÍVEL DE ENERGIA do usuário. Aumenta o DÍNAMO e o CALOR do usuário em 10%. Aumenta CALOR em mais 10% para cada LASER anterior usado neste TURNO. Esta é uma AÇÃO LIVRE."
             },
             "energyLevel": {
                 "name": "NÍVEL DE ENERGIA",
@@ -643,9 +643,9 @@
                 "description": "Limitado a 100%. Pode ser aumentado acima do limite. Com 100% ou mais de DÍNAMO, gasta DÍNAMO para aumentar NÍVEL DE ENERGIA em 1 para cada 100% de DÍNAMO gasto."
             },
             "currOverheat": {
-                "name": "SUPERAQUECIMENTO",
-                "title": "Superaquecimento",
-                "description": "Limitado a 100%. Pode ser aumentado acima do limite. ⌊Diminui⌋ FORÇA em uma porcentagem de si mesma equivalente ao SUPERAQUECIMENTO da entidade. Aumenta FRAGILIDADE pelo SUPERAQUECIMENTO da entidade. Ao usar AÇÕES DEFENSIVAS, diminui o SUPERAQUECIMENTO da entidade em 10% para cada NÍVEL DE ENERGIA em si, depois aumenta o DÍNAMO da entidade pela quantia diminuída. Em seguida, diminui o SUPERAQUECIMENTO da entidade em mais 5% para cada FORÇA em si e ganha BARREIRA DE CARGA para cada 5% de SUPERAQUECIMENTO diminuído dessa forma. Com 100% ou mais de SUPERAQUECIMENTO, entra em SOBRECARGA TÉRMICA."
+                "name": "CALOR",
+                "title": "Calor",
+                "description": "Limitado a 100%. Pode ser aumentado acima do limite. ⌊Diminui⌋ FORÇA em uma porcentagem de si mesma equivalente ao CALOR da entidade. Aumenta FRAGILIDADE pelo CALOR da entidade. Ao usar AÇÕES DEFENSIVAS, diminui o CALOR da entidade em 10% para cada NÍVEL DE ENERGIA em si, depois aumenta o DÍNAMO da entidade pela quantia diminuída. Em seguida, diminui o CALOR da entidade em mais 5% para cada FORÇA em si e ganha BARREIRA DE CARGA para cada 5% de CALOR diminuído dessa forma. Com 100% ou mais de CALOR, entra em SOBRECARGA TÉRMICA."
             },
             "chargeBarrier": {
                 "name": "BARREIRA DE CARGA",
@@ -660,7 +660,7 @@
             "meltdown": {
                 "name": "COLAPSO",
                 "title": "Colapso",
-                "description": "Gasta todo o SUPERAQUECIMENTO, o DÍNAMO e a BARREIRA DE CARGA. Todas as entidades sofrem DANO VERDADEIRO igual ao NÍVEL DE ENERGIA do usuário. Amplia o dano {base} causado para cada 10% de SUPERAQUECIMENTO gasto acima de 100%. Em seguida, ⌊amplia⌋ o dano causado em valor igual ao DÍNAMO gasto e em 5% para cada BARREIRA DE CARGA gasta. Em seguida, sai de ARMAS A POSTOS e de SOBRECARGA TÉRMICA."
+                "description": "Gasta todo o CALOR, o DÍNAMO e a BARREIRA DE CARGA. Todas as entidades sofrem DANO VERDADEIRO igual ao NÍVEL DE ENERGIA do usuário. Amplia o dano {base} causado para cada 10% de CALOR gasto acima de 100%. Em seguida, ⌊amplia⌋ o dano causado em valor igual ao DÍNAMO gasto e em 5% para cada BARREIRA DE CARGA gasta. Em seguida, sai de ARMAS A POSTOS e de SOBRECARGA TÉRMICA."
             }
         },
         "maestro": {
@@ -1637,8 +1637,8 @@
             "skipped": "{controller} (Pulado)",
             "custom": "Personalizado",
             "challenge": "\"Desafio\"",
-            "fullDef": "Def total",
-            "fullStr": "Str total",
+            "fullDef": "Pura Defesa",
+            "fullStr": "Pura Força",
             "balanced": "Equilibrado",
             "randomizeStats": "Sortear atributos",
             "lowerAttribute": "Diminuir {attribute}",
@@ -1832,6 +1832,11 @@
             "taintColor": {
                 "label": "Abandonado e corrompido",
                 "desc": "Ações que abandonam ou corrompem quem as usa ficam vermelhas ou roxas"
+            },
+            "languageName": "Português",
+            "language": {
+                "label": "Idioma",
+                "desc": "Mudar o idioma recarrega a página"
             },
             "hoverNames": {
                 "label": "Nomes ao passar o mouse",

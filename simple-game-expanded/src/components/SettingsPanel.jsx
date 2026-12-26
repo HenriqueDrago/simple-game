@@ -9,7 +9,12 @@ import { releaseKeys } from "../utils/cells";
 import { createInitialGameState } from "../utils/entities";
 import { keyHintKeys, effectKeys } from "../utils/enums";
 import "./SettingsPanel.css";
-import { interfaceText } from "../utils/constants";
+import {
+    LANGUAGE_OPTIONS,
+    LANGUAGE_STORAGE_KEY,
+    interfaceText,
+    language,
+} from "../utils/constants";
 import { DESCRIPTIONS } from "../utils/dictionary";
 import { formatText } from "../utils/general";
 
@@ -18,6 +23,19 @@ const KEY_HINT_OPTIONS = [
     { key: keyHintKeys.CTRL, label: interfaceText.settings.onCtrl },
     { key: keyHintKeys.MODE, label: interfaceText.settings.onMode },
 ];
+
+// The texts are read when the page loads
+function handleLanguage(key) {
+    if (key === language) {
+        return;
+    }
+    try {
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, key);
+        window.location.reload();
+    } catch (error) {
+        console.error("Failed to save language:", error);
+    }
+}
 
 export default function SettingsPanel() {
     const { UIElements, setUIElements, persistentUI, setPersistentUI } =
@@ -254,6 +272,13 @@ export default function SettingsPanel() {
         {
             title: interfaceText.settings.display,
             rows: [
+                {
+                    label: interfaceText.settings.language.label,
+                    desc: interfaceText.settings.language.desc,
+                    value: language,
+                    options: LANGUAGE_OPTIONS,
+                    select: handleLanguage,
+                },
                 {
                     label: interfaceText.settings.hoverNames.label,
                     desc: interfaceText.settings.hoverNames.desc,

@@ -1,5 +1,5 @@
 import { useGame } from "../contexts/GameContext";
-import { roundNumber } from "../utils/general";
+import { formatNumber } from "../utils/general";
 import "./GradientBar.css";
 
 function GradientBar({
@@ -61,8 +61,8 @@ function GradientBar({
                     }`}
                 >
                     {showPercent
-                        ? `${roundNumber(gradientPercentage, 2)}%`
-                        : `${displayResource} / ${maxResource}`}
+                        ? `${formatNumber(gradientPercentage)}%`
+                        : `${formatNumber(displayResource)} / ${formatNumber(maxResource)}`}
                 </span>
             </div>
             <div
