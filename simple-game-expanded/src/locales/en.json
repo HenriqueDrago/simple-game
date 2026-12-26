@@ -106,7 +106,7 @@
             "turnEnd": {
                 "name": "TURN END",
                 "title": "Turn End",
-                "description": "A TURN subphase where certain effects are applied. In this subphase, combat effects are applied in the following order: SACRED FLAMES, INSPIRATION, MARTYR, SACRILEGE, PENITENCE, MOTES OF RUIN, BAD OMEN, PERMAFROST, FRIGID BLOOD, SHATTERED, MANA OVERFLOW, DISSONANCE, RADIANCE, MOONSHINE, GRAVITATION, ACCRETION, STARGATE, CONSTELLATION, AZURE CONSTELLATION, and CRIMSON CONSTELLATION."
+                "description": "A TURN subphase where certain effects are applied. In this subphase, combat effects are applied in the following order: SACRED FLAMES, INSPIRATION, MARTYR, SACRILEGE, PENITENCE, MOTES OF RUIN, BAD OMEN, PERMAFROST, FRIGID BLOOD, SHATTERED, MANA OVERFLOW, DISSONANCE, RADIANCE, MOONSHINE, GRAVITATION, ACCRETION, STARBREACH, CONSTELLATION, AZURE CONSTELLATION, and CRIMSON CONSTELLATION."
             },
             "extraTurn": {
                 "name": "EXTRA TURN",
@@ -200,7 +200,7 @@
             "rankedResource": {
                 "name": "RANKED RESOURCES",
                 "title": "Ranked Resources",
-                "description": "A subset of RESOURCES that are rank-based and displayed as Roman numerals. Includes STARGATE, CONSTELLATION, AZURE CONSTELLATION, CRIMSON CONSTELLATION, and BURDEN OF STIGMA."
+                "description": "A subset of RESOURCES that are rank-based and displayed as Roman numerals. Includes STARBREACH, CONSTELLATION, AZURE CONSTELLATION, CRIMSON CONSTELLATION, and BURDEN OF STIGMA."
             },
             "jointResource": {
                 "name": "JOINT RESOURCES",
@@ -212,12 +212,12 @@
             "stat": {
                 "name": "ATTRIBUTES",
                 "title": "Attributes",
-                "description": "Can be subdivided into BASE ATTRIBUTES and SPECIAL ATTRIBUTES. When raising or lowering ATTRIBUTES via combat effects, raises or lowers only BASE ATTRIBUTES."
+                "description": "Can be subdivided into BASE ATTRIBUTES and SPECIAL ATTRIBUTES. Combat effects that raise or lower ATTRIBUTES raise or lower only BASE ATTRIBUTES."
             },
             "baseStats": {
                 "name": "BASE ATTRIBUTES",
                 "title": "Base Attributes",
-                "description": "A subset of ATTRIBUTES. Includes STRENGTH and DEFENSE. During SETUP, players have 10 points to distribute freely between their BASE ATTRIBUTES. When raising or lowering BASE ATTRIBUTES via combat effects, alternates between each attribute, starting with STRENGTH."
+                "description": "A subset of ATTRIBUTES. Includes STRENGTH and DEFENSE. During SETUP, players have 10 points to distribute freely between their BASE ATTRIBUTES. Combat effects that raise or lower BASE ATTRIBUTES alternate between each attribute, starting with STRENGTH."
             },
             "str": {
                 "name": "STRENGTH",
@@ -341,7 +341,7 @@
             "warlock": {
                 "name": "WARLOCK",
                 "title": "Warlock",
-                "description": "The first challenge. Focuses on the use of SPECIAL ATTACK and on replenishing MANA for maximizing its damage, utilizing HEAL or GUARD when at low HEALTH. In PROGRESSION MODE, defeating this enemy unlocks the BLOODKNIGHT enemy, alongside the corresponding Glossary entries and tooltips."
+                "description": "The first challenge. Focuses on the use of SPECIAL ATTACK and on replenishing MANA for maximizing its damage, utilizing HEAL or GUARD when at low HEALTH. In PROGRESSION MODE, defeating this enemy unlocks the BLOODKNIGHT enemy, alongside the new enemy's Glossary entries and tooltips."
             },
             "attack": {
                 "name": "ATTACK",
@@ -373,7 +373,7 @@
             "bloodknight": {
                 "name": "BLOODKNIGHT",
                 "title": "Bloodknight",
-                "description": "The second challenge. Uses SACRIFICE to increase its own STRENGTH, utilizing ATTACK and SPECIAL ATTACK to pressure the opponent or DEFENSIVE ACTIONS when at low HEALTH. In PROGRESSION MODE, defeating this enemy unlocks the SACRIFICE action and the PALADIN enemy, alongside the corresponding Glossary entries and tooltips. In PROGRESSION MODE, if this enemy hasn't been defeated yet, enters TUTORIAL at the beginning of the MATCH."
+                "description": "The second challenge. Uses SACRIFICE to increase its own STRENGTH, utilizing ATTACK and SPECIAL ATTACK to pressure the opponent or DEFENSIVE ACTIONS when at low HEALTH. In PROGRESSION MODE, defeating this enemy unlocks the SACRIFICE action and the PALADIN enemy, alongside the new enemy's Glossary entries and tooltips. In PROGRESSION MODE, if this enemy hasn't been defeated yet, enters TUTORIAL at the beginning of the MATCH."
             },
             "tutorial": {
                 "name": "TUTORIAL",
@@ -400,7 +400,7 @@
             "paladin": {
                 "name": "PALADIN",
                 "title": "Paladin",
-                "description": "The third challenge. Focuses on the use of AEGIS to build up DIVINE SPARK, utilizing ATTACK to deal damage and dispose of harmful RADIANCE when suitable; after building enough DIVINE SPARK, shifts focus to SPECIAL ATTACK, utilizing AEGIS to restore RESOURCES via DIVINE SPARK overflow rules. In PROGRESSION MODE, defeating this enemy unlocks the AEGIS action and the SHADOW SORCERER enemy, alongside the corresponding Glossary entries and tooltips."
+                "description": "The third challenge. Focuses on the use of AEGIS to build up DIVINE SPARK, utilizing ATTACK to deal damage and dispose of harmful RADIANCE when suitable; after building enough DIVINE SPARK, shifts focus to SPECIAL ATTACK, utilizing AEGIS to restore RESOURCES via DIVINE SPARK overflow rules. In PROGRESSION MODE, defeating this enemy unlocks the AEGIS action and the SHADOW SORCERER enemy, alongside the new enemy's Glossary entries and tooltips."
             },
             "aegis": {
                 "name": "AEGIS",
@@ -432,7 +432,7 @@
             "shadowSorcerer": {
                 "name": "SHADOW SORCERER",
                 "title": "Shadow Sorcerer",
-                "description": "The fourth challenge. Focuses on managing SHADOWFLAME, using SHADOW MANTLE to restore RESOURCES when at low amounts, and RITUAL OF ASH to convert SHADOWFLAME when at risk of losing control; uses BLACK MAYHEM to build CINDERS and pressure the opponent, eventually finishing with either BLACK MAYHEM burning or a DARK PROMISE restoration bomb. In PROGRESSION MODE, defeating this enemy unlocks the SHADOW PACT action, alongside the CYBORG enemy and the corresponding Glossary entries and tooltips."
+                "description": "The fourth challenge. Focuses on managing SHADOWFLAME, using SHADOW MANTLE to restore RESOURCES when at low amounts, and RITUAL OF ASH to convert SHADOWFLAME when at risk of losing control; uses BLACK MAYHEM to build CINDERS and pressure the opponent, eventually finishing with either BLACK MAYHEM burning or a DARK PROMISE restoration bomb. In PROGRESSION MODE, defeating this enemy unlocks the SHADOW PACT action and the CYBORG enemy, alongside the new enemy's Glossary entries and tooltips."
             },
             "shadowPact": {
                 "name": "SHADOW PACT",
@@ -487,7 +487,7 @@
             "darkEmbrace": {
                 "name": "DARK EMBRACE",
                 "title": "Dark Embrace",
-                "description": "At TURN START, disables SHADOWFLAME effects, then exits this state."
+                "description": "At TURN START, disables all SHADOWFLAME effects, then exits this state."
             },
             "ritualOfAsh": {
                 "name": "RITUAL OF ASH",
@@ -497,19 +497,19 @@
             "darkPromise": {
                 "name": "DARK PROMISE",
                 "title": "Dark Promise",
-                "description": "Exits UMBRAL CORE. Then, enters DIMMING DARKNESS. Then, consumes all RESOURCES on all entities and restores RESOURCES on each entity equal to the amount consumed on it."
+                "description": "Exits UMBRAL CORE. Then, enters DIMMING DARKNESS, consumes all RESOURCES on all entities, and restores RESOURCES on each entity equal to the amount consumed on it."
             },
             "dimmingDarkness": {
                 "name": "DIMMING DARKNESS",
                 "title": "Dimming Darkness",
-                "description": "At TURN END, disables MANA OVERFLOW effects. At TURN START, exits this state."
+                "description": "At TURN END, disables all MANA OVERFLOW effects. At TURN START, exits this state."
             }
         },
         "cyborg": {
             "cyborg": {
                 "name": "CYBORG",
                 "title": "Cyborg",
-                "description": "The fifth challenge. Focuses on the use of LASER, ending turns with DEFENSIVE ACTIONS for maximizing DYNAMO generation; avoids THERMAL OVERLOAD unless its opponent can be killed via MELTDOWN. In PROGRESSION MODE, defeating this enemy unlocks the DEPLOY action and the MAESTRO enemy, alongside the corresponding Glossary entries and tooltips."
+                "description": "The fifth challenge. Focuses on the use of LASER, ending turns with DEFENSIVE ACTIONS for maximizing DYNAMO generation; avoids THERMAL OVERLOAD unless its opponent can be killed via MELTDOWN. In PROGRESSION MODE, defeating this enemy unlocks the DEPLOY action and the MAESTRO enemy, alongside the new enemy's Glossary entries and tooltips."
             },
             "deploy": {
                 "name": "DEPLOY",
@@ -541,15 +541,15 @@
                 "title": "Dynamo",
                 "description": "Capped at 100%. Can be raised above the cap. At 100% or more DYNAMO, spends DYNAMO to raise ENERGY LEVEL by 1 for every 100% DYNAMO spent."
             },
-            "chargeBarrier": {
-                "name": "CHARGE BARRIER",
-                "title": "Charge Barrier",
-                "description": "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends CHARGE BARRIER to reduce the damage taken. At TURN START, loses all CHARGE BARRIER on self, then raises the entity's DYNAMO by 5% for every CHARGE BARRIER lost."
-            },
             "currOverheat": {
                 "name": "OVERHEAT",
                 "title": "Overheat",
                 "description": "Capped at 100%. Can be raised above the cap. ⌊Lowers⌋ STRENGTH by a percentage of itself equivalent to the entity's OVERHEAT. Raises FRAGILITY by the entity's OVERHEAT. When using DEFENSIVE ACTIONS, lowers the entity's OVERHEAT by 10% for every ENERGY LEVEL on self, then raises the entity's DYNAMO by the amount lowered. Then, lowers the entity's OVERHEAT by an additional 5% for every STRENGTH on self, and gains CHARGE BARRIER for every 5% OVERHEAT lowered this way. At 100% or more OVERHEAT, enters THERMAL OVERLOAD."
+            },
+            "chargeBarrier": {
+                "name": "CHARGE BARRIER",
+                "title": "Charge Barrier",
+                "description": "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends CHARGE BARRIER to reduce the damage taken. At TURN START, loses all CHARGE BARRIER on self, then raises the entity's DYNAMO by 5% for every CHARGE BARRIER lost."
             },
             "thermalOverload": {
                 "name": "THERMAL OVERLOAD",
@@ -566,7 +566,7 @@
             "maestro": {
                 "name": "MAESTRO",
                 "title": "Maestro",
-                "description": "The sixth challenge. Focuses on the use of LASER to shift SONORITY to its extremes; changing focus to BABEL and THE SOUND OF SILENCE when enough SONORITY has been built. In PROGRESSION MODE, defeating this enemy unlocks the ATTUNE action and the AUGUR enemy, alongside the corresponding Glossary entries and tooltips."
+                "description": "The sixth challenge. Focuses on the use of LASER to shift SONORITY to its extremes; changing focus to BABEL and THE SOUND OF SILENCE when enough SONORITY has been built. In PROGRESSION MODE, defeating this enemy unlocks the ATTUNE action and the AUGUR enemy, alongside the new enemy's Glossary entries and tooltips."
             },
             "attune": {
                 "name": "ATTUNE",
@@ -613,7 +613,7 @@
             "augur": {
                 "name": "AUGUR",
                 "title": "Augur",
-                "description": "The seventh challenge. Cycles through the use of GUARD to buff itself or SPECIAL ATTACK to deal direct PIERCING DAMAGE, while utilizing HEAL to maintain survivability; eventually detonating RUNES via CURSE to clear debuffs and trigger special effects. In PROGRESSION MODE, defeating this enemy unlocks the CARVE action and the VOYAGER enemy, alongside the corresponding Glossary entries and tooltips."
+                "description": "The seventh challenge. Cycles through the use of GUARD to buff itself or SPECIAL ATTACK to deal direct PIERCING DAMAGE, while utilizing HEAL to maintain survivability; eventually detonating RUNES via CURSE to clear debuffs and trigger special effects. In PROGRESSION MODE, defeating this enemy unlocks the CARVE action and the VOYAGER enemy, alongside the new enemy's Glossary entries and tooltips."
             },
             "carve": {
                 "name": "CARVE",
@@ -690,7 +690,7 @@
             "voyager": {
                 "name": "VOYAGER",
                 "title": "Voyager",
-                "description": "The eighth challenge. Focuses on the use of CHART, alongside ORANGE STARS, INDIGO STARS, and VIOLET STARS for maximizing STARS generation and the use of GREEN STARS and BLUE STARS for defensive utility; upon acquiring enough STARS, attempts to kill the opponent using RED STARS, ORANGE STARS, YELLOW STARS, or VIOLET STARS alongside DEFENSIVE ACTIONS to mitigate the STARS effects or OFFENSIVE ACTIONS to maximize damage dealt. In PROGRESSION MODE, defeating this enemy unlocks the CHART action and the LUNATIC enemy, alongside the corresponding Glossary entries and tooltips."
+                "description": "The eighth challenge. Focuses on the use of CHART, alongside ORANGE STARS, INDIGO STARS, and VIOLET STARS for maximizing STARS generation and the use of GREEN STARS and BLUE STARS for defensive utility; upon acquiring enough STARS, attempts to kill the opponent using RED STARS, ORANGE STARS, YELLOW STARS, or VIOLET STARS alongside DEFENSIVE ACTIONS to mitigate the STARS effects or OFFENSIVE ACTIONS to maximize damage dealt. In PROGRESSION MODE, defeating this enemy unlocks the CHART action and the LUNATIC enemy, alongside the new enemy's Glossary entries and tooltips."
             },
             "chart": {
                 "name": "CHART",
@@ -700,7 +700,7 @@
             "stargazer": {
                 "name": "STARGAZER",
                 "title": "Stargazer",
-                "description": "While active, adds STARFALL to the current ROUND cycle after the entity's TURN. Enables a side-menu for assigning STARS. Upon exiting this state, loses all STARS and sets STARGATE, CONSTELLATION, AZURE CONSTELLATION, and CRIMSON CONSTELLATION ranks to 0."
+                "description": "While active, adds STARFALL to the current ROUND cycle after the entity's TURN. Enables a side-menu for assigning STARS. Upon exiting this state, loses all STARS and sets STARBREACH, CONSTELLATION, AZURE CONSTELLATION, and CRIMSON CONSTELLATION ranks to 0."
             },
             "star": {
                 "name": "STARS",
@@ -755,7 +755,7 @@
             "red": {
                 "name": "RED STARS",
                 "title": "Red Stars",
-                "description": "At RED STARFALL, converts all RED STARS into WHITE STARS. All entities take PHYSICAL DAMAGE equal to normal RED STARS converted. All entities take PIERCING DAMAGE equal to augmented RED STARS converted. These are considered two separate instances of damage, dealt by the STARS rather than by the master, so the master's effects on damage dealt do not apply."
+                "description": "At RED STARFALL, converts all RED STARS into WHITE STARS. All entities take PHYSICAL DAMAGE equal to normal RED STARS converted. All entities take PIERCING DAMAGE equal to augmented RED STARS converted. These are considered two separate instances of damage, dealt by the STARS rather than by the star's master, so the master's effects on damage dealt do not apply."
             },
             "orange": {
                 "name": "ORANGE STARS",
@@ -790,12 +790,12 @@
             "accretion": {
                 "name": "ACCRETION",
                 "title": "Accretion",
-                "description": "Capped at 100%. Raises DAMAGE BONUS equal to the entity's ACCRETION. When raising ACCRETION above 100%, raises STARGATE rank on self for every 2.5% excess. At TURN END, sets ACCRETION to 0%."
+                "description": "Capped at 100%. Raises DAMAGE BONUS equal to the entity's ACCRETION. When raising ACCRETION above 100%, raises STARBREACH rank on self for every 2.5% excess. At TURN END, sets ACCRETION to 0%."
             },
             "starblight": {
-                "name": "STARGATE",
-                "title": "Stargate",
-                "description": "When dealing PHYSICAL DAMAGE, ignores a portion of the target's DEFENSE equal to the entity's STARGATE rank. At TURN END, sets STARGATE rank to 0."
+                "name": "STARBREACH",
+                "title": "Starbreach",
+                "description": "When dealing PHYSICAL DAMAGE, ignores a portion of the target's DEFENSE equal to the entity's STARBREACH rank. At TURN END, sets STARBREACH rank to 0."
             },
             "constellation": {
                 "name": "CONSTELLATION",
@@ -857,7 +857,7 @@
             "lunatic": {
                 "name": "LUNATIC",
                 "title": "Lunatic",
-                "description": "The ninth challenge. Focuses on the use of MIRROR, LUNAR SHROUD, and LUNAR SHED to build LUNACY and MOONLIGHT according to the current ATTRIBUTES, MOONLIGHT, and MIRRORED MOON phase; utilizing LUNAR TIDE or LUNAR GROWTH when in danger, and LUNAR STRIKE when it can finish the opponent; eventually using SHATTER to finish the fight with CHALK once enough MOONLIGHT and LUNACY have been accumulated. In PROGRESSION MODE, defeating this enemy unlocks the REFRACT action and the SERAPH enemy, alongside the corresponding Glossary entries and tooltips."
+                "description": "The ninth challenge. Focuses on the use of MIRROR, LUNAR SHROUD, and LUNAR SHED to build LUNACY and MOONLIGHT according to the current ATTRIBUTES, MOONLIGHT, and MIRRORED MOON phase; utilizing LUNAR TIDE or LUNAR GROWTH when in danger, and LUNAR STRIKE when it can finish the opponent; eventually using SHATTER to finish the fight with CHALK once enough MOONLIGHT and LUNACY have been accumulated. In PROGRESSION MODE, defeating this enemy unlocks the REFRACT action and the SERAPH enemy, alongside the new enemy's Glossary entries and tooltips."
             },
             "refract": {
                 "name": "REFRACT",

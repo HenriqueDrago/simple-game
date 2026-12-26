@@ -356,8 +356,8 @@ export const CYBORG_ENTRIES = {
     [actionKeys.LASER]: entryTypes.OFFENSIVE_ACTION,
     [effectKeys.ENERGY_LEVEL]: entryTypes.SPECIAL_ATTRIBUTES,
     [effectKeys.DYNAMO]: entryTypes.FIXED_RESOURCE,
-    [effectKeys.CHARGE_BARRIER]: entryTypes.MITIGATION_RESOURCE,
     [effectKeys.OVERHEAT]: entryTypes.FIXED_RESOURCE,
+    [effectKeys.CHARGE_BARRIER]: entryTypes.MITIGATION_RESOURCE,
     [effectKeys.THERMAL_OVERLOAD]: entryTypes.STATE,
     [actionKeys.MELTDOWN]: entryTypes.OFFENSIVE_ACTION,
 };
