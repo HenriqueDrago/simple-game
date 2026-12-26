@@ -14,12 +14,12 @@
             "controller": {
                 "name": "CONTROLLER",
                 "title": "Controller",
-                "description": "Determines how each player's ACTIONS and other combat interactions are decided. Includes HUMAN, WARLOCK, BLOODKNIGHT, PALADIN, SHADOW SORCERER, CYBORG, MAESTRO, AUGUR, VOYAGER, LUNATIC, and SERAPH. Selecting HUMAN allows a player to be manually controlled. Selecting any other option leaves control in the hands of an AI. During a MATCH, it can be changed while paused, except in PROGRESSION MODE. Settings can prevent changing it during a MATCH, or allow changing it without pausing while the player is controlled by HUMAN."
+                "description": "Determines how each player's ACTIONS and other COMBAT INTERACTIONS are decided. Includes HUMAN, WARLOCK, BLOODKNIGHT, PALADIN, SHADOW SORCERER, CYBORG, MAESTRO, AUGUR, VOYAGER, LUNATIC, and SERAPH. Selecting HUMAN allows a player to be manually controlled. Selecting any other option leaves control in the hands of an AI. During a MATCH, it can be changed while paused, except in PROGRESSION MODE. Settings can prevent changing it during a MATCH, or allow changing it without pausing while the player is controlled by HUMAN."
             },
             "human": {
                 "name": "HUMAN",
                 "title": "Human",
-                "description": "Allows a player to manually control their ACTIONS and other combat interactions."
+                "description": "Allows a player to manually control their ACTIONS and other COMBAT INTERACTIONS."
             },
             "progressMode": {
                 "name": "PROGRESSION MODE",
@@ -101,7 +101,12 @@
             "activePhase": {
                 "name": "ACTION PHASE",
                 "title": "Action Phase",
-                "description": "A TURN subphase where a player may use combat interactions. This subphase ends upon utilizing any of the available ACTIONS, unless it is a FREE ACTION."
+                "description": "A TURN subphase where a player may use COMBAT INTERACTIONS. This subphase ends upon utilizing any of the available ACTIONS, unless it is a FREE ACTION."
+            },
+            "combatInteractions": {
+                "name": "COMBAT INTERACTIONS",
+                "title": "Combat Interactions",
+                "description": "The ways a player can act during their ACTION PHASE or EXTRA TURN. Includes using ACTIONS, assigning STARS, changing CONSTELLATION, activating ELEMENTAL CRYSTALS, enabling EDICTS, expunging BLASPHEMIES, and enacting CELESTIAL STARS. STARS cannot be assigned during an EXTRA TURN. Only using ACTIONS can end the phase."
             },
             "turnEnd": {
                 "name": "TURN END",
@@ -111,14 +116,15 @@
             "extraTurn": {
                 "name": "EXTRA TURN",
                 "title": "Extra Turn",
-                "description": "Allows the player to utilize ACTIONS and other combat interactions. Does not trigger TURN START and TURN END effects. Ends when using any ACTIONS that are not a FREE ACTION."
+                "description": "Allows the player to utilize ACTIONS and other COMBAT INTERACTIONS. Does not trigger TURN START and TURN END effects. Ends when using any ACTIONS that are not a FREE ACTION."
             }
         },
         "actions": {
             "action": {
                 "name": "ACTIONS",
                 "title": "Actions",
-                "description": "Abilities a player may choose to use during the ACTION PHASE of their TURN. Can be subdivided into OFFENSIVE ACTIONS, DEFENSIVE ACTIONS, and TRANSFORMATIVE ACTIONS. Most ACTIONS automatically advance the TURN phase to TURN END, unless it is a FREE ACTION. A player's base ACTIONS include: ATTACK, GUARD, HEAL, SPECIAL ATTACK, SACRIFICE, AEGIS, SHADOW PACT, DEPLOY, ATTUNE, CARVE, CHART, and REFRACT."
+                "description": "Abilities a player may choose to use during the ACTION PHASE of their TURN. Can be subdivided into OFFENSIVE ACTIONS, DEFENSIVE ACTIONS, and TRANSFORMATIVE ACTIONS. Most ACTIONS automatically advance the TURN phase to TURN END, unless it is a FREE ACTION. A player's base ACTIONS include: ATTACK, GUARD, HEAL, SPECIAL ATTACK, SACRIFICE, AEGIS, SHADOW PACT, DEPLOY, ATTUNE, CARVE, CHART, and REFRACT.",
+                "interaction": "During a HUMAN player's ACTION PHASE or EXTRA TURN, the ACTIONS available to them appear as buttons on the action panel, at the bottom of the screen, below both players' panels. Clicking a button uses that ACTION. Hovering over it previews the outcome on both players' panels. Buttons of ACTIONS that cannot be used are disabled. The buttons shown change with the player's STATES."
             },
             "offensiveActions": {
                 "name": "OFFENSIVE ACTIONS",
@@ -435,7 +441,8 @@
             "currDivineSpark": {
                 "name": "DIVINE SPARK",
                 "title": "Divine Spark",
-                "description": "Capped at 100%. Raises STRENGTH for every 5% DIVINE SPARK on self. Unlocks ASCEND. When raising DIVINE SPARK above 100%, restores RESOURCES on self for every 2% excess."
+                "description": "Capped at 100%. Raises STRENGTH for every 5% DIVINE SPARK on self. Unlocks ASCEND. When raising DIVINE SPARK above 100%, restores RESOURCES on self for every 2% excess.",
+                "interaction": "While the player has any DIVINE SPARK, its bar appears on their panel with an extra button below it, separate from the action panel. Clicking this button uses ASCEND."
             }
         },
         "shadowSorcerer": {
@@ -710,12 +717,13 @@
             "stargazer": {
                 "name": "STARGAZER",
                 "title": "Stargazer",
-                "description": "While active, adds STARFALL to the current ROUND cycle after the entity's TURN. Enables a side-menu for assigning STARS. Upon exiting this state, loses all STARS and sets STARBREACH, CONSTELLATION, AZURE CONSTELLATION, and CRIMSON CONSTELLATION ranks to 0."
+                "description": "While active, adds STARFALL to the current ROUND cycle after the entity's TURN. Enables assigning STARS. Upon exiting this state, loses all STARS and sets STARBREACH, CONSTELLATION, AZURE CONSTELLATION, and CRIMSON CONSTELLATION ranks to 0."
             },
             "star": {
                 "name": "STARS",
                 "title": "Stars",
-                "description": "Includes WHITE STARS, GRAY STARS, RED STARS, ORANGE STARS, YELLOW STARS, GREEN STARS, BLUE STARS, INDIGO STARS, and VIOLET STARS. The latter seven are labeled colored STARS and have two forms: normal and augmented. Clicking on the star panel adds or subtracts STARS, converting WHITE STARS into colored STARS and back. Right-clicking adds or subtracts in batches of 10."
+                "description": "Includes WHITE STARS, GRAY STARS, RED STARS, ORANGE STARS, YELLOW STARS, GREEN STARS, BLUE STARS, INDIGO STARS, and VIOLET STARS. The latter seven are labeled colored STARS and have two forms: normal and augmented.",
+                "interaction": "While on STARGAZER, an extra panel appears inside the player's panel, beside their HEALTH and MANA bars. The top shows how many GRAY STARS and WHITE STARS the player has. Below it, each color has its own row, with a minus button, the amount assigned, and a plus button. Clicking plus converts one of the WHITE STARS into that color, and clicking minus converts it back. Right-clicking either button converts up to 10 at once."
             },
             "starfall": {
                 "name": "STARFALL",
@@ -810,17 +818,18 @@
             "constellation": {
                 "name": "CONSTELLATION",
                 "title": "Constellation",
-                "description": "Raises ATTRIBUTES equal to the entity's CONSTELLATION rank. During ACTION PHASE, can be interacted with to become AZURE CONSTELLATION or CRIMSON CONSTELLATION. At TURN END, sets CONSTELLATION rank to 0."
+                "description": "Raises ATTRIBUTES equal to the entity's CONSTELLATION rank. At TURN END, sets CONSTELLATION rank to 0.",
+                "interaction": "While the player has any CONSTELLATION rank, it appears on their panel with two buttons below it: Crimson and Azure. Clicking one converts the entire rank into CRIMSON CONSTELLATION or AZURE CONSTELLATION. Clicking the button of the active one converts it back into CONSTELLATION."
             },
             "azureConstellation": {
                 "name": "AZURE CONSTELLATION",
                 "title": "Azure Constellation",
-                "description": "Raises DEFENSE equal to the entity's AZURE CONSTELLATION rank. When raising CONSTELLATION rank, raises AZURE CONSTELLATION rank on self instead. During ACTION PHASE, can be interacted with to become CONSTELLATION or CRIMSON CONSTELLATION. At TURN END, sets AZURE CONSTELLATION rank to 0."
+                "description": "Raises DEFENSE equal to the entity's AZURE CONSTELLATION rank. When raising CONSTELLATION rank, raises AZURE CONSTELLATION rank on self instead. At TURN END, sets AZURE CONSTELLATION rank to 0."
             },
             "crimsonConstellation": {
                 "name": "CRIMSON CONSTELLATION",
                 "title": "Crimson Constellation",
-                "description": "Raises STRENGTH equal to the entity's CRIMSON CONSTELLATION rank. When raising CONSTELLATION rank, raises CRIMSON CONSTELLATION rank on self instead. During ACTION PHASE, can be interacted with to become AZURE CONSTELLATION or CONSTELLATION. At TURN END, sets CRIMSON CONSTELLATION rank to 0."
+                "description": "Raises STRENGTH equal to the entity's CRIMSON CONSTELLATION rank. When raising CONSTELLATION rank, raises CRIMSON CONSTELLATION rank on self instead. At TURN END, sets CRIMSON CONSTELLATION rank to 0."
             },
             "green": {
                 "name": "GREEN STARS",
@@ -927,7 +936,8 @@
             "elementalCrystals": {
                 "name": "ELEMENTAL CRYSTALS",
                 "title": "Elemental Crystals",
-                "description": "Has three main crystals: FROST, NATURE, and SCORCH. A player may click on the crystals during the ACTION PHASE of their TURN to activate a crystal. When no crystals are active, the current element is set to DULLED. When a single crystal is active, the current element is set to that crystal's element, that is: FROST, NATURE, or SCORCH. When two crystals are active, sets the current element to one of the combination elements, which includes: ASH, the combination of NATURE and SCORCH, WITHER, the combination of FROST and NATURE, and OCEAN, the combination of FROST and SCORCH. When selecting all crystals, sets the current element to ALBEDO. Combination elements do not inherit the effects of their components."
+                "description": "Has three main crystals: FROST, NATURE, and SCORCH. When no crystals are active, the current element is set to DULLED. When a single crystal is active, the current element is set to that crystal's element, that is: FROST, NATURE, or SCORCH. When two crystals are active, sets the current element to one of the combination elements, which includes: ASH, the combination of NATURE and SCORCH, WITHER, the combination of FROST and NATURE, and OCEAN, the combination of FROST and SCORCH. When selecting all crystals, sets the current element to ALBEDO. Combination elements do not inherit the effects of their components.",
+                "interaction": "While on SELENIAN, three crystals appear at the top of the player's panel, alongside the MIRRORED MOON: green for NATURE, cyan for FROST, and red for SCORCH. Clicking a crystal activates it, and clicking it again deactivates it. The name of the current element is shown with them."
             },
             "dull": {
                 "name": "DULLED",
@@ -1194,7 +1204,7 @@
             "ascendanceOfSpirit": {
                 "name": "ASCENDANCE OF SPIRIT",
                 "title": "Ascendance of Spirit",
-                "description": "Cannot die. Replaces HEALTH and MANA with ENLIGHTENMENT. Replaces DAMAGE MODIFIERS with SPIRITUAL ORDINANCES. Converts PHYSICAL DAMAGE, PIERCING DAMAGE, TRUE DAMAGE, and LUNIC DAMAGE taken into PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION, respectively. Effects that ignore DEFENSE ignore FORTITUDE instead. Replaces all ACTIONS with CHASTEN, SUPPLICATE, DISCERN, and ATONE. Enables a side-menu for enabling or disabling EDICTS. Effects that replenish HEALTH or MANA directly will instead taint TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 1.25% into TAINTED SOUL for every HEALTH or MANA replenished. When TARNISHED SIN is higher than EMPYREAN VIRTUE, raises MALEDICTION and DISGRACE by half the difference. When EMPYREAN VIRTUE is higher than TARNISHED SIN, raises BENEDICTION and GRACE by half the difference. Raises BENEDICTION and DISGRACE by the entity's TAINTED SOUL. Upon exiting this state, exits the HEAVENLY CHOIRS and IMMACULATE, sets REVELATION and FORTITUDE to 0, and consumes all RESOURCES, then sets MAX HEALTH to MAX ENLIGHTENMENT and MAX ENLIGHTENMENT to 0, restores RESOURCES equal to the ENLIGHTENMENT consumed, gains SACRED FLAMES equal to the other RESOURCES consumed, raises STRENGTH by the REVELATION lowered this way and DEFENSE by the FORTITUDE lowered this way, then, finally, enters CUTOFF WINGS."
+                "description": "Cannot die. Replaces HEALTH and MANA with ENLIGHTENMENT. Replaces DAMAGE MODIFIERS with SPIRITUAL ORDINANCES. Converts PHYSICAL DAMAGE, PIERCING DAMAGE, TRUE DAMAGE, and LUNIC DAMAGE taken into PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION, respectively. Effects that ignore DEFENSE ignore FORTITUDE instead. Replaces all ACTIONS with CHASTEN, SUPPLICATE, DISCERN, and ATONE. Enables the use of EDICTS. Effects that replenish HEALTH or MANA directly will instead taint TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 1.25% into TAINTED SOUL for every HEALTH or MANA replenished. When TARNISHED SIN is higher than EMPYREAN VIRTUE, raises MALEDICTION and DISGRACE by half the difference. When EMPYREAN VIRTUE is higher than TARNISHED SIN, raises BENEDICTION and GRACE by half the difference. Raises BENEDICTION and DISGRACE by the entity's TAINTED SOUL. Upon exiting this state, exits the HEAVENLY CHOIRS and IMMACULATE, sets REVELATION and FORTITUDE to 0, and consumes all RESOURCES, then sets MAX HEALTH to MAX ENLIGHTENMENT and MAX ENLIGHTENMENT to 0, restores RESOURCES equal to the ENLIGHTENMENT consumed, gains SACRED FLAMES equal to the other RESOURCES consumed, raises STRENGTH by the REVELATION lowered this way and DEFENSE by the FORTITUDE lowered this way, then, finally, enters CUTOFF WINGS."
             },
             "cutoffWings": {
                 "name": "CUTOFF WINGS",
@@ -1299,7 +1309,8 @@
             "edict": {
                 "name": "EDICTS",
                 "title": "Edicts",
-                "description": "Includes EDICT OF ANGELS, EDICT OF ARCHANGELS, EDICT OF PRINCIPALITIES, EDICT OF POWERS, EDICT OF VIRTUES, EDICT OF DOMINIONS, EDICT OF THRONES, EDICT OF CHERUBIM, and EDICT OF SERAPHIM. Multiple EDICTS may be enabled at a time."
+                "description": "Includes EDICT OF ANGELS, EDICT OF ARCHANGELS, EDICT OF PRINCIPALITIES, EDICT OF POWERS, EDICT OF VIRTUES, EDICT OF DOMINIONS, EDICT OF THRONES, EDICT OF CHERUBIM, and EDICT OF SERAPHIM. Multiple EDICTS may be enabled at a time.",
+                "interaction": "While on ASCENDANCE OF SPIRIT, a column of nine symbols appears in the player's panel, one for each of the EDICTS, from EDICT OF ANGELS at the top to EDICT OF SERAPHIM at the bottom. Locked symbols are faded. Clicking an unlocked symbol enables that EDICT, and clicking it again disables it."
             },
             "first": {
                 "name": "HEAVENLY CHOIR: THE FIRST",
@@ -1399,12 +1410,13 @@
             "codexOfBlasphemy": {
                 "name": "CODEX OF BLASPHEMY",
                 "title": "Codex of Blasphemy",
-                "description": "Can hold up to three BLASPHEMIES. When a fourth one is added, expunges the oldest one to make space. Clicking on any of the BLASPHEMIES expunges it. Upon exiting the HEAVENLY CHOIRS, expunges all BLASPHEMIES, starting from the oldest."
+                "description": "Can hold up to three BLASPHEMIES. When a fourth one is added, expunges the oldest one to make space. Upon exiting the HEAVENLY CHOIRS, expunges all BLASPHEMIES, starting from the oldest."
             },
             "blasphemy": {
                 "name": "BLASPHEMIES",
                 "title": "Blasphemies",
-                "description": "Includes BLASPHEMY OF YESTERDAY, BLASPHEMY OF TODAY, and BLASPHEMY OF TOMORROW. When BLASPHEMIES are expunged, removes them from the CODEX OF BLASPHEMY."
+                "description": "Includes BLASPHEMY OF YESTERDAY, BLASPHEMY OF TODAY, and BLASPHEMY OF TOMORROW. When BLASPHEMIES are expunged, removes them from the CODEX OF BLASPHEMY.",
+                "interaction": "From HEAVENLY CHOIR: THE SEVENTH onward, the CODEX OF BLASPHEMY appears on the player's panel as three slots, each holding the symbol of one of the BLASPHEMIES. Clicking a filled slot expunges it. Hovering over it previews the outcome."
             },
             "yesterday": {
                 "name": "BLASPHEMY OF YESTERDAY",
@@ -1444,17 +1456,18 @@
             "celestialStar": {
                 "name": "CELESTIAL STARS",
                 "title": "Celestial Stars",
-                "description": "Includes STARS OF APOCALYPSE and STARS OF GENESIS. Upon exiting the HEAVENLY CHOIRS, enacts all STARS OF GENESIS and STARS OF APOCALYPSE in this order."
+                "description": "Includes STARS OF APOCALYPSE and STARS OF GENESIS. Upon exiting the HEAVENLY CHOIRS, enacts all STARS OF GENESIS and STARS OF APOCALYPSE in this order.",
+                "interaction": "From HEAVENLY CHOIR: THE EIGHTH onward, two star buttons appear next to the CODEX OF BLASPHEMY, one for STARS OF APOCALYPSE and one for STARS OF GENESIS, each with the amount held. Clicking one enacts a single star, and right-clicking enacts up to 10 at once. Hovering over it previews the outcome."
             },
             "starsOfApocalypse": {
                 "name": "STARS OF APOCALYPSE",
                 "title": "Stars of Apocalypse",
-                "description": "Raises DISGRACE by 2.5% for every STARS OF APOCALYPSE on self. Clicking enacts a star, inflicting SPIRITUAL TRIBULATION on all entities. Right-clicking enacts in batches of 10."
+                "description": "Raises DISGRACE by 2.5% for every STARS OF APOCALYPSE on self. When enacted, inflicts SPIRITUAL TRIBULATION on all entities."
             },
             "starsOfGenesis": {
                 "name": "STARS OF GENESIS",
                 "title": "Stars of Genesis",
-                "description": "Raises BENEDICTION by 2.5% for every STARS OF GENESIS on self. Clicking enacts a star, restoring RESOURCES to all entities. Right-clicking enacts in batches of 10."
+                "description": "Raises BENEDICTION by 2.5% for every STARS OF GENESIS on self. When enacted, restores RESOURCES to all entities."
             },
             "ninth": {
                 "name": "HEAVENLY CHOIR: THE NINTH",

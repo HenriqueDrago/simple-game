@@ -26,6 +26,7 @@ import {
 import { aiKeys, progKeys } from "../utils/enums";
 import Backdrop from "./Backdrop";
 import "./Glossary.css";
+import InteractionBox from "./InteractionBox";
 import Parser from "./Parser";
 
 function escapeRegExp(string) {
@@ -148,11 +149,14 @@ function Glossary() {
                 const descMatch = regex.test(
                     removeMarkers(descData.description || ""),
                 );
+                const interactionMatch = regex.test(
+                    removeMarkers(descData.interaction || ""),
+                );
                 const typeMatch = regex.test(
                     entryTypesMap[descData.type] || "",
                 );
 
-                return nameMatch || descMatch || typeMatch;
+                return nameMatch || descMatch || interactionMatch || typeMatch;
             });
 
             return matches.sort((a, b) => getRank(a) - getRank(b));
@@ -541,6 +545,17 @@ function Glossary() {
                                                             }
                                                         />
                                                     </div>
+                                                    <InteractionBox
+                                                        text={
+                                                            descData.interaction
+                                                        }
+                                                        onSelect={
+                                                            handleSelectEntry
+                                                        }
+                                                        color={
+                                                            !!persistentUI?.colorfulText
+                                                        }
+                                                    />
                                                 </div>
                                             );
                                         })}

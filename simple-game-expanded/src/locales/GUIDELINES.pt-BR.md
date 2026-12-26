@@ -146,6 +146,7 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 - Os coros aparecem sem artigo: "Primeiro", "Segundo". A exceção é "O Caído".
 - Não traduza nomes de teclas (Esc, Shift, Space) nem os códigos de preparação.
 - O português costuma ser mais longo. Confira na tela se o texto cabe em botões, etiquetas e painéis; se não couber, encurte a frase sem mudar os termos.
+- Nos campos `interaction`, os cliques ficam no infinitivo: "Clicar em um cristal o ativa." "Hovering over it previews the outcome" é "Passar o mouse sobre ele mostra uma prévia do resultado".
 
 ## 8. Termos aprovados
 
@@ -168,18 +169,19 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 
 ### Turnos
 
-| Inglês        | Português        |
-| ------------- | ---------------- |
-| MATCH         | PARTIDA          |
-| BATTLE PHASES | FASES DE BATALHA |
-| ROUND         | RODADA           |
-| ROUND START   | COMEÇO DA RODADA |
-| ROUND END     | FINAL DA RODADA  |
-| TURN          | TURNO            |
-| TURN START    | COMEÇO DO TURNO  |
-| ACTION PHASE  | FASE ATIVA       |
-| TURN END      | FINAL DO TURNO   |
-| EXTRA TURN    | TURNO EXTRA      |
+| Inglês              | Português             |
+| ------------------- | --------------------- |
+| MATCH               | PARTIDA               |
+| BATTLE PHASES       | FASES DE BATALHA      |
+| ROUND               | RODADA                |
+| ROUND START         | COMEÇO DA RODADA      |
+| ROUND END           | FINAL DA RODADA       |
+| TURN                | TURNO                 |
+| TURN START          | COMEÇO DO TURNO       |
+| ACTION PHASE        | FASE ATIVA            |
+| TURN END            | FINAL DO TURNO        |
+| COMBAT INTERACTIONS | INTERAÇÕES DE COMBATE |
+| EXTRA TURN          | TURNO EXTRA           |
 
 ### Ações
 

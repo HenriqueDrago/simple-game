@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
+import InteractionBox from "./InteractionBox";
 import Parser from "./Parser";
 import "./TooltipDisplay.css";
-import { DESCRIPTIONS } from "../utils/dictionary";
+import { DESCRIPTIONS, keywordDictionary } from "../utils/dictionary";
 import { entryTypesMap, presetAi } from "../utils/constants";
 import { useUI } from "../contexts/UIContext";
 import { useGame } from "../contexts/GameContext";
@@ -99,6 +100,14 @@ function TooltipDisplay() {
                                 depth={depth}
                             />
                         </div>
+
+                        <InteractionBox
+                            text={
+                                keywordDictionary[activeTooltip.keyword]
+                                    ?.interaction
+                            }
+                            depth={depth}
+                        />
                     </div>
                 );
             })}

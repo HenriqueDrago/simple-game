@@ -318,6 +318,7 @@ export const effectKeys = Object.freeze({
     TURN_START: "turnStart",
     ACTIVE_PHASE: "activePhase",
     TURN_END: "turnEnd",
+    COMBAT_INTERACTIONS: "combatInteractions",
     EXTRA_TURN: "extraTurn",
     FREE_ACTION: "freeAction",
     ROUNDED_DOWN: "roundedDown",

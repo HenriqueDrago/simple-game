@@ -28,6 +28,7 @@ const allEntries = [...Object.entries(DESCRIPTIONS)];
 export const keywordDictionary = allEntries.reduce((acc, entry) => {
     acc[entry[1].name] = {
         description: entry[1].description,
+        interaction: entry[1].interaction,
         type: entry[1].type,
         originalKey: entry[0],
     };

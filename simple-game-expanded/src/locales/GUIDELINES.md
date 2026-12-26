@@ -311,3 +311,10 @@ Never put a colon between a condition and its effect; use a comma. Colons only i
 - Bad: "When the EYE OF HEAVENS is OPEN: Raises BENEDICTION."
 - Good: "When the EYE OF HEAVENS is OPEN, raises BENEDICTION."
 - Good: "Upon acquisition: Raises RECOLLECTION by 50%." (RUNE OF URD)
+
+## Rule 25
+
+Entries used through COMBAT INTERACTIONS have an `interaction` field, shown in italics below the description. The description says what the entry does, and `interaction` says how the player uses it on the screen: where the control appears, when it appears, what each click does, and whether hovering previews it. When a category has members, only the category has the field.
+
+- Bad: "Can hold up to three BLASPHEMIES. Clicking on any of the BLASPHEMIES expunges it." (in the description)
+- Good: "Clicking a filled slot expunges it." (in `interaction`)

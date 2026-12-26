@@ -1,0 +1,10 @@
+.interaction-box {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border: 1px solid #4b5563;
+    background-color: rgba(255, 255, 255, 0.05);
+    font-size: 0.9rem;
+    font-style: italic;
+    line-height: 1.5;
+    color: #d1d5db;
+}

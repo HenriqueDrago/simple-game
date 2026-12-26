@@ -17,7 +17,7 @@ function getTexts(node, prefix = "") {
     );
 }
 
-// The code decides the entries, and English decides the interface texts
+// The code decides the entries, and English decides which have an interaction and the interface texts
 const expectedPaths = new Set([
     ...Object.entries(ENTRY_GROUPS).flatMap(([group, entries]) =>
         Object.keys(entries).flatMap((key) =>
@@ -26,6 +26,9 @@ const expectedPaths = new Set([
             ),
         ),
     ),
+    ...getTexts(en.entries, "entries.")
+        .map(([textPath]) => textPath)
+        .filter((textPath) => textPath.endsWith(".interaction")),
     ...getTexts(en.interface, "interface.").map(([textPath]) => textPath),
 ]);
 

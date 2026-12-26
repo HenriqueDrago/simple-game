@@ -243,6 +243,7 @@ export const GENERAL_GROUPS = {
         [effectKeys.TURN]: entryTypes.BATTLE_PHASE,
         [effectKeys.TURN_START]: entryTypes.BATTLE_PHASE,
         [effectKeys.ACTIVE_PHASE]: entryTypes.BATTLE_PHASE,
+        [effectKeys.COMBAT_INTERACTIONS]: entryTypes.MECHANIC,
         [effectKeys.TURN_END]: entryTypes.BATTLE_PHASE,
         [effectKeys.EXTRA_TURN]: entryTypes.MECHANIC,
     },
