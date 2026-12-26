@@ -318,7 +318,7 @@ Never put a colon between a condition and its effect; use a comma. Colons only i
 
 ## Rule 25
 
-Entries the player uses on the screen have an `interaction` field, shown in italics below the description. The description says what the entry does, and `interaction` says how the player uses it. When a category has members, only the category has the field.
+Entries that appear on the screen have an `interaction` field, shown in italics below the description. The description says what the entry does, and `interaction` says how it appears and how the player uses it. Only include what the screen does not explain by itself. When a category has members, only the category has the field, except for details that belong to a single member.
 
 - Bad: "Can hold up to three BLASPHEMIES. Clicking on any of the BLASPHEMIES expunges it." (in the description)
 - Good: "Clicking a filled slot expunges it." (in `interaction`)
@@ -326,9 +326,10 @@ Entries the player uses on the screen have an `interaction` field, shown in ital
 Write it in this order, leaving out what does not apply:
 
 1. Where the control appears, and when.
-2. What each click does.
-3. What hovering does.
-4. The main keys, last, starting with "On the keyboard,".
+2. What its numbers, marks, and colors mean.
+3. What each click does.
+4. What hovering does.
+5. The main keys, last, starting with "On the keyboard,".
 
 - Bad: "Opened by the Glossary button at the top of the screen or by pressing G."
 - Good: "Opened by the Glossary button at the top of the screen. […] On the keyboard, G opens it, and Esc closes it."

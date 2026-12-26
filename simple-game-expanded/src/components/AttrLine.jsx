@@ -98,7 +98,7 @@ function getStatColors(attr, entity) {
         ) {
             colors.push(EFFECT_COLORS.SCORCH);
         }
-        if (entity[effectKeys.BLOOD_SACRIFICE] > 0) {
+        if (entity[effectKeys.BLOOD_SACRIFICE] > 1) {
             colors.push(EFFECT_COLORS.BLOOD_SACRIFICE);
         }
         if (countRunes(entity[effectKeys.RUNIC_ARRAY], runeKeys.URD) > 0) {

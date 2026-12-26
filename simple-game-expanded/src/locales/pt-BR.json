@@ -171,7 +171,7 @@
                 "name": "AÇÕES",
                 "title": "Ações",
                 "description": "Habilidades que um jogador pode escolher usar durante a FASE ATIVA do seu TURNO. Podem ser subdivididas em AÇÕES OFENSIVAS, AÇÕES DEFENSIVAS e AÇÕES TRANSFORMATIVAS. A maioria das AÇÕES avança automaticamente a fase do TURNO para o FINAL DO TURNO, a menos que seja uma AÇÃO LIVRE. As AÇÕES básicas de um jogador incluem: ATAQUE, GUARDA, CURA, ATAQUE ESPECIAL, SACRIFÍCIO, AEGIS, PACTO DAS SOMBRAS, ARMAMENTO, AFINAÇÃO, ENTALHE, NAVEGAÇÃO e REFRAÇÃO.",
-                "interaction": "Durante a FASE ATIVA ou o TURNO EXTRA de um jogador HUMANO, as AÇÕES disponíveis para ele aparecem como botões no painel de ações, na parte inferior da tela, abaixo dos painéis dos dois jogadores. Os botões mudam conforme a CONDIÇÃO do jogador, e os das AÇÕES que não podem ser usadas ficam desativados. Clicar em um deles usa a habilidade correspondente. Passar o mouse sobre ele mostra uma SIMULAÇÃO do resultado. No teclado, no modo Ações, as teclas numéricas as usam na ordem exibida."
+                "interaction": "Durante a FASE ATIVA ou o TURNO EXTRA de um jogador HUMANO, as AÇÕES disponíveis para ele aparecem como botões no painel de ações, na parte inferior da tela, abaixo dos painéis dos dois jogadores. Os botões mudam conforme a CONDIÇÃO do jogador, e os das AÇÕES que não podem ser usadas ficam desativados. Suas cores podem ser alteradas ou desativadas nas Configurações. Clicar em um deles usa a habilidade correspondente. Passar o mouse sobre ele mostra uma SIMULAÇÃO do resultado. No teclado, no modo Ações, as teclas numéricas as usam na ordem exibida."
             },
             "offensiveActions": {
                 "name": "AÇÕES OFENSIVAS",
@@ -191,7 +191,8 @@
             "freeAction": {
                 "name": "AÇÃO LIVRE",
                 "title": "Ação Livre",
-                "description": "Uma categoria especial de AÇÕES que não encerram a FASE ATIVA do jogador. Inclui LASER, AFINAÇÃO, AZARAÇÃO, RUPTURA, ASCENSÃO, TRANSCENDÊNCIA e APOTEOSE."
+                "description": "Uma categoria especial de AÇÕES que não encerram a FASE ATIVA do jogador. Inclui LASER, AFINAÇÃO, AZARAÇÃO, RUPTURA, ASCENSÃO, TRANSCENDÊNCIA e APOTEOSE.",
+                "interaction": "As AÇÕES que seriam uma AÇÃO LIVRE no momento têm um pequeno triângulo no canto superior direito do botão."
             }
         },
         "resources": {
@@ -233,12 +234,14 @@
             "manaOverflow": {
                 "name": "MANA TRANSBORDANTE",
                 "title": "Mana Transbordante",
-                "description": "Ao perder MANA, perde primeiro a MANA TRANSBORDANTE em si. No FINAL DO TURNO, perde toda a MANA TRANSBORDANTE em si e sofre DANO VERDADEIRO igual à quantia perdida."
+                "description": "Ao perder MANA, perde primeiro a MANA TRANSBORDANTE em si. No FINAL DO TURNO, perde toda a MANA TRANSBORDANTE em si e sofre DANO VERDADEIRO igual à quantia perdida.",
+                "interaction": "Preenche a barra de MANA em ciano, por cima da MANA, e é somada à quantia exibida. O número ao lado do nome da barra mostra quantas vezes a MANA TRANSBORDANTE a preenche por completo."
             },
             "freeResource": {
                 "name": "RECURSOS LIVRES",
                 "title": "Recursos Livres",
-                "description": "Um subconjunto de RECURSOS que não têm limite superior. Inclui CHAMAS SAGRADAS, FRAGMENTOS DA CRIAÇÃO, FRAGMENTOS DA RUÍNA, INSPIRAÇÃO, PENITÊNCIA, MARTÍRIO, SACRILÉGIO, RADIÂNCIA, GELO FINO, BRILHO LUNAR, LÁGRIMAS ENLUARADAS, POEIRA ESTELAR, PROFECIA DA PERDIÇÃO, PRECOGNIÇÃO, DISSONÂNCIA, LABAREDAS e CHAMA SOMBRIA. Ao restaurar RECURSOS LIVRES, restaura-os nesta ordem. Ao consumir RECURSOS LIVRES, consome-os na ordem inversa."
+                "description": "Um subconjunto de RECURSOS que não têm limite superior. Inclui CHAMAS SAGRADAS, FRAGMENTOS DA CRIAÇÃO, FRAGMENTOS DA RUÍNA, INSPIRAÇÃO, PENITÊNCIA, MARTÍRIO, SACRILÉGIO, RADIÂNCIA, GELO FINO, BRILHO LUNAR, LÁGRIMAS ENLUARADAS, POEIRA ESTELAR, PROFECIA DA PERDIÇÃO, PRECOGNIÇÃO, DISSONÂNCIA, LABAREDAS e CHAMA SOMBRIA. Ao restaurar RECURSOS LIVRES, restaura-os nesta ordem. Ao consumir RECURSOS LIVRES, consome-os na ordem inversa.",
+                "interaction": "Cada um que o jogador tem aparece em uma lista ao lado das barras de VIDA e MANA, com sua quantia."
             },
             "fixedResource": {
                 "name": "RECURSOS FIXOS",
@@ -248,7 +251,8 @@
             "mitigationResource": {
                 "name": "RECURSOS DE MITIGAÇÃO",
                 "title": "Recursos de Mitigação",
-                "description": "Um subconjunto de RECURSOS que mitigam o dano sofrido ou a tribulação recebida. Inclui SANTUÁRIO, FIRMAMENTO FISSURADO, DOMO FRATURADO, HALO, DIVINDADE REFRATADA, CONJECTURA, BARREIRA DE CARGA, URNA FUNERÁRIA, BRASA REMANESCENTE, HARMONIA e MICÉLIO. Ao consumir este tipo de recurso, consome-os nesta ordem."
+                "description": "Um subconjunto de RECURSOS que mitigam o dano sofrido ou a tribulação recebida. Inclui SANTUÁRIO, FIRMAMENTO FISSURADO, DOMO FRATURADO, HALO, DIVINDADE REFRATADA, CONJECTURA, BARREIRA DE CARGA, URNA FUNERÁRIA, BRASA REMANESCENTE, HARMONIA e MICÉLIO. Ao consumir este tipo de recurso, consome-os nesta ordem.",
+                "interaction": "Cada um que o jogador tem aparece como um ícone ao lado do nome da barra de VIDA, com sua quantia."
             },
             "rankedResource": {
                 "name": "RECURSOS GRADUADOS",
@@ -265,7 +269,8 @@
             "battlefield": {
                 "name": "CAMPO DE BATALHA",
                 "title": "Campo de Batalha",
-                "description": "O espaço compartilhado pelos dois jogadores. Contém PROVIDÊNCIA, PROFANAÇÃO e o OLHO DOS CÉUS, que não pertencem a nenhum dos jogadores."
+                "description": "O espaço compartilhado pelos dois jogadores. Contém PROVIDÊNCIA, PROFANAÇÃO e o OLHO DOS CÉUS, que não pertencem a nenhum dos jogadores.",
+                "interaction": "Sua barra aparece abaixo da LINHA DO TEMPO enquanto a PROVIDÊNCIA ou a VIRTUDE EMPÍREA de qualquer jogador está abaixo de 100%, com o OLHO DOS CÉUS no centro."
             },
             "stat": {
                 "name": "ATRIBUTOS",
@@ -276,7 +281,7 @@
                 "name": "ATRIBUTOS BASE",
                 "title": "Atributos Base",
                 "description": "Um subconjunto de ATRIBUTOS. Inclui FORÇA e DEFESA. Durante a PREPARAÇÃO, os jogadores têm 10 pontos para distribuir livremente entre seus ATRIBUTOS BASE. Os pontos também podem ser distribuídos por uma predefinição, como Desafio, que usa a distribuição escolhida para cada IA e não está disponível para HUMANO. Efeitos de combate que aumentam ou diminuem ATRIBUTOS BASE alternam entre cada atributo, começando por FORÇA.",
-                "interaction": "Durante a PREPARAÇÃO, o menu Atributos no painel de cada jogador seleciona uma predefinição ou Personalizado. Enquanto em Personalizado, os botões - e + ao lado de FORÇA e DEFESA removem e adicionam pontos, e o botão de dados os distribui aleatoriamente. No teclado, E alterna entre os jogadores, as setas para cima e para baixo selecionam uma opção, as setas para a esquerda e para a direita a alteram, e R distribui os pontos aleatoriamente."
+                "interaction": "Durante a PREPARAÇÃO, o menu Atributos no painel de cada jogador seleciona uma predefinição ou Personalizado. Enquanto em Personalizado, os botões - e + ao lado de FORÇA e DEFESA removem e adicionam pontos, e o botão de dados os distribui aleatoriamente. Durante uma PARTIDA, FORÇA e DEFESA assumem a cor do efeito que as altera, ou um gradiente quando há mais de um. No teclado, E alterna entre os jogadores, as setas para cima e para baixo selecionam uma opção, as setas para a esquerda e para a direita a alteram, e R distribui os pontos aleatoriamente."
             },
             "str": {
                 "name": "FORÇA",
@@ -316,7 +321,8 @@
             "damageModifiers": {
                 "name": "MODIFICADORES DE DANO",
                 "title": "Modificadores de Dano",
-                "description": "Um conjunto de valores especiais que afetam o DANO FÍSICO e o DANO PERFURANTE causados ou sofridos por um jogador. Inclui REDUÇÃO DE DANO, BÔNUS DE DANO, FRAQUEZA e FRAGILIDADE. Todos os tipos de fonte diferentes de MODIFICADORES DE DANO se acumulam de forma multiplicativa."
+                "description": "Um conjunto de valores especiais que afetam o DANO FÍSICO e o DANO PERFURANTE causados ou sofridos por um jogador. Inclui REDUÇÃO DE DANO, BÔNUS DE DANO, FRAQUEZA e FRAGILIDADE. Todos os tipos de fonte diferentes de MODIFICADORES DE DANO se acumulam de forma multiplicativa.",
+                "interaction": "Aparecem abaixo da barra de MANA, cada um com seu próprio ícone: uma espada para BÔNUS DE DANO, setas para baixo para FRAQUEZA, um escudo para REDUÇÃO DE DANO e um coração partido para FRAGILIDADE."
             },
             "weakness": {
                 "name": "FRAQUEZA",
@@ -493,7 +499,8 @@
             "bloodSacrifice": {
                 "name": "SACRIFÍCIO DE SANGUE",
                 "title": "Sacrifício de Sangue",
-                "description": "Limitado pela VIDA MÁXIMA. Não pode ser reposto. {Obstrui} a barra de VIDA. Aumenta ATRIBUTOS pelo SACRIFÍCIO DE SANGUE da entidade. Aumenta REDUÇÃO DE DANO pela porcentagem da VIDA MÁXIMA da entidade preenchida por SACRIFÍCIO DE SANGUE. Ao usar CURA, converte todo o SACRIFÍCIO DE SANGUE da entidade de volta em VIDA."
+                "description": "Limitado pela VIDA MÁXIMA. Não pode ser reposto. {Obstrui} a barra de VIDA. Aumenta ATRIBUTOS pelo SACRIFÍCIO DE SANGUE da entidade. Aumenta REDUÇÃO DE DANO pela porcentagem da VIDA MÁXIMA da entidade preenchida por SACRIFÍCIO DE SANGUE. Ao usar CURA, converte todo o SACRIFÍCIO DE SANGUE da entidade de volta em VIDA.",
+                "interaction": "Preenche parte da barra de VIDA em vermelho-escuro, depois da VIDA, e sua quantia aparece entre parênteses."
             }
         },
         "paladin": {
@@ -625,12 +632,14 @@
             "weaponsDeployed": {
                 "name": "ARMAS A POSTOS",
                 "title": "Armas a Postos",
-                "description": "Ativa NÍVEL DE ENERGIA, CALOR e DÍNAMO. Substitui ARMAMENTO por LASER. Ao sair deste estado, define NÍVEL DE ENERGIA como 1, CALOR e DÍNAMO como 0% e BARREIRA DE CARGA como 0."
+                "description": "Ativa NÍVEL DE ENERGIA, CALOR e DÍNAMO. Substitui ARMAMENTO por LASER. Ao sair deste estado, define NÍVEL DE ENERGIA como 1, CALOR e DÍNAMO como 0% e BARREIRA DE CARGA como 0.",
+                "interaction": "Enquanto ativo, NÍVEL DE ENERGIA, CALOR e DÍNAMO aparecem no painel do jogador. O número ao lado do NÍVEL DE ENERGIA mostra quantas vezes LASER foi usado no TURNO atual."
             },
             "laser": {
                 "name": "LASER",
                 "title": "Laser",
-                "description": "Causa DANO PERFURANTE igual ao NÍVEL DE ENERGIA do usuário. Aumenta o DÍNAMO e o CALOR do usuário em 10%. Aumenta CALOR em mais 10% para cada LASER anterior usado neste TURNO. Esta é uma AÇÃO LIVRE."
+                "description": "Causa DANO PERFURANTE igual ao NÍVEL DE ENERGIA do usuário. Aumenta o DÍNAMO e o CALOR do usuário em 10%. Aumenta CALOR em mais 10% para cada LASER anterior usado neste TURNO. Esta é uma AÇÃO LIVRE.",
+                "interaction": "O botão de LASER muda de cor conforme o CALOR do usuário."
             },
             "energyLevel": {
                 "name": "NÍVEL DE ENERGIA",
@@ -677,7 +686,8 @@
             "resonant": {
                 "name": "RESSONANTE",
                 "title": "Ressonante",
-                "description": "Ativa SONORIDADE. Quando a SONORIDADE está em 0%, substitui AFINAÇÃO por DA CAPO. Quando a SONORIDADE é menor que 0%, substitui AFINAÇÃO por SOM DO SILÊNCIO. Quando a SONORIDADE é maior que 0%, substitui AFINAÇÃO por BABEL. Ao sair deste estado, define SONORIDADE de volta como 0%."
+                "description": "Ativa SONORIDADE. Quando a SONORIDADE está em 0%, substitui AFINAÇÃO por DA CAPO. Quando a SONORIDADE é menor que 0%, substitui AFINAÇÃO por SOM DO SILÊNCIO. Quando a SONORIDADE é maior que 0%, substitui AFINAÇÃO por BABEL. Ao sair deste estado, define SONORIDADE de volta como 0%.",
+                "interaction": "Enquanto ativo, a SONORIDADE aparece na parte inferior do painel do jogador. As AÇÕES que substituem AFINAÇÃO assumem uma cor mais forte quanto mais longe de 0% estiver a SONORIDADE."
             },
             "sonority": {
                 "name": "SONORIDADE",
@@ -724,7 +734,8 @@
             "visionary": {
                 "name": "VISIONÁRIO",
                 "title": "Visionário",
-                "description": "Ativa ARRANJO RÚNICO. Ao usar GUARDA, CURA ou ATAQUE ESPECIAL, adiciona RUNA DE URD, RUNA DE VERDANDI ou RUNA DE SKULD ao ARRANJO RÚNICO, respectivamente. Ao usar GUARDA, ganha PRECOGNIÇÃO igual a 30% da MANA MÁXIMA do usuário em vez de repor MANA {faltante}. Ao sair deste estado, detona todas as RUNAS, começando pela mais antiga, depois converte todas as MEMÓRIAS DO PASSADO em MANA."
+                "description": "Ativa ARRANJO RÚNICO. Ao usar GUARDA, CURA ou ATAQUE ESPECIAL, adiciona RUNA DE URD, RUNA DE VERDANDI ou RUNA DE SKULD ao ARRANJO RÚNICO, respectivamente. Ao usar GUARDA, ganha PRECOGNIÇÃO igual a 30% da MANA MÁXIMA do usuário em vez de repor MANA {faltante}. Ao sair deste estado, detona todas as RUNAS, começando pela mais antiga, depois converte todas as MEMÓRIAS DO PASSADO em MANA.",
+                "interaction": "Enquanto ativo, o ARRANJO RÚNICO aparece no painel do jogador como três espaços. Novas RUNAS são adicionadas à esquerda, e a mais antiga fica à direita. GUARDA, CURA e ATAQUE ESPECIAL assumem a cor das RUNAS que adicionam."
             },
             "runicArray": {
                 "name": "ARRANJO RÚNICO",
@@ -754,7 +765,8 @@
             "pastMemories": {
                 "name": "MEMÓRIAS DO PASSADO",
                 "title": "Memórias do Passado",
-                "description": "Limitado pela MANA MÁXIMA. Não pode ser reposto. {Obstrui} a barra de MANA. Conta como MANA. Ao consumir MANA, consome MEMÓRIAS DO PASSADO por último. Aumenta FORÇA pelas MEMÓRIAS DO PASSADO da entidade."
+                "description": "Limitado pela MANA MÁXIMA. Não pode ser reposto. {Obstrui} a barra de MANA. Conta como MANA. Ao consumir MANA, consome MEMÓRIAS DO PASSADO por último. Aumenta FORÇA pelas MEMÓRIAS DO PASSADO da entidade.",
+                "interaction": "Preenche parte da barra de MANA em roxo, depois da MANA, e sua quantia aparece entre parênteses."
             },
             "verdandi": {
                 "name": "RUNA DE VERDANDI",
@@ -784,7 +796,8 @@
             "curse": {
                 "name": "AZARAÇÃO",
                 "title": "Azaração",
-                "description": "Detona todas as RUNAS, começando pela mais antiga. Sofre DANO VERDADEIRO igual a ⌊30%⌋ da VIDA MÁXIMA do usuário ao detonar um espaço vazio. Esta é uma AÇÃO LIVRE. Não pode ser usada quando ARRANJO RÚNICO está vazio."
+                "description": "Detona todas as RUNAS, começando pela mais antiga. Sofre DANO VERDADEIRO igual a ⌊30%⌋ da VIDA MÁXIMA do usuário ao detonar um espaço vazio. Esta é uma AÇÃO LIVRE. Não pode ser usada quando ARRANJO RÚNICO está vazio.",
+                "interaction": "O botão de AZARAÇÃO mostra as cores das RUNAS na ordem em que detonam, da esquerda para a direita."
             }
         },
         "voyager": {
@@ -807,7 +820,7 @@
                 "name": "ESTRELAS",
                 "title": "Estrelas",
                 "description": "Inclui ESTRELAS BRANCAS, ESTRELAS CINZA, ESTRELAS VERMELHAS, ESTRELAS LARANJA, ESTRELAS AMARELAS, ESTRELAS VERDES, ESTRELAS AZUIS, ESTRELAS ÍNDIGO e ESTRELAS VIOLETA. As sete últimas são chamadas de ESTRELAS coloridas e têm duas formas: normal e {aprimorada}.",
-                "interaction": "Enquanto em OBSERVADOR DAS ESTRELAS, um painel extra aparece dentro do painel do jogador, ao lado das barras de VIDA e MANA. A parte superior mostra quantas ESTRELAS CINZA e ESTRELAS BRANCAS o jogador tem. Abaixo, cada cor tem sua própria linha, com um botão de menos, a quantia atribuída e um botão de mais. Clicar no botão de mais converte uma das ESTRELAS BRANCAS nessa cor, e clicar no de menos a converte de volta. Clicar com o botão direito em qualquer um dos dois converte até 10 de uma vez. No teclado, no modo Estrelas, 1 a 7 selecionam uma cor, - e = removem e adicionam uma, e segurar Alt altera até 10 de uma vez."
+                "interaction": "Enquanto em OBSERVADOR DAS ESTRELAS, um painel extra aparece dentro do painel do jogador, ao lado das barras de VIDA e MANA. A parte superior mostra quantas ESTRELAS CINZA e ESTRELAS BRANCAS o jogador tem. Abaixo, cada cor tem sua própria linha, com um botão de menos, a quantia atribuída e um botão de mais. Os pequenos números ao lado de cada estrela mostram quantas são normais, em cima, e quantas são {aprimoradas}, embaixo. Clicar no botão de mais converte uma das ESTRELAS BRANCAS nessa cor, e clicar no de menos a converte de volta. Clicar com o botão direito em qualquer um dos dois, ou clicar neles segurando Ctrl ou Alt, converte até 10 de uma vez. No teclado, no modo Estrelas, 1 a 7 selecionam uma cor, - e = removem e adicionam uma, e segurar Alt altera até 10 de uma vez."
             },
             "starfall": {
                 "name": "CHUVA ESTELAR",
@@ -1036,12 +1049,14 @@
             "permafrost": {
                 "name": "PERMAFROST",
                 "title": "Permafrost",
-                "description": "Limitado pela VIDA MÁXIMA. {Obstrui} a barra de VIDA. Não pode morrer. Não pode ser consumido. Ao repor VIDA, ganhar SANGUE PRATEADO ou restaurar RECURSOS, ganha GELO FINO igual à quantia total em vez disso. No FINAL DO TURNO, perde todo o PERMAFROST em si."
+                "description": "Limitado pela VIDA MÁXIMA. {Obstrui} a barra de VIDA. Não pode morrer. Não pode ser consumido. Ao repor VIDA, ganhar SANGUE PRATEADO ou restaurar RECURSOS, ganha GELO FINO igual à quantia total em vez disso. No FINAL DO TURNO, perde todo o PERMAFROST em si.",
+                "interaction": "Preenche parte da barra de VIDA em azul-claro, depois da VIDA, e sua quantia aparece entre parênteses."
             },
             "frigidBlood": {
                 "name": "SANGUE GÉLIDO",
                 "title": "Sangue Gélido",
-                "description": "Limitado pela VIDA MÁXIMA. {Obstrui} a barra de VIDA. Não pode morrer. Não pode ser consumido. Aumenta REDUÇÃO DE DANO pela porcentagem da VIDA MÁXIMA da entidade preenchida por SANGUE GÉLIDO. Ao repor VIDA, ganhar SANGUE PRATEADO ou restaurar RECURSOS, ganha GELO FINO igual à quantia total em vez disso. No COMEÇO DO TURNO, enquanto em SELENITA, converte todo o SACRIFÍCIO DE SANGUE em si em SANGUE GÉLIDO em vez de VIDA. No FINAL DO TURNO, perde todo o SANGUE GÉLIDO em si."
+                "description": "Limitado pela VIDA MÁXIMA. {Obstrui} a barra de VIDA. Não pode morrer. Não pode ser consumido. Aumenta REDUÇÃO DE DANO pela porcentagem da VIDA MÁXIMA da entidade preenchida por SANGUE GÉLIDO. Ao repor VIDA, ganhar SANGUE PRATEADO ou restaurar RECURSOS, ganha GELO FINO igual à quantia total em vez disso. No COMEÇO DO TURNO, enquanto em SELENITA, converte todo o SACRIFÍCIO DE SANGUE em si em SANGUE GÉLIDO em vez de VIDA. No FINAL DO TURNO, perde todo o SANGUE GÉLIDO em si.",
+                "interaction": "Preenche parte da barra de VIDA em rosa, depois da VIDA, e sua quantia aparece entre parênteses."
             },
             "thinIce": {
                 "name": "GELO FINO",
@@ -1081,7 +1096,8 @@
             "silverBlood": {
                 "name": "SANGUE PRATEADO",
                 "title": "Sangue Prateado",
-                "description": "Ao perder VIDA, perde primeiro o SANGUE PRATEADO em si. Ao perder SANGUE PRATEADO, aumenta LOUCURA em 2,5% para cada SANGUE PRATEADO perdido. Quando a VIDA MÁXIMA ultrapassa a VIDA {atual}, gasta SANGUE PRATEADO para repor VIDA {faltante}. Isso não aciona efeitos que são acionados ao perder SANGUE PRATEADO ou ao ganhar VIDA."
+                "description": "Ao perder VIDA, perde primeiro o SANGUE PRATEADO em si. Ao perder SANGUE PRATEADO, aumenta LOUCURA em 2,5% para cada SANGUE PRATEADO perdido. Quando a VIDA MÁXIMA ultrapassa a VIDA {atual}, gasta SANGUE PRATEADO para repor VIDA {faltante}. Isso não aciona efeitos que são acionados ao perder SANGUE PRATEADO ou ao ganhar VIDA.",
+                "interaction": "Preenche a barra de VIDA em prateado, por cima da VIDA, e é somado à quantia exibida. O número ao lado do nome da barra mostra quantas vezes o SANGUE PRATEADO a preenche por completo."
             },
             "moonlitTears": {
                 "name": "LÁGRIMAS ENLUARADAS",
@@ -1198,7 +1214,8 @@
             "boundaryOfSelf": {
                 "name": "LIMIAR DO EU",
                 "title": "Limiar do Eu",
-                "description": "Não pode morrer. Antecipa os efeitos de ELEVAÇÃO DO ESPÍRITO. Substitui todas as AÇÕES por TRANSCENDÊNCIA e APOTEOSE."
+                "description": "Não pode morrer. Substitui todas as AÇÕES por TRANSCENDÊNCIA e APOTEOSE.",
+                "interaction": "Enquanto ativo, o painel do jogador muda para o de ELEVAÇÃO DO ESPÍRITO, e a CHAMA DA DIVINDADE aparece acima das AÇÕES."
             },
             "transcend": {
                 "name": "TRANSCENDÊNCIA",
@@ -1243,7 +1260,8 @@
             "insight": {
                 "name": "CLAREZA",
                 "title": "Clareza",
-                "description": "Ao perder ILUMINAÇÃO, perde primeiro a CLAREZA em si. Quando a ILUMINAÇÃO MÁXIMA ultrapassa a ILUMINAÇÃO {atual}, gasta CLAREZA para repor ILUMINAÇÃO {faltante}. No COMEÇO DO TURNO, perde toda a CLAREZA em si, depois macula 0,25% da VIRTUDE EMPÍREA em si para cada CLAREZA perdida e consagra 2,5% da PROFANAÇÃO do CAMPO DE BATALHA para cada CLAREZA perdida."
+                "description": "Ao perder ILUMINAÇÃO, perde primeiro a CLAREZA em si. Quando a ILUMINAÇÃO MÁXIMA ultrapassa a ILUMINAÇÃO {atual}, gasta CLAREZA para repor ILUMINAÇÃO {faltante}. No COMEÇO DO TURNO, perde toda a CLAREZA em si, depois macula 0,25% da VIRTUDE EMPÍREA em si para cada CLAREZA perdida e consagra 2,5% da PROFANAÇÃO do CAMPO DE BATALHA para cada CLAREZA perdida.",
+                "interaction": "Preenche a barra de ILUMINAÇÃO em laranja, por cima da ILUMINAÇÃO, e é somada à quantia exibida. O número ao lado do nome da barra mostra quantas vezes a CLAREZA a preenche por completo."
             },
             "tarnishedSin": {
                 "name": "PECADO MACULADO",
@@ -1323,7 +1341,8 @@
             "spiritualOrdinance": {
                 "name": "PRECEITOS ESPIRITUAIS",
                 "title": "Preceitos Espirituais",
-                "description": "Inclui MALDIÇÃO, BENDIÇÃO, GRAÇA e DESGRAÇA. Todos os tipos de fonte diferentes de PRECEITOS ESPIRITUAIS se acumulam de forma multiplicativa."
+                "description": "Inclui MALDIÇÃO, BENDIÇÃO, GRAÇA e DESGRAÇA. Todos os tipos de fonte diferentes de PRECEITOS ESPIRITUAIS se acumulam de forma multiplicativa.",
+                "interaction": "Enquanto em ELEVAÇÃO DO ESPÍRITO, substituem os MODIFICADORES DE DANO no painel do jogador, com os mesmos ícones: uma espada para MALDIÇÃO, setas para baixo para BENDIÇÃO, um escudo para GRAÇA e um coração partido para DESGRAÇA."
             },
             "malediction": {
                 "name": "MALDIÇÃO",
@@ -1464,7 +1483,8 @@
             "virtues": {
                 "name": "ÉDITO DAS VIRTUDES",
                 "title": "Édito das Virtudes",
-                "description": "Ao usar AÇÕES, se ainda não for uma AÇÃO LIVRE, profana 10% da PROVIDÊNCIA do CAMPO DE BATALHA para que se torne uma AÇÃO LIVRE. Amplia a PROVIDÊNCIA profanada em 10% para cada vez que este efeito foi acionado no TURNO atual. Não é ativado se o CAMPO DE BATALHA não tiver PROVIDÊNCIA suficiente."
+                "description": "Ao usar AÇÕES, se ainda não for uma AÇÃO LIVRE, profana 10% da PROVIDÊNCIA do CAMPO DE BATALHA para que se torne uma AÇÃO LIVRE. Amplia a PROVIDÊNCIA profanada em 10% para cada vez que este efeito foi acionado no TURNO atual. Não é ativado se o CAMPO DE BATALHA não tiver PROVIDÊNCIA suficiente.",
+                "interaction": "O número em seu símbolo mostra quantas vezes ele foi acionado no TURNO atual."
             },
             "sixth": {
                 "name": "CORO CELESTE: SEXTO",
@@ -1500,7 +1520,7 @@
                 "name": "BLASFÊMIAS",
                 "title": "Blasfêmias",
                 "description": "Inclui BLASFÊMIA DE ONTEM, BLASFÊMIA DE HOJE e BLASFÊMIA DE AMANHÃ. Quando BLASFÊMIAS são expurgadas, remove-as do CÓDICE DA BLASFÊMIA.",
-                "interaction": "A partir do CORO CELESTE: SÉTIMO, o CÓDICE DA BLASFÊMIA aparece no painel do jogador como três espaços, cada um com o símbolo de uma das BLASFÊMIAS. Clicar em um espaço preenchido a expurga. Passar o mouse sobre ele mostra uma SIMULAÇÃO do resultado. No teclado, no modo Ações, 5 a 7 expurgam os espaços na ordem exibida."
+                "interaction": "A partir do CORO CELESTE: SÉTIMO, o CÓDICE DA BLASFÊMIA aparece no painel do jogador como três espaços, cada um com o símbolo de uma das BLASFÊMIAS, com a mais antiga à direita. Clicar em um espaço preenchido a expurga. Passar o mouse sobre ele mostra uma SIMULAÇÃO do resultado. No teclado, no modo Ações, 5 a 7 expurgam os espaços na ordem exibida."
             },
             "yesterday": {
                 "name": "BLASFÊMIA DE ONTEM",
@@ -1541,7 +1561,7 @@
                 "name": "ESTRELAS CELESTIAIS",
                 "title": "Estrelas Celestiais",
                 "description": "Inclui ESTRELAS DO APOCALIPSE e ESTRELAS DO GÊNESIS. Ao sair dos COROS CELESTES, manifesta todas as ESTRELAS DO GÊNESIS e as ESTRELAS DO APOCALIPSE, nesta ordem.",
-                "interaction": "A partir do CORO CELESTE: OITAVO, dois botões de estrela aparecem ao lado do CÓDICE DA BLASFÊMIA, um para as ESTRELAS DO APOCALIPSE e outro para as ESTRELAS DO GÊNESIS, cada um com a quantia que o jogador tem. Clicar em um deles manifesta uma única estrela, e clicar com o botão direito manifesta até 10 de uma vez. Passar o mouse sobre ele mostra uma SIMULAÇÃO do resultado. No teclado, no modo Ações, 8 manifesta ESTRELAS DO APOCALIPSE, 9 manifesta ESTRELAS DO GÊNESIS, e segurar Alt manifesta até 10 de uma vez."
+                "interaction": "A partir do CORO CELESTE: OITAVO, dois botões de estrela aparecem ao lado do CÓDICE DA BLASFÊMIA, um para as ESTRELAS DO APOCALIPSE e outro para as ESTRELAS DO GÊNESIS, cada um com a quantia que o jogador tem. Clicar em um deles manifesta uma única estrela, e clicar com o botão direito, ou clicar segurando Ctrl ou Alt, manifesta até 10 de uma vez. Passar o mouse sobre ele mostra uma SIMULAÇÃO do resultado. No teclado, no modo Ações, 8 manifesta ESTRELAS DO APOCALIPSE, 9 manifesta ESTRELAS DO GÊNESIS, e segurar Alt manifesta até 10 de uma vez."
             },
             "starsOfApocalypse": {
                 "name": "ESTRELAS DO APOCALIPSE",

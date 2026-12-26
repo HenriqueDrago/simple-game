@@ -171,7 +171,7 @@
                 "name": "ACTIONS",
                 "title": "Actions",
                 "description": "Abilities a player may choose to use during the ACTION PHASE of their TURN. Can be subdivided into OFFENSIVE ACTIONS, DEFENSIVE ACTIONS, and TRANSFORMATIVE ACTIONS. Most ACTIONS automatically advance the TURN phase to TURN END, unless it is a FREE ACTION. A player's base ACTIONS include: ATTACK, GUARD, HEAL, SPECIAL ATTACK, SACRIFICE, AEGIS, SHADOW PACT, DEPLOY, ATTUNE, CARVE, CHART, and REFRACT.",
-                "interaction": "During a HUMAN player's ACTION PHASE or EXTRA TURN, the ACTIONS available to them appear as buttons on the action panel, at the bottom of the screen, below both players' panels. The buttons change with the player's CONDITION, and those of ACTIONS that cannot be used are disabled. Clicking one uses it. Hovering over it shows a SIMULATION of the outcome. On the keyboard, in Actions mode, the number keys use them in the order shown."
+                "interaction": "During a HUMAN player's ACTION PHASE or EXTRA TURN, the ACTIONS available to them appear as buttons on the action panel, at the bottom of the screen, below both players' panels. The buttons change with the player's CONDITION, and those of ACTIONS that cannot be used are disabled. Their colors can be changed or turned off in the Settings. Clicking one uses it. Hovering over it shows a SIMULATION of the outcome. On the keyboard, in Actions mode, the number keys use them in the order shown."
             },
             "offensiveActions": {
                 "name": "OFFENSIVE ACTIONS",
@@ -191,7 +191,8 @@
             "freeAction": {
                 "name": "FREE ACTION",
                 "title": "Free Action",
-                "description": "A special category of ACTIONS that don't end a player's ACTION PHASE. Includes LASER, ATTUNE, CURSE, SHATTER, ASCEND, TRANSCEND, and ATTAIN."
+                "description": "A special category of ACTIONS that don't end a player's ACTION PHASE. Includes LASER, ATTUNE, CURSE, SHATTER, ASCEND, TRANSCEND, and ATTAIN.",
+                "interaction": "ACTIONS that would currently be a FREE ACTION have a small triangle in the top right corner of their button."
             }
         },
         "resources": {
@@ -233,12 +234,14 @@
             "manaOverflow": {
                 "name": "MANA OVERFLOW",
                 "title": "Mana Overflow",
-                "description": "When losing MANA, loses MANA OVERFLOW on self first. At TURN END, loses all MANA OVERFLOW on self and takes TRUE DAMAGE equal to the amount lost."
+                "description": "When losing MANA, loses MANA OVERFLOW on self first. At TURN END, loses all MANA OVERFLOW on self and takes TRUE DAMAGE equal to the amount lost.",
+                "interaction": "Fills the MANA bar in cyan, over the MANA, and is added to the amount shown. The number beside the bar's name shows how many times MANA OVERFLOW fills it completely."
             },
             "freeResource": {
                 "name": "FREE RESOURCES",
                 "title": "Free Resources",
-                "description": "A subset of RESOURCES that have no upper cap. Includes SACRED FLAMES, MOTES OF CREATION, MOTES OF RUIN, INSPIRATION, PENITENCE, MARTYR, SACRILEGE, RADIANCE, THIN ICE, MOONSHINE, MOONLIT TEARS, STARDUST, PROPHECY OF DOOM, PRECOGNITION, DISSONANCE, CINDERS, and SHADOWFLAME. When restoring FREE RESOURCES, restores them in this order. When consuming FREE RESOURCES, consumes them in reverse order."
+                "description": "A subset of RESOURCES that have no upper cap. Includes SACRED FLAMES, MOTES OF CREATION, MOTES OF RUIN, INSPIRATION, PENITENCE, MARTYR, SACRILEGE, RADIANCE, THIN ICE, MOONSHINE, MOONLIT TEARS, STARDUST, PROPHECY OF DOOM, PRECOGNITION, DISSONANCE, CINDERS, and SHADOWFLAME. When restoring FREE RESOURCES, restores them in this order. When consuming FREE RESOURCES, consumes them in reverse order.",
+                "interaction": "Each one the player has appears in a list beside their HEALTH and MANA bars, with its amount."
             },
             "fixedResource": {
                 "name": "FIXED RESOURCES",
@@ -248,7 +251,8 @@
             "mitigationResource": {
                 "name": "MITIGATION RESOURCES",
                 "title": "Mitigation Resources",
-                "description": "A subset of RESOURCES that mitigate damage or tribulation received. Includes SANCTUARY, FAULTY FIRMAMENT, FRACTURED DOME, HALO, REFRACTED DIVINITY, CONJECTURE, CHARGE BARRIER, FUNERARY URN, LINGERING EMBER, HARMONY, and MYCELIUM. When consuming this type of resource, consumes them in this order."
+                "description": "A subset of RESOURCES that mitigate damage or tribulation received. Includes SANCTUARY, FAULTY FIRMAMENT, FRACTURED DOME, HALO, REFRACTED DIVINITY, CONJECTURE, CHARGE BARRIER, FUNERARY URN, LINGERING EMBER, HARMONY, and MYCELIUM. When consuming this type of resource, consumes them in this order.",
+                "interaction": "Each one the player has appears as an icon beside the name of their HEALTH bar, with its amount."
             },
             "rankedResource": {
                 "name": "RANKED RESOURCES",
@@ -265,7 +269,8 @@
             "battlefield": {
                 "name": "BATTLEFIELD",
                 "title": "Battlefield",
-                "description": "The space shared by both players. Holds PROVIDENCE, DEFILEMENT, and the EYE OF HEAVENS, which belong to neither player."
+                "description": "The space shared by both players. Holds PROVIDENCE, DEFILEMENT, and the EYE OF HEAVENS, which belong to neither player.",
+                "interaction": "Its bar appears below the TIMELINE while PROVIDENCE or either player's EMPYREAN VIRTUE is below 100%, with the EYE OF HEAVENS at its center."
             },
             "stat": {
                 "name": "ATTRIBUTES",
@@ -276,7 +281,7 @@
                 "name": "BASE ATTRIBUTES",
                 "title": "Base Attributes",
                 "description": "A subset of ATTRIBUTES. Includes STRENGTH and DEFENSE. During SETUP, players have 10 points to distribute freely between their BASE ATTRIBUTES. The points can also be distributed by a preset, such as Challenge, which uses the distribution chosen for each AI and is unavailable to HUMAN. Combat effects that raise or lower BASE ATTRIBUTES alternate between each attribute, starting with STRENGTH.",
-                "interaction": "During SETUP, the Attributes menu on each player's panel selects a preset or Custom. While on Custom, the - and + buttons beside STRENGTH and DEFENSE remove and add points, and the dice button distributes them randomly. On the keyboard, E switches between players, the up and down arrows select an option, the left and right arrows change it, and R distributes the points randomly."
+                "interaction": "During SETUP, the Attributes menu on each player's panel selects a preset or Custom. While on Custom, the - and + buttons beside STRENGTH and DEFENSE remove and add points, and the dice button distributes them randomly. During a MATCH, STRENGTH and DEFENSE take the color of the effect changing them, or a gradient when there is more than one. On the keyboard, E switches between players, the up and down arrows select an option, the left and right arrows change it, and R distributes the points randomly."
             },
             "str": {
                 "name": "STRENGTH",
@@ -316,7 +321,8 @@
             "damageModifiers": {
                 "name": "DAMAGE MODIFIERS",
                 "title": "Damage Modifiers",
-                "description": "A set of special values that affect the PHYSICAL DAMAGE and PIERCING DAMAGE dealt or taken by a player. Includes DAMAGE REDUCTION, DAMAGE BONUS, WEAKNESS, and FRAGILITY. All different source types of DAMAGE MODIFIERS stack multiplicatively."
+                "description": "A set of special values that affect the PHYSICAL DAMAGE and PIERCING DAMAGE dealt or taken by a player. Includes DAMAGE REDUCTION, DAMAGE BONUS, WEAKNESS, and FRAGILITY. All different source types of DAMAGE MODIFIERS stack multiplicatively.",
+                "interaction": "Appear below the MANA bar, each with its own icon: a sword for DAMAGE BONUS, arrows pointing down for WEAKNESS, a shield for DAMAGE REDUCTION, and a cracked heart for FRAGILITY."
             },
             "weakness": {
                 "name": "WEAKNESS",
@@ -487,7 +493,8 @@
             "bloodSacrifice": {
                 "name": "BLOOD SACRIFICE",
                 "title": "Blood Sacrifice",
-                "description": "Capped by MAX HEALTH. Cannot be replenished. {Clogs} the HEALTH bar. Raises ATTRIBUTES by the entity's BLOOD SACRIFICE. Raises DAMAGE REDUCTION by the percentage of the entity's MAX HEALTH filled by BLOOD SACRIFICE. When using HEAL, converts all the entity's BLOOD SACRIFICE back into HEALTH."
+                "description": "Capped by MAX HEALTH. Cannot be replenished. {Clogs} the HEALTH bar. Raises ATTRIBUTES by the entity's BLOOD SACRIFICE. Raises DAMAGE REDUCTION by the percentage of the entity's MAX HEALTH filled by BLOOD SACRIFICE. When using HEAL, converts all the entity's BLOOD SACRIFICE back into HEALTH.",
+                "interaction": "Fills part of the HEALTH bar in dark red, after the HEALTH, and its amount appears in parentheses."
             }
         },
         "paladin": {
@@ -619,12 +626,14 @@
             "weaponsDeployed": {
                 "name": "WEAPONS DEPLOYED",
                 "title": "Weapons Deployed",
-                "description": "Enables ENERGY LEVEL, OVERHEAT, and DYNAMO. Replaces DEPLOY with LASER. Upon exiting this state, sets ENERGY LEVEL to 1, OVERHEAT and DYNAMO to 0%, and CHARGE BARRIER to 0."
+                "description": "Enables ENERGY LEVEL, OVERHEAT, and DYNAMO. Replaces DEPLOY with LASER. Upon exiting this state, sets ENERGY LEVEL to 1, OVERHEAT and DYNAMO to 0%, and CHARGE BARRIER to 0.",
+                "interaction": "While active, ENERGY LEVEL, OVERHEAT, and DYNAMO appear on the player's panel. The number beside ENERGY LEVEL shows how many times LASER was used on the current TURN."
             },
             "laser": {
                 "name": "LASER",
                 "title": "Laser",
-                "description": "Deals PIERCING DAMAGE equal to the user's ENERGY LEVEL. Raises the user's DYNAMO and OVERHEAT by 10%. Raises OVERHEAT by an additional 10% for every previous LASER used this TURN. This is a FREE ACTION."
+                "description": "Deals PIERCING DAMAGE equal to the user's ENERGY LEVEL. Raises the user's DYNAMO and OVERHEAT by 10%. Raises OVERHEAT by an additional 10% for every previous LASER used this TURN. This is a FREE ACTION.",
+                "interaction": "The LASER button changes color with the user's OVERHEAT."
             },
             "energyLevel": {
                 "name": "ENERGY LEVEL",
@@ -671,7 +680,8 @@
             "resonant": {
                 "name": "RESONANT",
                 "title": "Resonant",
-                "description": "Enables SONORITY. When SONORITY is at 0%, replaces ATTUNE with DA CAPO. When SONORITY is lower than 0%, replaces ATTUNE with THE SOUND OF SILENCE. When SONORITY is higher than 0%, replaces ATTUNE with BABEL. Upon exiting this state, sets SONORITY back to 0%."
+                "description": "Enables SONORITY. When SONORITY is at 0%, replaces ATTUNE with DA CAPO. When SONORITY is lower than 0%, replaces ATTUNE with THE SOUND OF SILENCE. When SONORITY is higher than 0%, replaces ATTUNE with BABEL. Upon exiting this state, sets SONORITY back to 0%.",
+                "interaction": "While active, SONORITY appears at the bottom of the player's panel. The ACTIONS that replace ATTUNE take a stronger color the further SONORITY is from 0%."
             },
             "sonority": {
                 "name": "SONORITY",
@@ -718,7 +728,8 @@
             "visionary": {
                 "name": "VISIONARY",
                 "title": "Visionary",
-                "description": "Enables RUNIC ARRAY. When using GUARD, HEAL, or SPECIAL ATTACK, adds RUNE OF URD, RUNE OF VERDANDI, or RUNE OF SKULD to the RUNIC ARRAY, respectively. When using GUARD, gains PRECOGNITION equal to 30% of the user's MAX MANA instead of replenishing {missing} MANA. Upon exiting this state, detonates all RUNES, starting from the oldest, then converts all PAST MEMORIES into MANA."
+                "description": "Enables RUNIC ARRAY. When using GUARD, HEAL, or SPECIAL ATTACK, adds RUNE OF URD, RUNE OF VERDANDI, or RUNE OF SKULD to the RUNIC ARRAY, respectively. When using GUARD, gains PRECOGNITION equal to 30% of the user's MAX MANA instead of replenishing {missing} MANA. Upon exiting this state, detonates all RUNES, starting from the oldest, then converts all PAST MEMORIES into MANA.",
+                "interaction": "While active, the RUNIC ARRAY appears on the player's panel as three slots. New RUNES are added on the left, and the oldest is on the right. GUARD, HEAL, and SPECIAL ATTACK take the color of the RUNES they add."
             },
             "runicArray": {
                 "name": "RUNIC ARRAY",
@@ -748,7 +759,8 @@
             "pastMemories": {
                 "name": "PAST MEMORIES",
                 "title": "Past Memories",
-                "description": "Capped by MAX MANA. Cannot be replenished. {Clogs} the MANA bar. Counts as MANA. When consuming MANA, consumes PAST MEMORIES last. Raises STRENGTH by the entity's PAST MEMORIES."
+                "description": "Capped by MAX MANA. Cannot be replenished. {Clogs} the MANA bar. Counts as MANA. When consuming MANA, consumes PAST MEMORIES last. Raises STRENGTH by the entity's PAST MEMORIES.",
+                "interaction": "Fills part of the MANA bar in purple, after the MANA, and its amount appears in parentheses."
             },
             "verdandi": {
                 "name": "RUNE OF VERDANDI",
@@ -778,7 +790,8 @@
             "curse": {
                 "name": "CURSE",
                 "title": "Curse",
-                "description": "Detonates all RUNES, starting from the oldest. Takes TRUE DAMAGE equal to ⌊30%⌋ of the user's MAX HEALTH when detonating an empty socket. This is a FREE ACTION. Cannot be used when RUNIC ARRAY is empty."
+                "description": "Detonates all RUNES, starting from the oldest. Takes TRUE DAMAGE equal to ⌊30%⌋ of the user's MAX HEALTH when detonating an empty socket. This is a FREE ACTION. Cannot be used when RUNIC ARRAY is empty.",
+                "interaction": "The CURSE button shows the colors of the RUNES in the order they detonate, from left to right."
             }
         },
         "voyager": {
@@ -801,7 +814,7 @@
                 "name": "STARS",
                 "title": "Stars",
                 "description": "Includes WHITE STARS, GRAY STARS, RED STARS, ORANGE STARS, YELLOW STARS, GREEN STARS, BLUE STARS, INDIGO STARS, and VIOLET STARS. The latter seven are labeled colored STARS and have two forms: normal and {augmented}.",
-                "interaction": "While on STARGAZER, an extra panel appears inside the player's panel, beside their HEALTH and MANA bars. The top shows how many GRAY STARS and WHITE STARS the player has. Below it, each color has its own row, with a minus button, the amount assigned, and a plus button. Clicking plus converts one of the WHITE STARS into that color, and clicking minus converts it back. Right-clicking either button converts up to 10 at once. On the keyboard, in Stars mode, 1 to 7 select a color, - and = remove and add one, and holding Alt changes up to 10 at once."
+                "interaction": "While on STARGAZER, an extra panel appears inside the player's panel, beside their HEALTH and MANA bars. The top shows how many GRAY STARS and WHITE STARS the player has. Below it, each color has its own row, with a minus button, the amount assigned, and a plus button. The small numbers beside each star show how many are normal, at the top, and how many are {augmented}, at the bottom. Clicking plus converts one of the WHITE STARS into that color, and clicking minus converts it back. Right-clicking either button, or clicking it while holding Ctrl or Alt, converts up to 10 at once. On the keyboard, in Stars mode, 1 to 7 select a color, - and = remove and add one, and holding Alt changes up to 10 at once."
             },
             "starfall": {
                 "name": "STARFALL",
@@ -1030,12 +1043,14 @@
             "permafrost": {
                 "name": "PERMAFROST",
                 "title": "Permafrost",
-                "description": "Capped by MAX HEALTH. {Clogs} the HEALTH bar. Cannot die. Cannot be consumed. When replenishing HEALTH, gaining SILVER BLOOD, or restoring RESOURCES, gains THIN ICE equal to the full amount instead. At TURN END, loses all PERMAFROST on self."
+                "description": "Capped by MAX HEALTH. {Clogs} the HEALTH bar. Cannot die. Cannot be consumed. When replenishing HEALTH, gaining SILVER BLOOD, or restoring RESOURCES, gains THIN ICE equal to the full amount instead. At TURN END, loses all PERMAFROST on self.",
+                "interaction": "Fills part of the HEALTH bar in light blue, after the HEALTH, and its amount appears in parentheses."
             },
             "frigidBlood": {
                 "name": "FRIGID BLOOD",
                 "title": "Frigid Blood",
-                "description": "Capped by MAX HEALTH. {Clogs} the HEALTH bar. Cannot die. Cannot be consumed. Raises DAMAGE REDUCTION by the percentage of the entity's MAX HEALTH filled by FRIGID BLOOD. When replenishing HEALTH, gaining SILVER BLOOD, or restoring RESOURCES, gains THIN ICE equal to the full amount instead. At TURN START, while on SELENIAN, converts all BLOOD SACRIFICE on self into FRIGID BLOOD instead of HEALTH. At TURN END, loses all FRIGID BLOOD on self."
+                "description": "Capped by MAX HEALTH. {Clogs} the HEALTH bar. Cannot die. Cannot be consumed. Raises DAMAGE REDUCTION by the percentage of the entity's MAX HEALTH filled by FRIGID BLOOD. When replenishing HEALTH, gaining SILVER BLOOD, or restoring RESOURCES, gains THIN ICE equal to the full amount instead. At TURN START, while on SELENIAN, converts all BLOOD SACRIFICE on self into FRIGID BLOOD instead of HEALTH. At TURN END, loses all FRIGID BLOOD on self.",
+                "interaction": "Fills part of the HEALTH bar in pink, after the HEALTH, and its amount appears in parentheses."
             },
             "thinIce": {
                 "name": "THIN ICE",
@@ -1075,7 +1090,8 @@
             "silverBlood": {
                 "name": "SILVER BLOOD",
                 "title": "Silver Blood",
-                "description": "When losing HEALTH, loses SILVER BLOOD on self first. When losing SILVER BLOOD, raises LUNACY by 2.5% for every SILVER BLOOD lost. When MAX HEALTH rises past {current} HEALTH, spends SILVER BLOOD to replenish {missing} HEALTH. This does not trigger effects that trigger when losing SILVER BLOOD or gaining HEALTH."
+                "description": "When losing HEALTH, loses SILVER BLOOD on self first. When losing SILVER BLOOD, raises LUNACY by 2.5% for every SILVER BLOOD lost. When MAX HEALTH rises past {current} HEALTH, spends SILVER BLOOD to replenish {missing} HEALTH. This does not trigger effects that trigger when losing SILVER BLOOD or gaining HEALTH.",
+                "interaction": "Fills the HEALTH bar in silver, over the HEALTH, and is added to the amount shown. The number beside the bar's name shows how many times SILVER BLOOD fills it completely."
             },
             "moonlitTears": {
                 "name": "MOONLIT TEARS",
@@ -1192,7 +1208,8 @@
             "boundaryOfSelf": {
                 "name": "BOUNDARY OF SELF",
                 "title": "Boundary of Self",
-                "description": "Cannot die. Previews the effects of ASCENDANCE OF SPIRIT. Replaces all ACTIONS with TRANSCEND and ATTAIN."
+                "description": "Cannot die. Replaces all ACTIONS with TRANSCEND and ATTAIN.",
+                "interaction": "While active, the player's panel changes to the one of ASCENDANCE OF SPIRIT, and FLAME OF DIVINITY appears above the ACTIONS."
             },
             "transcend": {
                 "name": "TRANSCEND",
@@ -1237,7 +1254,8 @@
             "insight": {
                 "name": "INSIGHT",
                 "title": "Insight",
-                "description": "When losing ENLIGHTENMENT, loses INSIGHT on self first. When MAX ENLIGHTENMENT rises past {current} ENLIGHTENMENT, spends INSIGHT to replenish {missing} ENLIGHTENMENT. At TURN START, loses all INSIGHT on self, then tarnishes 0.25% of EMPYREAN VIRTUE on self for every INSIGHT lost, and consecrates 2.5% of the BATTLEFIELD's DEFILEMENT for every INSIGHT lost."
+                "description": "When losing ENLIGHTENMENT, loses INSIGHT on self first. When MAX ENLIGHTENMENT rises past {current} ENLIGHTENMENT, spends INSIGHT to replenish {missing} ENLIGHTENMENT. At TURN START, loses all INSIGHT on self, then tarnishes 0.25% of EMPYREAN VIRTUE on self for every INSIGHT lost, and consecrates 2.5% of the BATTLEFIELD's DEFILEMENT for every INSIGHT lost.",
+                "interaction": "Fills the ENLIGHTENMENT bar in orange, over the ENLIGHTENMENT, and is added to the amount shown. The number beside the bar's name shows how many times INSIGHT fills it completely."
             },
             "tarnishedSin": {
                 "name": "TARNISHED SIN",
@@ -1317,7 +1335,8 @@
             "spiritualOrdinance": {
                 "name": "SPIRITUAL ORDINANCES",
                 "title": "Spiritual Ordinances",
-                "description": "Includes MALEDICTION, BENEDICTION, GRACE, and DISGRACE. All different source types of SPIRITUAL ORDINANCES stack multiplicatively."
+                "description": "Includes MALEDICTION, BENEDICTION, GRACE, and DISGRACE. All different source types of SPIRITUAL ORDINANCES stack multiplicatively.",
+                "interaction": "While on ASCENDANCE OF SPIRIT, replace the DAMAGE MODIFIERS on the player's panel, with the same icons: a sword for MALEDICTION, arrows pointing down for BENEDICTION, a shield for GRACE, and a cracked heart for DISGRACE."
             },
             "malediction": {
                 "name": "MALEDICTION",
@@ -1458,7 +1477,8 @@
             "virtues": {
                 "name": "EDICT OF VIRTUES",
                 "title": "Edict of Virtues",
-                "description": "When using ACTIONS, if not already a FREE ACTION, defiles 10% of the BATTLEFIELD's PROVIDENCE to become a FREE ACTION. Increases the PROVIDENCE defiled by 10% for every time this effect has triggered on the current TURN. Does not activate if the BATTLEFIELD does not have enough PROVIDENCE."
+                "description": "When using ACTIONS, if not already a FREE ACTION, defiles 10% of the BATTLEFIELD's PROVIDENCE to become a FREE ACTION. Increases the PROVIDENCE defiled by 10% for every time this effect has triggered on the current TURN. Does not activate if the BATTLEFIELD does not have enough PROVIDENCE.",
+                "interaction": "The number on its symbol shows how many times it has triggered on the current TURN."
             },
             "sixth": {
                 "name": "HEAVENLY CHOIR: THE SIXTH",
@@ -1494,7 +1514,7 @@
                 "name": "BLASPHEMIES",
                 "title": "Blasphemies",
                 "description": "Includes BLASPHEMY OF YESTERDAY, BLASPHEMY OF TODAY, and BLASPHEMY OF TOMORROW. When BLASPHEMIES are expunged, removes them from the CODEX OF BLASPHEMY.",
-                "interaction": "From HEAVENLY CHOIR: THE SEVENTH onward, the CODEX OF BLASPHEMY appears on the player's panel as three slots, each holding the symbol of one of the BLASPHEMIES. Clicking a filled slot expunges it. Hovering over it shows a SIMULATION of the outcome. On the keyboard, in Actions mode, 5 to 7 expunge the slots in the order shown."
+                "interaction": "From HEAVENLY CHOIR: THE SEVENTH onward, the CODEX OF BLASPHEMY appears on the player's panel as three slots, each holding the symbol of one of the BLASPHEMIES, with the oldest on the right. Clicking a filled slot expunges it. Hovering over it shows a SIMULATION of the outcome. On the keyboard, in Actions mode, 5 to 7 expunge the slots in the order shown."
             },
             "yesterday": {
                 "name": "BLASPHEMY OF YESTERDAY",
@@ -1535,7 +1555,7 @@
                 "name": "CELESTIAL STARS",
                 "title": "Celestial Stars",
                 "description": "Includes STARS OF APOCALYPSE and STARS OF GENESIS. Upon exiting the HEAVENLY CHOIRS, enacts all STARS OF GENESIS and STARS OF APOCALYPSE in this order.",
-                "interaction": "From HEAVENLY CHOIR: THE EIGHTH onward, two star buttons appear next to the CODEX OF BLASPHEMY, one for STARS OF APOCALYPSE and one for STARS OF GENESIS, each with the amount held. Clicking one enacts a single star, and right-clicking enacts up to 10 at once. Hovering over it shows a SIMULATION of the outcome. On the keyboard, in Actions mode, 8 enacts STARS OF APOCALYPSE, 9 enacts STARS OF GENESIS, and holding Alt enacts up to 10 at once."
+                "interaction": "From HEAVENLY CHOIR: THE EIGHTH onward, two star buttons appear next to the CODEX OF BLASPHEMY, one for STARS OF APOCALYPSE and one for STARS OF GENESIS, each with the amount held. Clicking one enacts a single star, and right-clicking it, or clicking it while holding Ctrl or Alt, enacts up to 10 at once. Hovering over it shows a SIMULATION of the outcome. On the keyboard, in Actions mode, 8 enacts STARS OF APOCALYPSE, 9 enacts STARS OF GENESIS, and holding Alt enacts up to 10 at once."
             },
             "starsOfApocalypse": {
                 "name": "STARS OF APOCALYPSE",
