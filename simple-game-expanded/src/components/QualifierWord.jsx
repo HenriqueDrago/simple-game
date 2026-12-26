@@ -1,5 +1,5 @@
 import { useUI } from "../contexts/UIContext";
-import { keywordDictionary } from "../utils/dictionary";
+import { termDictionary } from "../utils/dictionary";
 import "./QualifierWord.css";
 
 function QualifierWord({ word, depth, color = true, onSelect = null }) {
@@ -10,14 +10,13 @@ function QualifierWord({ word, depth, color = true, onSelect = null }) {
             e.preventDefault();
             e.stopPropagation();
 
-            const name = word.toUpperCase();
-            const entry = keywordDictionary[name];
+            const entry = termDictionary[word.toLowerCase()];
             if (onSelect) {
                 onSelect(entry?.originalKey);
             } else if (entry) {
                 handleSetTooltip(
                     {
-                        keyword: name,
+                        keyword: entry.name,
                         type: entry.type,
                         description: entry.description,
                         x: e.clientX,

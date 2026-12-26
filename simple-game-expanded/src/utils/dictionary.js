@@ -23,17 +23,18 @@ for (const [group, entries] of Object.entries(ENTRY_GROUPS)) {
 // Combine all entries values (as an array without their keys)
 const allEntries = [...Object.entries(DESCRIPTIONS)];
 
-// Generate a dict with the names as keys
-// reduce loops through the array and accumulates the entries generated in acc
-export const keywordDictionary = allEntries.reduce((acc, entry) => {
-    acc[entry[1].name] = {
-        description: entry[1].description,
-        interaction: entry[1].interaction,
-        type: entry[1].type,
-        originalKey: entry[0],
-    };
-    return acc;
-}, {});
+// Entries by name, matched exactly outside braces
+export const keywordDictionary = {};
+// Entries by lowercase term, matched inside braces
+export const termDictionary = {};
+for (const [originalKey, entry] of allEntries) {
+    const { name, description, interaction, type } = entry;
+    const linked = { name, description, interaction, type, originalKey };
+    keywordDictionary[name] = linked;
+    for (const term of entry.terms ?? []) {
+        termDictionary[term.toLowerCase()] = linked;
+    }
+}
 
 // Sort by length for the correct parsing
 export const sortedKeywordList = Object.keys(keywordDictionary).sort(

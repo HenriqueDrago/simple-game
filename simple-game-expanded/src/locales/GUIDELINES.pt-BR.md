@@ -15,7 +15,7 @@ Regras para traduzir `en.json` para o português do Brasil. O texto original é 
 
 - Use sempre o nome da tabela de termos aprovados (seção 8). Um nome novo precisa ser aprovado antes de ser usado.
 - Nas descrições, escreva o nome exatamente como na tabela, em maiúsculas e com os acentos. Qualquer diferença impede o destaque e a dica do termo.
-- Nunca flexione um nome. O artigo, os adjetivos e o resto da frase é que concordam com ele.
+- Nunca flexione um nome, como AÇÃO em vez de AÇÕES; se a frase pedir outra forma, reescreva-a. O artigo, os adjetivos e o resto da frase é que concordam com ele.
     - Ruim: "Ganha 3 ESTRELA BRANCA.", "Ganha HALOS."
     - Bom: "Ganha 3 ESTRELAS BRANCAS.", "Perde todo o HALO em si.", "Perde toda a HARMONIA em si."
 - Um nome sem dono e sem "todo" vem sem artigo quando é objeto do verbo. Com dono, leva artigo.
@@ -112,7 +112,6 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | the amount lost                        | a quantia perdida                      |
 | in proportion to their current values  | na proporção dos seus valores atuais   |
 | the missing X percentage               | a porcentagem de X {faltante}          |
-| tooltips                               | descrições                             |
 | Starts at / Defaults to 0%.            | Começa em 0%. / O padrão é 0%.         |
 | Cannot be used                         | Não pode ser usada                     |
 | This is a FREE ACTION.                 | Esta é uma AÇÃO LIVRE.                 |
@@ -131,7 +130,8 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 - Mantenha os marcadores ⌊ ⌋ e ⌈ ⌉ na mesma quantidade e no mesmo tipo do inglês, em volta das palavras que correspondem às marcadas. Os nomes ficam fora deles. Em "reduz pela metade", marque só "metade".
     - Inglês: "⌊Halves⌋ the user's {total} HEALTH."
     - Português: "Reduz pela ⌊metade⌋ a VIDA {total} do usuário."
-- As palavras entre chaves nas descrições são {limite}, {preenchimento}, {faltante}, {atual}, {total}, {base} e {final}. Ficam sempre no singular, porque precisam ser iguais ao nome da entrada. Os cinco últimos vêm depois do nome a que se referem.
+- As palavras entre chaves nas descrições precisam estar na lista `terms` de uma entrada, que tem todas as formas usadas: {obstrui}, {obstruam}, {aprimorada}, {aprimoradas}. Se a frase pedir outra forma, acrescente-a à lista. Marque as mesmas palavras que o inglês marca.
+- {faltante}, {atual}, {total}, {base} e {final} vêm depois do nome a que se referem.
     - Bom: "Repõe MANA {faltante}.", "Amplia o dano {final} causado."
 - Nos textos de `interface`, as chaves marcam valores preenchidos pelo jogo, como `{player}`. Não traduza o que está dentro delas. A posição na frase pode mudar.
 - Escreva frações e múltiplos por extenso: "metade", "um décimo", "o dobro".
@@ -146,7 +146,7 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 - Os coros aparecem sem artigo: "Primeiro", "Segundo". A exceção é "O Caído".
 - Não traduza nomes de teclas (Esc, Shift, Space) nem os códigos de preparação.
 - O português costuma ser mais longo. Confira na tela se o texto cabe em botões, etiquetas e painéis; se não couber, encurte a frase sem mudar os termos.
-- Nos campos `interaction`, os cliques ficam no infinitivo: "Clicar em um cristal o ativa." "Hovering over it previews the outcome" é "Passar o mouse sobre ele mostra uma prévia do resultado".
+- Nos campos `interaction`, os cliques ficam no infinitivo: "Clicar em um cristal o ativa." "Hovering over it shows a SIMULATION of the outcome" é "Passar o mouse sobre ele mostra uma SIMULAÇÃO do resultado". A frase das teclas começa com "No teclado,": "On the keyboard, G opens it" é "No teclado, G o abre".
 
 ## 8. Termos aprovados
 
@@ -165,7 +165,18 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | CHRONOMANCER     | CRONOMANTE       |
 | TIME IMMEMORIAL  | TEMPO IMEMORIAL  |
 | DEATHMATCH       | MORTE SÚBITA     |
-| SHORTCUTS        | ATALHOS          |
+
+### Ferramentas
+
+| Inglês     | Português      |
+| ---------- | -------------- |
+| TOOLTIPS   | DESCRIÇÕES     |
+| GLOSSARY   | GLOSSÁRIO      |
+| SIMULATION | SIMULAÇÃO      |
+| TIMELINE   | LINHA DO TEMPO |
+| PLANNER    | PLANEJADOR     |
+| HISTORY    | HISTÓRICO      |
+| SHORTCUTS  | ATALHOS        |
 
 ### Turnos
 
@@ -215,6 +226,7 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 
 | Inglês             | Português             |
 | ------------------ | --------------------- |
+| BATTLEFIELD        | CAMPO DE BATALHA      |
 | ATTRIBUTES         | ATRIBUTOS             |
 | BASE ATTRIBUTES    | ATRIBUTOS BASE        |
 | STRENGTH           | FORÇA                 |
@@ -245,6 +257,9 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | TOTAL        | TOTAL                  |
 | BASE         | BASE                   |
 | FINAL        | FINAL                  |
+| SUPPRESSION  | SUPRESSÃO              |
+| CLOGGED      | OBSTRUÍDO              |
+| AUGMENTED    | APRIMORADO             |
 | ROUNDED DOWN | ARREDONDADO PARA BAIXO |
 | ROUNDED UP   | ARREDONDADO PARA CIMA  |
 

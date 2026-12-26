@@ -330,6 +330,16 @@ export const effectKeys = Object.freeze({
     TOTAL: "totalAmount",
     BASE: "baseAmount",
     FINAL: "finalAmount",
+    SUPPRESSION: "suppression",
+    CLOGGED: "clogged",
+    AUGMENTED: "augmented",
+    BATTLEFIELD: "battlefield",
+    TOOLTIPS: "tooltips",
+    GLOSSARY: "glossary",
+    SIMULATION: "simulation",
+    TIMELINE: "timeline",
+    PLANNER: "planner",
+    HISTORY: "history",
 });
 
 export const runeKeys = Object.freeze({
@@ -552,6 +562,7 @@ export const deathmatchKeys = Object.freeze({
 
 export const glossaryGroupKeys = Object.freeze({
     GAME: "game",
+    TOOLS: "tools",
     TURNS: "turns",
     ACTIONS: "actions",
     RESOURCES: "resources",

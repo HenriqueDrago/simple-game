@@ -232,6 +232,14 @@ export const GENERAL_GROUPS = {
         [effectKeys.CHRONOMANCER]: entryTypes.MECHANIC,
         [effectKeys.TIME_IMMEMORIAL]: entryTypes.STATE,
         [effectKeys.DEATHMATCH]: entryTypes.MECHANIC,
+    },
+    [glossaryGroupKeys.TOOLS]: {
+        [effectKeys.TOOLTIPS]: entryTypes.MECHANIC,
+        [effectKeys.GLOSSARY]: entryTypes.MECHANIC,
+        [effectKeys.SIMULATION]: entryTypes.MECHANIC,
+        [effectKeys.TIMELINE]: entryTypes.MECHANIC,
+        [effectKeys.PLANNER]: entryTypes.MECHANIC,
+        [effectKeys.HISTORY]: entryTypes.MECHANIC,
         [effectKeys.SHORTCUTS]: entryTypes.MECHANIC,
     },
     [glossaryGroupKeys.TURNS]: {
@@ -270,6 +278,7 @@ export const GENERAL_GROUPS = {
         [entryTypes.JOINT_RESOURCE]: entryTypes.CATEGORY,
     },
     [glossaryGroupKeys.COMBAT]: {
+        [effectKeys.BATTLEFIELD]: entryTypes.MECHANIC,
         [entryTypes.ATTRIBUTES]: entryTypes.CATEGORY,
         [entryTypes.BASE_ATTRIBUTES]: entryTypes.CATEGORY,
         [effectKeys.STR]: entryTypes.BASE_ATTRIBUTES,
@@ -297,6 +306,9 @@ export const GENERAL_GROUPS = {
         [effectKeys.TOTAL]: entryTypes.MECHANIC,
         [effectKeys.BASE]: entryTypes.MECHANIC,
         [effectKeys.FINAL]: entryTypes.MECHANIC,
+        [effectKeys.SUPPRESSION]: entryTypes.MECHANIC,
+        [effectKeys.CLOGGED]: entryTypes.MECHANIC,
+        [effectKeys.AUGMENTED]: entryTypes.MECHANIC,
         [effectKeys.ROUNDED_DOWN]: entryTypes.MECHANIC,
         [effectKeys.ROUNDED_UP]: entryTypes.MECHANIC,
     },

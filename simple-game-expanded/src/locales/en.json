@@ -4,17 +4,19 @@
             "simpleGame": {
                 "name": "SIMPLE GAME",
                 "title": "Simple Game",
-                "description": "A highly complex turn-based combat game. In every ROUND of a MATCH, both players are granted a TURN on which they may choose at least one of a series of ACTIONS to execute. A MATCH ends when either player's HEALTH or MAX HEALTH reaches 0, granting victory to the surviving player, or ending in a draw. During SETUP, players may select whose TURN comes first on every ROUND, distribute BASE ATTRIBUTES points, and select each player's CONTROLLER. Pressing Start ends SETUP and begins a MATCH."
+                "description": "A turn-based combat game between two players. In every ROUND of a MATCH, each player has a TURN to use their ACTIONS. A player whose HEALTH or MAX HEALTH reaches 0 loses the MATCH, unless they cannot die, and if it happens to both players at once, the MATCH ends in a draw. Before each MATCH, during SETUP, players choose who goes first, their BASE ATTRIBUTES, and their CONTROLLER."
             },
             "setup": {
                 "name": "SETUP",
                 "title": "Setup",
-                "description": "A pre-MATCH phase where players can distribute their BASE ATTRIBUTES and adjust settings."
+                "description": "A pre-MATCH phase where players can distribute their BASE ATTRIBUTES and adjust settings.",
+                "interaction": "The menu at the top of the screen selects which player goes first, or Random. Clicking Start begins the MATCH. On the keyboard, W changes who goes first, and Space starts the MATCH."
             },
             "controller": {
                 "name": "CONTROLLER",
                 "title": "Controller",
-                "description": "Determines how each player's ACTIONS and other COMBAT INTERACTIONS are decided. Includes HUMAN, WARLOCK, BLOODKNIGHT, PALADIN, SHADOW SORCERER, CYBORG, MAESTRO, AUGUR, VOYAGER, LUNATIC, and SERAPH. Selecting HUMAN allows a player to be manually controlled. Selecting any other option leaves control in the hands of an AI. During a MATCH, it can be changed while paused, except in PROGRESSION MODE. Settings can prevent changing it during a MATCH, or allow changing it without pausing while the player is controlled by HUMAN."
+                "description": "Decides who plays for each player. HUMAN lets a person choose the player's ACTIONS and other COMBAT INTERACTIONS, while any other option leaves them to an AI. The AIs are WARLOCK, BLOODKNIGHT, PALADIN, SHADOW SORCERER, CYBORG, MAESTRO, AUGUR, VOYAGER, LUNATIC, and SERAPH. Outside PROGRESSION MODE, it may also be changed during a MATCH.",
+                "interaction": "The Controller menu on each player's panel selects their CONTROLLER. On the keyboard, during SETUP, E switches between players, the up and down arrows select an option, and the left and right arrows change it."
             },
             "human": {
                 "name": "HUMAN",
@@ -24,17 +26,19 @@
             "progressMode": {
                 "name": "PROGRESSION MODE",
                 "title": "Progression Mode",
-                "description": "In this mode, the player faces a series of battles against SIMPLE GAME's autonomous AIs. While enabled, Player One is forced into HUMAN (manual) control, while Player Two is blocked from utilizing a non-AI CONTROLLER. Furthermore, Player Two always starts and always has its ATTRIBUTES distribution mode set to Challenge. Additionally, most base ACTIONS are locked until defeating the corresponding enemy, save for ATTACK, GUARD, HEAL, and SPECIAL ATTACK. Lastly, a new enemy AI, its Glossary entry, and related tooltips can only be unlocked upon defeating the preceding enemy."
+                "description": "A series of battles against the AIs of SIMPLE GAME, faced one at a time. Player One is always HUMAN, and Player Two is always an AI, which goes first and uses the Challenge distribution of BASE ATTRIBUTES. At first, the only base ACTIONS available are ATTACK, GUARD, HEAL, and SPECIAL ATTACK. Defeating an enemy may unlock a new one of the base ACTIONS, and also unlocks the next enemy, along with its GLOSSARY entries and TOOLTIPS.",
+                "interaction": "During SETUP, the switch at the top of the screen turns it on or off, and the button beside it resets all progress. On the keyboard, M turns it on or off."
             },
             "turnTimer": {
                 "name": "TURN TIMER",
                 "title": "Turn Timer",
-                "description": "An optional MATCH setting, chosen during SETUP and unavailable in PROGRESSION MODE, that times HUMAN players. Each TURN lasts up to the time per TURN, and every second spent is also taken from the player's time bank, which gains the bank increment at TURN START. Running out of time per TURN causes a TIMEOUT, while running out of time bank causes a FULL TIMEOUT. EXTRA TURNS share the time left from the TURN they follow and grant no bank increment, but always have at least the minimum time per EXTRA TURN or the time per TURN, whichever is lower. The time per TURN is never lowered below its own minimum."
+                "description": "Limits how long HUMAN players can take to play. Each TURN may have a time limit, and each player may also have a time bank for the whole MATCH, which runs down as they play and can regain some time at TURN START. Running out of time on a TURN causes a TIMEOUT, and emptying the bank causes a FULL TIMEOUT. An EXTRA TURN continues with the time left from the TURN before it. Unavailable in PROGRESSION MODE.",
+                "interaction": "During SETUP, clicking the clock button at the top of the screen opens its settings, and right-clicking it turns the TURN TIMER on or off. On the keyboard, T turns it on or off, and Shift + T opens its settings."
             },
             "timeout": {
                 "name": "TIMEOUT",
                 "title": "Timeout",
-                "description": "Happens when a player under the TURN TIMER spends all their time per TURN. Their ACTION PHASE, or EXTRA TURN, ends with no ACTION."
+                "description": "Happens when a player under the TURN TIMER spends all their time per TURN. Their ACTION PHASE, or EXTRA TURN, ends with no ACTIONS used."
             },
             "fullTimeout": {
                 "name": "FULL TIMEOUT",
@@ -44,7 +48,8 @@
             "chronomancer": {
                 "name": "CHRONOMANCER",
                 "title": "Chronomancer",
-                "description": "An optional setting of the TURN TIMER. When a player takes damage or tribulation, also loses time equal to the amount taken, before MITIGATION RESOURCES, times the multiplier of its type in DAMAGE TYPES or TRIBULATION TYPES. The time is lost from the time bank, from the time per TURN, or from both. Changes to the time per TURN only apply to the player's current TURN or, outside of it, to their next one, which keeps at least the minimum time per TURN. With time steal, the player who dealt the damage or tribulation gains the time lost. Effects with no dealer never give time. AIs also have a time bank and time per TURN, but do not spend them during their TURNS. An AI with no time left in its TURN cannot act."
+                "description": "Makes damage and tribulation also take time from the player who receives them. Requires the TURN TIMER. The more damage or tribulation taken, the more time is lost, even when MITIGATION RESOURCES absorb it, and each type may cost a different amount of time. The time may come from the time bank, from the player's current or next TURN, or from both. With time steal enabled, the player who dealt the damage or tribulation may also gain the time lost. AIs do not spend time by playing, but can lose it this way, and cannot act on a TURN with no time left.",
+                "interaction": "During SETUP, the Chronomancer tab in the TURN TIMER settings turns it on or off and changes its options. During a MATCH, when time can be lost from the time per TURN, the Next turn clock on each player's panel shows how much time they will have, with the time lost or gained beside it. On the keyboard, Shift + T opens the TURN TIMER settings."
             },
             "timeImmemorial": {
                 "name": "TIME IMMEMORIAL",
@@ -54,19 +59,60 @@
             "deathmatch": {
                 "name": "DEATHMATCH",
                 "title": "Deathmatch",
-                "description": "An optional MATCH setting, chosen during SETUP and unavailable in PROGRESSION MODE, that applies penalties to all players. Each enabled penalty applies at every ROUND START from its starting ROUND, and its value begins at its starting amount and increases by its step every time its gap in ROUNDS passes, up to its maximum. The penalties deal LUNIC DAMAGE equal to a ⌊percentage⌋ of MAX HEALTH, then deal TRUE DAMAGE, raise FRAGILITY, and lower DAMAGE REDUCTION. While on ASCENDANCE OF SPIRIT, the LUNIC DAMAGE is based on MAX ENLIGHTENMENT, DISGRACE is raised instead of FRAGILITY, and GRACE is lowered instead of DAMAGE REDUCTION. While the TURN TIMER is enabled, penalties also lower the time per TURN, take time from the time bank, and disable the bank increment."
+                "description": "Keeps a MATCH from going on for too long. From a chosen ROUND onward, all players suffer penalties at every ROUND START, which can grow stronger as the MATCH goes on. Penalties can deal LUNIC DAMAGE and TRUE DAMAGE, raise FRAGILITY, lower DAMAGE REDUCTION, and take time from the TURN TIMER. While on ASCENDANCE OF SPIRIT, raises DISGRACE and lowers GRACE instead. Unavailable in PROGRESSION MODE.",
+                "interaction": "During SETUP, clicking the skull button at the top of the screen opens its settings, and right-clicking it turns DEATHMATCH on or off. During a MATCH, clicking the skull button shows the penalties. On the keyboard, D turns it on or off during SETUP and shows the penalties during a MATCH, and Shift + D opens its settings."
+            }
+        },
+        "tools": {
+            "tooltips": {
+                "name": "TOOLTIPS",
+                "title": "Tooltips",
+                "description": "Windows that display the GLOSSARY entry of an element or term. Can be opened from within other TOOLTIPS. In PROGRESSION MODE, those related to locked enemies are unavailable.",
+                "interaction": "Middle-clicking most things on the screen opens their tooltip. Clicking a highlighted term, or the type at the top right, opens its entry below the current one. Clicking outside closes it. On the keyboard, Esc closes it."
+            },
+            "glossary": {
+                "name": "GLOSSARY",
+                "title": "Glossary",
+                "description": "The list of every entry in SIMPLE GAME, divided into general entries and the entries of each AI CONTROLLER. In PROGRESSION MODE, the entries of locked enemies are hidden.",
+                "interaction": "Opened by the Glossary button at the top of the screen. The sidebar goes to each group, and the search looks through names, types, and texts. Clicking a highlighted term goes to its entry, and the arrows at the top go back and forward. On the keyboard, G opens it, and Esc closes it."
+            },
+            "simulation": {
+                "name": "SIMULATION",
+                "title": "Simulation",
+                "description": "A preview of the outcome of an effect, shown on both players' panels before it happens.",
+                "interaction": "Hovering over ACTIONS, except ASCEND, or over BLASPHEMIES and CELESTIAL STARS simulates their use. Hovering over a future phase on the TIMELINE simulates up to it. ACTIONS that would kill or abandon their user are shown in red, and ACTIONS that would taint them in purple. Each of these can be turned off in the Settings. On the keyboard, holding Shift simulates up to the selected phase, and Shift + a number key simulates what that key would use in Actions mode."
+            },
+            "timeline": {
+                "name": "TIMELINE",
+                "title": "Timeline",
+                "description": "The sequence of BATTLE PHASES in the current ROUND, showing which ones have passed, which one is active, and which ones are next.",
+                "interaction": "Appears at the top of the screen during a MATCH. Clicking a future phase selects it as the one Shift simulates up to. Hovering over a future phase simulates up to it. On the keyboard, holding Ctrl shows the next ROUND, and Shift + the left and right arrows move the selected phase."
+            },
+            "planner": {
+                "name": "PLANNER",
+                "title": "Planner",
+                "description": "A tool for testing a sequence of moves for both players before playing them. Shows the exact result of each step without changing the MATCH.",
+                "interaction": "Opened by the Planner button at the top of the screen. Steps are added one at a time, by hand or, outside PROGRESSION MODE, by an AI. Clicking a step shows its result on the players' panels. Auto-play uses the steps of HUMAN players in the MATCH. On the keyboard, P opens or closes it, the up and down arrows browse the steps, and Home and End go to the first and last ones."
+            },
+            "history": {
+                "name": "HISTORY",
+                "title": "History",
+                "description": "The record of everything that happened in the current MATCH, separated by TURN.",
+                "interaction": "Opened by the History button at the top of the screen. Clicking a step shows the MATCH as it was at that point, and the buttons at the bottom browse or play the steps. Outside PROGRESSION MODE, Play from here returns the MATCH to the selected step. On the keyboard, H opens or closes it, the up and down arrows browse the steps, Home and End go to the first and last ones, L plays them, and B plays from the selected one."
             },
             "shorcuts": {
                 "name": "SHORTCUTS",
                 "title": "Shortcuts",
-                "description": "SIMPLE GAME comes equipped with a few shortcuts for an improved game experience. The full list is found in the Shortcuts panel, opened by the keyboard button at the top right of the screen or by pressing K."
+                "description": "SIMPLE GAME comes equipped with a few shortcuts for an improved game experience.",
+                "interaction": "The full list is in the Shortcuts panel, opened by the keyboard button at the top of the screen. On the keyboard, K opens or closes it."
             }
         },
         "turns": {
             "match": {
                 "name": "MATCH",
                 "title": "Match",
-                "description": "A complete SIMPLE GAME battle. A MATCH can end in Victory, Draw, or Defeat for any player."
+                "description": "A complete SIMPLE GAME battle. A MATCH can end in Victory, Draw, or Defeat for any player.",
+                "interaction": "The buttons at the top of the screen pause the MATCH, undo and redo moves, change the game speed, and return to SETUP. Shift-clicking the speed button cycles it backwards, and Shift-clicking Reset restarts the MATCH. On the keyboard, Space pauses, Z and X undo and redo, F changes the speed, Shift + R restarts the MATCH, and Alt + R returns to SETUP."
             },
             "battlePhase": {
                 "name": "BATTLE PHASES",
@@ -106,7 +152,8 @@
             "combatInteractions": {
                 "name": "COMBAT INTERACTIONS",
                 "title": "Combat Interactions",
-                "description": "The ways a player can act during their ACTION PHASE or EXTRA TURN. Includes using ACTIONS, assigning STARS, changing CONSTELLATION, activating ELEMENTAL CRYSTALS, enabling EDICTS, expunging BLASPHEMIES, and enacting CELESTIAL STARS. STARS cannot be assigned during an EXTRA TURN. Only using ACTIONS can end the phase."
+                "description": "The ways a player can act during their ACTION PHASE or EXTRA TURN. Includes using ACTIONS, assigning STARS, changing CONSTELLATION, activating ELEMENTAL CRYSTALS, enabling EDICTS, expunging BLASPHEMIES, and enacting CELESTIAL STARS. STARS cannot be assigned during an EXTRA TURN. Only using ACTIONS can end the phase.",
+                "interaction": "Each one has its own controls on the action panel or on the player's panel. On the keyboard, the number keys use the current mode: Actions, Elements, Stars, or Edicts. E changes to the next available mode, and Shift + E to the previous one."
             },
             "turnEnd": {
                 "name": "TURN END",
@@ -124,7 +171,7 @@
                 "name": "ACTIONS",
                 "title": "Actions",
                 "description": "Abilities a player may choose to use during the ACTION PHASE of their TURN. Can be subdivided into OFFENSIVE ACTIONS, DEFENSIVE ACTIONS, and TRANSFORMATIVE ACTIONS. Most ACTIONS automatically advance the TURN phase to TURN END, unless it is a FREE ACTION. A player's base ACTIONS include: ATTACK, GUARD, HEAL, SPECIAL ATTACK, SACRIFICE, AEGIS, SHADOW PACT, DEPLOY, ATTUNE, CARVE, CHART, and REFRACT.",
-                "interaction": "During a HUMAN player's ACTION PHASE or EXTRA TURN, the ACTIONS available to them appear as buttons on the action panel, at the bottom of the screen, below both players' panels. Clicking a button uses that ACTION. Hovering over it previews the outcome on both players' panels. Buttons of ACTIONS that cannot be used are disabled. The buttons shown change with the player's STATES."
+                "interaction": "During a HUMAN player's ACTION PHASE or EXTRA TURN, the ACTIONS available to them appear as buttons on the action panel, at the bottom of the screen, below both players' panels. The buttons change with the player's CONDITION, and those of ACTIONS that cannot be used are disabled. Clicking one uses it. Hovering over it shows a SIMULATION of the outcome. On the keyboard, in Actions mode, the number keys use them in the order shown."
             },
             "offensiveActions": {
                 "name": "OFFENSIVE ACTIONS",
@@ -215,6 +262,11 @@
             }
         },
         "combat": {
+            "battlefield": {
+                "name": "BATTLEFIELD",
+                "title": "Battlefield",
+                "description": "The space shared by both players. Holds PROVIDENCE, DEFILEMENT, and the EYE OF HEAVENS, which belong to neither player."
+            },
             "stat": {
                 "name": "ATTRIBUTES",
                 "title": "Attributes",
@@ -223,7 +275,8 @@
             "baseStats": {
                 "name": "BASE ATTRIBUTES",
                 "title": "Base Attributes",
-                "description": "A subset of ATTRIBUTES. Includes STRENGTH and DEFENSE. During SETUP, players have 10 points to distribute freely between their BASE ATTRIBUTES. Combat effects that raise or lower BASE ATTRIBUTES alternate between each attribute, starting with STRENGTH."
+                "description": "A subset of ATTRIBUTES. Includes STRENGTH and DEFENSE. During SETUP, players have 10 points to distribute freely between their BASE ATTRIBUTES. The points can also be distributed by a preset, such as Challenge, which uses the distribution chosen for each AI and is unavailable to HUMAN. Combat effects that raise or lower BASE ATTRIBUTES alternate between each attribute, starting with STRENGTH.",
+                "interaction": "During SETUP, the Attributes menu on each player's panel selects a preset or Custom. While on Custom, the - and + buttons beside STRENGTH and DEFENSE remove and add points, and the dice button distributes them randomly. On the keyboard, E switches between players, the up and down arrows select an option, the left and right arrows change it, and R distributes the points randomly."
             },
             "str": {
                 "name": "STRENGTH",
@@ -293,7 +346,7 @@
             "condition": {
                 "name": "CONDITION",
                 "title": "Condition",
-                "description": "The set of all ATTRIBUTES, RESOURCES, STATES, and other special mechanics of a player in a MATCH. When a player's CONDITION is reset, returns all of them to their starting values, with BASE ATTRIBUTES returning to the points distributed during SETUP. When a player's CONDITION is deleted, sets their BASE ATTRIBUTES, MAX HEALTH, and MAX MANA to 0 and removes all of their RESOURCES, STATES, and other special mechanics, without triggering any effects. That player can no longer act and loses the MATCH, unless they cannot die. If the CONDITION of both players is deleted, the MATCH ends in a draw."
+                "description": "Everything a player has in a MATCH, including their ATTRIBUTES, RESOURCES, and STATES. When a player's CONDITION is reset, everything returns to how it was at the start of the MATCH. When it is deleted, everything is removed without triggering any effects, and BASE ATTRIBUTES, MAX HEALTH, and MAX MANA become 0. That player can no longer act and loses the MATCH, unless they cannot die. If the CONDITION of both players is deleted, the MATCH ends in a draw."
             }
         },
         "terms": {
@@ -310,37 +363,62 @@
             "capResource": {
                 "name": "CAP",
                 "title": "Cap",
+                "terms": ["cap"],
                 "description": "One of the LIMITED RESOURCES that determines how much of each {fill} under it can be held. Never restored or consumed along with other RESOURCES."
             },
             "fillResource": {
                 "name": "FILL",
                 "title": "Fill",
+                "terms": ["fill"],
                 "description": "One of the LIMITED RESOURCES held up to a {cap}. Restored and consumed along with other RESOURCES. The same {cap} can be shared by more than one {fill}."
             },
             "missingAmount": {
                 "name": "MISSING",
                 "title": "Missing",
-                "description": "The amount a {fill} needs to reach its {cap}. Any RESOURCES clogging its bar count as filled."
+                "terms": ["missing"],
+                "description": "The amount a {fill} needs to reach its {cap}. Any RESOURCES {clogging} its bar count as filled."
             },
             "currentAmount": {
                 "name": "CURRENT",
                 "title": "Current",
+                "terms": ["current"],
                 "description": "The amount of a {fill} held in its bar, excluding its OVERFLOWN RESOURCES."
             },
             "totalAmount": {
                 "name": "TOTAL",
                 "title": "Total",
+                "terms": ["total"],
                 "description": "The amount of a {fill} held, including its OVERFLOWN RESOURCES and some other special resources."
             },
             "baseAmount": {
                 "name": "BASE",
                 "title": "Base",
+                "terms": ["base"],
                 "description": "Damage or tribulation before any modifiers. Increases to it are also affected by them."
             },
             "finalAmount": {
                 "name": "FINAL",
                 "title": "Final",
+                "terms": ["final"],
                 "description": "Damage after the modifiers of the entity dealing it. Changes to it are not affected by them, but the target's DEFENSE, DAMAGE MODIFIERS, and MITIGATION RESOURCES still apply."
+            },
+            "suppression": {
+                "name": "SUPPRESSION",
+                "title": "Suppression",
+                "terms": ["suppressed", "suppresses"],
+                "description": "Describes JOINT RESOURCES that share a total. When one is raised, the ones it suppresses are lowered by the same total amount."
+            },
+            "clogged": {
+                "name": "CLOGGED",
+                "title": "Clogged",
+                "terms": ["clogged", "clogs", "clogging"],
+                "description": "Describes a bar partly occupied by LIMITED RESOURCES other than its own. The occupied part counts as filled, so it cannot be replenished by other LIMITED RESOURCES."
+            },
+            "augmented": {
+                "name": "AUGMENTED",
+                "title": "Augmented",
+                "terms": ["augmented", "augments", "augment"],
+                "description": "A form of colored STARS with a different effect. When colored STARS are converted, each of the VIOLET STARS augments one of them."
             },
             "roundedDown": {
                 "name": "ROUNDED DOWN",
@@ -357,7 +435,7 @@
             "warlock": {
                 "name": "WARLOCK",
                 "title": "Warlock",
-                "description": "The first challenge. Focuses on the use of SPECIAL ATTACK and on replenishing MANA for maximizing its damage, utilizing HEAL or GUARD when at low HEALTH. In PROGRESSION MODE, defeating this enemy unlocks the BLOODKNIGHT enemy, alongside the new enemy's Glossary entries and tooltips."
+                "description": "The first challenge. Focuses on the use of SPECIAL ATTACK and on replenishing MANA for maximizing its damage, utilizing HEAL or GUARD when at low HEALTH. In PROGRESSION MODE, defeating this enemy unlocks the BLOODKNIGHT enemy, alongside the new enemy's GLOSSARY entries and TOOLTIPS."
             },
             "attack": {
                 "name": "ATTACK",
@@ -389,7 +467,7 @@
             "bloodknight": {
                 "name": "BLOODKNIGHT",
                 "title": "Bloodknight",
-                "description": "The second challenge. Uses SACRIFICE to increase its own STRENGTH, utilizing ATTACK and SPECIAL ATTACK to pressure the opponent or DEFENSIVE ACTIONS when at low HEALTH. In PROGRESSION MODE, defeating this enemy unlocks the SACRIFICE action and the PALADIN enemy, alongside the new enemy's Glossary entries and tooltips. In PROGRESSION MODE, if this enemy hasn't been defeated yet, enters TUTORIAL at the beginning of the MATCH."
+                "description": "The second challenge. Uses SACRIFICE to increase its own STRENGTH, utilizing ATTACK and SPECIAL ATTACK to pressure the opponent or DEFENSIVE ACTIONS when at low HEALTH. In PROGRESSION MODE, defeating this enemy unlocks the SACRIFICE action and the PALADIN enemy, alongside the new enemy's GLOSSARY entries and TOOLTIPS. In PROGRESSION MODE, if this enemy hasn't been defeated yet, enters TUTORIAL at the beginning of the MATCH."
             },
             "tutorial": {
                 "name": "TUTORIAL",
@@ -409,14 +487,14 @@
             "bloodSacrifice": {
                 "name": "BLOOD SACRIFICE",
                 "title": "Blood Sacrifice",
-                "description": "Capped by MAX HEALTH. Cannot be replenished. Clogs the HEALTH bar, preventing further healing. Raises ATTRIBUTES by the entity's BLOOD SACRIFICE. Raises DAMAGE REDUCTION by the percentage of the entity's MAX HEALTH filled by BLOOD SACRIFICE. When using HEAL, converts all the entity's BLOOD SACRIFICE back into HEALTH."
+                "description": "Capped by MAX HEALTH. Cannot be replenished. {Clogs} the HEALTH bar, preventing further healing. Raises ATTRIBUTES by the entity's BLOOD SACRIFICE. Raises DAMAGE REDUCTION by the percentage of the entity's MAX HEALTH filled by BLOOD SACRIFICE. When using HEAL, converts all the entity's BLOOD SACRIFICE back into HEALTH."
             }
         },
         "paladin": {
             "paladin": {
                 "name": "PALADIN",
                 "title": "Paladin",
-                "description": "The third challenge. Focuses on the use of AEGIS to build up DIVINE SPARK, utilizing ATTACK to deal damage and dispose of harmful RADIANCE when suitable; after building enough DIVINE SPARK, shifts focus to SPECIAL ATTACK, utilizing AEGIS to restore RESOURCES via DIVINE SPARK overflow rules. In PROGRESSION MODE, defeating this enemy unlocks the AEGIS action and the SHADOW SORCERER enemy, alongside the new enemy's Glossary entries and tooltips."
+                "description": "The third challenge. Focuses on the use of AEGIS to build up DIVINE SPARK, utilizing ATTACK to deal damage and dispose of harmful RADIANCE when suitable; after building enough DIVINE SPARK, shifts focus to SPECIAL ATTACK, utilizing AEGIS to restore RESOURCES via DIVINE SPARK overflow rules. In PROGRESSION MODE, defeating this enemy unlocks the AEGIS action and the SHADOW SORCERER enemy, alongside the new enemy's GLOSSARY entries and TOOLTIPS."
             },
             "aegis": {
                 "name": "AEGIS",
@@ -442,14 +520,14 @@
                 "name": "DIVINE SPARK",
                 "title": "Divine Spark",
                 "description": "Capped at 100%. Raises STRENGTH for every 5% DIVINE SPARK on self. Unlocks ASCEND. When raising DIVINE SPARK above 100%, restores RESOURCES on self for every 2% excess.",
-                "interaction": "While the player has any DIVINE SPARK, its bar appears on their panel with an extra button below it, separate from the action panel. Clicking this button uses ASCEND."
+                "interaction": "While the player has any DIVINE SPARK, its bar appears on their panel with an extra button below it, separate from the action panel. Clicking this button uses ASCEND. On the keyboard, A uses ASCEND."
             }
         },
         "shadowSorcerer": {
             "shadowSorcerer": {
                 "name": "SHADOW SORCERER",
                 "title": "Shadow Sorcerer",
-                "description": "The fourth challenge. Focuses on managing SHADOWFLAME, using SHADOW MANTLE to restore RESOURCES when at low amounts, and RITUAL OF ASH to convert SHADOWFLAME when at risk of losing control; uses BLACK MAYHEM to build CINDERS and pressure the opponent, eventually finishing with either BLACK MAYHEM burning or a DARK PROMISE restoration bomb. In PROGRESSION MODE, defeating this enemy unlocks the SHADOW PACT action and the CYBORG enemy, alongside the new enemy's Glossary entries and tooltips."
+                "description": "The fourth challenge. Focuses on managing SHADOWFLAME, using SHADOW MANTLE to restore RESOURCES when at low amounts, and RITUAL OF ASH to convert SHADOWFLAME when at risk of losing control; uses BLACK MAYHEM to build CINDERS and pressure the opponent, eventually finishing with either BLACK MAYHEM burning or a DARK PROMISE restoration bomb. In PROGRESSION MODE, defeating this enemy unlocks the SHADOW PACT action and the CYBORG enemy, alongside the new enemy's GLOSSARY entries and TOOLTIPS."
             },
             "shadowPact": {
                 "name": "SHADOW PACT",
@@ -526,7 +604,7 @@
             "cyborg": {
                 "name": "CYBORG",
                 "title": "Cyborg",
-                "description": "The fifth challenge. Focuses on the use of LASER, ending turns with DEFENSIVE ACTIONS for maximizing DYNAMO generation; avoids THERMAL OVERLOAD unless its opponent can be killed via MELTDOWN. In PROGRESSION MODE, defeating this enemy unlocks the DEPLOY action and the MAESTRO enemy, alongside the new enemy's Glossary entries and tooltips."
+                "description": "The fifth challenge. Focuses on the use of LASER, ending turns with DEFENSIVE ACTIONS for maximizing DYNAMO generation; avoids THERMAL OVERLOAD unless its opponent can be killed via MELTDOWN. In PROGRESSION MODE, defeating this enemy unlocks the DEPLOY action and the MAESTRO enemy, alongside the new enemy's GLOSSARY entries and TOOLTIPS."
             },
             "deploy": {
                 "name": "DEPLOY",
@@ -583,7 +661,7 @@
             "maestro": {
                 "name": "MAESTRO",
                 "title": "Maestro",
-                "description": "The sixth challenge. Focuses on the use of LASER to shift SONORITY to its extremes; changing focus to BABEL and THE SOUND OF SILENCE when enough SONORITY has been built. In PROGRESSION MODE, defeating this enemy unlocks the ATTUNE action and the AUGUR enemy, alongside the new enemy's Glossary entries and tooltips."
+                "description": "The sixth challenge. Focuses on the use of LASER to shift SONORITY to its extremes; changing focus to BABEL and THE SOUND OF SILENCE when enough SONORITY has been built. In PROGRESSION MODE, defeating this enemy unlocks the ATTUNE action and the AUGUR enemy, alongside the new enemy's GLOSSARY entries and TOOLTIPS."
             },
             "attune": {
                 "name": "ATTUNE",
@@ -630,7 +708,7 @@
             "augur": {
                 "name": "AUGUR",
                 "title": "Augur",
-                "description": "The seventh challenge. Cycles through the use of GUARD to buff itself or SPECIAL ATTACK to deal direct PIERCING DAMAGE, while utilizing HEAL to maintain survivability; eventually detonating RUNES via CURSE to clear debuffs and trigger special effects. In PROGRESSION MODE, defeating this enemy unlocks the CARVE action and the VOYAGER enemy, alongside the new enemy's Glossary entries and tooltips."
+                "description": "The seventh challenge. Cycles through the use of GUARD to buff itself or SPECIAL ATTACK to deal direct PIERCING DAMAGE, while utilizing HEAL to maintain survivability; eventually detonating RUNES via CURSE to clear debuffs and trigger special effects. In PROGRESSION MODE, defeating this enemy unlocks the CARVE action and the VOYAGER enemy, alongside the new enemy's GLOSSARY entries and TOOLTIPS."
             },
             "carve": {
                 "name": "CARVE",
@@ -670,7 +748,7 @@
             "pastMemories": {
                 "name": "PAST MEMORIES",
                 "title": "Past Memories",
-                "description": "Capped by MAX MANA. Cannot be replenished. Clogs the MANA bar, preventing further MANA replenishment. Counts as MANA. When consuming MANA, consumes PAST MEMORIES last. Raises STRENGTH by the entity's PAST MEMORIES."
+                "description": "Capped by MAX MANA. Cannot be replenished. {Clogs} the MANA bar, preventing further MANA replenishment. Counts as MANA. When consuming MANA, consumes PAST MEMORIES last. Raises STRENGTH by the entity's PAST MEMORIES."
             },
             "verdandi": {
                 "name": "RUNE OF VERDANDI",
@@ -707,7 +785,7 @@
             "voyager": {
                 "name": "VOYAGER",
                 "title": "Voyager",
-                "description": "The eighth challenge. Focuses on the use of CHART, alongside ORANGE STARS, INDIGO STARS, and VIOLET STARS for maximizing STARS generation and the use of GREEN STARS and BLUE STARS for defensive utility; upon acquiring enough STARS, attempts to kill the opponent using RED STARS, ORANGE STARS, YELLOW STARS, or VIOLET STARS alongside DEFENSIVE ACTIONS to mitigate the STARS effects or OFFENSIVE ACTIONS to maximize damage dealt. In PROGRESSION MODE, defeating this enemy unlocks the CHART action and the LUNATIC enemy, alongside the new enemy's Glossary entries and tooltips."
+                "description": "The eighth challenge. Focuses on the use of CHART, alongside ORANGE STARS, INDIGO STARS, and VIOLET STARS for maximizing STARS generation and the use of GREEN STARS and BLUE STARS for defensive utility; upon acquiring enough STARS, attempts to kill the opponent using RED STARS, ORANGE STARS, YELLOW STARS, or VIOLET STARS alongside DEFENSIVE ACTIONS to mitigate the STARS effects or OFFENSIVE ACTIONS to maximize damage dealt. In PROGRESSION MODE, defeating this enemy unlocks the CHART action and the LUNATIC enemy, alongside the new enemy's GLOSSARY entries and TOOLTIPS."
             },
             "chart": {
                 "name": "CHART",
@@ -722,8 +800,8 @@
             "star": {
                 "name": "STARS",
                 "title": "Stars",
-                "description": "Includes WHITE STARS, GRAY STARS, RED STARS, ORANGE STARS, YELLOW STARS, GREEN STARS, BLUE STARS, INDIGO STARS, and VIOLET STARS. The latter seven are labeled colored STARS and have two forms: normal and augmented.",
-                "interaction": "While on STARGAZER, an extra panel appears inside the player's panel, beside their HEALTH and MANA bars. The top shows how many GRAY STARS and WHITE STARS the player has. Below it, each color has its own row, with a minus button, the amount assigned, and a plus button. Clicking plus converts one of the WHITE STARS into that color, and clicking minus converts it back. Right-clicking either button converts up to 10 at once."
+                "description": "Includes WHITE STARS, GRAY STARS, RED STARS, ORANGE STARS, YELLOW STARS, GREEN STARS, BLUE STARS, INDIGO STARS, and VIOLET STARS. The latter seven are labeled colored STARS and have two forms: normal and {augmented}.",
+                "interaction": "While on STARGAZER, an extra panel appears inside the player's panel, beside their HEALTH and MANA bars. The top shows how many GRAY STARS and WHITE STARS the player has. Below it, each color has its own row, with a minus button, the amount assigned, and a plus button. Clicking plus converts one of the WHITE STARS into that color, and clicking minus converts it back. Right-clicking either button converts up to 10 at once. On the keyboard, in Stars mode, 1 to 7 select a color, - and = remove and add one, and holding Alt changes up to 10 at once."
             },
             "starfall": {
                 "name": "STARFALL",
@@ -773,12 +851,12 @@
             "red": {
                 "name": "RED STARS",
                 "title": "Red Stars",
-                "description": "At RED STARFALL, converts all RED STARS into WHITE STARS. All entities take PHYSICAL DAMAGE equal to normal RED STARS converted. All entities take PIERCING DAMAGE equal to augmented RED STARS converted. These are considered two separate instances of damage, dealt by the STARS rather than by the star's master, so the master's effects on damage dealt do not apply."
+                "description": "At RED STARFALL, converts all RED STARS into WHITE STARS. All entities take PHYSICAL DAMAGE equal to normal RED STARS converted. All entities take PIERCING DAMAGE equal to {augmented} RED STARS converted. These are considered two separate instances of damage, dealt by the STARS rather than by the star's master, so the master's effects on damage dealt do not apply."
             },
             "orange": {
                 "name": "ORANGE STARS",
                 "title": "Orange Stars",
-                "description": "At ORANGE STARFALL, converts all ORANGE STARS into WHITE STARS. Consumes the master's RESOURCES equal to normal ORANGE STARS converted. Consumes RESOURCES on all entities equal to augmented ORANGE STARS converted. Gains GRAY STARS equal to the total amount of RESOURCES consumed."
+                "description": "At ORANGE STARFALL, converts all ORANGE STARS into WHITE STARS. Consumes the master's RESOURCES equal to normal ORANGE STARS converted. Consumes RESOURCES on all entities equal to {augmented} ORANGE STARS converted. Gains GRAY STARS equal to the total amount of RESOURCES consumed."
             },
             "gray": {
                 "name": "GRAY STARS",
@@ -788,7 +866,7 @@
             "yellow": {
                 "name": "YELLOW STARS",
                 "title": "Yellow Stars",
-                "description": "At YELLOW STARFALL, converts all YELLOW STARS into WHITE STARS. Raises the master's GRAVITATION by 2.5% for every normal YELLOW STARS converted. Raises the master's CONSTELLATION rank by the amount of augmented YELLOW STARS converted."
+                "description": "At YELLOW STARFALL, converts all YELLOW STARS into WHITE STARS. Raises the master's GRAVITATION by 2.5% for every normal YELLOW STARS converted. Raises the master's CONSTELLATION rank by the amount of {augmented} YELLOW STARS converted."
             },
             "gravitation": {
                 "name": "GRAVITATION",
@@ -819,7 +897,7 @@
                 "name": "CONSTELLATION",
                 "title": "Constellation",
                 "description": "Raises ATTRIBUTES equal to the entity's CONSTELLATION rank. At TURN END, sets CONSTELLATION rank to 0.",
-                "interaction": "While the player has any CONSTELLATION rank, it appears on their panel with two buttons below it: Crimson and Azure. Clicking one converts the entire rank into CRIMSON CONSTELLATION or AZURE CONSTELLATION. Clicking the button of the active one converts it back into CONSTELLATION."
+                "interaction": "While the player has any CONSTELLATION rank, it appears on their panel with two buttons below it: Crimson and Azure. Clicking one converts the entire rank into CRIMSON CONSTELLATION or AZURE CONSTELLATION. Clicking the button of the active one converts it back into CONSTELLATION. On the keyboard, in Stars mode, 8 uses Crimson, and 9 uses Azure."
             },
             "azureConstellation": {
                 "name": "AZURE CONSTELLATION",
@@ -834,12 +912,12 @@
             "green": {
                 "name": "GREEN STARS",
                 "title": "Green Stars",
-                "description": "At GREEN STARFALL, converts all GREEN STARS into WHITE STARS. Spends WHITE STARS to restore the master's RESOURCES equal to normal GREEN STARS converted. Converts WHITE STARS into GRAY STARS and restores the master's RESOURCES equal to augmented GREEN STARS converted."
+                "description": "At GREEN STARFALL, converts all GREEN STARS into WHITE STARS. Spends WHITE STARS to restore the master's RESOURCES equal to normal GREEN STARS converted. Converts WHITE STARS into GRAY STARS and restores the master's RESOURCES equal to {augmented} GREEN STARS converted."
             },
             "blue": {
                 "name": "BLUE STARS",
                 "title": "Blue Stars",
-                "description": "At BLUE STARFALL, converts all BLUE STARS into WHITE STARS. Gains FRACTURED DOME equal to normal BLUE STARS converted. Gains FAULTY FIRMAMENT equal to augmented BLUE STARS converted."
+                "description": "At BLUE STARFALL, converts all BLUE STARS into WHITE STARS. Gains FRACTURED DOME equal to normal BLUE STARS converted. Gains FAULTY FIRMAMENT equal to {augmented} BLUE STARS converted."
             },
             "fracturedDome": {
                 "name": "FRACTURED DOME",
@@ -859,7 +937,7 @@
             "indigo": {
                 "name": "INDIGO STARS",
                 "title": "Indigo Stars",
-                "description": "At INDIGO STARFALL, converts all INDIGO STARS into WHITE STARS. Gains STARDUST equal to normal INDIGO STARS converted. Gains GRAY STARS equal to augmented INDIGO STARS converted."
+                "description": "At INDIGO STARFALL, converts all INDIGO STARS into WHITE STARS. Gains STARDUST equal to normal INDIGO STARS converted. Gains GRAY STARS equal to {augmented} INDIGO STARS converted."
             },
             "stardust": {
                 "name": "STARDUST",
@@ -869,14 +947,14 @@
             "violet": {
                 "name": "VIOLET STARS",
                 "title": "Violet Stars",
-                "description": "When other colored STARS are converted, converts equivalent VIOLET STARS into WHITE STARS and augments those STARS' effects. Cannot augment VIOLET STARS. At VIOLET STARFALL, converts all VIOLET STARS into WHITE STARS. Converts GRAY STARS into WHITE STARS equal to VIOLET STARS converted at this phase."
+                "description": "When other colored STARS are converted, converts equivalent VIOLET STARS into WHITE STARS and {augments} those STARS' effects. Cannot {augment} VIOLET STARS. At VIOLET STARFALL, converts all VIOLET STARS into WHITE STARS. Converts GRAY STARS into WHITE STARS equal to VIOLET STARS converted at this phase."
             }
         },
         "lunatic": {
             "lunatic": {
                 "name": "LUNATIC",
                 "title": "Lunatic",
-                "description": "The ninth challenge. Focuses on the use of MIRROR, LUNAR SHROUD, and LUNAR SHED to build LUNACY and MOONLIGHT according to the current ATTRIBUTES, MOONLIGHT, and MIRRORED MOON phase; utilizing LUNAR TIDE or LUNAR GROWTH when in danger, and LUNAR STRIKE when it can finish the opponent; eventually using SHATTER to finish the fight with CHALK once enough MOONLIGHT and LUNACY have been accumulated. In PROGRESSION MODE, defeating this enemy unlocks the REFRACT action and the SERAPH enemy, alongside the new enemy's Glossary entries and tooltips."
+                "description": "The ninth challenge. Focuses on the use of MIRROR, LUNAR SHROUD, and LUNAR SHED to build LUNACY and MOONLIGHT according to the current ATTRIBUTES, MOONLIGHT, and MIRRORED MOON phase; utilizing LUNAR TIDE or LUNAR GROWTH when in danger, and LUNAR STRIKE when it can finish the opponent; eventually using SHATTER to finish the fight with CHALK once enough MOONLIGHT and LUNACY have been accumulated. In PROGRESSION MODE, defeating this enemy unlocks the REFRACT action and the SERAPH enemy, alongside the new enemy's GLOSSARY entries and TOOLTIPS."
             },
             "refract": {
                 "name": "REFRACT",
@@ -937,7 +1015,7 @@
                 "name": "ELEMENTAL CRYSTALS",
                 "title": "Elemental Crystals",
                 "description": "Has three main crystals: FROST, NATURE, and SCORCH. When no crystals are active, the current element is set to DULLED. When a single crystal is active, the current element is set to that crystal's element, that is: FROST, NATURE, or SCORCH. When two crystals are active, sets the current element to one of the combination elements, which includes: ASH, the combination of NATURE and SCORCH, WITHER, the combination of FROST and NATURE, and OCEAN, the combination of FROST and SCORCH. When selecting all crystals, sets the current element to ALBEDO. Combination elements do not inherit the effects of their components.",
-                "interaction": "While on SELENIAN, three crystals appear at the top of the player's panel, alongside the MIRRORED MOON: green for NATURE, cyan for FROST, and red for SCORCH. Clicking a crystal activates it, and clicking it again deactivates it. The name of the current element is shown with them."
+                "interaction": "While on SELENIAN, three crystals appear at the top of the player's panel, alongside the MIRRORED MOON: green for NATURE, cyan for FROST, and red for SCORCH. The name of the current element is shown with them. Clicking a crystal activates it, and clicking it again deactivates it. On the keyboard, in Elements mode, 1 is FROST, 2 is NATURE, and 3 is SCORCH."
             },
             "dull": {
                 "name": "DULLED",
@@ -952,12 +1030,12 @@
             "permafrost": {
                 "name": "PERMAFROST",
                 "title": "Permafrost",
-                "description": "Capped by MAX HEALTH. Clogs the HEALTH bar, preventing further healing. Cannot die. Cannot be consumed. When replenishing HEALTH, gaining SILVER BLOOD, or restoring RESOURCES, gains THIN ICE equal to the full amount instead. At TURN END, loses all PERMAFROST on self."
+                "description": "Capped by MAX HEALTH. {Clogs} the HEALTH bar, preventing further healing. Cannot die. Cannot be consumed. When replenishing HEALTH, gaining SILVER BLOOD, or restoring RESOURCES, gains THIN ICE equal to the full amount instead. At TURN END, loses all PERMAFROST on self."
             },
             "frigidBlood": {
                 "name": "FRIGID BLOOD",
                 "title": "Frigid Blood",
-                "description": "Capped by MAX HEALTH. Clogs the HEALTH bar, preventing further healing. Cannot die. Cannot be consumed. Raises DAMAGE REDUCTION by the percentage of the entity's MAX HEALTH filled by FRIGID BLOOD. When replenishing HEALTH, gaining SILVER BLOOD, or restoring RESOURCES, gains THIN ICE equal to the full amount instead. At TURN START, while on SELENIAN, converts all BLOOD SACRIFICE on self into FRIGID BLOOD instead of HEALTH. At TURN END, loses all FRIGID BLOOD on self."
+                "description": "Capped by MAX HEALTH. {Clogs} the HEALTH bar, preventing further healing. Cannot die. Cannot be consumed. Raises DAMAGE REDUCTION by the percentage of the entity's MAX HEALTH filled by FRIGID BLOOD. When replenishing HEALTH, gaining SILVER BLOOD, or restoring RESOURCES, gains THIN ICE equal to the full amount instead. At TURN START, while on SELENIAN, converts all BLOOD SACRIFICE on self into FRIGID BLOOD instead of HEALTH. At TURN END, loses all FRIGID BLOOD on self."
             },
             "thinIce": {
                 "name": "THIN ICE",
@@ -1139,12 +1217,12 @@
             "providence": {
                 "name": "PROVIDENCE",
                 "title": "Providence",
-                "description": "Starts at 100%. Belongs to the battlefield rather than to a player. Capped at 100%. Suppressed by the battlefield's DEFILEMENT. When defiled, becomes DEFILEMENT."
+                "description": "Starts at 100%. Belongs to the BATTLEFIELD. Capped at 100%. {Suppressed} by the BATTLEFIELD's DEFILEMENT. When defiled, becomes DEFILEMENT."
             },
             "defilement": {
                 "name": "DEFILEMENT",
                 "title": "Defilement",
-                "description": "Starts at 0%. Belongs to the battlefield rather than to a player. Capped at 100%. Suppressed by the battlefield's PROVIDENCE. When consecrated, becomes PROVIDENCE."
+                "description": "Starts at 0%. Belongs to the BATTLEFIELD. Capped at 100%. {Suppressed} by the BATTLEFIELD's PROVIDENCE. When consecrated, becomes PROVIDENCE."
             },
             "currEnlightenment": {
                 "name": "ENLIGHTENMENT",
@@ -1159,27 +1237,27 @@
             "insight": {
                 "name": "INSIGHT",
                 "title": "Insight",
-                "description": "When losing ENLIGHTENMENT, loses INSIGHT on self first. When MAX ENLIGHTENMENT rises past {current} ENLIGHTENMENT, spends INSIGHT to replenish {missing} ENLIGHTENMENT. At TURN START, loses all INSIGHT on self, then tarnishes 0.25% of EMPYREAN VIRTUE on self for every INSIGHT lost, and consecrates 2.5% of the battlefield's DEFILEMENT for every INSIGHT lost."
+                "description": "When losing ENLIGHTENMENT, loses INSIGHT on self first. When MAX ENLIGHTENMENT rises past {current} ENLIGHTENMENT, spends INSIGHT to replenish {missing} ENLIGHTENMENT. At TURN START, loses all INSIGHT on self, then tarnishes 0.25% of EMPYREAN VIRTUE on self for every INSIGHT lost, and consecrates 2.5% of the BATTLEFIELD's DEFILEMENT for every INSIGHT lost."
             },
             "tarnishedSin": {
                 "name": "TARNISHED SIN",
                 "title": "Tarnished Sin",
-                "description": "Starts equal to the battlefield's DEFILEMENT. When the entity's CONDITION is reset, sets to the battlefield's DEFILEMENT. Capped at 100%. Suppressed by the entity's EMPYREAN VIRTUE and TAINTED SOUL. When absolved, becomes EMPYREAN VIRTUE. When tainted, becomes TAINTED SOUL."
+                "description": "Starts equal to the BATTLEFIELD's DEFILEMENT. When the entity's CONDITION is reset, sets to the BATTLEFIELD's DEFILEMENT. Capped at 100%. {Suppressed} by the entity's EMPYREAN VIRTUE and TAINTED SOUL. When absolved, becomes EMPYREAN VIRTUE. When tainted, becomes TAINTED SOUL."
             },
             "empyreanVirtue": {
                 "name": "EMPYREAN VIRTUE",
                 "title": "Empyrean Virtue",
-                "description": "Starts equal to the battlefield's PROVIDENCE. When the entity's CONDITION is reset, sets to the battlefield's PROVIDENCE. Capped at 100%. Suppressed by the entity's TARNISHED SIN and TAINTED SOUL. When tarnished, becomes TARNISHED SIN. When tainted, becomes TAINTED SOUL. At 0%, enters ABANDONED BY GRACE."
+                "description": "Starts equal to the BATTLEFIELD's PROVIDENCE. When the entity's CONDITION is reset, sets to the BATTLEFIELD's PROVIDENCE. Capped at 100%. {Suppressed} by the entity's TARNISHED SIN and TAINTED SOUL. When tarnished, becomes TARNISHED SIN. When tainted, becomes TAINTED SOUL. At 0%, enters ABANDONED BY GRACE."
             },
             "taintedSoul": {
                 "name": "TAINTED SOUL",
                 "title": "Tainted Soul",
-                "description": "Starts at 0%. Capped at 100%. Cannot be lowered. Suppresses the entity's TARNISHED SIN and EMPYREAN VIRTUE. When tainting, converts TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values."
+                "description": "Starts at 0%. Capped at 100%. Cannot be lowered. {Suppresses} the entity's TARNISHED SIN and EMPYREAN VIRTUE. When tainting, converts TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values."
             },
             "abandonedByGrace": {
                 "name": "ABANDONED BY GRACE",
                 "title": "Abandoned by Grace",
-                "description": "Cannot act. TARNISHED SIN on self cannot be absolved. If there's no entity on ANOINTED PROXY on the battlefield, awakens the EYE OF HEAVENS and adds ANOINTMENT to the current ROUND cycle right after the current phase."
+                "description": "Cannot act. TARNISHED SIN on self cannot be absolved. If there's no entity on ANOINTED PROXY on the BATTLEFIELD, awakens the EYE OF HEAVENS and adds ANOINTMENT to the current ROUND cycle right after the current phase."
             },
             "anointment": {
                 "name": "ANOINTMENT",
@@ -1284,22 +1362,22 @@
             "immaculate": {
                 "name": "IMMACULATE",
                 "title": "Immaculate",
-                "description": "⌊Lowers⌋ FORTITUDE by a percentage of itself equivalent to the battlefield's DEFILEMENT. At TURN START, exits this state."
+                "description": "⌊Lowers⌋ FORTITUDE by a percentage of itself equivalent to the BATTLEFIELD's DEFILEMENT. At TURN START, exits this state."
             },
             "discern": {
                 "name": "DISCERN",
                 "title": "Discern",
-                "description": "Gains INSPIRATION for every 10% PROVIDENCE on the battlefield."
+                "description": "Gains INSPIRATION for every 10% PROVIDENCE on the BATTLEFIELD."
             },
             "inspiration": {
                 "name": "INSPIRATION",
                 "title": "Inspiration",
-                "description": "Raises REVELATION and FORTITUDE, alternating, starting with REVELATION, for every INSPIRATION on self. At TURN END, loses all INSPIRATION on self, then consecrates 2.5% of the battlefield's DEFILEMENT for every INSPIRATION lost."
+                "description": "Raises REVELATION and FORTITUDE, alternating, starting with REVELATION, for every INSPIRATION on self. At TURN END, loses all INSPIRATION on self, then consecrates 2.5% of the BATTLEFIELD's DEFILEMENT for every INSPIRATION lost."
             },
             "atone": {
                 "name": "ATONE",
                 "title": "Atone",
-                "description": "Exits ASCENDANCE OF SPIRIT. Absolves the user's TARNISHED SIN, up to the battlefield's PROVIDENCE, then defiles PROVIDENCE equal to the amount absolved. Raises BURDEN OF STIGMA rank by III."
+                "description": "Exits ASCENDANCE OF SPIRIT. Absolves the user's TARNISHED SIN, up to the BATTLEFIELD's PROVIDENCE, then defiles PROVIDENCE equal to the amount absolved. Raises BURDEN OF STIGMA rank by III."
             },
             "burdenOfStigma": {
                 "name": "BURDEN OF STIGMA",
@@ -1310,7 +1388,7 @@
                 "name": "EDICTS",
                 "title": "Edicts",
                 "description": "Includes EDICT OF ANGELS, EDICT OF ARCHANGELS, EDICT OF PRINCIPALITIES, EDICT OF POWERS, EDICT OF VIRTUES, EDICT OF DOMINIONS, EDICT OF THRONES, EDICT OF CHERUBIM, and EDICT OF SERAPHIM. Multiple EDICTS may be enabled at a time.",
-                "interaction": "While on ASCENDANCE OF SPIRIT, a column of nine symbols appears in the player's panel, one for each of the EDICTS, from EDICT OF ANGELS at the top to EDICT OF SERAPHIM at the bottom. Locked symbols are faded. Clicking an unlocked symbol enables that EDICT, and clicking it again disables it."
+                "interaction": "While on ASCENDANCE OF SPIRIT, a column of nine symbols appears in the player's panel, one for each of the EDICTS, from EDICT OF ANGELS at the top to EDICT OF SERAPHIM at the bottom. Locked symbols are faded. Clicking an unlocked symbol enables it, and clicking it again disables it. On the keyboard, in Edicts mode, 1 to 9 do the same, in order from the top."
             },
             "first": {
                 "name": "HEAVENLY CHOIR: THE FIRST",
@@ -1320,7 +1398,7 @@
             "angels": {
                 "name": "EDICT OF ANGELS",
                 "title": "Edict of Angels",
-                "description": "When using CHASTEN, before inflicting PHYSICAL TRIBULATION, defiles a tenth of the battlefield's PROVIDENCE, then tarnishes EMPYREAN VIRTUE on all entities equal to half the PROVIDENCE defiled."
+                "description": "When using CHASTEN, before inflicting PHYSICAL TRIBULATION, defiles a tenth of the BATTLEFIELD's PROVIDENCE, then tarnishes EMPYREAN VIRTUE on all entities equal to half the PROVIDENCE defiled."
             },
             "second": {
                 "name": "HEAVENLY CHOIR: THE SECOND",
@@ -1335,7 +1413,7 @@
             "martyr": {
                 "name": "MARTYR",
                 "title": "Martyr",
-                "description": "At TURN END, loses all MARTYR on self. Then, tarnishes 0.25% of the entity's EMPYREAN VIRTUE for every MARTYR lost and consecrates 2.5% of the battlefield's DEFILEMENT for every MARTYR lost."
+                "description": "At TURN END, loses all MARTYR on self. Then, tarnishes 0.25% of the entity's EMPYREAN VIRTUE for every MARTYR lost and consecrates 2.5% of the BATTLEFIELD's DEFILEMENT for every MARTYR lost."
             },
             "third": {
                 "name": "HEAVENLY CHOIR: THE THIRD",
@@ -1350,7 +1428,7 @@
             "sanctuary": {
                 "name": "SANCTUARY",
                 "title": "Sanctuary",
-                "description": "When receiving PHYSICAL TRIBULATION or MENTAL TRIBULATION, spends SANCTUARY to reduce the tribulation received, then gains SACRILEGE equal to the amount spent. At TURN START, loses all SANCTUARY on self and consecrates 2.5% of the battlefield's DEFILEMENT for every SANCTUARY lost."
+                "description": "When receiving PHYSICAL TRIBULATION or MENTAL TRIBULATION, spends SANCTUARY to reduce the tribulation received, then gains SACRILEGE equal to the amount spent. At TURN START, loses all SANCTUARY on self and consecrates 2.5% of the BATTLEFIELD's DEFILEMENT for every SANCTUARY lost."
             },
             "sacrilege": {
                 "name": "SACRILEGE",
@@ -1365,7 +1443,7 @@
             "powers": {
                 "name": "EDICT OF POWERS",
                 "title": "Edict of Powers",
-                "description": "When using DISCERN, gains SACRED FLAMES for every 10% PROVIDENCE on the battlefield."
+                "description": "When using DISCERN, gains SACRED FLAMES for every 10% PROVIDENCE on the BATTLEFIELD."
             },
             "sacredFlames": {
                 "name": "SACRED FLAMES",
@@ -1380,7 +1458,7 @@
             "virtues": {
                 "name": "EDICT OF VIRTUES",
                 "title": "Edict of Virtues",
-                "description": "When using ACTIONS, if not already a FREE ACTION, defiles 10% of the battlefield's PROVIDENCE to become a FREE ACTION. Increases the PROVIDENCE defiled by 10% for every time this effect has triggered on the current TURN. Does not activate if the battlefield does not have enough PROVIDENCE."
+                "description": "When using ACTIONS, if not already a FREE ACTION, defiles 10% of the BATTLEFIELD's PROVIDENCE to become a FREE ACTION. Increases the PROVIDENCE defiled by 10% for every time this effect has triggered on the current TURN. Does not activate if the BATTLEFIELD does not have enough PROVIDENCE."
             },
             "sixth": {
                 "name": "HEAVENLY CHOIR: THE SIXTH",
@@ -1416,7 +1494,7 @@
                 "name": "BLASPHEMIES",
                 "title": "Blasphemies",
                 "description": "Includes BLASPHEMY OF YESTERDAY, BLASPHEMY OF TODAY, and BLASPHEMY OF TOMORROW. When BLASPHEMIES are expunged, removes them from the CODEX OF BLASPHEMY.",
-                "interaction": "From HEAVENLY CHOIR: THE SEVENTH onward, the CODEX OF BLASPHEMY appears on the player's panel as three slots, each holding the symbol of one of the BLASPHEMIES. Clicking a filled slot expunges it. Hovering over it previews the outcome."
+                "interaction": "From HEAVENLY CHOIR: THE SEVENTH onward, the CODEX OF BLASPHEMY appears on the player's panel as three slots, each holding the symbol of one of the BLASPHEMIES. Clicking a filled slot expunges it. Hovering over it shows a SIMULATION of the outcome. On the keyboard, in Actions mode, 5 to 7 expunge the slots in the order shown."
             },
             "yesterday": {
                 "name": "BLASPHEMY OF YESTERDAY",
@@ -1426,7 +1504,7 @@
             "today": {
                 "name": "BLASPHEMY OF TODAY",
                 "title": "Blasphemy of Today",
-                "description": "When expunged, if the battlefield's PROVIDENCE is higher than its DEFILEMENT, absolves TARNISHED SIN equal to a tenth of the battlefield's PROVIDENCE. When expunged, if the battlefield's DEFILEMENT is higher than its PROVIDENCE, tarnishes EMPYREAN VIRTUE equal to a tenth of the battlefield's DEFILEMENT."
+                "description": "When expunged, if the BATTLEFIELD's PROVIDENCE is higher than its DEFILEMENT, absolves TARNISHED SIN equal to a tenth of the BATTLEFIELD's PROVIDENCE. When expunged, if the BATTLEFIELD's DEFILEMENT is higher than its PROVIDENCE, tarnishes EMPYREAN VIRTUE equal to a tenth of the BATTLEFIELD's DEFILEMENT."
             },
             "tomorrow": {
                 "name": "BLASPHEMY OF TOMORROW",
@@ -1441,7 +1519,7 @@
             "cherubim": {
                 "name": "EDICT OF CHERUBIM",
                 "title": "Edict of Cherubim",
-                "description": "When the battlefield's PROVIDENCE is defiled, gains MOTES OF RUIN for every 2.5% defiled. When the battlefield's DEFILEMENT is consecrated, gains MOTES OF CREATION for every 2.5% consecrated."
+                "description": "When the BATTLEFIELD's PROVIDENCE is defiled, gains MOTES OF RUIN for every 2.5% defiled. When the BATTLEFIELD's DEFILEMENT is consecrated, gains MOTES OF CREATION for every 2.5% consecrated."
             },
             "moteRuin": {
                 "name": "MOTES OF RUIN",
@@ -1457,7 +1535,7 @@
                 "name": "CELESTIAL STARS",
                 "title": "Celestial Stars",
                 "description": "Includes STARS OF APOCALYPSE and STARS OF GENESIS. Upon exiting the HEAVENLY CHOIRS, enacts all STARS OF GENESIS and STARS OF APOCALYPSE in this order.",
-                "interaction": "From HEAVENLY CHOIR: THE EIGHTH onward, two star buttons appear next to the CODEX OF BLASPHEMY, one for STARS OF APOCALYPSE and one for STARS OF GENESIS, each with the amount held. Clicking one enacts a single star, and right-clicking enacts up to 10 at once. Hovering over it previews the outcome."
+                "interaction": "From HEAVENLY CHOIR: THE EIGHTH onward, two star buttons appear next to the CODEX OF BLASPHEMY, one for STARS OF APOCALYPSE and one for STARS OF GENESIS, each with the amount held. Clicking one enacts a single star, and right-clicking enacts up to 10 at once. Hovering over it shows a SIMULATION of the outcome. On the keyboard, in Actions mode, 8 enacts STARS OF APOCALYPSE, 9 enacts STARS OF GENESIS, and holding Alt enacts up to 10 at once."
             },
             "starsOfApocalypse": {
                 "name": "STARS OF APOCALYPSE",
@@ -1482,7 +1560,7 @@
             "reckoning": {
                 "name": "RECKONING",
                 "title": "Reckoning",
-                "description": "Added to ROUND after ROUND START. At RECKONING, if there is no entity on the battlefield on HEAVENLY CHOIR: THE NINTH, returns the EYE OF HEAVENS to dormancy."
+                "description": "Added to ROUND after ROUND START. At RECKONING, if there is no entity on the BATTLEFIELD on HEAVENLY CHOIR: THE NINTH, returns the EYE OF HEAVENS to dormancy."
             },
             "closed": {
                 "name": "CLOSED",
@@ -1497,7 +1575,7 @@
             "seraphim": {
                 "name": "EDICT OF SERAPHIM",
                 "title": "Edict of Seraphim",
-                "description": "When the EYE OF HEAVENS is OPEN, raises BENEDICTION and GRACE by half the battlefield's PROVIDENCE, and raises MALEDICTION and DISGRACE by half the battlefield's DEFILEMENT. When the EYE OF HEAVENS is CLOSED, raises MALEDICTION and DISGRACE by half the battlefield's PROVIDENCE, and raises BENEDICTION and GRACE by half the battlefield's DEFILEMENT."
+                "description": "When the EYE OF HEAVENS is OPEN, raises BENEDICTION and GRACE by half the BATTLEFIELD's PROVIDENCE, and raises MALEDICTION and DISGRACE by half the BATTLEFIELD's DEFILEMENT. When the EYE OF HEAVENS is CLOSED, raises MALEDICTION and DISGRACE by half the BATTLEFIELD's PROVIDENCE, and raises BENEDICTION and GRACE by half the BATTLEFIELD's DEFILEMENT."
             }
         }
     },
@@ -1621,7 +1699,7 @@
             "changesInMany": "Changes in {rounds} rounds",
             "startsInOne": "Starts in {rounds} round",
             "startsInMany": "Starts in {rounds} rounds",
-            "maxHealthDesc": "Lunic Damage, % of current Max Health",
+            "maxHealthDesc": "Lunic Damage, % of current Max Health (Max Enlightenment while ascended)",
             "trueDmgDesc": "Dealt to both players",
             "fragilityDesc": "Raised (Disgrace while ascended)",
             "damageReductionDesc": "Lowered (Grace while ascended)",
@@ -2005,6 +2083,7 @@
             "noResults": "No matching entries found.",
             "groups": {
                 "game": "Game",
+                "tools": "Tools",
                 "turns": "Turns",
                 "actions": "Actions",
                 "resources": "Resources",

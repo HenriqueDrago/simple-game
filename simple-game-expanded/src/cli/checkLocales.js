@@ -11,9 +11,11 @@ const LOCALES_DIR = fileURLToPath(new URL("../locales", import.meta.url));
 // Path of every text, such as "entries.game.match.name"
 function getTexts(node, prefix = "") {
     return Object.entries(node).flatMap(([key, value]) =>
-        value && typeof value === "object"
-            ? getTexts(value, `${prefix}${key}.`)
-            : [[`${prefix}${key}`, value]],
+        Array.isArray(value)
+            ? []
+            : value && typeof value === "object"
+              ? getTexts(value, `${prefix}${key}.`)
+              : [[`${prefix}${key}`, value]],
     );
 }
 
@@ -74,6 +76,59 @@ function getProblems(locale) {
                 );
             }
             pathsByName[text] = textPath;
+        }
+    }
+
+    return [...problems, ...getLinkProblems(locale)];
+}
+
+// Terms and words in braces
+function getLinkProblems(locale) {
+    const problems = [];
+    const entries = Object.entries(locale.entries).flatMap(([group, items]) =>
+        Object.entries(items).map(([key, entry]) => ({
+            entryPath: `entries.${group}.${key}`,
+            entry,
+            english: en.entries[group]?.[key],
+        })),
+    );
+    const terms = new Map();
+
+    const addTerm = (word, wordPath) => {
+        if (typeof word !== "string" || !word.trim()) {
+            problems.push(`empty: ${wordPath}`);
+        } else if (terms.has(word)) {
+            problems.push(`same word: ${terms.get(word)} and ${wordPath}`);
+        } else {
+            terms.set(word, wordPath);
+        }
+    };
+
+    for (const { entryPath, entry, english } of entries) {
+        if (entry.terms !== undefined && !Array.isArray(entry.terms)) {
+            problems.push(`not a list: ${entryPath}.terms`);
+        }
+        [entry.terms ?? []]
+            .flat()
+            .forEach((word) =>
+                addTerm(String(word).toLowerCase(), `${entryPath}.terms`),
+            );
+        if (english?.terms?.length > 0 && !(entry.terms?.length > 0)) {
+            problems.push(`missing: ${entryPath}.terms`);
+        }
+    }
+
+    for (const { entryPath, entry } of entries) {
+        for (const field of ["description", "interaction"]) {
+            for (const [, word] of (entry[field] ?? "").matchAll(
+                /\{([^}]*)\}/g,
+            )) {
+                if (!terms.has(word.toLowerCase())) {
+                    problems.push(
+                        `unknown term {${word}}: ${entryPath}.${field}`,
+                    );
+                }
+            }
         }
     }
 

@@ -111,7 +111,7 @@ function KeywordTooltip({
             } else if (entry) {
                 handleSetTooltip(
                     {
-                        keyword: keyword,
+                        keyword: entry.name,
                         type: type,
                         description: entry.description,
                         x: e.clientX,

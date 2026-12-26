@@ -4,17 +4,19 @@
             "simpleGame": {
                 "name": "SIMPLE GAME",
                 "title": "Simple Game",
-                "description": "Um jogo de combate por turnos altamente complexo. Em cada RODADA de uma PARTIDA, os dois jogadores recebem um TURNO, no qual podem escolher ao menos uma de uma série de AÇÕES para executar. Uma PARTIDA termina quando a VIDA ou a VIDA MÁXIMA de um dos jogadores chega a 0, dando a vitória ao jogador sobrevivente, ou quando há empate. Durante a PREPARAÇÃO, os jogadores podem escolher de quem é o primeiro TURNO de cada RODADA, distribuir pontos de ATRIBUTOS BASE e selecionar o CONTROLADOR de cada jogador. Apertar Iniciar encerra a PREPARAÇÃO e começa uma PARTIDA."
+                "description": "Um jogo de combate por turnos entre dois jogadores. Em cada RODADA de uma PARTIDA, cada jogador tem um TURNO para usar suas AÇÕES. Um jogador cuja VIDA ou VIDA MÁXIMA chega a 0 perde a PARTIDA, a menos que não possa morrer, e, se isso acontecer com os dois jogadores ao mesmo tempo, a PARTIDA termina em empate. Antes de cada PARTIDA, durante a PREPARAÇÃO, os jogadores escolhem quem começa, seus ATRIBUTOS BASE e seu CONTROLADOR."
             },
             "setup": {
                 "name": "PREPARAÇÃO",
                 "title": "Preparação",
-                "description": "Uma fase anterior à PARTIDA em que os jogadores podem distribuir seus ATRIBUTOS BASE e ajustar as configurações."
+                "description": "Uma fase anterior à PARTIDA em que os jogadores podem distribuir seus ATRIBUTOS BASE e ajustar as configurações.",
+                "interaction": "O menu na parte superior da tela seleciona qual jogador começa, ou Aleatório. Clicar em Iniciar começa a PARTIDA. No teclado, W muda quem começa, e Space inicia a PARTIDA."
             },
             "controller": {
                 "name": "CONTROLADOR",
                 "title": "Controlador",
-                "description": "Determina como são decididas as AÇÕES e outras INTERAÇÕES DE COMBATE de cada jogador. Inclui HUMANO, BRUXO, CAVALEIRO DE SANGUE, PALADINO, FEITICEIRO DAS SOMBRAS, CIBORGUE, MAESTRO, ÁUGURE, VIAJANTE, LUNÁTICO e SERAFIM. Selecionar HUMANO permite que o jogador seja controlado manualmente. Selecionar qualquer outra opção deixa o controle nas mãos de uma IA. Durante uma PARTIDA, pode ser alterado com o jogo pausado, exceto no MODO PROGRESSÃO. As configurações podem impedir a alteração durante uma PARTIDA ou permitir a alteração sem pausar enquanto o jogador for controlado por HUMANO."
+                "description": "Decide quem joga por cada jogador. HUMANO permite que uma pessoa escolha as AÇÕES e outras INTERAÇÕES DE COMBATE do jogador, enquanto qualquer outra opção as deixa nas mãos de uma IA. As IAs são BRUXO, CAVALEIRO DE SANGUE, PALADINO, FEITICEIRO DAS SOMBRAS, CIBORGUE, MAESTRO, ÁUGURE, VIAJANTE, LUNÁTICO e SERAFIM. Fora do MODO PROGRESSÃO, também pode ser alterado durante uma PARTIDA.",
+                "interaction": "O menu Controlador no painel de cada jogador seleciona o seu CONTROLADOR. No teclado, durante a PREPARAÇÃO, E alterna entre os jogadores, as setas para cima e para baixo selecionam uma opção, e as setas para a esquerda e para a direita a alteram."
             },
             "human": {
                 "name": "HUMANO",
@@ -24,12 +26,14 @@
             "progressMode": {
                 "name": "MODO PROGRESSÃO",
                 "title": "Modo Progressão",
-                "description": "Neste modo, o jogador enfrenta uma série de batalhas contra as IAs autônomas de SIMPLE GAME. Enquanto ativado, o Jogador Um fica obrigatoriamente no controle HUMANO (manual), e o Jogador Dois é impedido de usar um CONTROLADOR que não seja uma IA. Além disso, o Jogador Dois sempre começa e sempre tem o modo de distribuição de ATRIBUTOS definido como Desafio. A maioria das AÇÕES básicas também fica bloqueada até que o inimigo correspondente seja derrotado, com exceção de ATAQUE, GUARDA, CURA e ATAQUE ESPECIAL. Por fim, uma nova IA inimiga, sua entrada do Glossário e as descrições relacionadas só podem ser desbloqueadas ao derrotar o inimigo anterior."
+                "description": "Uma série de batalhas contra as IAs de SIMPLE GAME, enfrentadas uma de cada vez. O Jogador Um é sempre HUMANO, e o Jogador Dois é sempre uma IA, que começa e usa a distribuição Desafio de ATRIBUTOS BASE. No início, as únicas AÇÕES básicas disponíveis são ATAQUE, GUARDA, CURA e ATAQUE ESPECIAL. Derrotar um inimigo pode desbloquear uma nova das AÇÕES básicas e também desbloqueia o próximo inimigo, junto com suas entradas do GLOSSÁRIO e DESCRIÇÕES.",
+                "interaction": "Durante a PREPARAÇÃO, o interruptor na parte superior da tela o liga ou desliga, e o botão ao lado apaga todo o progresso. No teclado, M o liga ou desliga."
             },
             "turnTimer": {
                 "name": "CRONÔMETRO",
                 "title": "Cronômetro",
-                "description": "Uma configuração opcional da PARTIDA, escolhida durante a PREPARAÇÃO e indisponível no MODO PROGRESSÃO, que cronometra os jogadores no controle HUMANO. Cada TURNO dura no máximo o tempo por TURNO, e cada segundo gasto também é descontado do banco de tempo do jogador, que ganha o incremento do banco no COMEÇO DO TURNO. Ficar sem tempo por TURNO causa um TIMEOUT, e ficar sem banco de tempo causa um TIMEOUT COMPLETO. Um TURNO EXTRA compartilha o tempo restante do TURNO que o antecede e não concede incremento do banco, mas sempre tem pelo menos o tempo mínimo por TURNO EXTRA ou o tempo por TURNO, o que for menor. O tempo por TURNO nunca diminui abaixo do seu próprio mínimo."
+                "description": "Limita quanto tempo os jogadores no controle HUMANO podem levar para jogar. Cada TURNO pode ter um limite de tempo, e cada jogador também pode ter um banco de tempo para a PARTIDA inteira, que diminui enquanto ele joga e pode recuperar um pouco de tempo no COMEÇO DO TURNO. Ficar sem tempo em um TURNO causa um TIMEOUT, e esvaziar o banco causa um TIMEOUT COMPLETO. Um TURNO EXTRA continua com o tempo que restou do TURNO anterior. Indisponível no MODO PROGRESSÃO.",
+                "interaction": "Durante a PREPARAÇÃO, clicar no botão de relógio na parte superior da tela abre as configurações, e clicar nele com o botão direito liga ou desliga o CRONÔMETRO. No teclado, T o liga ou desliga, e Shift + T abre as configurações."
             },
             "timeout": {
                 "name": "TIMEOUT",
@@ -44,7 +48,8 @@
             "chronomancer": {
                 "name": "CRONOMANTE",
                 "title": "Cronomante",
-                "description": "Uma configuração opcional do CRONÔMETRO. Quando um jogador sofre dano ou recebe tribulação, também perde tempo igual à quantia sofrida ou recebida, antes de RECURSOS DE MITIGAÇÃO, vezes o multiplicador do seu tipo em TIPOS DE DANO ou TIPOS DE TRIBULAÇÃO. O tempo é perdido do banco de tempo, do tempo por TURNO ou de ambos. Mudanças no tempo por TURNO só se aplicam ao TURNO atual do jogador ou, fora dele, ao seu próximo, que mantém pelo menos o tempo mínimo por TURNO. Com roubo de tempo, o jogador que causou o dano ou infligiu a tribulação ganha o tempo perdido. Efeitos sem um causador nunca dão tempo. As IAs também têm banco de tempo e tempo por TURNO, mas não os gastam durante o próprio TURNO. Uma IA sem tempo restante em seu TURNO não pode agir."
+                "description": "Faz com que dano e tribulação também tirem tempo do jogador que os recebe. Requer o CRONÔMETRO. Quanto mais dano ou tribulação, mais tempo é perdido, mesmo quando RECURSOS DE MITIGAÇÃO os absorvem, e cada tipo pode custar uma quantia diferente de tempo. O tempo pode vir do banco de tempo, do TURNO atual ou do próximo TURNO do jogador, ou de ambos. Com o roubo de tempo ativado, o jogador que causou o dano ou infligiu a tribulação também pode ganhar o tempo perdido. As IAs não gastam tempo ao jogar, mas podem perdê-lo desta forma, e não podem agir em um TURNO sem tempo restante.",
+                "interaction": "Durante a PREPARAÇÃO, a aba Cronomante nas configurações do CRONÔMETRO o liga ou desliga e altera suas opções. Durante uma PARTIDA, quando o tempo pode ser perdido do tempo por TURNO, o relógio Próximo turno no painel de cada jogador mostra quanto tempo ele terá, com o tempo perdido ou ganho ao lado. No teclado, Shift + T abre as configurações do CRONÔMETRO."
             },
             "timeImmemorial": {
                 "name": "TEMPO IMEMORIAL",
@@ -54,19 +59,60 @@
             "deathmatch": {
                 "name": "MORTE SÚBITA",
                 "title": "Morte Súbita",
-                "description": "Uma configuração opcional da PARTIDA, escolhida durante a PREPARAÇÃO e indisponível no MODO PROGRESSÃO, que aplica penalidades a todos os jogadores. Cada penalidade ativada se aplica em todo COMEÇO DA RODADA a partir da sua RODADA inicial, e seu valor começa na quantia inicial e aumenta pelo seu acréscimo cada vez que se completa o seu intervalo, contado por RODADA, até o seu máximo. As penalidades causam DANO SELÊNICO igual a uma ⌊porcentagem⌋ da VIDA MÁXIMA, depois causam DANO VERDADEIRO, aumentam FRAGILIDADE e diminuem REDUÇÃO DE DANO. Enquanto em ELEVAÇÃO DO ESPÍRITO, o DANO SELÊNICO se baseia na ILUMINAÇÃO MÁXIMA, DESGRAÇA aumenta em vez de FRAGILIDADE e GRAÇA diminui em vez de REDUÇÃO DE DANO. Enquanto o CRONÔMETRO está ativado, as penalidades também diminuem o tempo por TURNO, tiram tempo do banco de tempo e desativam o incremento do banco."
+                "description": "Impede que uma PARTIDA se prolongue demais. A partir de uma RODADA escolhida, todos os jogadores sofrem penalidades em todo COMEÇO DA RODADA, que podem ficar mais fortes ao longo da PARTIDA. As penalidades podem causar DANO SELÊNICO e DANO VERDADEIRO, aumentar FRAGILIDADE, diminuir REDUÇÃO DE DANO e tirar tempo do CRONÔMETRO. Enquanto em ELEVAÇÃO DO ESPÍRITO, aumenta DESGRAÇA e diminui GRAÇA em vez disso. Indisponível no MODO PROGRESSÃO.",
+                "interaction": "Durante a PREPARAÇÃO, clicar no botão de caveira na parte superior da tela abre as configurações, e clicar nele com o botão direito liga ou desliga a MORTE SÚBITA. Durante uma PARTIDA, clicar no botão de caveira mostra as penalidades. No teclado, D a liga ou desliga durante a PREPARAÇÃO e mostra as penalidades durante uma PARTIDA, e Shift + D abre as configurações."
+            }
+        },
+        "tools": {
+            "tooltips": {
+                "name": "DESCRIÇÕES",
+                "title": "Descrições",
+                "description": "Janelas que exibem a entrada do GLOSSÁRIO de um elemento ou termo. Podem ser abertas de dentro de outras DESCRIÇÕES. No MODO PROGRESSÃO, as relacionadas a inimigos bloqueados ficam indisponíveis.",
+                "interaction": "Clicar com o botão do meio na maioria das coisas na tela abre a descrição delas. Clicar em um termo destacado, ou no tipo no canto superior direito, abre a entrada dele abaixo da atual. Clicar fora fecha a descrição. No teclado, Esc a fecha."
+            },
+            "glossary": {
+                "name": "GLOSSÁRIO",
+                "title": "Glossário",
+                "description": "A lista de todas as entradas do SIMPLE GAME, dividida em entradas gerais e nas entradas de cada CONTROLADOR de IA. No MODO PROGRESSÃO, as entradas de inimigos bloqueados ficam ocultas.",
+                "interaction": "Aberto pelo botão Glossário na parte superior da tela. A barra lateral leva a cada grupo, e a busca procura em nomes, tipos e textos. Clicar em um termo destacado leva à entrada dele, e as setas na parte superior voltam e avançam. No teclado, G o abre, e Esc o fecha."
+            },
+            "simulation": {
+                "name": "SIMULAÇÃO",
+                "title": "Simulação",
+                "description": "Uma prévia do resultado de um efeito, exibida nos painéis dos dois jogadores antes que ele aconteça.",
+                "interaction": "Passar o mouse sobre AÇÕES, exceto ASCENSÃO, ou sobre BLASFÊMIAS e ESTRELAS CELESTIAIS simula o seu uso. Passar o mouse sobre uma fase futura na LINHA DO TEMPO simula até ela. As AÇÕES que matariam ou abandonariam quem as usa aparecem em vermelho, e as AÇÕES que o corromperiam, em roxo. Cada uma dessas opções pode ser desativada nas Configurações. No teclado, segurar Shift simula até a fase selecionada, e Shift + uma tecla numérica simula o que essa tecla usaria no modo Ações."
+            },
+            "timeline": {
+                "name": "LINHA DO TEMPO",
+                "title": "Linha do Tempo",
+                "description": "A sequência de FASES DE BATALHA da RODADA atual, que mostra quais já passaram, qual está ativa e quais são as próximas.",
+                "interaction": "Aparece na parte superior da tela durante uma PARTIDA. Clicar em uma fase futura a seleciona como a fase até a qual Shift simula. Passar o mouse sobre uma fase futura simula até ela. No teclado, segurar Ctrl mostra a próxima RODADA, e Shift + as setas para a esquerda e para a direita movem a fase selecionada."
+            },
+            "planner": {
+                "name": "PLANEJADOR",
+                "title": "Planejador",
+                "description": "Uma ferramenta para testar uma sequência de jogadas dos dois jogadores antes de fazê-las. Mostra o resultado exato de cada passo sem alterar a PARTIDA.",
+                "interaction": "Aberto pelo botão Planejador na parte superior da tela. Os passos são adicionados um de cada vez, à mão ou, fora do MODO PROGRESSÃO, por uma IA. Clicar em um passo mostra o resultado dele nos painéis dos jogadores. Jogar automaticamente usa na PARTIDA os passos dos jogadores no controle HUMANO. No teclado, P o abre ou fecha, as setas para cima e para baixo percorrem os passos, e Home e End levam ao primeiro e ao último."
+            },
+            "history": {
+                "name": "HISTÓRICO",
+                "title": "Histórico",
+                "description": "O registro de tudo o que aconteceu na PARTIDA atual, separado por TURNO.",
+                "interaction": "Aberto pelo botão Histórico na parte superior da tela. Clicar em um passo mostra a PARTIDA como estava naquele ponto, e os botões na parte inferior percorrem ou reproduzem os passos. Fora do MODO PROGRESSÃO, Jogar a partir daqui devolve a PARTIDA ao passo selecionado. No teclado, H o abre ou fecha, as setas para cima e para baixo percorrem os passos, Home e End levam ao primeiro e ao último, L os reproduz, e B joga a partir do selecionado."
             },
             "shorcuts": {
                 "name": "ATALHOS",
                 "title": "Atalhos",
-                "description": "SIMPLE GAME vem equipado com alguns atalhos para uma melhor experiência de jogo. A lista completa fica no painel Atalhos, aberto pelo botão de teclado no canto superior direito da tela ou ao apertar K."
+                "description": "SIMPLE GAME vem equipado com alguns atalhos para uma melhor experiência de jogo.",
+                "interaction": "A lista completa fica no painel Atalhos, aberto pelo botão de teclado na parte superior da tela. No teclado, K o abre ou fecha."
             }
         },
         "turns": {
             "match": {
                 "name": "PARTIDA",
                 "title": "Partida",
-                "description": "Uma batalha completa de SIMPLE GAME. Uma PARTIDA pode terminar em Vitória, Empate ou Derrota para qualquer jogador."
+                "description": "Uma batalha completa de SIMPLE GAME. Uma PARTIDA pode terminar em Vitória, Empate ou Derrota para qualquer jogador.",
+                "interaction": "Os botões na parte superior da tela pausam a PARTIDA, desfazem e refazem jogadas, mudam a velocidade do jogo e voltam à PREPARAÇÃO. Clicar no botão de velocidade segurando Shift a muda na ordem inversa, e clicar em Reiniciar segurando Shift recomeça a PARTIDA. No teclado, Space pausa, Z e X desfazem e refazem, F muda a velocidade, Shift + R recomeça a PARTIDA, e Alt + R volta à PREPARAÇÃO."
             },
             "battlePhase": {
                 "name": "FASES DE BATALHA",
@@ -106,7 +152,8 @@
             "combatInteractions": {
                 "name": "INTERAÇÕES DE COMBATE",
                 "title": "Interações de Combate",
-                "description": "As formas como um jogador pode agir durante sua FASE ATIVA ou TURNO EXTRA. Incluem usar AÇÕES, atribuir ESTRELAS, mudar a CONSTELAÇÃO, ativar CRISTAIS ELEMENTAIS, ativar ÉDITOS, expurgar BLASFÊMIAS e manifestar ESTRELAS CELESTIAIS. Não é possível atribuir ESTRELAS durante um TURNO EXTRA. Apenas o uso de AÇÕES pode terminar a fase."
+                "description": "As formas como um jogador pode agir durante sua FASE ATIVA ou TURNO EXTRA. Incluem usar AÇÕES, atribuir ESTRELAS, mudar a CONSTELAÇÃO, ativar CRISTAIS ELEMENTAIS, ativar ÉDITOS, expurgar BLASFÊMIAS e manifestar ESTRELAS CELESTIAIS. Não é possível atribuir ESTRELAS durante um TURNO EXTRA. Apenas o uso de AÇÕES pode terminar a fase.",
+                "interaction": "Cada uma tem seus próprios controles no painel de ações ou no painel do jogador. No teclado, as teclas numéricas usam o modo atual: Ações, Elementos, Estrelas ou Éditos. E passa para o próximo modo disponível, e Shift + E, para o anterior."
             },
             "turnEnd": {
                 "name": "FINAL DO TURNO",
@@ -124,7 +171,7 @@
                 "name": "AÇÕES",
                 "title": "Ações",
                 "description": "Habilidades que um jogador pode escolher usar durante a FASE ATIVA do seu TURNO. Podem ser subdivididas em AÇÕES OFENSIVAS, AÇÕES DEFENSIVAS e AÇÕES TRANSFORMATIVAS. A maioria das AÇÕES avança automaticamente a fase do TURNO para o FINAL DO TURNO, a menos que seja uma AÇÃO LIVRE. As AÇÕES básicas de um jogador incluem: ATAQUE, GUARDA, CURA, ATAQUE ESPECIAL, SACRIFÍCIO, AEGIS, PACTO DAS SOMBRAS, ARMAMENTO, AFINAÇÃO, ENTALHE, NAVEGAÇÃO e REFRAÇÃO.",
-                "interaction": "Durante a FASE ATIVA ou o TURNO EXTRA de um jogador HUMANO, as AÇÕES disponíveis para ele aparecem como botões no painel de ações, na parte inferior da tela, abaixo dos painéis dos dois jogadores. Clicar em um botão usa essa AÇÃO. Passar o mouse sobre ele mostra uma prévia do resultado nos painéis dos dois jogadores. Os botões das AÇÕES que não podem ser usadas ficam desativados. Os botões exibidos mudam conforme os ESTADOS do jogador."
+                "interaction": "Durante a FASE ATIVA ou o TURNO EXTRA de um jogador HUMANO, as AÇÕES disponíveis para ele aparecem como botões no painel de ações, na parte inferior da tela, abaixo dos painéis dos dois jogadores. Os botões mudam conforme a CONDIÇÃO do jogador, e os das AÇÕES que não podem ser usadas ficam desativados. Clicar em um deles usa a habilidade correspondente. Passar o mouse sobre ele mostra uma SIMULAÇÃO do resultado. No teclado, no modo Ações, as teclas numéricas as usam na ordem exibida."
             },
             "offensiveActions": {
                 "name": "AÇÕES OFENSIVAS",
@@ -215,6 +262,11 @@
             }
         },
         "combat": {
+            "battlefield": {
+                "name": "CAMPO DE BATALHA",
+                "title": "Campo de Batalha",
+                "description": "O espaço compartilhado pelos dois jogadores. Contém PROVIDÊNCIA, PROFANAÇÃO e o OLHO DOS CÉUS, que não pertencem a nenhum dos jogadores."
+            },
             "stat": {
                 "name": "ATRIBUTOS",
                 "title": "Atributos",
@@ -223,7 +275,8 @@
             "baseStats": {
                 "name": "ATRIBUTOS BASE",
                 "title": "Atributos Base",
-                "description": "Um subconjunto de ATRIBUTOS. Inclui FORÇA e DEFESA. Durante a PREPARAÇÃO, os jogadores têm 10 pontos para distribuir livremente entre seus ATRIBUTOS BASE. Efeitos de combate que aumentam ou diminuem ATRIBUTOS BASE alternam entre cada atributo, começando por FORÇA."
+                "description": "Um subconjunto de ATRIBUTOS. Inclui FORÇA e DEFESA. Durante a PREPARAÇÃO, os jogadores têm 10 pontos para distribuir livremente entre seus ATRIBUTOS BASE. Os pontos também podem ser distribuídos por uma predefinição, como Desafio, que usa a distribuição escolhida para cada IA e não está disponível para HUMANO. Efeitos de combate que aumentam ou diminuem ATRIBUTOS BASE alternam entre cada atributo, começando por FORÇA.",
+                "interaction": "Durante a PREPARAÇÃO, o menu Atributos no painel de cada jogador seleciona uma predefinição ou Personalizado. Enquanto em Personalizado, os botões - e + ao lado de FORÇA e DEFESA removem e adicionam pontos, e o botão de dados os distribui aleatoriamente. No teclado, E alterna entre os jogadores, as setas para cima e para baixo selecionam uma opção, as setas para a esquerda e para a direita a alteram, e R distribui os pontos aleatoriamente."
             },
             "str": {
                 "name": "FORÇA",
@@ -293,7 +346,7 @@
             "condition": {
                 "name": "CONDIÇÃO",
                 "title": "Condição",
-                "description": "O conjunto de todos os ATRIBUTOS, RECURSOS, ESTADOS e outras mecânicas especiais de um jogador em uma PARTIDA. Quando a CONDIÇÃO de um jogador é redefinida, retorna todos eles aos seus valores iniciais, com os ATRIBUTOS BASE voltando aos pontos distribuídos durante a PREPARAÇÃO. Quando a CONDIÇÃO de um jogador é apagada, define seus ATRIBUTOS BASE, sua VIDA MÁXIMA e sua MANA MÁXIMA como 0 e remove todos os seus RECURSOS, ESTADOS e outras mecânicas especiais, sem acionar nenhum efeito. Esse jogador não pode mais agir e perde a PARTIDA, a menos que não possa morrer. Se a CONDIÇÃO dos dois jogadores for apagada, a PARTIDA termina em empate."
+                "description": "Tudo o que um jogador tem em uma PARTIDA, incluindo seus ATRIBUTOS, RECURSOS e ESTADOS. Quando a CONDIÇÃO de um jogador é redefinida, tudo volta a ser como era no início da PARTIDA. Quando é apagada, tudo é removido sem acionar nenhum efeito, e ATRIBUTOS BASE, VIDA MÁXIMA e MANA MÁXIMA passam a ser 0. Esse jogador não pode mais agir e perde a PARTIDA, a menos que não possa morrer. Se a CONDIÇÃO dos dois jogadores for apagada, a PARTIDA termina em empate."
             }
         },
         "terms": {
@@ -310,37 +363,68 @@
             "capResource": {
                 "name": "LIMITE",
                 "title": "Limite",
+                "terms": ["limite"],
                 "description": "Um dos RECURSOS LIMITADOS que determina quanto se pode ter de cada {preenchimento} sob ele. Nunca é restaurado nem consumido junto com outros RECURSOS."
             },
             "fillResource": {
                 "name": "PREENCHIMENTO",
                 "title": "Preenchimento",
+                "terms": ["preenchimento"],
                 "description": "Um dos RECURSOS LIMITADOS que se pode ter até um {limite}. É restaurado e consumido junto com outros RECURSOS. O mesmo {limite} pode ser compartilhado por mais de um {preenchimento}."
             },
             "missingAmount": {
                 "name": "FALTANTE",
                 "title": "Faltante",
-                "description": "A quantia que falta para um {preenchimento} chegar ao seu {limite}. Quaisquer RECURSOS que obstruam sua barra contam como preenchidos."
+                "terms": ["faltante"],
+                "description": "A quantia que falta para um {preenchimento} chegar ao seu {limite}. Quaisquer RECURSOS que {obstruam} sua barra contam como preenchidos."
             },
             "currentAmount": {
                 "name": "ATUAL",
                 "title": "Atual",
+                "terms": ["atual"],
                 "description": "A quantia de um {preenchimento} contida em sua barra, sem incluir seus RECURSOS TRANSBORDANTES."
             },
             "totalAmount": {
                 "name": "TOTAL",
                 "title": "Total",
+                "terms": ["total"],
                 "description": "A quantia que se tem de um {preenchimento}, incluindo seus RECURSOS TRANSBORDANTES e alguns outros recursos especiais."
             },
             "baseAmount": {
                 "name": "BASE",
                 "title": "Base",
+                "terms": ["base"],
                 "description": "Dano ou tribulação antes de quaisquer modificadores. Os aumentos aplicados a esse valor também são afetados por eles."
             },
             "finalAmount": {
                 "name": "FINAL",
                 "title": "Final",
+                "terms": ["final"],
                 "description": "Dano depois dos modificadores da entidade que o causa. As mudanças aplicadas a esse valor não são afetadas por eles, mas a DEFESA, os MODIFICADORES DE DANO e os RECURSOS DE MITIGAÇÃO do alvo ainda se aplicam."
+            },
+            "suppression": {
+                "name": "SUPRESSÃO",
+                "title": "Supressão",
+                "terms": ["suprimido", "suprime"],
+                "description": "Descreve RECURSOS CONJUNTOS que compartilham um total. Quando um deles aumenta, os que ele suprime diminuem na mesma quantia total."
+            },
+            "clogged": {
+                "name": "OBSTRUÍDO",
+                "title": "Obstruído",
+                "terms": ["obstruído", "obstrui", "obstruam"],
+                "description": "Descreve uma barra parcialmente ocupada por RECURSOS LIMITADOS diferentes do seu próprio. A parte ocupada conta como preenchida, portanto não pode ser reposta por outros RECURSOS LIMITADOS."
+            },
+            "augmented": {
+                "name": "APRIMORADO",
+                "title": "Aprimorado",
+                "terms": [
+                    "aprimorado",
+                    "aprimorada",
+                    "aprimoradas",
+                    "aprimora",
+                    "aprimorar"
+                ],
+                "description": "Uma forma das ESTRELAS coloridas com um efeito diferente. Quando ESTRELAS coloridas são convertidas, cada uma das ESTRELAS VIOLETA aprimora uma delas."
             },
             "roundedDown": {
                 "name": "ARREDONDADO PARA BAIXO",
@@ -357,7 +441,7 @@
             "warlock": {
                 "name": "BRUXO",
                 "title": "Bruxo",
-                "description": "O primeiro desafio. Foca no uso de ATAQUE ESPECIAL e em repor MANA para maximizar seu dano, recorrendo a CURA ou GUARDA quando está com pouca VIDA. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia o inimigo CAVALEIRO DE SANGUE, junto com as entradas do Glossário e as descrições correspondentes ao novo inimigo."
+                "description": "O primeiro desafio. Foca no uso de ATAQUE ESPECIAL e em repor MANA para maximizar seu dano, recorrendo a CURA ou GUARDA quando está com pouca VIDA. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia o inimigo CAVALEIRO DE SANGUE, junto com as entradas do GLOSSÁRIO e as DESCRIÇÕES correspondentes ao novo inimigo."
             },
             "attack": {
                 "name": "ATAQUE",
@@ -389,7 +473,7 @@
             "bloodknight": {
                 "name": "CAVALEIRO DE SANGUE",
                 "title": "Cavaleiro de Sangue",
-                "description": "O segundo desafio. Usa SACRIFÍCIO para aumentar a própria FORÇA, recorrendo a ATAQUE e ATAQUE ESPECIAL para pressionar o oponente ou a AÇÕES DEFENSIVAS quando está com pouca VIDA. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia a ação SACRIFÍCIO e o inimigo PALADINO, junto com as entradas do Glossário e as descrições correspondentes ao novo inimigo. No MODO PROGRESSÃO, se este inimigo ainda não foi derrotado, entra em TUTORIAL no início da PARTIDA."
+                "description": "O segundo desafio. Usa SACRIFÍCIO para aumentar a própria FORÇA, recorrendo a ATAQUE e ATAQUE ESPECIAL para pressionar o oponente ou a AÇÕES DEFENSIVAS quando está com pouca VIDA. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia a ação SACRIFÍCIO e o inimigo PALADINO, junto com as entradas do GLOSSÁRIO e as DESCRIÇÕES correspondentes ao novo inimigo. No MODO PROGRESSÃO, se este inimigo ainda não foi derrotado, entra em TUTORIAL no início da PARTIDA."
             },
             "tutorial": {
                 "name": "TUTORIAL",
@@ -409,14 +493,14 @@
             "bloodSacrifice": {
                 "name": "SACRIFÍCIO DE SANGUE",
                 "title": "Sacrifício de Sangue",
-                "description": "Limitado pela VIDA MÁXIMA. Não pode ser reposto. Obstrui a barra de VIDA, impedindo mais cura. Aumenta ATRIBUTOS pelo SACRIFÍCIO DE SANGUE da entidade. Aumenta REDUÇÃO DE DANO pela porcentagem da VIDA MÁXIMA da entidade preenchida por SACRIFÍCIO DE SANGUE. Ao usar CURA, converte todo o SACRIFÍCIO DE SANGUE da entidade de volta em VIDA."
+                "description": "Limitado pela VIDA MÁXIMA. Não pode ser reposto. {Obstrui} a barra de VIDA, impedindo mais cura. Aumenta ATRIBUTOS pelo SACRIFÍCIO DE SANGUE da entidade. Aumenta REDUÇÃO DE DANO pela porcentagem da VIDA MÁXIMA da entidade preenchida por SACRIFÍCIO DE SANGUE. Ao usar CURA, converte todo o SACRIFÍCIO DE SANGUE da entidade de volta em VIDA."
             }
         },
         "paladin": {
             "paladin": {
                 "name": "PALADINO",
                 "title": "Paladino",
-                "description": "O terceiro desafio. Foca no uso de AEGIS para acumular CENTELHA DIVINA, recorrendo a ATAQUE para causar dano e se livrar da RADIÂNCIA nociva quando convém; depois de acumular CENTELHA DIVINA suficiente, muda o foco para ATAQUE ESPECIAL, recorrendo a AEGIS para restaurar RECURSOS pelas regras de excesso da CENTELHA DIVINA. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia a ação AEGIS e o inimigo FEITICEIRO DAS SOMBRAS, junto com as entradas do Glossário e as descrições correspondentes ao novo inimigo."
+                "description": "O terceiro desafio. Foca no uso de AEGIS para acumular CENTELHA DIVINA, recorrendo a ATAQUE para causar dano e se livrar da RADIÂNCIA nociva quando convém; depois de acumular CENTELHA DIVINA suficiente, muda o foco para ATAQUE ESPECIAL, recorrendo a AEGIS para restaurar RECURSOS pelas regras de excesso da CENTELHA DIVINA. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia a ação AEGIS e o inimigo FEITICEIRO DAS SOMBRAS, junto com as entradas do GLOSSÁRIO e as DESCRIÇÕES correspondentes ao novo inimigo."
             },
             "aegis": {
                 "name": "AEGIS",
@@ -442,14 +526,14 @@
                 "name": "CENTELHA DIVINA",
                 "title": "Centelha Divina",
                 "description": "Limitado a 100%. Aumenta FORÇA para cada 5% de CENTELHA DIVINA em si. Desbloqueia ASCENSÃO. Ao aumentar CENTELHA DIVINA acima de 100%, restaura RECURSOS em si para cada 2% de excesso.",
-                "interaction": "Enquanto o jogador tem alguma CENTELHA DIVINA, a barra dela aparece no painel do jogador com um botão extra abaixo, separado do painel de ações. Clicar neste botão usa ASCENSÃO."
+                "interaction": "Enquanto o jogador tem alguma CENTELHA DIVINA, a barra dela aparece no painel do jogador com um botão extra abaixo, separado do painel de ações. Clicar neste botão usa ASCENSÃO. No teclado, A usa ASCENSÃO."
             }
         },
         "shadowSorcerer": {
             "shadowSorcerer": {
                 "name": "FEITICEIRO DAS SOMBRAS",
                 "title": "Feiticeiro das Sombras",
-                "description": "O quarto desafio. Foca em administrar a CHAMA SOMBRIA, usando MANTO DAS SOMBRAS para restaurar RECURSOS quando está com poucos e RITUAL DAS CINZAS para converter a CHAMA SOMBRIA quando corre o risco de perder o controle; usa CAOS NEGRO para acumular LABAREDAS e pressionar o oponente, até finalizar com a queima de CAOS NEGRO ou com uma bomba de restauração de PROMESSA SOMBRIA. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia a ação PACTO DAS SOMBRAS e o inimigo CIBORGUE, junto com as entradas do Glossário e as descrições correspondentes ao novo inimigo."
+                "description": "O quarto desafio. Foca em administrar a CHAMA SOMBRIA, usando MANTO DAS SOMBRAS para restaurar RECURSOS quando está com poucos e RITUAL DAS CINZAS para converter a CHAMA SOMBRIA quando corre o risco de perder o controle; usa CAOS NEGRO para acumular LABAREDAS e pressionar o oponente, até finalizar com a queima de CAOS NEGRO ou com uma bomba de restauração de PROMESSA SOMBRIA. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia a ação PACTO DAS SOMBRAS e o inimigo CIBORGUE, junto com as entradas do GLOSSÁRIO e as DESCRIÇÕES correspondentes ao novo inimigo."
             },
             "shadowPact": {
                 "name": "PACTO DAS SOMBRAS",
@@ -526,7 +610,7 @@
             "cyborg": {
                 "name": "CIBORGUE",
                 "title": "Ciborgue",
-                "description": "O quinto desafio. Foca no uso de LASER, terminando os turnos com AÇÕES DEFENSIVAS para maximizar a geração de DÍNAMO; evita SOBRECARGA TÉRMICA, a menos que possa matar o oponente com COLAPSO. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia a ação ARMAMENTO e o inimigo MAESTRO, junto com as entradas do Glossário e as descrições correspondentes ao novo inimigo."
+                "description": "O quinto desafio. Foca no uso de LASER, terminando os turnos com AÇÕES DEFENSIVAS para maximizar a geração de DÍNAMO; evita SOBRECARGA TÉRMICA, a menos que possa matar o oponente com COLAPSO. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia a ação ARMAMENTO e o inimigo MAESTRO, junto com as entradas do GLOSSÁRIO e as DESCRIÇÕES correspondentes ao novo inimigo."
             },
             "deploy": {
                 "name": "ARMAMENTO",
@@ -583,7 +667,7 @@
             "maestro": {
                 "name": "MAESTRO",
                 "title": "Maestro",
-                "description": "O sexto desafio. Foca no uso de LASER para levar a SONORIDADE aos seus extremos; muda o foco para BABEL e SOM DO SILÊNCIO quando acumula SONORIDADE suficiente. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia a ação AFINAÇÃO e o inimigo ÁUGURE, junto com as entradas do Glossário e as descrições correspondentes ao novo inimigo."
+                "description": "O sexto desafio. Foca no uso de LASER para levar a SONORIDADE aos seus extremos; muda o foco para BABEL e SOM DO SILÊNCIO quando acumula SONORIDADE suficiente. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia a ação AFINAÇÃO e o inimigo ÁUGURE, junto com as entradas do GLOSSÁRIO e as DESCRIÇÕES correspondentes ao novo inimigo."
             },
             "attune": {
                 "name": "AFINAÇÃO",
@@ -630,7 +714,7 @@
             "augur": {
                 "name": "ÁUGURE",
                 "title": "Áugure",
-                "description": "O sétimo desafio. Alterna entre o uso de GUARDA para se fortalecer e o de ATAQUE ESPECIAL para causar DANO PERFURANTE direto, recorrendo a CURA para se manter vivo; em algum momento, detona as RUNAS com AZARAÇÃO para remover penalidades e acionar efeitos especiais. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia a ação ENTALHE e o inimigo VIAJANTE, junto com as entradas do Glossário e as descrições correspondentes ao novo inimigo."
+                "description": "O sétimo desafio. Alterna entre o uso de GUARDA para se fortalecer e o de ATAQUE ESPECIAL para causar DANO PERFURANTE direto, recorrendo a CURA para se manter vivo; em algum momento, detona as RUNAS com AZARAÇÃO para remover penalidades e acionar efeitos especiais. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia a ação ENTALHE e o inimigo VIAJANTE, junto com as entradas do GLOSSÁRIO e as DESCRIÇÕES correspondentes ao novo inimigo."
             },
             "carve": {
                 "name": "ENTALHE",
@@ -670,7 +754,7 @@
             "pastMemories": {
                 "name": "MEMÓRIAS DO PASSADO",
                 "title": "Memórias do Passado",
-                "description": "Limitado pela MANA MÁXIMA. Não pode ser reposto. Obstrui a barra de MANA, impedindo mais reposição de MANA. Conta como MANA. Ao consumir MANA, consome MEMÓRIAS DO PASSADO por último. Aumenta FORÇA pelas MEMÓRIAS DO PASSADO da entidade."
+                "description": "Limitado pela MANA MÁXIMA. Não pode ser reposto. {Obstrui} a barra de MANA, impedindo mais reposição de MANA. Conta como MANA. Ao consumir MANA, consome MEMÓRIAS DO PASSADO por último. Aumenta FORÇA pelas MEMÓRIAS DO PASSADO da entidade."
             },
             "verdandi": {
                 "name": "RUNA DE VERDANDI",
@@ -707,7 +791,7 @@
             "voyager": {
                 "name": "VIAJANTE",
                 "title": "Viajante",
-                "description": "O oitavo desafio. Foca no uso de NAVEGAÇÃO, junto com ESTRELAS LARANJA, ESTRELAS ÍNDIGO e ESTRELAS VIOLETA para maximizar a geração de ESTRELAS, e no uso de ESTRELAS VERDES e ESTRELAS AZUIS como utilidade defensiva; ao adquirir ESTRELAS suficientes, tenta matar o oponente usando ESTRELAS VERMELHAS, ESTRELAS LARANJA, ESTRELAS AMARELAS ou ESTRELAS VIOLETA junto com AÇÕES DEFENSIVAS para mitigar os efeitos das ESTRELAS ou AÇÕES OFENSIVAS para maximizar o dano causado. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia a ação NAVEGAÇÃO e o inimigo LUNÁTICO, junto com as entradas do Glossário e as descrições correspondentes ao novo inimigo."
+                "description": "O oitavo desafio. Foca no uso de NAVEGAÇÃO, junto com ESTRELAS LARANJA, ESTRELAS ÍNDIGO e ESTRELAS VIOLETA para maximizar a geração de ESTRELAS, e no uso de ESTRELAS VERDES e ESTRELAS AZUIS como utilidade defensiva; ao adquirir ESTRELAS suficientes, tenta matar o oponente usando ESTRELAS VERMELHAS, ESTRELAS LARANJA, ESTRELAS AMARELAS ou ESTRELAS VIOLETA junto com AÇÕES DEFENSIVAS para mitigar os efeitos das ESTRELAS ou AÇÕES OFENSIVAS para maximizar o dano causado. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia a ação NAVEGAÇÃO e o inimigo LUNÁTICO, junto com as entradas do GLOSSÁRIO e as DESCRIÇÕES correspondentes ao novo inimigo."
             },
             "chart": {
                 "name": "NAVEGAÇÃO",
@@ -722,8 +806,8 @@
             "star": {
                 "name": "ESTRELAS",
                 "title": "Estrelas",
-                "description": "Inclui ESTRELAS BRANCAS, ESTRELAS CINZA, ESTRELAS VERMELHAS, ESTRELAS LARANJA, ESTRELAS AMARELAS, ESTRELAS VERDES, ESTRELAS AZUIS, ESTRELAS ÍNDIGO e ESTRELAS VIOLETA. As sete últimas são chamadas de ESTRELAS coloridas e têm duas formas: normal e aprimorada.",
-                "interaction": "Enquanto em OBSERVADOR DAS ESTRELAS, um painel extra aparece dentro do painel do jogador, ao lado das barras de VIDA e MANA. A parte superior mostra quantas ESTRELAS CINZA e ESTRELAS BRANCAS o jogador tem. Abaixo, cada cor tem sua própria linha, com um botão de menos, a quantia atribuída e um botão de mais. Clicar no botão de mais converte uma das ESTRELAS BRANCAS nessa cor, e clicar no de menos a converte de volta. Clicar com o botão direito em qualquer um dos dois converte até 10 de uma vez."
+                "description": "Inclui ESTRELAS BRANCAS, ESTRELAS CINZA, ESTRELAS VERMELHAS, ESTRELAS LARANJA, ESTRELAS AMARELAS, ESTRELAS VERDES, ESTRELAS AZUIS, ESTRELAS ÍNDIGO e ESTRELAS VIOLETA. As sete últimas são chamadas de ESTRELAS coloridas e têm duas formas: normal e {aprimorada}.",
+                "interaction": "Enquanto em OBSERVADOR DAS ESTRELAS, um painel extra aparece dentro do painel do jogador, ao lado das barras de VIDA e MANA. A parte superior mostra quantas ESTRELAS CINZA e ESTRELAS BRANCAS o jogador tem. Abaixo, cada cor tem sua própria linha, com um botão de menos, a quantia atribuída e um botão de mais. Clicar no botão de mais converte uma das ESTRELAS BRANCAS nessa cor, e clicar no de menos a converte de volta. Clicar com o botão direito em qualquer um dos dois converte até 10 de uma vez. No teclado, no modo Estrelas, 1 a 7 selecionam uma cor, - e = removem e adicionam uma, e segurar Alt altera até 10 de uma vez."
             },
             "starfall": {
                 "name": "CHUVA ESTELAR",
@@ -773,12 +857,12 @@
             "red": {
                 "name": "ESTRELAS VERMELHAS",
                 "title": "Estrelas Vermelhas",
-                "description": "Na CHUVA ESTELAR VERMELHA, converte todas as ESTRELAS VERMELHAS em ESTRELAS BRANCAS. Todas as entidades sofrem DANO FÍSICO igual à quantia de ESTRELAS VERMELHAS normais convertidas. Todas as entidades sofrem DANO PERFURANTE igual à quantia de ESTRELAS VERMELHAS aprimoradas convertidas. São consideradas duas instâncias separadas de dano, causadas pelas ESTRELAS e não pelo mestre das estrelas, portanto os efeitos do mestre sobre o dano causado não se aplicam."
+                "description": "Na CHUVA ESTELAR VERMELHA, converte todas as ESTRELAS VERMELHAS em ESTRELAS BRANCAS. Todas as entidades sofrem DANO FÍSICO igual à quantia de ESTRELAS VERMELHAS normais convertidas. Todas as entidades sofrem DANO PERFURANTE igual à quantia de ESTRELAS VERMELHAS {aprimoradas} convertidas. São consideradas duas instâncias separadas de dano, causadas pelas ESTRELAS e não pelo mestre das estrelas, portanto os efeitos do mestre sobre o dano causado não se aplicam."
             },
             "orange": {
                 "name": "ESTRELAS LARANJA",
                 "title": "Estrelas Laranja",
-                "description": "Na CHUVA ESTELAR LARANJA, converte todas as ESTRELAS LARANJA em ESTRELAS BRANCAS. Consome os RECURSOS do mestre no valor das ESTRELAS LARANJA normais convertidas. Consome RECURSOS em todas as entidades no valor das ESTRELAS LARANJA aprimoradas convertidas. Ganha ESTRELAS CINZA no valor da quantia total de RECURSOS consumidos."
+                "description": "Na CHUVA ESTELAR LARANJA, converte todas as ESTRELAS LARANJA em ESTRELAS BRANCAS. Consome os RECURSOS do mestre no valor das ESTRELAS LARANJA normais convertidas. Consome RECURSOS em todas as entidades no valor das ESTRELAS LARANJA {aprimoradas} convertidas. Ganha ESTRELAS CINZA no valor da quantia total de RECURSOS consumidos."
             },
             "gray": {
                 "name": "ESTRELAS CINZA",
@@ -788,7 +872,7 @@
             "yellow": {
                 "name": "ESTRELAS AMARELAS",
                 "title": "Estrelas Amarelas",
-                "description": "Na CHUVA ESTELAR AMARELA, converte todas as ESTRELAS AMARELAS em ESTRELAS BRANCAS. Aumenta a GRAVITAÇÃO do mestre em 2,5% para cada uma das ESTRELAS AMARELAS normais convertidas. Aumenta o grau de CONSTELAÇÃO do mestre pela quantia de ESTRELAS AMARELAS aprimoradas convertidas."
+                "description": "Na CHUVA ESTELAR AMARELA, converte todas as ESTRELAS AMARELAS em ESTRELAS BRANCAS. Aumenta a GRAVITAÇÃO do mestre em 2,5% para cada uma das ESTRELAS AMARELAS normais convertidas. Aumenta o grau de CONSTELAÇÃO do mestre pela quantia de ESTRELAS AMARELAS {aprimoradas} convertidas."
             },
             "gravitation": {
                 "name": "GRAVITAÇÃO",
@@ -819,7 +903,7 @@
                 "name": "CONSTELAÇÃO",
                 "title": "Constelação",
                 "description": "Aumenta ATRIBUTOS pelo grau de CONSTELAÇÃO da entidade. No FINAL DO TURNO, define o grau de CONSTELAÇÃO como 0.",
-                "interaction": "Enquanto o jogador tem algum grau de CONSTELAÇÃO, ele aparece no painel do jogador com dois botões abaixo: Carmesim e Cerúlea. Clicar em um deles converte o grau inteiro em CONSTELAÇÃO CARMESIM ou CONSTELAÇÃO CERÚLEA. Clicar no botão da que está ativa a converte de volta em CONSTELAÇÃO."
+                "interaction": "Enquanto o jogador tem algum grau de CONSTELAÇÃO, ele aparece no painel do jogador com dois botões abaixo: Carmesim e Cerúlea. Clicar em um deles converte o grau inteiro em CONSTELAÇÃO CARMESIM ou CONSTELAÇÃO CERÚLEA. Clicar no botão da que está ativa a converte de volta em CONSTELAÇÃO. No teclado, no modo Estrelas, 8 usa Carmesim, e 9 usa Cerúlea."
             },
             "azureConstellation": {
                 "name": "CONSTELAÇÃO CERÚLEA",
@@ -834,12 +918,12 @@
             "green": {
                 "name": "ESTRELAS VERDES",
                 "title": "Estrelas Verdes",
-                "description": "Na CHUVA ESTELAR VERDE, converte todas as ESTRELAS VERDES em ESTRELAS BRANCAS. Gasta ESTRELAS BRANCAS para restaurar os RECURSOS do mestre no valor das ESTRELAS VERDES normais convertidas. Converte ESTRELAS BRANCAS em ESTRELAS CINZA e restaura os RECURSOS do mestre no valor das ESTRELAS VERDES aprimoradas convertidas."
+                "description": "Na CHUVA ESTELAR VERDE, converte todas as ESTRELAS VERDES em ESTRELAS BRANCAS. Gasta ESTRELAS BRANCAS para restaurar os RECURSOS do mestre no valor das ESTRELAS VERDES normais convertidas. Converte ESTRELAS BRANCAS em ESTRELAS CINZA e restaura os RECURSOS do mestre no valor das ESTRELAS VERDES {aprimoradas} convertidas."
             },
             "blue": {
                 "name": "ESTRELAS AZUIS",
                 "title": "Estrelas Azuis",
-                "description": "Na CHUVA ESTELAR AZUL, converte todas as ESTRELAS AZUIS em ESTRELAS BRANCAS. Ganha DOMO FRATURADO igual à quantia de ESTRELAS AZUIS normais convertidas. Ganha FIRMAMENTO FISSURADO igual à quantia de ESTRELAS AZUIS aprimoradas convertidas."
+                "description": "Na CHUVA ESTELAR AZUL, converte todas as ESTRELAS AZUIS em ESTRELAS BRANCAS. Ganha DOMO FRATURADO igual à quantia de ESTRELAS AZUIS normais convertidas. Ganha FIRMAMENTO FISSURADO igual à quantia de ESTRELAS AZUIS {aprimoradas} convertidas."
             },
             "fracturedDome": {
                 "name": "DOMO FRATURADO",
@@ -859,7 +943,7 @@
             "indigo": {
                 "name": "ESTRELAS ÍNDIGO",
                 "title": "Estrelas Índigo",
-                "description": "Na CHUVA ESTELAR ÍNDIGO, converte todas as ESTRELAS ÍNDIGO em ESTRELAS BRANCAS. Ganha POEIRA ESTELAR igual à quantia de ESTRELAS ÍNDIGO normais convertidas. Ganha ESTRELAS CINZA no valor das ESTRELAS ÍNDIGO aprimoradas convertidas."
+                "description": "Na CHUVA ESTELAR ÍNDIGO, converte todas as ESTRELAS ÍNDIGO em ESTRELAS BRANCAS. Ganha POEIRA ESTELAR igual à quantia de ESTRELAS ÍNDIGO normais convertidas. Ganha ESTRELAS CINZA no valor das ESTRELAS ÍNDIGO {aprimoradas} convertidas."
             },
             "stardust": {
                 "name": "POEIRA ESTELAR",
@@ -869,14 +953,14 @@
             "violet": {
                 "name": "ESTRELAS VIOLETA",
                 "title": "Estrelas Violeta",
-                "description": "Quando outras ESTRELAS coloridas são convertidas, converte ESTRELAS VIOLETA equivalentes em ESTRELAS BRANCAS e aprimora os efeitos dessas ESTRELAS. Não pode aprimorar ESTRELAS VIOLETA. Na CHUVA ESTELAR VIOLETA, converte todas as ESTRELAS VIOLETA em ESTRELAS BRANCAS. Converte ESTRELAS CINZA em ESTRELAS BRANCAS no valor das ESTRELAS VIOLETA convertidas nesta fase."
+                "description": "Quando outras ESTRELAS coloridas são convertidas, converte ESTRELAS VIOLETA equivalentes em ESTRELAS BRANCAS e {aprimora} os efeitos dessas ESTRELAS. Não pode {aprimorar} ESTRELAS VIOLETA. Na CHUVA ESTELAR VIOLETA, converte todas as ESTRELAS VIOLETA em ESTRELAS BRANCAS. Converte ESTRELAS CINZA em ESTRELAS BRANCAS no valor das ESTRELAS VIOLETA convertidas nesta fase."
             }
         },
         "lunatic": {
             "lunatic": {
                 "name": "LUNÁTICO",
                 "title": "Lunático",
-                "description": "O nono desafio. Foca no uso de REFLEXÃO, VÉU LUNAR e SANGRIA LUNAR para acumular LOUCURA e LUAR de acordo com os ATRIBUTOS, o LUAR e a fase da LUA ESPELHADA atuais; recorre a MARÉ LUNAR ou FLORAÇÃO LUNAR quando está em perigo e a GOLPE LUNAR quando ele pode finalizar o oponente; em algum momento, usa RUPTURA para encerrar a luta com GIZ quando já acumulou LUAR e LOUCURA suficientes. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia a ação REFRAÇÃO e o inimigo SERAFIM, junto com as entradas do Glossário e as descrições correspondentes ao novo inimigo."
+                "description": "O nono desafio. Foca no uso de REFLEXÃO, VÉU LUNAR e SANGRIA LUNAR para acumular LOUCURA e LUAR de acordo com os ATRIBUTOS, o LUAR e a fase da LUA ESPELHADA atuais; recorre a MARÉ LUNAR ou FLORAÇÃO LUNAR quando está em perigo e a GOLPE LUNAR quando ele pode finalizar o oponente; em algum momento, usa RUPTURA para encerrar a luta com GIZ quando já acumulou LUAR e LOUCURA suficientes. No MODO PROGRESSÃO, derrotar este inimigo desbloqueia a ação REFRAÇÃO e o inimigo SERAFIM, junto com as entradas do GLOSSÁRIO e as DESCRIÇÕES correspondentes ao novo inimigo."
             },
             "refract": {
                 "name": "REFRAÇÃO",
@@ -937,7 +1021,7 @@
                 "name": "CRISTAIS ELEMENTAIS",
                 "title": "Cristais Elementais",
                 "description": "Tem três cristais principais: GEADA, NATUREZA e ARDOR. Quando nenhum cristal está ativo, o elemento atual é definido como OPACO. Quando um único cristal está ativo, o elemento atual é definido como o elemento desse cristal, ou seja: GEADA, NATUREZA ou ARDOR. Quando dois cristais estão ativos, define o elemento atual como um dos elementos de combinação, que incluem: CINZAS, a combinação de NATUREZA e ARDOR, DEFINHAMENTO, a combinação de GEADA e NATUREZA, e OCEANO, a combinação de GEADA e ARDOR. Ao selecionar todos os cristais, define o elemento atual como ALBEDO. Os elementos de combinação não herdam os efeitos dos seus componentes.",
-                "interaction": "Enquanto em SELENITA, três cristais aparecem na parte superior do painel do jogador, junto à LUA ESPELHADA: verde para NATUREZA, ciano para GEADA e vermelho para ARDOR. Clicar em um cristal o ativa, e clicar nele de novo o desativa. O nome do elemento atual é exibido junto a eles."
+                "interaction": "Enquanto em SELENITA, três cristais aparecem na parte superior do painel do jogador, junto à LUA ESPELHADA: verde para NATUREZA, ciano para GEADA e vermelho para ARDOR. O nome do elemento atual é exibido junto a eles. Clicar em um cristal o ativa, e clicar nele de novo o desativa. No teclado, no modo Elementos, 1 é GEADA, 2 é NATUREZA e 3 é ARDOR."
             },
             "dull": {
                 "name": "OPACO",
@@ -952,12 +1036,12 @@
             "permafrost": {
                 "name": "PERMAFROST",
                 "title": "Permafrost",
-                "description": "Limitado pela VIDA MÁXIMA. Obstrui a barra de VIDA, impedindo mais cura. Não pode morrer. Não pode ser consumido. Ao repor VIDA, ganhar SANGUE PRATEADO ou restaurar RECURSOS, ganha GELO FINO igual à quantia total em vez disso. No FINAL DO TURNO, perde todo o PERMAFROST em si."
+                "description": "Limitado pela VIDA MÁXIMA. {Obstrui} a barra de VIDA, impedindo mais cura. Não pode morrer. Não pode ser consumido. Ao repor VIDA, ganhar SANGUE PRATEADO ou restaurar RECURSOS, ganha GELO FINO igual à quantia total em vez disso. No FINAL DO TURNO, perde todo o PERMAFROST em si."
             },
             "frigidBlood": {
                 "name": "SANGUE GÉLIDO",
                 "title": "Sangue Gélido",
-                "description": "Limitado pela VIDA MÁXIMA. Obstrui a barra de VIDA, impedindo mais cura. Não pode morrer. Não pode ser consumido. Aumenta REDUÇÃO DE DANO pela porcentagem da VIDA MÁXIMA da entidade preenchida por SANGUE GÉLIDO. Ao repor VIDA, ganhar SANGUE PRATEADO ou restaurar RECURSOS, ganha GELO FINO igual à quantia total em vez disso. No COMEÇO DO TURNO, enquanto em SELENITA, converte todo o SACRIFÍCIO DE SANGUE em si em SANGUE GÉLIDO em vez de VIDA. No FINAL DO TURNO, perde todo o SANGUE GÉLIDO em si."
+                "description": "Limitado pela VIDA MÁXIMA. {Obstrui} a barra de VIDA, impedindo mais cura. Não pode morrer. Não pode ser consumido. Aumenta REDUÇÃO DE DANO pela porcentagem da VIDA MÁXIMA da entidade preenchida por SANGUE GÉLIDO. Ao repor VIDA, ganhar SANGUE PRATEADO ou restaurar RECURSOS, ganha GELO FINO igual à quantia total em vez disso. No COMEÇO DO TURNO, enquanto em SELENITA, converte todo o SACRIFÍCIO DE SANGUE em si em SANGUE GÉLIDO em vez de VIDA. No FINAL DO TURNO, perde todo o SANGUE GÉLIDO em si."
             },
             "thinIce": {
                 "name": "GELO FINO",
@@ -1139,12 +1223,12 @@
             "providence": {
                 "name": "PROVIDÊNCIA",
                 "title": "Providência",
-                "description": "Começa em 100%. Pertence ao campo de batalha, e não a um jogador. Limitado a 100%. Suprimido pela PROFANAÇÃO do campo de batalha. Ao ser profanado, torna-se PROFANAÇÃO."
+                "description": "Começa em 100%. Pertence ao CAMPO DE BATALHA. Limitado a 100%. {Suprimido} pela PROFANAÇÃO do CAMPO DE BATALHA. Ao ser profanado, torna-se PROFANAÇÃO."
             },
             "defilement": {
                 "name": "PROFANAÇÃO",
                 "title": "Profanação",
-                "description": "Começa em 0%. Pertence ao campo de batalha, e não a um jogador. Limitado a 100%. Suprimido pela PROVIDÊNCIA do campo de batalha. Ao ser consagrado, torna-se PROVIDÊNCIA."
+                "description": "Começa em 0%. Pertence ao CAMPO DE BATALHA. Limitado a 100%. {Suprimido} pela PROVIDÊNCIA do CAMPO DE BATALHA. Ao ser consagrado, torna-se PROVIDÊNCIA."
             },
             "currEnlightenment": {
                 "name": "ILUMINAÇÃO",
@@ -1159,27 +1243,27 @@
             "insight": {
                 "name": "CLAREZA",
                 "title": "Clareza",
-                "description": "Ao perder ILUMINAÇÃO, perde primeiro a CLAREZA em si. Quando a ILUMINAÇÃO MÁXIMA ultrapassa a ILUMINAÇÃO {atual}, gasta CLAREZA para repor ILUMINAÇÃO {faltante}. No COMEÇO DO TURNO, perde toda a CLAREZA em si, depois macula 0,25% da VIRTUDE EMPÍREA em si para cada CLAREZA perdida e consagra 2,5% da PROFANAÇÃO do campo de batalha para cada CLAREZA perdida."
+                "description": "Ao perder ILUMINAÇÃO, perde primeiro a CLAREZA em si. Quando a ILUMINAÇÃO MÁXIMA ultrapassa a ILUMINAÇÃO {atual}, gasta CLAREZA para repor ILUMINAÇÃO {faltante}. No COMEÇO DO TURNO, perde toda a CLAREZA em si, depois macula 0,25% da VIRTUDE EMPÍREA em si para cada CLAREZA perdida e consagra 2,5% da PROFANAÇÃO do CAMPO DE BATALHA para cada CLAREZA perdida."
             },
             "tarnishedSin": {
                 "name": "PECADO MACULADO",
                 "title": "Pecado Maculado",
-                "description": "Começa igual à PROFANAÇÃO do campo de batalha. Quando a CONDIÇÃO da entidade é redefinida, é definido como a PROFANAÇÃO do campo de batalha. Limitado a 100%. Suprimido pela VIRTUDE EMPÍREA e pela ALMA CORROMPIDA da entidade. Ao ser absolvido, torna-se VIRTUDE EMPÍREA. Ao ser corrompido, torna-se ALMA CORROMPIDA."
+                "description": "Começa igual à PROFANAÇÃO do CAMPO DE BATALHA. Quando a CONDIÇÃO da entidade é redefinida, é definido como a PROFANAÇÃO do CAMPO DE BATALHA. Limitado a 100%. {Suprimido} pela VIRTUDE EMPÍREA e pela ALMA CORROMPIDA da entidade. Ao ser absolvido, torna-se VIRTUDE EMPÍREA. Ao ser corrompido, torna-se ALMA CORROMPIDA."
             },
             "empyreanVirtue": {
                 "name": "VIRTUDE EMPÍREA",
                 "title": "Virtude Empírea",
-                "description": "Começa igual à PROVIDÊNCIA do campo de batalha. Quando a CONDIÇÃO da entidade é redefinida, é definido como a PROVIDÊNCIA do campo de batalha. Limitado a 100%. Suprimido pelo PECADO MACULADO e pela ALMA CORROMPIDA da entidade. Ao ser maculado, torna-se PECADO MACULADO. Ao ser corrompido, torna-se ALMA CORROMPIDA. Em 0%, entra em ABANDONADO PELA GRAÇA."
+                "description": "Começa igual à PROVIDÊNCIA do CAMPO DE BATALHA. Quando a CONDIÇÃO da entidade é redefinida, é definido como a PROVIDÊNCIA do CAMPO DE BATALHA. Limitado a 100%. {Suprimido} pelo PECADO MACULADO e pela ALMA CORROMPIDA da entidade. Ao ser maculado, torna-se PECADO MACULADO. Ao ser corrompido, torna-se ALMA CORROMPIDA. Em 0%, entra em ABANDONADO PELA GRAÇA."
             },
             "taintedSoul": {
                 "name": "ALMA CORROMPIDA",
                 "title": "Alma Corrompida",
-                "description": "Começa em 0%. Limitado a 100%. Não pode ser diminuído. Suprime o PECADO MACULADO e a VIRTUDE EMPÍREA da entidade. Ao corromper, converte PECADO MACULADO e VIRTUDE EMPÍREA na proporção dos seus valores atuais."
+                "description": "Começa em 0%. Limitado a 100%. Não pode ser diminuído. {Suprime} o PECADO MACULADO e a VIRTUDE EMPÍREA da entidade. Ao corromper, converte PECADO MACULADO e VIRTUDE EMPÍREA na proporção dos seus valores atuais."
             },
             "abandonedByGrace": {
                 "name": "ABANDONADO PELA GRAÇA",
                 "title": "Abandonado pela Graça",
-                "description": "Não pode agir. O PECADO MACULADO em si não pode ser absolvido. Se não houver nenhuma entidade em EMISSÁRIO UNGIDO no campo de batalha, desperta o OLHO DOS CÉUS e adiciona UNÇÃO ao ciclo da RODADA atual logo depois da fase atual."
+                "description": "Não pode agir. O PECADO MACULADO em si não pode ser absolvido. Se não houver nenhuma entidade em EMISSÁRIO UNGIDO no CAMPO DE BATALHA, desperta o OLHO DOS CÉUS e adiciona UNÇÃO ao ciclo da RODADA atual logo depois da fase atual."
             },
             "anointment": {
                 "name": "UNÇÃO",
@@ -1284,22 +1368,22 @@
             "immaculate": {
                 "name": "IMACULADO",
                 "title": "Imaculado",
-                "description": "⌊Diminui⌋ FORTALEZA em uma porcentagem de si mesma equivalente à PROFANAÇÃO do campo de batalha. No COMEÇO DO TURNO, sai deste estado."
+                "description": "⌊Diminui⌋ FORTALEZA em uma porcentagem de si mesma equivalente à PROFANAÇÃO do CAMPO DE BATALHA. No COMEÇO DO TURNO, sai deste estado."
             },
             "discern": {
                 "name": "DISCERNIMENTO",
                 "title": "Discernimento",
-                "description": "Ganha INSPIRAÇÃO para cada 10% de PROVIDÊNCIA no campo de batalha."
+                "description": "Ganha INSPIRAÇÃO para cada 10% de PROVIDÊNCIA no CAMPO DE BATALHA."
             },
             "inspiration": {
                 "name": "INSPIRAÇÃO",
                 "title": "Inspiração",
-                "description": "Aumenta REVELAÇÃO e FORTALEZA, alternando, começando por REVELAÇÃO, para cada INSPIRAÇÃO em si. No FINAL DO TURNO, perde toda a INSPIRAÇÃO em si, depois consagra 2,5% da PROFANAÇÃO do campo de batalha para cada INSPIRAÇÃO perdida."
+                "description": "Aumenta REVELAÇÃO e FORTALEZA, alternando, começando por REVELAÇÃO, para cada INSPIRAÇÃO em si. No FINAL DO TURNO, perde toda a INSPIRAÇÃO em si, depois consagra 2,5% da PROFANAÇÃO do CAMPO DE BATALHA para cada INSPIRAÇÃO perdida."
             },
             "atone": {
                 "name": "EXPIAÇÃO",
                 "title": "Expiação",
-                "description": "Sai de ELEVAÇÃO DO ESPÍRITO. Absolve o PECADO MACULADO do usuário, até o valor da PROVIDÊNCIA do campo de batalha, depois profana PROVIDÊNCIA igual à quantia absolvida. Aumenta o grau de FARDO DO ESTIGMA em III."
+                "description": "Sai de ELEVAÇÃO DO ESPÍRITO. Absolve o PECADO MACULADO do usuário, até o valor da PROVIDÊNCIA do CAMPO DE BATALHA, depois profana PROVIDÊNCIA igual à quantia absolvida. Aumenta o grau de FARDO DO ESTIGMA em III."
             },
             "burdenOfStigma": {
                 "name": "FARDO DO ESTIGMA",
@@ -1310,7 +1394,7 @@
                 "name": "ÉDITOS",
                 "title": "Éditos",
                 "description": "Inclui ÉDITO DOS ANJOS, ÉDITO DOS ARCANJOS, ÉDITO DOS PRINCIPADOS, ÉDITO DAS POTESTADES, ÉDITO DAS VIRTUDES, ÉDITO DAS DOMINAÇÕES, ÉDITO DOS TRONOS, ÉDITO DOS QUERUBINS e ÉDITO DOS SERAFINS. Vários ÉDITOS podem estar ativados ao mesmo tempo.",
-                "interaction": "Enquanto em ELEVAÇÃO DO ESPÍRITO, uma coluna de nove símbolos aparece no painel do jogador, um para cada um dos ÉDITOS, do ÉDITO DOS ANJOS, no topo, ao ÉDITO DOS SERAFINS, na base. Os símbolos bloqueados ficam esmaecidos. Clicar em um símbolo desbloqueado ativa esse ÉDITO, e clicar nele de novo o desativa."
+                "interaction": "Enquanto em ELEVAÇÃO DO ESPÍRITO, uma coluna de nove símbolos aparece no painel do jogador, um para cada um dos ÉDITOS, do ÉDITO DOS ANJOS, no topo, ao ÉDITO DOS SERAFINS, na base. Os símbolos bloqueados ficam esmaecidos. Clicar em um símbolo desbloqueado o ativa, e clicar nele de novo o desativa. No teclado, no modo Éditos, 1 a 9 fazem o mesmo, em ordem a partir do topo."
             },
             "first": {
                 "name": "CORO CELESTE: PRIMEIRO",
@@ -1320,7 +1404,7 @@
             "angels": {
                 "name": "ÉDITO DOS ANJOS",
                 "title": "Édito dos Anjos",
-                "description": "Ao usar CASTIGO, antes de infligir TRIBULAÇÃO FÍSICA, profana um décimo da PROVIDÊNCIA do campo de batalha, depois macula a VIRTUDE EMPÍREA em todas as entidades no valor da metade da PROVIDÊNCIA profanada."
+                "description": "Ao usar CASTIGO, antes de infligir TRIBULAÇÃO FÍSICA, profana um décimo da PROVIDÊNCIA do CAMPO DE BATALHA, depois macula a VIRTUDE EMPÍREA em todas as entidades no valor da metade da PROVIDÊNCIA profanada."
             },
             "second": {
                 "name": "CORO CELESTE: SEGUNDO",
@@ -1335,7 +1419,7 @@
             "martyr": {
                 "name": "MARTÍRIO",
                 "title": "Martírio",
-                "description": "No FINAL DO TURNO, perde todo o MARTÍRIO em si. Em seguida, macula 0,25% da VIRTUDE EMPÍREA da entidade para cada MARTÍRIO perdido e consagra 2,5% da PROFANAÇÃO do campo de batalha para cada MARTÍRIO perdido."
+                "description": "No FINAL DO TURNO, perde todo o MARTÍRIO em si. Em seguida, macula 0,25% da VIRTUDE EMPÍREA da entidade para cada MARTÍRIO perdido e consagra 2,5% da PROFANAÇÃO do CAMPO DE BATALHA para cada MARTÍRIO perdido."
             },
             "third": {
                 "name": "CORO CELESTE: TERCEIRO",
@@ -1350,7 +1434,7 @@
             "sanctuary": {
                 "name": "SANTUÁRIO",
                 "title": "Santuário",
-                "description": "Ao receber TRIBULAÇÃO FÍSICA ou TRIBULAÇÃO MENTAL, gasta SANTUÁRIO para reduzir a tribulação recebida, depois ganha SACRILÉGIO igual à quantia gasta. No COMEÇO DO TURNO, perde todo o SANTUÁRIO em si e consagra 2,5% da PROFANAÇÃO do campo de batalha para cada SANTUÁRIO perdido."
+                "description": "Ao receber TRIBULAÇÃO FÍSICA ou TRIBULAÇÃO MENTAL, gasta SANTUÁRIO para reduzir a tribulação recebida, depois ganha SACRILÉGIO igual à quantia gasta. No COMEÇO DO TURNO, perde todo o SANTUÁRIO em si e consagra 2,5% da PROFANAÇÃO do CAMPO DE BATALHA para cada SANTUÁRIO perdido."
             },
             "sacrilege": {
                 "name": "SACRILÉGIO",
@@ -1365,7 +1449,7 @@
             "powers": {
                 "name": "ÉDITO DAS POTESTADES",
                 "title": "Édito das Potestades",
-                "description": "Ao usar DISCERNIMENTO, ganha CHAMAS SAGRADAS para cada 10% de PROVIDÊNCIA no campo de batalha."
+                "description": "Ao usar DISCERNIMENTO, ganha CHAMAS SAGRADAS para cada 10% de PROVIDÊNCIA no CAMPO DE BATALHA."
             },
             "sacredFlames": {
                 "name": "CHAMAS SAGRADAS",
@@ -1380,7 +1464,7 @@
             "virtues": {
                 "name": "ÉDITO DAS VIRTUDES",
                 "title": "Édito das Virtudes",
-                "description": "Ao usar AÇÕES, se ainda não for uma AÇÃO LIVRE, profana 10% da PROVIDÊNCIA do campo de batalha para que se torne uma AÇÃO LIVRE. Amplia a PROVIDÊNCIA profanada em 10% para cada vez que este efeito foi acionado no TURNO atual. Não é ativado se o campo de batalha não tiver PROVIDÊNCIA suficiente."
+                "description": "Ao usar AÇÕES, se ainda não for uma AÇÃO LIVRE, profana 10% da PROVIDÊNCIA do CAMPO DE BATALHA para que se torne uma AÇÃO LIVRE. Amplia a PROVIDÊNCIA profanada em 10% para cada vez que este efeito foi acionado no TURNO atual. Não é ativado se o CAMPO DE BATALHA não tiver PROVIDÊNCIA suficiente."
             },
             "sixth": {
                 "name": "CORO CELESTE: SEXTO",
@@ -1416,7 +1500,7 @@
                 "name": "BLASFÊMIAS",
                 "title": "Blasfêmias",
                 "description": "Inclui BLASFÊMIA DE ONTEM, BLASFÊMIA DE HOJE e BLASFÊMIA DE AMANHÃ. Quando BLASFÊMIAS são expurgadas, remove-as do CÓDICE DA BLASFÊMIA.",
-                "interaction": "A partir do CORO CELESTE: SÉTIMO, o CÓDICE DA BLASFÊMIA aparece no painel do jogador como três espaços, cada um com o símbolo de uma das BLASFÊMIAS. Clicar em um espaço preenchido a expurga. Passar o mouse sobre ele mostra uma prévia do resultado."
+                "interaction": "A partir do CORO CELESTE: SÉTIMO, o CÓDICE DA BLASFÊMIA aparece no painel do jogador como três espaços, cada um com o símbolo de uma das BLASFÊMIAS. Clicar em um espaço preenchido a expurga. Passar o mouse sobre ele mostra uma SIMULAÇÃO do resultado. No teclado, no modo Ações, 5 a 7 expurgam os espaços na ordem exibida."
             },
             "yesterday": {
                 "name": "BLASFÊMIA DE ONTEM",
@@ -1426,7 +1510,7 @@
             "today": {
                 "name": "BLASFÊMIA DE HOJE",
                 "title": "Blasfêmia de Hoje",
-                "description": "Ao ser expurgada, se a PROVIDÊNCIA do campo de batalha for maior que a sua PROFANAÇÃO, absolve PECADO MACULADO igual a um décimo da PROVIDÊNCIA do campo de batalha. Ao ser expurgada, se a PROFANAÇÃO do campo de batalha for maior que a sua PROVIDÊNCIA, macula VIRTUDE EMPÍREA igual a um décimo da PROFANAÇÃO do campo de batalha."
+                "description": "Ao ser expurgada, se a PROVIDÊNCIA do CAMPO DE BATALHA for maior que a sua PROFANAÇÃO, absolve PECADO MACULADO igual a um décimo da PROVIDÊNCIA do CAMPO DE BATALHA. Ao ser expurgada, se a PROFANAÇÃO do CAMPO DE BATALHA for maior que a sua PROVIDÊNCIA, macula VIRTUDE EMPÍREA igual a um décimo da PROFANAÇÃO do CAMPO DE BATALHA."
             },
             "tomorrow": {
                 "name": "BLASFÊMIA DE AMANHÃ",
@@ -1441,7 +1525,7 @@
             "cherubim": {
                 "name": "ÉDITO DOS QUERUBINS",
                 "title": "Édito dos Querubins",
-                "description": "Quando a PROVIDÊNCIA do campo de batalha é profanada, ganha FRAGMENTOS DA RUÍNA para cada 2,5% profanados. Quando a PROFANAÇÃO do campo de batalha é consagrada, ganha FRAGMENTOS DA CRIAÇÃO para cada 2,5% consagrados."
+                "description": "Quando a PROVIDÊNCIA do CAMPO DE BATALHA é profanada, ganha FRAGMENTOS DA RUÍNA para cada 2,5% profanados. Quando a PROFANAÇÃO do CAMPO DE BATALHA é consagrada, ganha FRAGMENTOS DA CRIAÇÃO para cada 2,5% consagrados."
             },
             "moteRuin": {
                 "name": "FRAGMENTOS DA RUÍNA",
@@ -1457,7 +1541,7 @@
                 "name": "ESTRELAS CELESTIAIS",
                 "title": "Estrelas Celestiais",
                 "description": "Inclui ESTRELAS DO APOCALIPSE e ESTRELAS DO GÊNESIS. Ao sair dos COROS CELESTES, manifesta todas as ESTRELAS DO GÊNESIS e as ESTRELAS DO APOCALIPSE, nesta ordem.",
-                "interaction": "A partir do CORO CELESTE: OITAVO, dois botões de estrela aparecem ao lado do CÓDICE DA BLASFÊMIA, um para as ESTRELAS DO APOCALIPSE e outro para as ESTRELAS DO GÊNESIS, cada um com a quantia que o jogador tem. Clicar em um deles manifesta uma única estrela, e clicar com o botão direito manifesta até 10 de uma vez. Passar o mouse sobre ele mostra uma prévia do resultado."
+                "interaction": "A partir do CORO CELESTE: OITAVO, dois botões de estrela aparecem ao lado do CÓDICE DA BLASFÊMIA, um para as ESTRELAS DO APOCALIPSE e outro para as ESTRELAS DO GÊNESIS, cada um com a quantia que o jogador tem. Clicar em um deles manifesta uma única estrela, e clicar com o botão direito manifesta até 10 de uma vez. Passar o mouse sobre ele mostra uma SIMULAÇÃO do resultado. No teclado, no modo Ações, 8 manifesta ESTRELAS DO APOCALIPSE, 9 manifesta ESTRELAS DO GÊNESIS, e segurar Alt manifesta até 10 de uma vez."
             },
             "starsOfApocalypse": {
                 "name": "ESTRELAS DO APOCALIPSE",
@@ -1482,7 +1566,7 @@
             "reckoning": {
                 "name": "JUÍZO",
                 "title": "Juízo",
-                "description": "Adicionado à RODADA depois do COMEÇO DA RODADA. No JUÍZO, se não houver nenhuma entidade no campo de batalha em CORO CELESTE: NONO, devolve o OLHO DOS CÉUS à dormência."
+                "description": "Adicionado à RODADA depois do COMEÇO DA RODADA. No JUÍZO, se não houver nenhuma entidade no CAMPO DE BATALHA em CORO CELESTE: NONO, devolve o OLHO DOS CÉUS à dormência."
             },
             "closed": {
                 "name": "FECHADO",
@@ -1497,7 +1581,7 @@
             "seraphim": {
                 "name": "ÉDITO DOS SERAFINS",
                 "title": "Édito dos Serafins",
-                "description": "Quando o OLHO DOS CÉUS está ABERTO, aumenta BENDIÇÃO e GRAÇA pela metade da PROVIDÊNCIA do campo de batalha e aumenta MALDIÇÃO e DESGRAÇA pela metade da PROFANAÇÃO do campo de batalha. Quando o OLHO DOS CÉUS está FECHADO, aumenta MALDIÇÃO e DESGRAÇA pela metade da PROVIDÊNCIA do campo de batalha e aumenta BENDIÇÃO e GRAÇA pela metade da PROFANAÇÃO do campo de batalha."
+                "description": "Quando o OLHO DOS CÉUS está ABERTO, aumenta BENDIÇÃO e GRAÇA pela metade da PROVIDÊNCIA do CAMPO DE BATALHA e aumenta MALDIÇÃO e DESGRAÇA pela metade da PROFANAÇÃO do CAMPO DE BATALHA. Quando o OLHO DOS CÉUS está FECHADO, aumenta MALDIÇÃO e DESGRAÇA pela metade da PROVIDÊNCIA do CAMPO DE BATALHA e aumenta BENDIÇÃO e GRAÇA pela metade da PROFANAÇÃO do CAMPO DE BATALHA."
             }
         }
     },
@@ -1621,7 +1705,7 @@
             "changesInMany": "Muda em {rounds} rodadas",
             "startsInOne": "Começa em {rounds} rodada",
             "startsInMany": "Começa em {rounds} rodadas",
-            "maxHealthDesc": "Dano Selênico, % da Vida Máxima atual",
+            "maxHealthDesc": "Dano Selênico, % da Vida Máxima atual (Iluminação Máxima durante a ascensão)",
             "trueDmgDesc": "Causado aos dois jogadores",
             "fragilityDesc": "Aumentada (Desgraça durante a ascensão)",
             "damageReductionDesc": "Diminuída (Graça durante a ascensão)",
@@ -2005,6 +2089,7 @@
             "noResults": "Nenhuma entrada encontrada.",
             "groups": {
                 "game": "Jogo",
+                "tools": "Ferramentas",
                 "turns": "Turnos",
                 "actions": "Ações",
                 "resources": "Recursos",
