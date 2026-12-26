@@ -150,7 +150,7 @@
             "limitedResource": {
                 "name": "LIMITED RESOURCES",
                 "title": "Limited Resources",
-                "description": "A subset of RESOURCES that have a variable upper cap. Includes HEALTH, PERMAFROST, FRIGID BLOOD, BLOOD SACRIFICE, UNRELENTING SHADOWS, PAST MEMORIES, MANA, and ENLIGHTENMENT. When LIMITED RESOURCES are restored, they are restored in this order. When LIMITED RESOURCES are consumed, they are consumed in reverse order. When consuming LIMITED RESOURCES, consumes their corresponding OVERFLOWN RESOURCES first. When restoring LIMITED RESOURCES above the limit, if they have an overflow rule, follows that rule; otherwise, continues to the following RESOURCES on the list. When LIMITED RESOURCES are capped at 0, does not restore them; instead, continues to the following RESOURCES on the list."
+                "description": "A subset of RESOURCES made up of each {fill} and the {cap} that limits it. Includes HEALTH, PERMAFROST, FRIGID BLOOD, and BLOOD SACRIFICE, capped by MAX HEALTH; UNRELENTING SHADOWS, capped by MAX UNRELENTING SHADOWS; PAST MEMORIES and MANA, capped by MAX MANA; and ENLIGHTENMENT, capped by MAX ENLIGHTENMENT. When LIMITED RESOURCES are restored, each {fill} is restored in this order. When they are consumed, each {fill} is consumed in reverse order. When consuming LIMITED RESOURCES, consumes their corresponding OVERFLOWN RESOURCES first. When restoring LIMITED RESOURCES above the limit, if they have an overflow rule, follows that rule; otherwise, continues to the following RESOURCES on the list. When LIMITED RESOURCES are capped at 0, does not restore them; instead, continues to the following RESOURCES on the list."
             },
             "currHp": {
                 "name": "HEALTH",
@@ -301,20 +301,30 @@
                 "title": "Mechanic",
                 "description": "A core gameplay system."
             },
+            "capResource": {
+                "name": "CAP",
+                "title": "Cap",
+                "description": "One of the LIMITED RESOURCES that determines how much of each {fill} under it can be held. Never restored or consumed along with other RESOURCES."
+            },
+            "fillResource": {
+                "name": "FILL",
+                "title": "Fill",
+                "description": "One of the LIMITED RESOURCES held up to a {cap}. Restored and consumed along with other RESOURCES. The same {cap} can be shared by more than one {fill}."
+            },
             "missingAmount": {
                 "name": "MISSING",
                 "title": "Missing",
-                "description": "The amount needed to fill one of the LIMITED RESOURCES up to its max. Any RESOURCES clogging its bar count as filled."
+                "description": "The amount a {fill} needs to reach its {cap}. Any RESOURCES clogging its bar count as filled."
             },
             "currentAmount": {
                 "name": "CURRENT",
                 "title": "Current",
-                "description": "The amount of one of the LIMITED RESOURCES held in its bar, excluding its OVERFLOWN RESOURCES."
+                "description": "The amount of a {fill} held in its bar, excluding its OVERFLOWN RESOURCES."
             },
             "totalAmount": {
                 "name": "TOTAL",
                 "title": "Total",
-                "description": "The amount of one of the LIMITED RESOURCES held, including its OVERFLOWN RESOURCES and some other special resources."
+                "description": "The amount of a {fill} held, including its OVERFLOWN RESOURCES and some other special resources."
             },
             "baseAmount": {
                 "name": "BASE",
@@ -1474,7 +1484,7 @@
             "seraphim": {
                 "name": "EDICT OF SERAPHIM",
                 "title": "Edict of Seraphim",
-                "description": "When the EYE OF HEAVENS is OPEN: Raises BENEDICTION and GRACE by half the battlefield's PROVIDENCE. Raises MALEDICTION and DISGRACE by half the battlefield's DEFILEMENT. When the EYE OF HEAVENS is CLOSED: Raises MALEDICTION and DISGRACE by half the battlefield's PROVIDENCE. Raises BENEDICTION and GRACE by half the battlefield's DEFILEMENT."
+                "description": "When the EYE OF HEAVENS is OPEN, raises BENEDICTION and GRACE by half the battlefield's PROVIDENCE, and raises MALEDICTION and DISGRACE by half the battlefield's DEFILEMENT. When the EYE OF HEAVENS is CLOSED, raises MALEDICTION and DISGRACE by half the battlefield's PROVIDENCE, and raises BENEDICTION and GRACE by half the battlefield's DEFILEMENT."
             }
         }
     },

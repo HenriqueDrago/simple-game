@@ -56,8 +56,8 @@ Use the verb pair that matches the kind of value being changed (increase / decre
 | Value | Verbs |
 |---|---|
 | Resource categories (RESOURCES, LIMITED RESOURCES, etc.) | restores / consumes |
-| LIMITED RESOURCES | replenishes / loses |
-| LIMITED RESOURCES caps (MAX HEALTH, MAX MANA, etc.) | raises / lowers |
+| LIMITED RESOURCES, each {fill} (HEALTH, MANA, etc.) | replenishes / loses |
+| LIMITED RESOURCES, each {cap} (MAX HEALTH, MAX MANA, etc.) | raises / lowers |
 | OVERFLOWN RESOURCES, FREE RESOURCES, MITIGATION RESOURCES | gains / loses |
 | STARS | gains / loses |
 | Fixed resources | raises / lowers |
@@ -275,10 +275,10 @@ Never put a clause or condition in parentheses; fold it into the sentence instea
 
 ## Rule 20
 
-Wrap "missing", "current", "total", "base", and "final" in braces when they have the meaning of their entries. The word inside must be the name of an entry. Leave their ordinary uses plain.
+Wrap "cap", "fill", "missing", "current", "total", "base", and "final" in braces when they have the meaning of their entries. The word inside must be the name of an entry. Leave their ordinary uses plain.
 
 - Good: "Replenishes {missing} MANA.", "⌊Halves⌋ the user's {total} HEALTH.", "Increases {base} damage dealt."
-- Good: "Gains CINDERS equal to the total amount burned.", "Added to the current ROUND cycle."
+- Good: "Gains CINDERS equal to the total amount burned.", "Added to the current ROUND cycle.", "Can be raised above the cap." (FIXED RESOURCES have no {cap})
 
 Examples in the other rules leave the braces out.
 
@@ -303,3 +303,11 @@ Write "Capped at" before a value and "Capped by" before another entry.
 With phases, use "at" when an effect triggers, and "during" for what a player can or cannot do.
 
 - Good: "At MOON PHASE, raises MOONLIGHT by 1.", "Cannot assign STARS during this phase."
+
+## Rule 24
+
+Never put a colon between a condition and its effect; use a comma. Colons only introduce lists. The exception is RUNES entries, where they separate the effects of each moment.
+
+- Bad: "When the EYE OF HEAVENS is OPEN: Raises BENEDICTION."
+- Good: "When the EYE OF HEAVENS is OPEN, raises BENEDICTION."
+- Good: "Upon acquisition: Raises RECOLLECTION by 50%." (RUNE OF URD)

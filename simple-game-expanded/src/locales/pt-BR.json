@@ -150,7 +150,7 @@
             "limitedResource": {
                 "name": "RECURSOS LIMITADOS",
                 "title": "Recursos Limitados",
-                "description": "Um subconjunto de RECURSOS que têm um limite superior variável. Inclui VIDA, PERMAFROST, SANGUE GÉLIDO, SACRIFÍCIO DE SANGUE, SOMBRAS IMPLACÁVEIS, MEMÓRIAS DO PASSADO, MANA e ILUMINAÇÃO. Quando RECURSOS LIMITADOS são restaurados, são restaurados nesta ordem. Quando RECURSOS LIMITADOS são consumidos, são consumidos na ordem inversa. Ao consumir RECURSOS LIMITADOS, consome primeiro os RECURSOS TRANSBORDANTES correspondentes. Ao restaurar RECURSOS LIMITADOS acima do limite, se eles tiverem uma regra de excesso, segue essa regra; caso contrário, continua para os RECURSOS seguintes da lista. Quando RECURSOS LIMITADOS estão limitados a 0, não os restaura; em vez disso, continua para os RECURSOS seguintes da lista."
+                "description": "Um subconjunto de RECURSOS formado por cada {preenchimento} e pelo {limite} que o restringe. Inclui VIDA, PERMAFROST, SANGUE GÉLIDO e SACRIFÍCIO DE SANGUE, limitados pela VIDA MÁXIMA; SOMBRAS IMPLACÁVEIS, limitadas pelas SOMBRAS IMPLACÁVEIS MÁXIMAS; MEMÓRIAS DO PASSADO e MANA, limitadas pela MANA MÁXIMA; e ILUMINAÇÃO, limitada pela ILUMINAÇÃO MÁXIMA. Quando RECURSOS LIMITADOS são restaurados, cada {preenchimento} é restaurado nesta ordem. Quando são consumidos, cada {preenchimento} é consumido na ordem inversa. Ao consumir RECURSOS LIMITADOS, consome primeiro os RECURSOS TRANSBORDANTES correspondentes. Ao restaurar RECURSOS LIMITADOS acima do limite, se eles tiverem uma regra de excesso, segue essa regra; caso contrário, continua para os RECURSOS seguintes da lista. Quando RECURSOS LIMITADOS estão limitados a 0, não os restaura; em vez disso, continua para os RECURSOS seguintes da lista."
             },
             "currHp": {
                 "name": "VIDA",
@@ -301,20 +301,30 @@
                 "title": "Mecânica",
                 "description": "Um sistema central do jogo."
             },
+            "capResource": {
+                "name": "LIMITE",
+                "title": "Limite",
+                "description": "Um dos RECURSOS LIMITADOS que determina quanto se pode ter de cada {preenchimento} sob ele. Nunca é restaurado nem consumido junto com outros RECURSOS."
+            },
+            "fillResource": {
+                "name": "PREENCHIMENTO",
+                "title": "Preenchimento",
+                "description": "Um dos RECURSOS LIMITADOS que se pode ter até um {limite}. É restaurado e consumido junto com outros RECURSOS. O mesmo {limite} pode ser compartilhado por mais de um {preenchimento}."
+            },
             "missingAmount": {
                 "name": "FALTANTE",
                 "title": "Faltante",
-                "description": "A quantia necessária para encher um dos RECURSOS LIMITADOS até o seu máximo. Quaisquer RECURSOS que obstruam sua barra contam como preenchidos."
+                "description": "A quantia que falta para um {preenchimento} chegar ao seu {limite}. Quaisquer RECURSOS que obstruam sua barra contam como preenchidos."
             },
             "currentAmount": {
                 "name": "ATUAL",
                 "title": "Atual",
-                "description": "A quantia de um dos RECURSOS LIMITADOS contida em sua barra, sem incluir seus RECURSOS TRANSBORDANTES."
+                "description": "A quantia de um {preenchimento} contida em sua barra, sem incluir seus RECURSOS TRANSBORDANTES."
             },
             "totalAmount": {
                 "name": "TOTAL",
                 "title": "Total",
-                "description": "A quantia que se tem de um dos RECURSOS LIMITADOS, incluindo seus RECURSOS TRANSBORDANTES e alguns outros recursos especiais."
+                "description": "A quantia que se tem de um {preenchimento}, incluindo seus RECURSOS TRANSBORDANTES e alguns outros recursos especiais."
             },
             "baseAmount": {
                 "name": "BASE",
@@ -1474,7 +1484,7 @@
             "seraphim": {
                 "name": "ÉDITO DOS SERAFINS",
                 "title": "Édito dos Serafins",
-                "description": "Quando o OLHO DOS CÉUS está ABERTO: Aumenta BENDIÇÃO e GRAÇA pela metade da PROVIDÊNCIA do campo de batalha. Aumenta MALDIÇÃO e DESGRAÇA pela metade da PROFANAÇÃO do campo de batalha. Quando o OLHO DOS CÉUS está FECHADO: Aumenta MALDIÇÃO e DESGRAÇA pela metade da PROVIDÊNCIA do campo de batalha. Aumenta BENDIÇÃO e GRAÇA pela metade da PROFANAÇÃO do campo de batalha."
+                "description": "Quando o OLHO DOS CÉUS está ABERTO, aumenta BENDIÇÃO e GRAÇA pela metade da PROVIDÊNCIA do campo de batalha e aumenta MALDIÇÃO e DESGRAÇA pela metade da PROFANAÇÃO do campo de batalha. Quando o OLHO DOS CÉUS está FECHADO, aumenta MALDIÇÃO e DESGRAÇA pela metade da PROVIDÊNCIA do campo de batalha e aumenta BENDIÇÃO e GRAÇA pela metade da PROFANAÇÃO do campo de batalha."
             }
         }
     },

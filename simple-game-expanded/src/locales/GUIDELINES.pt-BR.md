@@ -131,7 +131,7 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 - Mantenha os marcadores ⌊ ⌋ e ⌈ ⌉ na mesma quantidade e no mesmo tipo do inglês, em volta das palavras que correspondem às marcadas. Os nomes ficam fora deles. Em "reduz pela metade", marque só "metade".
     - Inglês: "⌊Halves⌋ the user's {total} HEALTH."
     - Português: "Reduz pela ⌊metade⌋ a VIDA {total} do usuário."
-- As palavras entre chaves nas descrições são {faltante}, {atual}, {total}, {base} e {final}. Vêm depois do nome e sempre no singular, porque precisam ser iguais ao nome da entrada.
+- As palavras entre chaves nas descrições são {limite}, {preenchimento}, {faltante}, {atual}, {total}, {base} e {final}. Ficam sempre no singular, porque precisam ser iguais ao nome da entrada. Os cinco últimos vêm depois do nome a que se referem.
     - Bom: "Repõe MANA {faltante}.", "Amplia o dano {final} causado."
 - Nos textos de `interface`, as chaves marcam valores preenchidos pelo jogo, como `{player}`. Não traduza o que está dentro delas. A posição na frase pode mudar.
 - Escreva frações e múltiplos por extenso: "metade", "um décimo", "o dobro".
@@ -236,6 +236,8 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | ------------ | ---------------------- |
 | CATEGORY     | CATEGORIA              |
 | MECHANIC     | MECÂNICA               |
+| CAP          | LIMITE                 |
+| FILL         | PREENCHIMENTO          |
 | MISSING      | FALTANTE               |
 | CURRENT      | ATUAL                  |
 | TOTAL        | TOTAL                  |
