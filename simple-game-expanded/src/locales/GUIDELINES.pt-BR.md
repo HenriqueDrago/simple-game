@@ -97,6 +97,7 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | for every 5% X on self                 | para cada 5% de X em si                |
 | for every 10% excess                   | para cada 10% de excesso               |
 | When using X,                          | Ao usar X,                             |
+| After using X,                         | Depois de usar X,                      |
 | When taking X,                         | Ao sofrer X,                           |
 | Upon exiting this state,               | Ao sair deste estado,                  |
 | Gained from X. (runas)                 | Obtida ao usar X.                      |
@@ -169,15 +170,19 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 
 ### Ferramentas
 
-| Inglês     | Português      |
-| ---------- | -------------- |
-| TOOLTIPS   | DESCRIÇÕES     |
-| GLOSSARY   | GLOSSÁRIO      |
-| SIMULATION | SIMULAÇÃO      |
-| TIMELINE   | LINHA DO TEMPO |
-| PLANNER    | PLANEJADOR     |
-| HISTORY    | HISTÓRICO      |
-| SHORTCUTS  | ATALHOS        |
+| Inglês     | Português            |
+| ---------- | -------------------- |
+| TOOLTIPS   | DESCRIÇÕES           |
+| GLOSSARY   | GLOSSÁRIO            |
+| SIMULATION | SIMULAÇÃO            |
+| TIMELINE   | LINHA DO TEMPO       |
+| PLANNER    | PLANEJADOR           |
+| HISTORY    | HISTÓRICO            |
+| STATISTICS | ESTATÍSTICAS         |
+| MATCH FILE | ARQUIVO DE PARTIDA   |
+| SETUP CODE | CÓDIGO DE PREPARAÇÃO |
+| SETTINGS   | CONFIGURAÇÕES        |
+| SHORTCUTS  | ATALHOS              |
 
 ### Turnos
 
@@ -263,6 +268,7 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | AUGMENTED    | APRIMORADO             |
 | ROUNDED DOWN | ARREDONDADO PARA BAIXO |
 | ROUNDED UP   | ARREDONDADO PARA CIMA  |
+| FOR EVERY    | PARA CADA              |
 
 ### Bruxo
 

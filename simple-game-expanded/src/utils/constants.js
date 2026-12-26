@@ -273,6 +273,10 @@ export const GENERAL_GROUPS = {
         [effectKeys.TIMELINE]: entryTypes.MECHANIC,
         [effectKeys.PLANNER]: entryTypes.MECHANIC,
         [effectKeys.HISTORY]: entryTypes.MECHANIC,
+        [effectKeys.STATISTICS]: entryTypes.MECHANIC,
+        [effectKeys.MATCH_FILE]: entryTypes.MECHANIC,
+        [effectKeys.SETUP_CODE]: entryTypes.MECHANIC,
+        [effectKeys.SETTINGS]: entryTypes.MECHANIC,
         [effectKeys.SHORTCUTS]: entryTypes.MECHANIC,
     },
     [glossaryGroupKeys.TURNS]: {
@@ -344,6 +348,7 @@ export const GENERAL_GROUPS = {
         [effectKeys.AUGMENTED]: entryTypes.MECHANIC,
         [effectKeys.ROUNDED_DOWN]: entryTypes.MECHANIC,
         [effectKeys.ROUNDED_UP]: entryTypes.MECHANIC,
+        [effectKeys.FOR_EVERY]: entryTypes.MECHANIC,
     },
 };
 

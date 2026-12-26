@@ -33,7 +33,7 @@
                 "name": "TURN TIMER",
                 "title": "Turn Timer",
                 "description": "Limits how long HUMAN players can take to play. Each TURN may have a time limit, and each player may also have a time bank for the whole MATCH, which runs down as they play and can regain some time at TURN START. Running out of time on a TURN causes a TIMEOUT, and emptying the bank causes a FULL TIMEOUT. An EXTRA TURN continues with the time left from the TURN before it. Unavailable in PROGRESSION MODE.",
-                "interaction": "During SETUP, clicking the clock button at the top of the screen opens its settings, and right-clicking it turns the TURN TIMER on or off. On the keyboard, T turns it on or off, and Shift + T opens its settings."
+                "interaction": "During SETUP, clicking the clock button at the top of the screen opens its settings, and right-clicking it turns the TURN TIMER on or off. During a MATCH, the clock at the top of the screen shows the time left on the current TURN, turning yellow, orange, and red as it runs out, and the one on each player's panel shows their time bank. On the keyboard, T turns it on or off, and Shift + T opens its settings."
             },
             "timeout": {
                 "name": "TIMEOUT",
@@ -60,7 +60,7 @@
                 "name": "DEATHMATCH",
                 "title": "Deathmatch",
                 "description": "Keeps a MATCH from going on for too long. From a chosen ROUND onward, all players suffer penalties at every ROUND START, which can grow stronger as the MATCH goes on. Penalties can deal LUNIC DAMAGE and TRUE DAMAGE, raise FRAGILITY, lower DAMAGE REDUCTION, and take time from the TURN TIMER. While on ASCENDANCE OF SPIRIT, raises DISGRACE and lowers GRACE instead. Unavailable in PROGRESSION MODE.",
-                "interaction": "During SETUP, clicking the skull button at the top of the screen opens its settings, and right-clicking it turns DEATHMATCH on or off. During a MATCH, clicking the skull button shows the penalties. On the keyboard, D turns it on or off during SETUP and shows the penalties during a MATCH, and Shift + D opens its settings."
+                "interaction": "During SETUP, clicking the skull button at the top of the screen opens its settings, and right-clicking it turns DEATHMATCH on or off. During a MATCH, clicking the skull button shows the penalties. The number on it is how many ROUNDS are left until the first one starts, and it turns red once any is active. On the keyboard, D turns it on or off during SETUP and shows the penalties during a MATCH, and Shift + D opens its settings."
             }
         },
         "tools": {
@@ -80,19 +80,19 @@
                 "name": "SIMULATION",
                 "title": "Simulation",
                 "description": "A preview of the outcome of an effect, shown on both players' panels before it happens.",
-                "interaction": "Hovering over ACTIONS, except ASCEND, or over BLASPHEMIES and CELESTIAL STARS simulates their use. Hovering over a future phase on the TIMELINE simulates up to it. ACTIONS that would kill or abandon their user are shown in red, and ACTIONS that would taint them in purple. Each of these can be turned off in the Settings. On the keyboard, holding Shift simulates up to the selected phase, and Shift + a number key simulates what that key would use in Actions mode."
+                "interaction": "Hovering over ACTIONS, except ASCEND, or over BLASPHEMIES and CELESTIAL STARS simulates their use. Hovering over a future phase on the TIMELINE simulates up to it. The numbers on the panels change to the simulated ones, and on the bars, the part that would be lost is darkened, and the part that would be gained is lightened. ACTIONS that would kill or abandon their user are shown in red, and ACTIONS that would taint them in purple. Each of these can be turned off in the Settings. On the keyboard, holding Shift simulates up to the selected phase, and Shift + a number key simulates what that key would use in Actions mode."
             },
             "timeline": {
                 "name": "TIMELINE",
                 "title": "Timeline",
                 "description": "The sequence of BATTLE PHASES in the current ROUND, showing which ones have passed, which one is active, and which ones are next.",
-                "interaction": "Appears at the top of the screen during a MATCH. Clicking a future phase selects it as the one Shift simulates up to. Hovering over a future phase simulates up to it. On the keyboard, holding Ctrl shows the next ROUND, and Shift + the left and right arrows move the selected phase."
+                "interaction": "Appears at the top of the screen during a MATCH. Past phases are gray, and the current one has a white border. The lines at the bottom of a phase are its subphases. Clicking a future phase selects it as the one Shift simulates up to, marked by a small arrow. Hovering over a future phase simulates up to it. On the keyboard, holding Ctrl shows the next ROUND, and Shift + the left and right arrows move the selected phase."
             },
             "planner": {
                 "name": "PLANNER",
                 "title": "Planner",
                 "description": "A tool for testing a sequence of moves for both players before playing them. Shows the exact result of each step without changing the MATCH.",
-                "interaction": "Opened by the Planner button at the top of the screen. Steps are added one at a time, by hand or, outside PROGRESSION MODE, by an AI. Clicking a step shows its result on the players' panels. Auto-play uses the steps of HUMAN players in the MATCH. On the keyboard, P opens or closes it, the up and down arrows browse the steps, and Home and End go to the first and last ones."
+                "interaction": "Opened by the Planner button at the top of the screen. Steps are added one at a time, by hand or, outside PROGRESSION MODE, by an AI. Clicking a step shows its result on the players' panels. Auto-play uses the steps of HUMAN players in the MATCH. Outside PROGRESSION MODE, plans can be exported and imported as files. On the keyboard, P opens or closes it, the up and down arrows browse the steps, Home and End go to the first and last ones, and Shift + O and Shift + I export and import a plan."
             },
             "history": {
                 "name": "HISTORY",
@@ -100,11 +100,35 @@
                 "description": "The record of everything that happened in the current MATCH, separated by TURN.",
                 "interaction": "Opened by the History button at the top of the screen. Clicking a step shows the MATCH as it was at that point, and the buttons at the bottom browse or play the steps. Outside PROGRESSION MODE, Play from here returns the MATCH to the selected step. On the keyboard, H opens or closes it, the up and down arrows browse the steps, Home and End go to the first and last ones, L plays them, and B plays from the selected one."
             },
+            "statistics": {
+                "name": "STATISTICS",
+                "title": "Statistics",
+                "description": "A summary of a finished MATCH, with the damage, ACTIONS, RESOURCES, and STARS of each player.",
+                "interaction": "When the MATCH is over, opened by the chart button on the action panel. On the keyboard, S opens or closes it."
+            },
+            "matchFile": {
+                "name": "MATCH FILE",
+                "title": "Match File",
+                "description": "A file that holds a whole MATCH, used to keep, share, or continue it. An imported MATCH has PROGRESSION MODE off.",
+                "interaction": "The download button exports the MATCH while it is paused or over, and the upload button imports one during SETUP or when a MATCH is over. On the keyboard, O exports, and I imports."
+            },
+            "setupCode": {
+                "name": "SETUP CODE",
+                "title": "Setup Code",
+                "description": "A text that holds every choice made during SETUP, used to share or repeat it. Unavailable in PROGRESSION MODE, and loading one turns it off.",
+                "interaction": "During SETUP, the code button at the top of the screen opens the Code panel, which shows the code of the current SETUP and loads others. On the keyboard, C opens or closes it."
+            },
+            "settings": {
+                "name": "SETTINGS",
+                "title": "Settings",
+                "description": "Options that change how SIMPLE GAME looks and plays, such as SIMULATIONS, SHORTCUTS, colors, and language.",
+                "interaction": "Opened by the gear button at the top of the screen. On the keyboard, Q opens or closes them."
+            },
             "shorcuts": {
                 "name": "SHORTCUTS",
                 "title": "Shortcuts",
                 "description": "SIMPLE GAME comes equipped with a few shortcuts for an improved game experience.",
-                "interaction": "The full list is in the Shortcuts panel, opened by the keyboard button at the top of the screen. On the keyboard, K opens or closes it."
+                "interaction": "The full list is in the Shortcuts panel, opened by the keyboard button at the top of the screen. Most buttons show their own key, which can be turned off in the Settings. During a MATCH, the Ctrl, Shift, and Alt keys being held appear below the title. On the keyboard, K opens or closes it."
             }
         },
         "turns": {
@@ -112,7 +136,7 @@
                 "name": "MATCH",
                 "title": "Match",
                 "description": "A complete SIMPLE GAME battle. A MATCH can end in Victory, Draw, or Defeat for any player.",
-                "interaction": "The buttons at the top of the screen pause the MATCH, undo and redo moves, change the game speed, and return to SETUP. Shift-clicking the speed button cycles it backwards, and Shift-clicking Reset restarts the MATCH. On the keyboard, Space pauses, Z and X undo and redo, F changes the speed, Shift + R restarts the MATCH, and Alt + R returns to SETUP."
+                "interaction": "The buttons at the top of the screen pause the MATCH, undo and redo moves of the current TURN, change the game speed, and return to SETUP. Shift-clicking the speed button cycles it backwards, and Shift-clicking Reset restarts the MATCH. On the keyboard, Space pauses, Z and X undo and redo, F changes the speed, V turns the maximum speed on or off, Shift + R restarts the MATCH, and Alt + R returns to SETUP."
             },
             "battlePhase": {
                 "name": "BATTLE PHASES",
@@ -153,7 +177,7 @@
                 "name": "COMBAT INTERACTIONS",
                 "title": "Combat Interactions",
                 "description": "The ways a player can act during their ACTION PHASE or EXTRA TURN. Includes using ACTIONS, assigning STARS, changing CONSTELLATION, activating ELEMENTAL CRYSTALS, enabling EDICTS, expunging BLASPHEMIES, and enacting CELESTIAL STARS. STARS cannot be assigned during an EXTRA TURN. Only using ACTIONS can end the phase.",
-                "interaction": "Each one has its own controls on the action panel or on the player's panel. On the keyboard, the number keys use the current mode: Actions, Elements, Stars, or Edicts. E changes to the next available mode, and Shift + E to the previous one."
+                "interaction": "Each one has its own controls on the action panel or on the player's panel. On the keyboard, the number keys use the current mode, shown beside the player's name on the action panel: Actions, Elements, Stars, or Edicts. E changes to the next available mode, and Shift + E to the previous one."
             },
             "turnEnd": {
                 "name": "TURN END",
@@ -163,7 +187,7 @@
             "extraTurn": {
                 "name": "EXTRA TURN",
                 "title": "Extra Turn",
-                "description": "Allows the player to utilize ACTIONS and other COMBAT INTERACTIONS. Does not trigger TURN START and TURN END effects. Ends when using any ACTIONS that are not a FREE ACTION."
+                "description": "Allows the player to utilize ACTIONS and other COMBAT INTERACTIONS. Does not trigger TURN START and TURN END effects. Ends after using any ACTIONS that are not a FREE ACTION."
             }
         },
         "actions": {
@@ -204,7 +228,8 @@
             "limitedResource": {
                 "name": "LIMITED RESOURCES",
                 "title": "Limited Resources",
-                "description": "A subset of RESOURCES made up of each {fill} and the {cap} that limits it. Includes HEALTH, PERMAFROST, FRIGID BLOOD, and BLOOD SACRIFICE, capped by MAX HEALTH; UNRELENTING SHADOWS, capped by MAX UNRELENTING SHADOWS; PAST MEMORIES and MANA, capped by MAX MANA; and ENLIGHTENMENT, capped by MAX ENLIGHTENMENT. When LIMITED RESOURCES are restored, each {fill} is restored in this order. When they are consumed, each {fill} is consumed in reverse order. When consuming LIMITED RESOURCES, consumes their corresponding OVERFLOWN RESOURCES first. When restoring LIMITED RESOURCES above the limit, if they have an overflow rule, follows that rule; otherwise, continues to the following RESOURCES on the list. When LIMITED RESOURCES are capped at 0, does not restore them; instead, continues to the following RESOURCES on the list."
+                "description": "A subset of RESOURCES made up of each {fill} and the {cap} that limits it. Includes HEALTH, PERMAFROST, FRIGID BLOOD, and BLOOD SACRIFICE, capped by MAX HEALTH; UNRELENTING SHADOWS, capped by MAX UNRELENTING SHADOWS; PAST MEMORIES and MANA, capped by MAX MANA; and ENLIGHTENMENT, capped by MAX ENLIGHTENMENT. When LIMITED RESOURCES are restored, each {fill} is restored in this order. When they are consumed, each {fill} is consumed in reverse order. When consuming LIMITED RESOURCES, consumes their corresponding OVERFLOWN RESOURCES first. When restoring LIMITED RESOURCES above the limit, if they have an overflow rule, follows that rule; otherwise, continues to the following RESOURCES on the list. When LIMITED RESOURCES are capped at 0, does not restore them; instead, continues to the following RESOURCES on the list. When a {cap} falls below the amount it holds, the excess is lost, starting with HEALTH or MANA, then the ones {clogging} their bar.",
+                "interaction": "Appear as bars on the player's panel, one for each {cap}. The length of a bar is its {cap}, the colored part is the {current} amount of its {fill}, and the empty part is what is {missing}. The numbers above the bar show the amount held and the {cap}. When more than one {fill} has the same {cap}, they share the bar, one after the other, each in its own color, in the order they are lost when the {cap} falls. The added ones are {clogging} it, so they leave less of it {missing}."
             },
             "currHp": {
                 "name": "HEALTH",
@@ -229,7 +254,8 @@
             "overflownResource": {
                 "name": "OVERFLOWN RESOURCES",
                 "title": "Overflown Resources",
-                "description": "A subset of RESOURCES that can be gained when restoring LIMITED RESOURCES above their cap. Includes INSIGHT, SILVER BLOOD, and MANA OVERFLOW. When consuming LIMITED RESOURCES, consumes the corresponding OVERFLOWN RESOURCES first."
+                "description": "A subset of RESOURCES that can be gained when restoring LIMITED RESOURCES above their cap. Includes INSIGHT, SILVER BLOOD, and MANA OVERFLOW. When consuming LIMITED RESOURCES, consumes the corresponding OVERFLOWN RESOURCES first.",
+                "interaction": "Each one shares the bar of the LIMITED RESOURCES it overflows from, filling it from the start again, over the other colors. It is added to the amount held, so that number can be higher than the {cap}."
             },
             "manaOverflow": {
                 "name": "MANA OVERFLOW",
@@ -246,7 +272,8 @@
             "fixedResource": {
                 "name": "FIXED RESOURCES",
                 "title": "Fixed Resources",
-                "description": "A subset of RESOURCES that vary within a fixed range and are displayed as percentages. Includes DIVINE SPARK, FLAME OF DIVINITY, OVERHEAT, DYNAMO, SONORITY, BAD OMEN, RECOLLECTION, GRAVITATION, ACCRETION, IRRADIATION, LUNACY, and HALLOWED ECHOES."
+                "description": "A subset of RESOURCES that vary within a fixed range and are displayed as percentages. Includes DIVINE SPARK, FLAME OF DIVINITY, OVERHEAT, DYNAMO, SONORITY, BAD OMEN, RECOLLECTION, GRAVITATION, ACCRETION, IRRADIATION, LUNACY, and HALLOWED ECHOES.",
+                "interaction": "Each one the player has appears in a list beside their HEALTH and MANA bars, as a bar with its percentage."
             },
             "mitigationResource": {
                 "name": "MITIGATION RESOURCES",
@@ -257,12 +284,14 @@
             "rankedResource": {
                 "name": "RANKED RESOURCES",
                 "title": "Ranked Resources",
-                "description": "A subset of RESOURCES that are rank-based and displayed as Roman numerals. Includes STARBREACH, CONSTELLATION, AZURE CONSTELLATION, CRIMSON CONSTELLATION, and BURDEN OF STIGMA."
+                "description": "A subset of RESOURCES that are rank-based and displayed as Roman numerals. Includes STARBREACH, CONSTELLATION, AZURE CONSTELLATION, CRIMSON CONSTELLATION, and BURDEN OF STIGMA.",
+                "interaction": "Each one the player has appears in a list beside their HEALTH and MANA bars, with its rank."
             },
             "jointResource": {
                 "name": "JOINT RESOURCES",
                 "title": "Joint Resources",
-                "description": "A subset of RESOURCES that vary within a fixed range shared with other JOINT RESOURCES, and are displayed as percentages. Includes PROVIDENCE paired with DEFILEMENT, and TARNISHED SIN grouped with EMPYREAN VIRTUE and TAINTED SOUL."
+                "description": "A subset of RESOURCES that vary within a fixed range shared with other JOINT RESOURCES, and are displayed as percentages. Includes PROVIDENCE paired with DEFILEMENT, and TARNISHED SIN grouped with EMPYREAN VIRTUE and TAINTED SOUL.",
+                "interaction": "The ones that share a range share a bar, each filling its own part of it."
             }
         },
         "combat": {
@@ -280,7 +309,7 @@
             "baseStats": {
                 "name": "BASE ATTRIBUTES",
                 "title": "Base Attributes",
-                "description": "A subset of ATTRIBUTES. Includes STRENGTH and DEFENSE. During SETUP, players have 10 points to distribute freely between their BASE ATTRIBUTES. The points can also be distributed by a preset, such as Challenge, which uses the distribution chosen for each AI and is unavailable to HUMAN. Combat effects that raise or lower BASE ATTRIBUTES alternate between each attribute, starting with STRENGTH.",
+                "description": "A subset of ATTRIBUTES. Includes STRENGTH and DEFENSE. During SETUP, players have 10 points to distribute freely between their BASE ATTRIBUTES. The points can also be distributed by a preset, such as Challenge, which uses the distribution chosen for each AI and is unavailable to HUMAN. Combat effects that raise or lower BASE ATTRIBUTES alternate between each attribute, starting with STRENGTH. Each effect alternates separately. Effects that raise them are applied before the ones that lower them by a percentage.",
                 "interaction": "During SETUP, the Attributes menu on each player's panel selects a preset or Custom. While on Custom, the - and + buttons beside STRENGTH and DEFENSE remove and add points, and the dice button distributes them randomly. During a MATCH, STRENGTH and DEFENSE take the color of the effect changing them, or a gradient when there is more than one. On the keyboard, E switches between players, the up and down arrows select an option, the left and right arrows change it, and R distributes the points randomly."
             },
             "str": {
@@ -291,7 +320,7 @@
             "def": {
                 "name": "DEFENSE",
                 "title": "Defense",
-                "description": "The main defensive BASE ATTRIBUTES. Decreases the PHYSICAL DAMAGE taken."
+                "description": "The main defensive BASE ATTRIBUTES. Decreases the PHYSICAL DAMAGE taken by its amount, before DAMAGE REDUCTION and FRAGILITY."
             },
             "alternateStats": {
                 "name": "SPECIAL ATTRIBUTES",
@@ -321,7 +350,7 @@
             "damageModifiers": {
                 "name": "DAMAGE MODIFIERS",
                 "title": "Damage Modifiers",
-                "description": "A set of special values that affect the PHYSICAL DAMAGE and PIERCING DAMAGE dealt or taken by a player. Includes DAMAGE REDUCTION, DAMAGE BONUS, WEAKNESS, and FRAGILITY. All different source types of DAMAGE MODIFIERS stack multiplicatively.",
+                "description": "A set of special values that affect the PHYSICAL DAMAGE and PIERCING DAMAGE dealt or taken by a player. Includes DAMAGE REDUCTION, DAMAGE BONUS, WEAKNESS, and FRAGILITY. Values from the same source are added together, and those from different sources stack multiplicatively.",
                 "interaction": "Appear below the MANA bar, each with its own icon: a sword for DAMAGE BONUS, arrows pointing down for WEAKNESS, a shield for DAMAGE REDUCTION, and a cracked heart for FRAGILITY."
             },
             "weakness": {
@@ -347,7 +376,8 @@
             "state": {
                 "name": "STATES",
                 "title": "States",
-                "description": "A persistent effect that applies only to a singular entity. Includes GUARDING, TUTORIAL, CEREMONIAL, RADIANT, UMBRAL CORE, BLEAK DECEPTION, DARK EMBRACE, DIMMING DARKNESS, ARMORED DEPLOYMENT, WEAPONS DEPLOYED, THERMAL OVERLOAD, RESONANT, VISIONARY, STARGAZER, EVENT HORIZON, SELENIAN, PRISMATIC, MOON DEW, GIBBOUS, ABANDONED BY GRACE, ANOINTED PROXY, ASCENDANCE OF SPIRIT, BOUNDARY OF SELF, CUTOFF WINGS, and IMMACULATE. When exiting all STATES, resolves their exit effects in the following order: VISIONARY, STARGAZER, RESONANT, SELENIAN, UMBRAL CORE, ASCENDANCE OF SPIRIT, and WEAPONS DEPLOYED."
+                "description": "A persistent effect that applies only to a singular entity. Includes GUARDING, TUTORIAL, CEREMONIAL, RADIANT, UMBRAL CORE, BLEAK DECEPTION, DARK EMBRACE, DIMMING DARKNESS, ARMORED DEPLOYMENT, WEAPONS DEPLOYED, THERMAL OVERLOAD, RESONANT, VISIONARY, STARGAZER, EVENT HORIZON, SELENIAN, PRISMATIC, MOON DEW, GIBBOUS, ABANDONED BY GRACE, ANOINTED PROXY, ASCENDANCE OF SPIRIT, BOUNDARY OF SELF, CUTOFF WINGS, and IMMACULATE. When exiting all STATES, resolves their exit effects in the following order: VISIONARY, STARGAZER, RESONANT, SELENIAN, UMBRAL CORE, ASCENDANCE OF SPIRIT, and WEAPONS DEPLOYED.",
+                "interaction": "The name of each one the player is on appears above their bars. Some also change the color of the panel's border."
             },
             "condition": {
                 "name": "CONDITION",
@@ -435,6 +465,11 @@
                 "name": "ROUNDED UP",
                 "title": "Rounded Up",
                 "description": "⌈Words with this marking⌉ show where a result is rounded up to an integer. The amount marked is the one rounded."
+            },
+            "forEvery": {
+                "name": "FOR EVERY",
+                "title": "For Every",
+                "description": "Repeats an effect once for each complete portion of the amount given. When the effect has no amount of its own, it is 1."
             }
         },
         "warlock": {
@@ -461,7 +496,7 @@
             "heal": {
                 "name": "HEAL",
                 "title": "Heal",
-                "description": "Spends MANA to replenish {missing} HEALTH."
+                "description": "Spends MANA up to the user's {missing} HEALTH, then replenishes HEALTH by the amount spent."
             },
             "spAtk": {
                 "name": "SPECIAL ATTACK",
@@ -494,7 +529,7 @@
                 "name": "BLOOD SACRIFICE",
                 "title": "Blood Sacrifice",
                 "description": "Capped by MAX HEALTH. Cannot be replenished. {Clogs} the HEALTH bar. Raises ATTRIBUTES by the entity's BLOOD SACRIFICE. Raises DAMAGE REDUCTION by the percentage of the entity's MAX HEALTH filled by BLOOD SACRIFICE. When using HEAL, converts all the entity's BLOOD SACRIFICE back into HEALTH.",
-                "interaction": "Fills part of the HEALTH bar in dark red, after the HEALTH, and its amount appears in parentheses."
+                "interaction": "Fills part of the HEALTH bar in dark red, after the HEALTH, and its amount appears in parentheses. Colors STRENGTH and DEFENSE in red."
             }
         },
         "paladin": {
@@ -511,7 +546,8 @@
             "radiant": {
                 "name": "RADIANT",
                 "title": "Radiant",
-                "description": "While on this state, sets DEFENSE to 0. At TURN START, exits this state."
+                "description": "While on this state, sets DEFENSE to 0. At TURN START, exits this state.",
+                "interaction": "Colors DEFENSE in yellow."
             },
             "halo": {
                 "name": "HALO",
@@ -527,7 +563,7 @@
                 "name": "DIVINE SPARK",
                 "title": "Divine Spark",
                 "description": "Capped at 100%. Raises STRENGTH for every 5% DIVINE SPARK on self. Unlocks ASCEND. When raising DIVINE SPARK above 100%, restores RESOURCES on self for every 2% excess.",
-                "interaction": "While the player has any DIVINE SPARK, its bar appears on their panel with an extra button below it, separate from the action panel. Clicking this button uses ASCEND. On the keyboard, A uses ASCEND."
+                "interaction": "While the player has any DIVINE SPARK, its bar appears on their panel with an extra button beside it, separate from the action panel. Colors STRENGTH in yellow. Clicking this button uses ASCEND. On the keyboard, A uses ASCEND."
             }
         },
         "shadowSorcerer": {
@@ -564,7 +600,8 @@
             "unrelentingShadows": {
                 "name": "UNRELENTING SHADOWS",
                 "title": "Unrelenting Shadows",
-                "description": "Capped by MAX UNRELENTING SHADOWS. Starts at 0."
+                "description": "Capped by MAX UNRELENTING SHADOWS. Starts at 0.",
+                "interaction": "Its bar appears between the ones of HEALTH and MANA, while on UMBRAL CORE or while the player has any."
             },
             "maxUnrelentingShadows": {
                 "name": "MAX UNRELENTING SHADOWS",
@@ -648,7 +685,8 @@
             "currOverheat": {
                 "name": "OVERHEAT",
                 "title": "Overheat",
-                "description": "Capped at 100%. Can be raised above the cap. ⌊Lowers⌋ STRENGTH by a percentage of itself equivalent to the entity's OVERHEAT. Raises FRAGILITY by the entity's OVERHEAT. When using DEFENSIVE ACTIONS, lowers the entity's OVERHEAT by 10% for every ENERGY LEVEL on self, then raises the entity's DYNAMO by the amount lowered. Then, lowers the entity's OVERHEAT by an additional 5% for every STRENGTH on self, and gains CHARGE BARRIER for every 5% OVERHEAT lowered this way. At 100% or more OVERHEAT, enters THERMAL OVERLOAD."
+                "description": "Capped at 100%. Can be raised above the cap. ⌊Lowers⌋ STRENGTH by a percentage of itself equivalent to the entity's OVERHEAT. Raises FRAGILITY by the entity's OVERHEAT. After using DEFENSIVE ACTIONS, lowers the entity's OVERHEAT by 10% for every ENERGY LEVEL on self, then raises the entity's DYNAMO by the amount lowered. Then, lowers the entity's OVERHEAT by an additional 5% for every STRENGTH on self, and gains CHARGE BARRIER for every 5% OVERHEAT lowered this way. At 100% or more OVERHEAT, enters THERMAL OVERLOAD.",
+                "interaction": "Colors STRENGTH in the current color of its bar, from white to red."
             },
             "chargeBarrier": {
                 "name": "CHARGE BARRIER",
@@ -686,7 +724,7 @@
             "sonority": {
                 "name": "SONORITY",
                 "title": "Sonority",
-                "description": "Ranges from -75% to +75%. When using DEFENSIVE ACTIONS, raises the entity's SONORITY by 15%. When using OFFENSIVE ACTIONS, lowers the entity's SONORITY by 15%. Raises WEAKNESS and DAMAGE REDUCTION equal to the entity's SONORITY lower than 0%. Raises DAMAGE BONUS and FRAGILITY equal to the entity's SONORITY higher than 0%."
+                "description": "Ranges from -75% to +75%. After using DEFENSIVE ACTIONS, raises the entity's SONORITY by 15%. After using OFFENSIVE ACTIONS, lowers the entity's SONORITY by 15%. Raises WEAKNESS and DAMAGE REDUCTION equal to the entity's SONORITY lower than 0%. Raises DAMAGE BONUS and FRAGILITY equal to the entity's SONORITY higher than 0%."
             },
             "daCapo": {
                 "name": "DA CAPO",
@@ -728,7 +766,7 @@
             "visionary": {
                 "name": "VISIONARY",
                 "title": "Visionary",
-                "description": "Enables RUNIC ARRAY. When using GUARD, HEAL, or SPECIAL ATTACK, adds RUNE OF URD, RUNE OF VERDANDI, or RUNE OF SKULD to the RUNIC ARRAY, respectively. When using GUARD, gains PRECOGNITION equal to 30% of the user's MAX MANA instead of replenishing {missing} MANA. Upon exiting this state, detonates all RUNES, starting from the oldest, then converts all PAST MEMORIES into MANA.",
+                "description": "Enables RUNIC ARRAY. After using GUARD, HEAL, or SPECIAL ATTACK, adds RUNE OF URD, RUNE OF VERDANDI, or RUNE OF SKULD to the RUNIC ARRAY, respectively. When using GUARD, gains PRECOGNITION equal to 30% of the user's MAX MANA instead of replenishing {missing} MANA. Upon exiting this state, detonates all RUNES, starting from the oldest, then converts all PAST MEMORIES into MANA.",
                 "interaction": "While active, the RUNIC ARRAY appears on the player's panel as three slots. New RUNES are added on the left, and the oldest is on the right. GUARD, HEAL, and SPECIAL ATTACK take the color of the RUNES they add."
             },
             "runicArray": {
@@ -744,12 +782,13 @@
             "urd": {
                 "name": "RUNE OF URD",
                 "title": "Rune of Urd",
-                "description": "Gained from GUARD. Upon acquisition: Raises RECOLLECTION by 50%. While on RUNIC ARRAY: ⌊Lowers⌋ DEFENSE by 30% of itself. Upon detonation: Converts {current} MANA equal to 30% of the user's MAX MANA into PAST MEMORIES."
+                "description": "Gained from GUARD. Upon acquisition: Raises RECOLLECTION by 50%. While on RUNIC ARRAY: ⌊Lowers⌋ DEFENSE by 30% of itself. Upon detonation: Converts {current} MANA equal to 30% of the user's MAX MANA into PAST MEMORIES.",
+                "interaction": "While on RUNIC ARRAY, colors DEFENSE in cyan."
             },
             "recollection": {
                 "name": "RECOLLECTION",
                 "title": "Recollection",
-                "description": "Capped at 100%. Raises DAMAGE BONUS equal to the entity's RECOLLECTION. When raising RECOLLECTION above 100%, gains PRECOGNITION for every 10% excess. When using OFFENSIVE ACTIONS, sets RECOLLECTION to 0%."
+                "description": "Capped at 100%. Raises DAMAGE BONUS equal to the entity's RECOLLECTION. When raising RECOLLECTION above 100%, gains PRECOGNITION for every 10% excess. After using OFFENSIVE ACTIONS, sets RECOLLECTION to 0%."
             },
             "precognition": {
                 "name": "PRECOGNITION",
@@ -760,12 +799,13 @@
                 "name": "PAST MEMORIES",
                 "title": "Past Memories",
                 "description": "Capped by MAX MANA. Cannot be replenished. {Clogs} the MANA bar. Counts as MANA. When consuming MANA, consumes PAST MEMORIES last. Raises STRENGTH by the entity's PAST MEMORIES.",
-                "interaction": "Fills part of the MANA bar in purple, after the MANA, and its amount appears in parentheses."
+                "interaction": "Fills part of the MANA bar in purple, after the MANA, and its amount appears in parentheses. Colors STRENGTH in purple."
             },
             "verdandi": {
                 "name": "RUNE OF VERDANDI",
                 "title": "Rune of Verdandi",
-                "description": "Gained from HEAL. Upon acquisition: Gains CONJECTURE equal to STRENGTH. While on RUNIC ARRAY: ⌊Lowers⌋ STRENGTH by 30% of itself. Upon detonation: Replenishes HEALTH by ⌊15%⌋ of MAX HEALTH."
+                "description": "Gained from HEAL. Upon acquisition: Gains CONJECTURE equal to STRENGTH. While on RUNIC ARRAY: ⌊Lowers⌋ STRENGTH by 30% of itself. Upon detonation: Replenishes HEALTH by ⌊15%⌋ of MAX HEALTH.",
+                "interaction": "While on RUNIC ARRAY, colors STRENGTH in green."
             },
             "conjecture": {
                 "name": "CONJECTURE",
@@ -808,18 +848,20 @@
             "stargazer": {
                 "name": "STARGAZER",
                 "title": "Stargazer",
-                "description": "While active, adds STARFALL to the current ROUND cycle after the entity's TURN. Enables assigning STARS. Upon exiting this state, loses all STARS and sets STARBREACH, CONSTELLATION, AZURE CONSTELLATION, and CRIMSON CONSTELLATION ranks to 0."
+                "description": "While active, adds STARFALL to the current ROUND cycle after the entity's TURN. Enables assigning STARS. Upon exiting this state, loses all STARS and sets STARBREACH, CONSTELLATION, AZURE CONSTELLATION, and CRIMSON CONSTELLATION ranks to 0.",
+                "interaction": "While active, an extra panel appears inside the player's panel, beside their HEALTH and MANA bars. The top shows how many GRAY STARS and WHITE STARS the player has. Below it, each color has its own row, with a minus button, the amount assigned, and a plus button. The small numbers beside each star show how many are normal, at the top, and how many are {augmented}, at the bottom."
             },
             "star": {
                 "name": "STARS",
                 "title": "Stars",
                 "description": "Includes WHITE STARS, GRAY STARS, RED STARS, ORANGE STARS, YELLOW STARS, GREEN STARS, BLUE STARS, INDIGO STARS, and VIOLET STARS. The latter seven are labeled colored STARS and have two forms: normal and {augmented}.",
-                "interaction": "While on STARGAZER, an extra panel appears inside the player's panel, beside their HEALTH and MANA bars. The top shows how many GRAY STARS and WHITE STARS the player has. Below it, each color has its own row, with a minus button, the amount assigned, and a plus button. The small numbers beside each star show how many are normal, at the top, and how many are {augmented}, at the bottom. Clicking plus converts one of the WHITE STARS into that color, and clicking minus converts it back. Right-clicking either button, or clicking it while holding Ctrl or Alt, converts up to 10 at once. On the keyboard, in Stars mode, 1 to 7 select a color, - and = remove and add one, and holding Alt changes up to 10 at once."
+                "interaction": "While on STARGAZER, clicking the plus button of a color converts one of the WHITE STARS into it, and clicking the minus button converts it back. Right-clicking either button, or clicking it while holding Ctrl or Alt, converts up to 10 at once. On the keyboard, in Stars mode, 1 to 7 select a color, - and = remove and add one, and holding Alt changes up to 10 at once."
             },
             "starfall": {
                 "name": "STARFALL",
                 "title": "Starfall",
-                "description": "A special phase where colored STARS act. Divided into seven ordered subphases: RED STARFALL, ORANGE STARFALL, YELLOW STARFALL, GREEN STARFALL, BLUE STARFALL, INDIGO STARFALL, and VIOLET STARFALL. This phase is skipped if the corresponding entity hasn't assigned any STARS."
+                "description": "A special phase where colored STARS act. Divided into seven ordered subphases: RED STARFALL, ORANGE STARFALL, YELLOW STARFALL, GREEN STARFALL, BLUE STARFALL, INDIGO STARFALL, and VIOLET STARFALL. This phase is skipped if the corresponding entity hasn't assigned any STARS.",
+                "interaction": "The row of each color lights up during its subphase."
             },
             "redStarfall": {
                 "name": "RED STARFALL",
@@ -910,17 +952,19 @@
                 "name": "CONSTELLATION",
                 "title": "Constellation",
                 "description": "Raises ATTRIBUTES equal to the entity's CONSTELLATION rank. At TURN END, sets CONSTELLATION rank to 0.",
-                "interaction": "While the player has any CONSTELLATION rank, it appears on their panel with two buttons below it: Crimson and Azure. Clicking one converts the entire rank into CRIMSON CONSTELLATION or AZURE CONSTELLATION. Clicking the button of the active one converts it back into CONSTELLATION. On the keyboard, in Stars mode, 8 uses Crimson, and 9 uses Azure."
+                "interaction": "While the player has any CONSTELLATION rank, it appears on their panel with two buttons below it: Crimson and Azure. Colors STRENGTH and DEFENSE in gold. Clicking one converts the entire rank into CRIMSON CONSTELLATION or AZURE CONSTELLATION. Clicking the button of the active one converts it back into CONSTELLATION. On the keyboard, in Stars mode, 8 uses Crimson, and 9 uses Azure."
             },
             "azureConstellation": {
                 "name": "AZURE CONSTELLATION",
                 "title": "Azure Constellation",
-                "description": "Raises DEFENSE equal to the entity's AZURE CONSTELLATION rank. When raising CONSTELLATION rank, raises AZURE CONSTELLATION rank on self instead. At TURN END, sets AZURE CONSTELLATION rank to 0."
+                "description": "Raises DEFENSE equal to the entity's AZURE CONSTELLATION rank. When raising CONSTELLATION rank, raises AZURE CONSTELLATION rank on self instead. At TURN END, sets AZURE CONSTELLATION rank to 0.",
+                "interaction": "Colors DEFENSE in light blue."
             },
             "crimsonConstellation": {
                 "name": "CRIMSON CONSTELLATION",
                 "title": "Crimson Constellation",
-                "description": "Raises STRENGTH equal to the entity's CRIMSON CONSTELLATION rank. When raising CONSTELLATION rank, raises CRIMSON CONSTELLATION rank on self instead. At TURN END, sets CRIMSON CONSTELLATION rank to 0."
+                "description": "Raises STRENGTH equal to the entity's CRIMSON CONSTELLATION rank. When raising CONSTELLATION rank, raises CRIMSON CONSTELLATION rank on self instead. At TURN END, sets CRIMSON CONSTELLATION rank to 0.",
+                "interaction": "Colors STRENGTH in crimson."
             },
             "green": {
                 "name": "GREEN STARS",
@@ -945,7 +989,8 @@
             "irradiation": {
                 "name": "IRRADIATION",
                 "title": "Irradiation",
-                "description": "Capped at 100%. ⌊Lowers⌋ STRENGTH and DEFENSE by a percentage of themselves equivalent to the entity's IRRADIATION. Raises WEAKNESS and FRAGILITY by the entity's IRRADIATION. When raising IRRADIATION above 100%, takes TRUE DAMAGE for every 10% excess. At TURN START, sets IRRADIATION to 0%."
+                "description": "Capped at 100%. ⌊Lowers⌋ STRENGTH and DEFENSE by a percentage of themselves equivalent to the entity's IRRADIATION. Raises WEAKNESS and FRAGILITY by the entity's IRRADIATION. When raising IRRADIATION above 100%, takes TRUE DAMAGE for every 10% excess. At TURN START, sets IRRADIATION to 0%.",
+                "interaction": "Colors STRENGTH and DEFENSE in blue."
             },
             "indigo": {
                 "name": "INDIGO STARS",
@@ -977,7 +1022,8 @@
             "selenian": {
                 "name": "SELENIAN",
                 "title": "Selenian",
-                "description": "Enables the ELEMENTAL CRYSTALS and MIRRORED MOON. Adds MOON PHASE to the current ROUND cycle before ROUND END. At TURN START, converts all BLOOD SACRIFICE on self back into HEALTH, then raises LUNACY by 2.5% for every BLOOD SACRIFICE converted. Replaces REFRACT with MIRROR. Upon exiting this state, takes LUNIC DAMAGE equal to MOONLIGHT, then sets MOONLIGHT to 0 and LUNACY to 0%, also sets MIRRORED MOON to HIDDEN, ELEMENTAL CRYSTALS to DULLED, and disables them. When MAX HEALTH falls below {current} HEALTH, converts excess HEALTH into SILVER BLOOD. This conversion does not trigger effects that trigger when losing HEALTH or gaining SILVER BLOOD. When base MAX HEALTH is lowered below 0, lowers MOONLIGHT instead."
+                "description": "Enables the ELEMENTAL CRYSTALS and MIRRORED MOON. Adds MOON PHASE to the current ROUND cycle before ROUND END. At TURN START, converts all BLOOD SACRIFICE on self back into HEALTH, then raises LUNACY by 2.5% for every BLOOD SACRIFICE converted. Replaces REFRACT with MIRROR. Upon exiting this state, takes LUNIC DAMAGE equal to MOONLIGHT, then sets MOONLIGHT to 0 and LUNACY to 0%, also sets MIRRORED MOON to HIDDEN, ELEMENTAL CRYSTALS to DULLED, and disables them. When MAX HEALTH falls below {current} HEALTH, converts excess HEALTH into SILVER BLOOD. This conversion does not trigger effects that trigger when losing HEALTH or gaining SILVER BLOOD. When base MAX HEALTH is lowered below 0, lowers MOONLIGHT instead.",
+                "interaction": "While active, two rows appear at the top of the player's panel. The first shows the MIRRORED MOON, with its current state and the amount of MOONLIGHT, the number on the right. The second shows the ELEMENTAL CRYSTALS, green for NATURE, cyan for FROST, and orange-red for SCORCH, with the name of the current element."
             },
             "mirror": {
                 "name": "MIRROR",
@@ -1002,12 +1048,12 @@
             "waxing": {
                 "name": "WAXING",
                 "title": "Waxing",
-                "description": "When using OFFENSIVE ACTIONS, becomes BLOODSTAINED. At MOON PHASE, becomes WANING."
+                "description": "After using OFFENSIVE ACTIONS, becomes BLOODSTAINED. At MOON PHASE, becomes WANING."
             },
             "waning": {
                 "name": "WANING",
                 "title": "Waning",
-                "description": "When using DEFENSIVE ACTIONS, becomes CORONAL. At MOON PHASE, becomes WAXING."
+                "description": "After using DEFENSIVE ACTIONS, becomes CORONAL. At MOON PHASE, becomes WAXING."
             },
             "bloodstained": {
                 "name": "BLOODSTAINED",
@@ -1028,7 +1074,7 @@
                 "name": "ELEMENTAL CRYSTALS",
                 "title": "Elemental Crystals",
                 "description": "Has three main crystals: FROST, NATURE, and SCORCH. When no crystals are active, the current element is set to DULLED. When a single crystal is active, the current element is set to that crystal's element, that is: FROST, NATURE, or SCORCH. When two crystals are active, sets the current element to one of the combination elements, which includes: ASH, the combination of NATURE and SCORCH, WITHER, the combination of FROST and NATURE, and OCEAN, the combination of FROST and SCORCH. When selecting all crystals, sets the current element to ALBEDO. Combination elements do not inherit the effects of their components.",
-                "interaction": "While on SELENIAN, three crystals appear at the top of the player's panel, alongside the MIRRORED MOON: green for NATURE, cyan for FROST, and red for SCORCH. The name of the current element is shown with them. Clicking a crystal activates it, and clicking it again deactivates it. On the keyboard, in Elements mode, 1 is FROST, 2 is NATURE, and 3 is SCORCH."
+                "interaction": "While on SELENIAN, clicking a crystal activates it, and clicking it again deactivates it. On the keyboard, in Elements mode, 1 is FROST, 2 is NATURE, and 3 is SCORCH."
             },
             "dull": {
                 "name": "DULLED",
@@ -1060,7 +1106,8 @@
             "lunarShroud": {
                 "name": "LUNAR SHROUD",
                 "title": "Lunar Shroud",
-                "description": "Gains REFRACTED DIVINITY equal to twice the user's MOONLIGHT. Enters PRISMATIC."
+                "description": "Gains REFRACTED DIVINITY equal to twice the user's MOONLIGHT. Enters PRISMATIC.",
+                "interaction": "The LUNAR SHROUD button is cyan, the color of FROST."
             },
             "prismatic": {
                 "name": "PRISMATIC",
@@ -1085,7 +1132,8 @@
             "nature": {
                 "name": "NATURE",
                 "title": "Nature",
-                "description": "While active, raises MAX HEALTH by MOONLIGHT. Additionally, replaces GUARD with LUNAR GROWTH."
+                "description": "While active, raises MAX HEALTH by MOONLIGHT. Additionally, replaces GUARD with LUNAR GROWTH.",
+                "interaction": "While active, the amount of MAX HEALTH turns green."
             },
             "silverBlood": {
                 "name": "SILVER BLOOD",
@@ -1101,7 +1149,8 @@
             "lunarGrowth": {
                 "name": "LUNAR GROWTH",
                 "title": "Lunar Growth",
-                "description": "Restores RESOURCES on self equal to twice the user's MOONLIGHT. Enters MOON DEW."
+                "description": "Restores RESOURCES on self equal to twice the user's MOONLIGHT. Enters MOON DEW.",
+                "interaction": "The LUNAR GROWTH button is green, the color of NATURE."
             },
             "moonDew": {
                 "name": "MOON DEW",
@@ -1111,12 +1160,14 @@
             "scorch": {
                 "name": "SCORCH",
                 "title": "Scorch",
-                "description": "While active, raises ATTRIBUTES by MOONLIGHT. Additionally, replaces SPECIAL ATTACK with LUNAR STRIKE."
+                "description": "While active, raises ATTRIBUTES by MOONLIGHT. Additionally, replaces SPECIAL ATTACK with LUNAR STRIKE.",
+                "interaction": "While active, colors STRENGTH and DEFENSE in orange-red."
             },
             "lunarStrike": {
                 "name": "LUNAR STRIKE",
                 "title": "Lunar Strike",
-                "description": "Deals TRUE DAMAGE equal to ⌊half the average⌋ of the user's STRENGTH and DEFENSE."
+                "description": "Deals TRUE DAMAGE equal to ⌊half the average⌋ of the user's STRENGTH and DEFENSE.",
+                "interaction": "The LUNAR STRIKE button is orange-red, the color of SCORCH."
             },
             "ocean": {
                 "name": "OCEAN",
@@ -1126,7 +1177,8 @@
             "lunarTide": {
                 "name": "LUNAR TIDE",
                 "title": "Lunar Tide",
-                "description": "Consumes RESOURCES on self equal to twice the user's MOONLIGHT. Then, restores RESOURCES on self equal to the amount consumed."
+                "description": "Consumes RESOURCES on self equal to twice the user's MOONLIGHT. Then, restores RESOURCES on self equal to the amount consumed.",
+                "interaction": "The LUNAR TIDE button is blue, the color of OCEAN."
             },
             "wither": {
                 "name": "WITHER",
@@ -1136,7 +1188,8 @@
             "lunarShed": {
                 "name": "LUNAR SHED",
                 "title": "Lunar Shed",
-                "description": "Enters GIBBOUS. ⌊Halves⌋ the user's {total} HEALTH. Gains MYCELIUM equal to the amount lost."
+                "description": "Enters GIBBOUS. ⌊Halves⌋ the user's {total} HEALTH. Gains MYCELIUM equal to the amount lost.",
+                "interaction": "The LUNAR SHED button is greenish gray, the color of WITHER."
             },
             "gibbous": {
                 "name": "GIBBOUS",
@@ -1161,7 +1214,8 @@
             "lunarSmite": {
                 "name": "LUNAR SMITE",
                 "title": "Lunar Smite",
-                "description": "Deals PHYSICAL DAMAGE equal to the user's STRENGTH, ignoring a portion of the target's DEFENSE equal to the user's MOONLIGHT."
+                "description": "Deals PHYSICAL DAMAGE equal to the user's STRENGTH, ignoring a portion of the target's DEFENSE equal to the user's MOONLIGHT.",
+                "interaction": "The LUNAR SMITE button is copper, the color of ASH."
             },
             "albedo": {
                 "name": "ALBEDO",
@@ -1171,17 +1225,20 @@
             "shatter": {
                 "name": "SHATTER",
                 "title": "Shatter",
-                "description": "Sets ELEMENTAL CRYSTALS to SHATTERED. This is a FREE ACTION."
+                "description": "Sets ELEMENTAL CRYSTALS to SHATTERED. This is a FREE ACTION.",
+                "interaction": "The SHATTER button is glowing white, the color of ALBEDO."
             },
             "shattered": {
                 "name": "SHATTERED",
                 "title": "Shattered",
-                "description": "Cannot change elements. At TURN END, takes LUNIC DAMAGE equal to MOONLIGHT. Enables the effects of FROST, NATURE, SCORCH, OCEAN, WITHER, ASH, and ALBEDO. Replaces SHATTER with CHALK."
+                "description": "Cannot change elements. At TURN END, takes LUNIC DAMAGE equal to MOONLIGHT. Enables the effects of FROST, NATURE, SCORCH, OCEAN, WITHER, ASH, and ALBEDO. Replaces SHATTER with CHALK.",
+                "interaction": "The crystals appear broken and cannot be clicked."
             },
             "chalk": {
                 "name": "CHALK",
                 "title": "Chalk",
-                "description": "Spends all LUNACY. Deals LUNIC DAMAGE for every 5% LUNACY spent. Cannot be used at less than 5% LUNACY."
+                "description": "Spends all LUNACY. Deals LUNIC DAMAGE for every 5% LUNACY spent. Cannot be used at less than 5% LUNACY.",
+                "interaction": "The CHALK button is light gray, the color of SHATTERED."
             },
             "lunic": {
                 "name": "LUNIC DAMAGE",
@@ -1229,17 +1286,19 @@
             "fortitude": {
                 "name": "FORTITUDE",
                 "title": "Fortitude",
-                "description": "Reduces PHYSICAL TRIBULATION received."
+                "description": "Reduces PHYSICAL TRIBULATION received by its amount, before GRACE and DISGRACE."
             },
             "providence": {
                 "name": "PROVIDENCE",
                 "title": "Providence",
-                "description": "Starts at 100%. Belongs to the BATTLEFIELD. Capped at 100%. {Suppressed} by the BATTLEFIELD's DEFILEMENT. When defiled, becomes DEFILEMENT."
+                "description": "Starts at 100%. Belongs to the BATTLEFIELD. Capped at 100%. {Suppressed} by the BATTLEFIELD's DEFILEMENT. When defiled, becomes DEFILEMENT.",
+                "interaction": "Shares the BATTLEFIELD's bar with DEFILEMENT, filling it from the left, in gold."
             },
             "defilement": {
                 "name": "DEFILEMENT",
                 "title": "Defilement",
-                "description": "Starts at 0%. Belongs to the BATTLEFIELD. Capped at 100%. {Suppressed} by the BATTLEFIELD's PROVIDENCE. When consecrated, becomes PROVIDENCE."
+                "description": "Starts at 0%. Belongs to the BATTLEFIELD. Capped at 100%. {Suppressed} by the BATTLEFIELD's PROVIDENCE. When consecrated, becomes PROVIDENCE.",
+                "interaction": "Shares the BATTLEFIELD's bar with PROVIDENCE, filling it from the right, in red."
             },
             "currEnlightenment": {
                 "name": "ENLIGHTENMENT",
@@ -1260,22 +1319,25 @@
             "tarnishedSin": {
                 "name": "TARNISHED SIN",
                 "title": "Tarnished Sin",
-                "description": "Starts equal to the BATTLEFIELD's DEFILEMENT. When the entity's CONDITION is reset, sets to the BATTLEFIELD's DEFILEMENT. Capped at 100%. {Suppressed} by the entity's EMPYREAN VIRTUE and TAINTED SOUL. When absolved, becomes EMPYREAN VIRTUE. When tainted, becomes TAINTED SOUL."
+                "description": "Starts equal to the BATTLEFIELD's DEFILEMENT. When the entity's CONDITION is reset, sets to the BATTLEFIELD's DEFILEMENT. Capped at 100%. {Suppressed} by the entity's EMPYREAN VIRTUE and TAINTED SOUL. When absolved, becomes EMPYREAN VIRTUE. When tainted, becomes TAINTED SOUL.",
+                "interaction": "Shares a bar at the bottom of the player's panel with EMPYREAN VIRTUE and TAINTED SOUL, filling it from the right, in red."
             },
             "empyreanVirtue": {
                 "name": "EMPYREAN VIRTUE",
                 "title": "Empyrean Virtue",
-                "description": "Starts equal to the BATTLEFIELD's PROVIDENCE. When the entity's CONDITION is reset, sets to the BATTLEFIELD's PROVIDENCE. Capped at 100%. {Suppressed} by the entity's TARNISHED SIN and TAINTED SOUL. When tarnished, becomes TARNISHED SIN. When tainted, becomes TAINTED SOUL. At 0%, enters ABANDONED BY GRACE."
+                "description": "Starts equal to the BATTLEFIELD's PROVIDENCE. When the entity's CONDITION is reset, sets to the BATTLEFIELD's PROVIDENCE. Capped at 100%. {Suppressed} by the entity's TARNISHED SIN and TAINTED SOUL. When tarnished, becomes TARNISHED SIN. When tainted, becomes TAINTED SOUL. At 0%, enters ABANDONED BY GRACE.",
+                "interaction": "Shares a bar at the bottom of the player's panel with TARNISHED SIN and TAINTED SOUL, filling it from the left, in light blue. Outside of ASCENDANCE OF SPIRIT, the bar appears while EMPYREAN VIRTUE is below 100%."
             },
             "taintedSoul": {
                 "name": "TAINTED SOUL",
                 "title": "Tainted Soul",
-                "description": "Starts at 0%. Capped at 100%. Cannot be lowered. {Suppresses} the entity's TARNISHED SIN and EMPYREAN VIRTUE. When tainting, converts TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values."
+                "description": "Starts at 0%. Capped at 100%. Cannot be lowered. {Suppresses} the entity's TARNISHED SIN and EMPYREAN VIRTUE. When tainting, converts TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values.",
+                "interaction": "Shares a bar at the bottom of the player's panel with EMPYREAN VIRTUE and TARNISHED SIN, filling it from both ends, half on each side, in purple."
             },
             "abandonedByGrace": {
                 "name": "ABANDONED BY GRACE",
                 "title": "Abandoned by Grace",
-                "description": "Cannot act. TARNISHED SIN on self cannot be absolved. If there's no entity on ANOINTED PROXY on the BATTLEFIELD, awakens the EYE OF HEAVENS and adds ANOINTMENT to the current ROUND cycle right after the current phase."
+                "description": "Cannot act. TARNISHED SIN on self cannot be absolved. While any entity is on this state, no ACTIONS count as a FREE ACTION, and EDICT OF VIRTUES does not activate. If there's no entity on ANOINTED PROXY on the BATTLEFIELD, awakens the EYE OF HEAVENS and adds ANOINTMENT to the current ROUND cycle right after the current phase."
             },
             "anointment": {
                 "name": "ANOINTMENT",
@@ -1285,7 +1347,7 @@
             "anointedProxy": {
                 "name": "ANOINTED PROXY",
                 "title": "Anointed Proxy",
-                "description": "Cannot die. Adds PROSECUTION to the current ROUND cycle right after the current phase. Replaces all ACTIONS with JUDGEMENT."
+                "description": "Cannot die. Adds PROSECUTION to the current ROUND cycle right after the current phase. Replaces all ACTIONS with JUDGEMENT, even the ones replaced by other STATES."
             },
             "trial": {
                 "name": "PROSECUTION",
@@ -1300,7 +1362,8 @@
             "ascendanceOfSpirit": {
                 "name": "ASCENDANCE OF SPIRIT",
                 "title": "Ascendance of Spirit",
-                "description": "Cannot die. Replaces HEALTH and MANA with ENLIGHTENMENT. Replaces DAMAGE MODIFIERS with SPIRITUAL ORDINANCES. Converts PHYSICAL DAMAGE, PIERCING DAMAGE, TRUE DAMAGE, and LUNIC DAMAGE taken into PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION, respectively. Effects that ignore DEFENSE ignore FORTITUDE instead. Replaces all ACTIONS with CHASTEN, SUPPLICATE, DISCERN, and ATONE. Enables the use of EDICTS. Effects that replenish HEALTH or MANA directly will instead taint TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 1.25% into TAINTED SOUL for every HEALTH or MANA replenished. When TARNISHED SIN is higher than EMPYREAN VIRTUE, raises MALEDICTION and DISGRACE by half the difference. When EMPYREAN VIRTUE is higher than TARNISHED SIN, raises BENEDICTION and GRACE by half the difference. Raises BENEDICTION and DISGRACE by the entity's TAINTED SOUL. Upon exiting this state, exits the HEAVENLY CHOIRS and IMMACULATE, sets REVELATION and FORTITUDE to 0, and consumes all RESOURCES, then sets MAX HEALTH to MAX ENLIGHTENMENT and MAX ENLIGHTENMENT to 0, restores RESOURCES equal to the ENLIGHTENMENT consumed, gains SACRED FLAMES equal to the other RESOURCES consumed, raises STRENGTH by the REVELATION lowered this way and DEFENSE by the FORTITUDE lowered this way, then, finally, enters CUTOFF WINGS."
+                "description": "Cannot die. Replaces HEALTH and MANA with ENLIGHTENMENT. Replaces DAMAGE MODIFIERS with SPIRITUAL ORDINANCES. Converts PHYSICAL DAMAGE, PIERCING DAMAGE, TRUE DAMAGE, and LUNIC DAMAGE taken into PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION, respectively. Effects that ignore DEFENSE ignore FORTITUDE instead. Replaces all ACTIONS with CHASTEN, SUPPLICATE, DISCERN, and ATONE. Enables the use of EDICTS. Effects that replenish HEALTH or MANA directly will instead taint TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 1.25% into TAINTED SOUL for every HEALTH or MANA replenished. When TARNISHED SIN is higher than EMPYREAN VIRTUE, raises MALEDICTION and DISGRACE by half the difference. When EMPYREAN VIRTUE is higher than TARNISHED SIN, raises BENEDICTION and GRACE by half the difference. Raises BENEDICTION and DISGRACE by the entity's TAINTED SOUL. Upon exiting this state, exits the HEAVENLY CHOIRS and IMMACULATE, sets REVELATION and FORTITUDE to 0, and consumes all RESOURCES, then sets MAX HEALTH to MAX ENLIGHTENMENT and MAX ENLIGHTENMENT to 0, restores RESOURCES equal to the ENLIGHTENMENT consumed, gains SACRED FLAMES equal to the other RESOURCES consumed, raises STRENGTH by the REVELATION lowered this way and DEFENSE by the FORTITUDE lowered this way, then, finally, enters CUTOFF WINGS.",
+                "interaction": "While active, the player's panel changes. The ENLIGHTENMENT bar replaces the ones of HEALTH and MANA, and REVELATION and FORTITUDE replace STRENGTH and DEFENSE. Below them is the name of the current one of the HEAVENLY CHOIRS. Beside the bar, a column of nine symbols shows the EDICTS, from EDICT OF ANGELS at the top to EDICT OF SERAPHIM at the bottom. Locked symbols are faded, unlocked ones are dark gold, and enabled ones glow in white. The bar of EMPYREAN VIRTUE, TARNISHED SIN, and TAINTED SOUL appears at the bottom of both players' panels."
             },
             "cutoffWings": {
                 "name": "CUTOFF WINGS",
@@ -1335,7 +1398,7 @@
             "spiritualOrdinance": {
                 "name": "SPIRITUAL ORDINANCES",
                 "title": "Spiritual Ordinances",
-                "description": "Includes MALEDICTION, BENEDICTION, GRACE, and DISGRACE. All different source types of SPIRITUAL ORDINANCES stack multiplicatively.",
+                "description": "Includes MALEDICTION, BENEDICTION, GRACE, and DISGRACE. Values from the same source are added together, and those from different sources stack multiplicatively.",
                 "interaction": "While on ASCENDANCE OF SPIRIT, replace the DAMAGE MODIFIERS on the player's panel, with the same icons: a sword for MALEDICTION, arrows pointing down for BENEDICTION, a shield for GRACE, and a cracked heart for DISGRACE."
             },
             "malediction": {
@@ -1371,7 +1434,8 @@
             "penitence": {
                 "name": "PENITENCE",
                 "title": "Penitence",
-                "description": "Lowers REVELATION by the entity's PENITENCE. At TURN END, loses all PENITENCE on self and tarnishes 0.25% of the entity's EMPYREAN VIRTUE for every PENITENCE lost."
+                "description": "Lowers REVELATION by the entity's PENITENCE. At TURN END, loses all PENITENCE on self and tarnishes 0.25% of the entity's EMPYREAN VIRTUE for every PENITENCE lost.",
+                "interaction": "REVELATION turns redder the more PENITENCE lowers it."
             },
             "supplicate": {
                 "name": "SUPPLICATE",
@@ -1381,7 +1445,8 @@
             "immaculate": {
                 "name": "IMMACULATE",
                 "title": "Immaculate",
-                "description": "⌊Lowers⌋ FORTITUDE by a percentage of itself equivalent to the BATTLEFIELD's DEFILEMENT. At TURN START, exits this state."
+                "description": "⌊Lowers⌋ FORTITUDE by a percentage of itself equivalent to the BATTLEFIELD's DEFILEMENT. At TURN START, exits this state.",
+                "interaction": "FORTITUDE turns redder the more IMMACULATE lowers it."
             },
             "discern": {
                 "name": "DISCERN",
@@ -1391,7 +1456,8 @@
             "inspiration": {
                 "name": "INSPIRATION",
                 "title": "Inspiration",
-                "description": "Raises REVELATION and FORTITUDE, alternating, starting with REVELATION, for every INSPIRATION on self. At TURN END, loses all INSPIRATION on self, then consecrates 2.5% of the BATTLEFIELD's DEFILEMENT for every INSPIRATION lost."
+                "description": "Raises REVELATION and FORTITUDE, alternating, starting with REVELATION, for every INSPIRATION on self. At TURN END, loses all INSPIRATION on self, then consecrates 2.5% of the BATTLEFIELD's DEFILEMENT for every INSPIRATION lost.",
+                "interaction": "While the player has any, the frame around REVELATION and FORTITUDE glows."
             },
             "atone": {
                 "name": "ATONE",
@@ -1407,7 +1473,7 @@
                 "name": "EDICTS",
                 "title": "Edicts",
                 "description": "Includes EDICT OF ANGELS, EDICT OF ARCHANGELS, EDICT OF PRINCIPALITIES, EDICT OF POWERS, EDICT OF VIRTUES, EDICT OF DOMINIONS, EDICT OF THRONES, EDICT OF CHERUBIM, and EDICT OF SERAPHIM. Multiple EDICTS may be enabled at a time.",
-                "interaction": "While on ASCENDANCE OF SPIRIT, a column of nine symbols appears in the player's panel, one for each of the EDICTS, from EDICT OF ANGELS at the top to EDICT OF SERAPHIM at the bottom. Locked symbols are faded. Clicking an unlocked symbol enables it, and clicking it again disables it. On the keyboard, in Edicts mode, 1 to 9 do the same, in order from the top."
+                "interaction": "While on ASCENDANCE OF SPIRIT, clicking an unlocked symbol enables it, and clicking it again disables it. On the keyboard, in Edicts mode, 1 to 9 do the same, in order from the top."
             },
             "first": {
                 "name": "HEAVENLY CHOIR: THE FIRST",
@@ -1477,7 +1543,7 @@
             "virtues": {
                 "name": "EDICT OF VIRTUES",
                 "title": "Edict of Virtues",
-                "description": "When using ACTIONS, if not already a FREE ACTION, defiles 10% of the BATTLEFIELD's PROVIDENCE to become a FREE ACTION. Increases the PROVIDENCE defiled by 10% for every time this effect has triggered on the current TURN. Does not activate if the BATTLEFIELD does not have enough PROVIDENCE.",
+                "description": "After using ACTIONS, if not already a FREE ACTION, defiles 10% of the BATTLEFIELD's PROVIDENCE to become a FREE ACTION. Increases the PROVIDENCE defiled by 10% for every time this effect has triggered on the current TURN. Does not activate if the BATTLEFIELD does not have enough PROVIDENCE.",
                 "interaction": "The number on its symbol shows how many times it has triggered on the current TURN."
             },
             "sixth": {
@@ -1488,12 +1554,13 @@
             "dominions": {
                 "name": "EDICT OF DOMINIONS",
                 "title": "Edict of Dominions",
-                "description": "When using CHASTEN, lowers HALLOWED ECHOES by 10%. When using SUPPLICATE, raises HALLOWED ECHOES by 10%. When using DISCERN, inverts HALLOWED ECHOES."
+                "description": "After using CHASTEN, lowers HALLOWED ECHOES by 10%. After using SUPPLICATE, raises HALLOWED ECHOES by 10%. After using DISCERN, inverts HALLOWED ECHOES."
             },
             "hallowedEchoes": {
                 "name": "HALLOWED ECHOES",
                 "title": "Hallowed Echoes",
-                "description": "Starts at 0%. Can go from -50% to 50%. Raises MALEDICTION and DISGRACE equal to the entity's HALLOWED ECHOES lower than 0%. Raises BENEDICTION and GRACE equal to the entity's HALLOWED ECHOES higher than 0%. At TURN START, or upon exiting the HEAVENLY CHOIRS, sets HALLOWED ECHOES to 0%."
+                "description": "Starts at 0%. Can go from -50% to 50%. Raises MALEDICTION and DISGRACE equal to the entity's HALLOWED ECHOES lower than 0%. Raises BENEDICTION and GRACE equal to the entity's HALLOWED ECHOES higher than 0%. At TURN START, or upon exiting the HEAVENLY CHOIRS, sets HALLOWED ECHOES to 0%.",
+                "interaction": "From HEAVENLY CHOIR: THE SIXTH onward, its bar appears on the player's panel, below the CODEX OF BLASPHEMY when there is one. It fills to the left of the center while below 0%, and to the right while above it."
             },
             "seventh": {
                 "name": "HEAVENLY CHOIR: THE SEVENTH",
@@ -1503,7 +1570,7 @@
             "thrones": {
                 "name": "EDICT OF THRONES",
                 "title": "Edict of Thrones",
-                "description": "When using CHASTEN, SUPPLICATE, or DISCERN, adds BLASPHEMY OF YESTERDAY, BLASPHEMY OF TODAY, or BLASPHEMY OF TOMORROW to the CODEX OF BLASPHEMY, respectively."
+                "description": "After using CHASTEN, SUPPLICATE, or DISCERN, adds BLASPHEMY OF YESTERDAY, BLASPHEMY OF TODAY, or BLASPHEMY OF TOMORROW to the CODEX OF BLASPHEMY, respectively."
             },
             "codexOfBlasphemy": {
                 "name": "CODEX OF BLASPHEMY",
@@ -1575,7 +1642,8 @@
             "eyeOfHeavens": {
                 "name": "EYE OF HEAVENS",
                 "title": "Eye of Heavens",
-                "description": "Can be CLOSED or OPEN. Awakens as OPEN. While awakened, adds RECKONING to the current ROUND cycle after ROUND START."
+                "description": "Can be CLOSED or OPEN. Awakens as OPEN. While awakened, adds RECKONING to the current ROUND cycle after ROUND START.",
+                "interaction": "Appears as a diamond-shaped eye at the center of the BATTLEFIELD's bar. While OPEN, it glows in gold, with a vertical pupil. While CLOSED, or before it awakens, it is dim and shut."
             },
             "reckoning": {
                 "name": "RECKONING",

@@ -295,6 +295,9 @@ When the order of the effects changes the outcome, write them in the order they 
 - This includes when a value is measured: a value changed by an earlier effect is read as already changed.
 - Use "then" or "before" when the order could be missed.
 - Effects whose order does not change the outcome may go in any order.
+- For effects of using ACTIONS, use "when" if they happen as part of the ACTION, and "after" if they happen once it is done.
+    - Good: "When using ATTACK, spends all RADIANCE to increase the final damage dealt."
+    - Good: "After using OFFENSIVE ACTIONS, sets RECOLLECTION to 0%."
 
 ## Rule 22
 
@@ -333,3 +336,10 @@ Write it in this order, leaving out what does not apply:
 
 - Bad: "Opened by the Glossary button at the top of the screen or by pressing G."
 - Good: "Opened by the Glossary button at the top of the screen. […] On the keyboard, G opens it, and Esc closes it."
+
+## Rule 26
+
+General entries do not mention specific effects outside of their "Includes" lists, to avoid spoilers. Describe the interaction in the entry of the specific effect instead.
+
+- Bad: "Changes to SONORITY happen after the effects of the ACTION." (in ACTIONS)
+- Good: "After using DEFENSIVE ACTIONS, raises the entity's SONORITY by 15%." (in SONORITY)

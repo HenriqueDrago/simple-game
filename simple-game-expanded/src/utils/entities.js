@@ -2251,12 +2251,12 @@ export function canUseAction(prev, entityKey, action) {
     const states = entity.states;
 
     // Exclusive Overriding Ultimate States
-    if (states[effectKeys.THERMAL_OVERLOAD]) {
-        return action === actionKeys.MELTDOWN;
-    }
-
     if (states[effectKeys.ANOINTED_PROXY]) {
         return action === actionKeys.JUDGEMENT;
+    }
+
+    if (states[effectKeys.THERMAL_OVERLOAD]) {
+        return action === actionKeys.MELTDOWN;
     }
 
     // Reject ultimate actions if their corresponding state overrides are not active
@@ -2493,12 +2493,12 @@ export function getActions(prev, entityKey) {
     const states = entity.states;
 
     // Ultimate Action Overrides
-    if (states[effectKeys.THERMAL_OVERLOAD]) {
-        return [actionKeys.MELTDOWN];
-    }
-
     if (states[effectKeys.ANOINTED_PROXY]) {
         return [actionKeys.JUDGEMENT];
+    }
+
+    if (states[effectKeys.THERMAL_OVERLOAD]) {
+        return [actionKeys.MELTDOWN];
     }
 
     // Boundary of Self Actions

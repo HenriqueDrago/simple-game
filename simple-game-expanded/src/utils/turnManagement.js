@@ -28,7 +28,6 @@ import {
     getCurrActivePlayer,
     getOtherEntity,
     getProvForVirtues,
-    getVirtue,
     isChoirActive,
     isEdictActive,
     isElementActive,
@@ -1400,9 +1399,9 @@ export function processExtraTurn(prev, agentKey, action) {
 
     let isFreeAction = FREE_ACTIONS.includes(action);
 
-    const isAbandoned =
-        getVirtue(extractEntity(prev, entityKeys.PLAYER_ONE)) <= 0 ||
-        getVirtue(extractEntity(prev, entityKeys.PLAYER_TWO)) <= 0;
+    const isAbandoned = Object.values(post.entities).some(
+        ({ states }) => states[effectKeys.ABANDONED_BY_GRACE],
+    );
 
     const tempAgent = extractEntity(post, agentKey);
     if (
@@ -1453,9 +1452,9 @@ export function processPlan(prev, agentKey, action) {
 
     let isFreeAction = FREE_ACTIONS.includes(action);
 
-    const isAbandoned =
-        getVirtue(extractEntity(prev, entityKeys.PLAYER_ONE)) <= 0 ||
-        getVirtue(extractEntity(prev, entityKeys.PLAYER_TWO)) <= 0;
+    const isAbandoned = Object.values(post.entities).some(
+        ({ states }) => states[effectKeys.ABANDONED_BY_GRACE],
+    );
 
     const tempAgent = extractEntity(post, agentKey);
     if (
