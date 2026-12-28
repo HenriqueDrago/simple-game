@@ -131,7 +131,7 @@ export const constants = Object.freeze({
     BASE_HEALTH: 20,
     BASE_MANA: 10,
 
-    ACC_STARBLIGHT_CONVERSION: 2.5,
+    STARBLIGHT_CONVERSION: 2.5,
 
     // Sonority
     BABEL_RATE: 1 / 10,
@@ -167,7 +167,6 @@ export const constants = Object.freeze({
 
     GRAVITATION_GAIN: 2.5,
     MAX_GRAVITATION: 100,
-    MAX_ACCRETION: 100,
 
     INITIAL_POINTS_AVAILABLE: 10,
     SP_ATTACK_COST: 0.6,
@@ -430,7 +429,6 @@ export const VOYAGER_ENTRIES = {
     [effectKeys.GRAVITATION]: entryTypes.FIXED_RESOURCE,
     [effectKeys.EVENT_HORIZON]: entryTypes.STATE,
     [effectKeys.SINGULARITY]: entryTypes.BATTLE_PHASE,
-    [effectKeys.ACCRETION]: entryTypes.FIXED_RESOURCE,
     [effectKeys.STARGATE]: entryTypes.RANKED_RESOURCE,
     [effectKeys.CONSTELLATION]: entryTypes.RANKED_RESOURCE,
     [effectKeys.AZURE_CONSTELLATION]: entryTypes.RANKED_RESOURCE,
@@ -920,7 +918,6 @@ export const FIXED_RESOURCES = [
     effectKeys.BAD_OMEN,
     effectKeys.RECOLLECTION,
     effectKeys.GRAVITATION,
-    effectKeys.ACCRETION,
     effectKeys.IRRADIATION,
     effectKeys.LUNACY,
     effectKeys.HALLOWED_ECHOES,

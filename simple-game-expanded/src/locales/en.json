@@ -188,7 +188,7 @@
             "turnEnd": {
                 "name": "TURN END",
                 "title": "Turn End",
-                "description": "A TURN subphase where certain effects are applied. In this subphase, combat effects are applied in the following order: SACRED FLAMES, INSPIRATION, MARTYR, SACRILEGE, PENITENCE, MOTES OF RUIN, BAD OMEN, PERMAFROST, FRIGID BLOOD, SHATTERED, MANA OVERFLOW, DISSONANCE, RADIANCE, MOONSHINE, GRAVITATION, ACCRETION, STARBREACH, CONSTELLATION, AZURE CONSTELLATION, and CRIMSON CONSTELLATION."
+                "description": "A TURN subphase where certain effects are applied. In this subphase, combat effects are applied in the following order: SACRED FLAMES, INSPIRATION, MARTYR, SACRILEGE, PENITENCE, MOTES OF RUIN, BAD OMEN, PERMAFROST, FRIGID BLOOD, SHATTERED, MANA OVERFLOW, DISSONANCE, RADIANCE, MOONSHINE, GRAVITATION, ACCRETION, CONSTELLATION, AZURE CONSTELLATION, and CRIMSON CONSTELLATION."
             },
             "extraTurn": {
                 "name": "EXTRA TURN",
@@ -234,7 +234,7 @@
             "limitedResource": {
                 "name": "LIMITED RESOURCES",
                 "title": "Limited Resources",
-                "description": "A subset of RESOURCES made up of each {fill} and the {cap} that limits it. Includes HEALTH, PERMAFROST, FRIGID BLOOD, and BLOOD SACRIFICE, capped by MAX HEALTH; UNRELENTING SHADOWS, capped by MAX UNRELENTING SHADOWS; PAST MEMORIES and MANA, capped by MAX MANA; and ENLIGHTENMENT, capped by MAX ENLIGHTENMENT. When LIMITED RESOURCES are restored, each {fill} is restored in this order. When they are consumed, each {fill} is consumed in reverse order. When consuming LIMITED RESOURCES, consumes their corresponding OVERFLOW RESOURCES first. When restoring LIMITED RESOURCES above the limit, if they have an overflow rule, follows that rule; otherwise, continues to the following RESOURCES on the list. When LIMITED RESOURCES are capped at 0, does not restore them; instead, continues to the following RESOURCES on the list. When a {cap} falls below the amount it holds, the excess is lost, starting with HEALTH or MANA, then the ones {clogging} their bar.",
+                "description": "A subset of RESOURCES made up of each {fill} and the {cap} that limits it. Includes HEALTH, PERMAFROST, FRIGID BLOOD, and BLOOD SACRIFICE, capped by MAX HEALTH; UNRELENTING SHADOWS, capped by MAX UNRELENTING SHADOWS; ESSENCE OF YORE and MANA, capped by MAX MANA; and ENLIGHTENMENT, capped by MAX ENLIGHTENMENT. When LIMITED RESOURCES are restored, each {fill} is restored in this order. When they are consumed, each {fill} is consumed in reverse order. When consuming LIMITED RESOURCES, consumes their corresponding OVERFLOW RESOURCES first. When restoring LIMITED RESOURCES above the limit, if they have an overflow rule, follows that rule; otherwise, continues to the following RESOURCES on the list. When LIMITED RESOURCES are capped at 0, does not restore them; instead, continues to the following RESOURCES on the list. When a {cap} falls below the amount it holds, the excess is lost, starting with HEALTH or MANA, then the ones {clogging} their bar.",
                 "interaction": "Appear as bars on the player's panel, one for each {cap}. The length of a bar is its {cap}, the colored part is the {current} amount of its {fill}, and the empty part is what is {missing}. The numbers above the bar show the amount held and the {cap}. When more than one {fill} has the same {cap}, they share the bar, one after the other, each in its own color, in the order they are lost when the {cap} falls. The added ones are {clogging} it, so they leave less of it {missing}."
             },
             "currHp": {
@@ -278,7 +278,7 @@
             "fixedResource": {
                 "name": "FIXED RESOURCES",
                 "title": "Fixed Resources",
-                "description": "A subset of RESOURCES that vary within a fixed range and are displayed as percentages. Includes DIVINE SPARK, FLAME OF DIVINITY, OVERHEAT, DYNAMO, SONORITY, BAD OMEN, RECOLLECTION, GRAVITATION, ACCRETION, IRRADIATION, LUNACY, and HALLOWED ECHOES.",
+                "description": "A subset of RESOURCES that vary within a fixed range and are displayed as percentages. Includes DIVINE SPARK, FLAME OF DIVINITY, OVERHEAT, DYNAMO, SONORITY, BAD OMEN, RECOLLECTION, GRAVITATION, IRRADIATION, LUNACY, and HALLOWED ECHOES.",
                 "interaction": "Each one the player has appears in a list beside their HEALTH and MANA bars, as a bar with its percentage."
             },
             "mitigationResource": {
@@ -290,7 +290,7 @@
             "rankedResource": {
                 "name": "RANKED RESOURCES",
                 "title": "Ranked Resources",
-                "description": "A subset of RESOURCES that are rank-based and displayed as Roman numerals. Includes STARBREACH, CONSTELLATION, AZURE CONSTELLATION, CRIMSON CONSTELLATION, and BURDEN OF STIGMA.",
+                "description": "A subset of RESOURCES that are rank-based and displayed as Roman numerals. Includes ACCRETION, CONSTELLATION, AZURE CONSTELLATION, CRIMSON CONSTELLATION, and BURDEN OF STIGMA.",
                 "interaction": "Each one the player has appears in a list beside their HEALTH and MANA bars, with its rank."
             },
             "jointResource": {
@@ -382,8 +382,8 @@
             "state": {
                 "name": "STATES",
                 "title": "States",
-                "description": "A persistent effect that applies only to a single entity. Includes GUARDING, TUTORIAL, CEREMONIAL, RADIANT, UMBRAL CORE, BLEAK DECEPTION, DARK EMBRACE, DIMMING DARKNESS, ARMORED DEPLOYMENT, WEAPONS DEPLOYED, THERMAL OVERLOAD, RESONANT, VISIONARY, STARGAZER, EVENT HORIZON, SELENIAN, PRISMATIC, MOON DEW, GIBBOUS, ABANDONED BY GRACE, ANOINTED PROXY, ASCENDANCE OF SPIRIT, BOUNDARY OF SELF, CUTOFF WINGS, and IMMACULATE. When exiting all STATES, resolves their exit effects in the following order: VISIONARY, STARGAZER, RESONANT, SELENIAN, UMBRAL CORE, ASCENDANCE OF SPIRIT, and WEAPONS DEPLOYED.",
-                "unlockedDescription": "A persistent effect that applies only to a single entity. Includes GUARDING, TUTORIAL, TIME IMMEMORIAL, CEREMONIAL, RADIANT, UMBRAL CORE, BLEAK DECEPTION, DARK EMBRACE, DIMMING DARKNESS, ARMORED DEPLOYMENT, WEAPONS DEPLOYED, THERMAL OVERLOAD, RESONANT, VISIONARY, STARGAZER, EVENT HORIZON, SELENIAN, PRISMATIC, MOON DEW, GIBBOUS, ABANDONED BY GRACE, ANOINTED PROXY, ASCENDANCE OF SPIRIT, BOUNDARY OF SELF, CUTOFF WINGS, and IMMACULATE. When exiting all STATES, resolves their exit effects in the following order: VISIONARY, STARGAZER, RESONANT, SELENIAN, UMBRAL CORE, ASCENDANCE OF SPIRIT, and WEAPONS DEPLOYED.",
+                "description": "A persistent effect that applies only to a single entity. Includes GUARDING, TUTORIAL, CEREMONIAL, RADIANT, UMBRAL CORE, BLEAK DISAPPOINTMENT, DARK EMBRACE, DIMMING DARKNESS, ARMORED DEPLOYMENT, WEAPONS DEPLOYED, THERMAL OVERLOAD, RESONANT, VISIONARY, STARGAZER, EVENT HORIZON, SELENIAN, PRISMATIC, MOON DEW, GIBBOUS, ABANDONED BY GRACE, ANOINTED PROXY, ASCENDANCE OF SPIRIT, BOUNDARY OF SELF, SEVERED WINGS, and IMMACULATE. When exiting all STATES, resolves their exit effects in the following order: VISIONARY, STARGAZER, RESONANT, SELENIAN, UMBRAL CORE, ASCENDANCE OF SPIRIT, and WEAPONS DEPLOYED.",
+                "unlockedDescription": "A persistent effect that applies only to a single entity. Includes GUARDING, TUTORIAL, TIME IMMEMORIAL, CEREMONIAL, RADIANT, UMBRAL CORE, BLEAK DISAPPOINTMENT, DARK EMBRACE, DIMMING DARKNESS, ARMORED DEPLOYMENT, WEAPONS DEPLOYED, THERMAL OVERLOAD, RESONANT, VISIONARY, STARGAZER, EVENT HORIZON, SELENIAN, PRISMATIC, MOON DEW, GIBBOUS, ABANDONED BY GRACE, ANOINTED PROXY, ASCENDANCE OF SPIRIT, BOUNDARY OF SELF, SEVERED WINGS, and IMMACULATE. When exiting all STATES, resolves their exit effects in the following order: VISIONARY, STARGAZER, RESONANT, SELENIAN, UMBRAL CORE, ASCENDANCE OF SPIRIT, and WEAPONS DEPLOYED.",
                 "interaction": "The name of each one the player is on appears above their bars. Some also change the color of the panel's border."
             },
             "condition": {
@@ -592,11 +592,11 @@
             "umbralCore": {
                 "name": "UMBRAL CORE",
                 "title": "Umbral Core",
-                "description": "Replaces all ACTIONS with BLACK MAYHEM, SHADOW MANTLE, RITUAL OF ASH, and DARK PROMISE. Upon exiting this state, consumes all UNRELENTING SHADOWS on self, extinguishes all SHADOWFLAME, LINGERING EMBER, and CINDERS, sets MAX UNRELENTING SHADOWS to 0, then restores RESOURCES on self equal to the UNRELENTING SHADOWS consumed plus the SHADOWFLAME and ⌊half⌋ the LINGERING EMBER extinguished. When losing all SHADOWFLAME and LINGERING EMBER due to external effects, exits this state and enters BLEAK DECEPTION."
+                "description": "Replaces all ACTIONS with BLACK MAYHEM, SHADOW MANTLE, RITUAL OF ASH, and DARK PROMISE. Upon exiting this state, consumes all UNRELENTING SHADOWS on self, extinguishes all SHADOWFLAME, LINGERING EMBER, and CINDERS, sets MAX UNRELENTING SHADOWS to 0, then restores RESOURCES on self equal to the UNRELENTING SHADOWS consumed plus the SHADOWFLAME and ⌊half⌋ the LINGERING EMBER extinguished. When losing all SHADOWFLAME and LINGERING EMBER due to external effects, exits this state and enters BLEAK DISAPPOINTMENT."
             },
             "bleakDeception": {
-                "name": "BLEAK DECEPTION",
-                "title": "Bleak Deception",
+                "name": "BLEAK DISAPPOINTMENT",
+                "title": "Bleak Disappointment",
                 "description": "Cannot use SHADOW PACT. Cannot exit this state."
             },
             "shadowflame": {
@@ -778,7 +778,7 @@
             "visionary": {
                 "name": "VISIONARY",
                 "title": "Visionary",
-                "description": "Enables the RUNIC ARRAY. After using GUARD, HEAL, or SPECIAL ATTACK, adds RUNE OF URD, RUNE OF VERDANDI, or RUNE OF SKULD to the RUNIC ARRAY, respectively. When using GUARD, gains PRECOGNITION equal to 30% of MAX MANA instead of replenishing {missing} MANA. Upon exiting this state, detonates all RUNES, starting from the oldest, then converts all PAST MEMORIES into MANA.",
+                "description": "Enables the RUNIC ARRAY. After using GUARD, HEAL, or SPECIAL ATTACK, adds RUNE OF URD, RUNE OF VERDANDI, or RUNE OF SKULD to the RUNIC ARRAY, respectively. When using GUARD, gains PRECOGNITION equal to 30% of MAX MANA instead of replenishing {missing} MANA. Upon exiting this state, detonates all RUNES, starting from the oldest, then converts all ESSENCE OF YORE into MANA.",
                 "interaction": "While active, the RUNIC ARRAY appears on the player's panel as three slots. New RUNES are added on the left, and the oldest is on the right. GUARD, HEAL, and SPECIAL ATTACK take the color of the RUNES they add."
             },
             "runicArray": {
@@ -794,7 +794,7 @@
             "urd": {
                 "name": "RUNE OF URD",
                 "title": "Rune of Urd",
-                "description": "Gained from GUARD. Upon acquisition: Raises RECOLLECTION by 50%. While on the RUNIC ARRAY: ⌊Lowers⌋ DEFENSE by 30% of itself. Upon detonation: Converts {current} MANA equal to 30% of MAX MANA into PAST MEMORIES.",
+                "description": "Gained from GUARD. Upon acquisition: Raises RECOLLECTION by 50%. While on the RUNIC ARRAY: ⌊Lowers⌋ DEFENSE by 30% of itself. Upon detonation: Converts {current} MANA equal to 30% of MAX MANA into ESSENCE OF YORE.",
                 "interaction": "While on the RUNIC ARRAY, colors DEFENSE in cyan."
             },
             "recollection": {
@@ -808,9 +808,9 @@
                 "description": "When MANA falls below MAX MANA, spends PRECOGNITION to replenish the entity's {missing} MANA. When using SPECIAL ATTACK or HEAL, PRECOGNITION counts as MANA and is spent first."
             },
             "pastMemories": {
-                "name": "PAST MEMORIES",
-                "title": "Past Memories",
-                "description": "Capped by MAX MANA. Cannot be replenished. {Clogs} the MANA bar. Counts as MANA. When consuming MANA, consumes PAST MEMORIES last. Raises STRENGTH by the entity's PAST MEMORIES.",
+                "name": "ESSENCE OF YORE",
+                "title": "Essence of Yore",
+                "description": "Capped by MAX MANA. Cannot be replenished. {Clogs} the MANA bar. Counts as MANA. When consuming MANA, consumes ESSENCE OF YORE last. Raises STRENGTH by the entity's ESSENCE OF YORE.",
                 "interaction": "Fills part of the MANA bar in purple, after the MANA, and its amount appears in parentheses. Colors STRENGTH in purple."
             },
             "verdandi": {
@@ -860,7 +860,7 @@
             "stargazer": {
                 "name": "STARGAZER",
                 "title": "Stargazer",
-                "description": "Adds STARFALL to the current ROUND cycle after the entity's TURN. Enables assigning STARS. Upon exiting this state, loses all STARS and sets STARBREACH, CONSTELLATION, AZURE CONSTELLATION, and CRIMSON CONSTELLATION ranks to 0.",
+                "description": "Adds STARFALL to the current ROUND cycle after the entity's TURN. Enables assigning STARS. Upon exiting this state, loses all STARS and sets ACCRETION, CONSTELLATION, AZURE CONSTELLATION, and CRIMSON CONSTELLATION ranks to 0.",
                 "interaction": "While active, an extra panel appears inside the player's panel, beside their HEALTH and MANA bars. The top shows how many GRAY STARS and WHITE STARS the player has. Below it, each color has its own row, with a minus button, the amount assigned, and a plus button. The small numbers beside each star show how many are normal, at the top, and how many are {augmented}, at the bottom."
             },
             "star": {
@@ -938,7 +938,7 @@
             "gravitation": {
                 "name": "GRAVITATION",
                 "title": "Gravitation",
-                "description": "Capped at 100%. Raises DAMAGE BONUS by the entity's GRAVITATION. When raising GRAVITATION above 100%, raises the entity's ACCRETION instead. At 100% GRAVITATION, spends all GRAVITATION to enter EVENT HORIZON. At TURN END, sets GRAVITATION to 0%."
+                "description": "Capped at 100%. Raises DAMAGE BONUS by the entity's GRAVITATION. When raising GRAVITATION above 100%, raises ACCRETION rank on self for every 2.5% excess. At 100% GRAVITATION, spends all GRAVITATION to enter EVENT HORIZON. At TURN END, sets GRAVITATION to 0%."
             },
             "eventHorizon": {
                 "name": "EVENT HORIZON",
@@ -950,15 +950,10 @@
                 "title": "Singularity",
                 "description": "Counts as an EXTRA TURN. Added to the current ROUND cycle after the corresponding entity's STARFALL. Cannot assign STARS during this phase."
             },
-            "accretion": {
+            "starblight": {
                 "name": "ACCRETION",
                 "title": "Accretion",
-                "description": "Capped at 100%. Raises DAMAGE BONUS by the entity's ACCRETION. When raising ACCRETION above 100%, raises STARBREACH rank on self for every 2.5% excess. At TURN END, sets ACCRETION to 0%."
-            },
-            "starblight": {
-                "name": "STARBREACH",
-                "title": "Starbreach",
-                "description": "When dealing PHYSICAL DAMAGE, ignores a portion of the target's DEFENSE equal to the entity's STARBREACH rank. At TURN END, sets STARBREACH rank to 0."
+                "description": "When dealing PHYSICAL DAMAGE, ignores a portion of the target's DEFENSE equal to the entity's ACCRETION rank. At TURN END, sets ACCRETION rank to 0."
             },
             "constellation": {
                 "name": "CONSTELLATION",
@@ -1374,12 +1369,12 @@
             "ascendanceOfSpirit": {
                 "name": "ASCENDANCE OF SPIRIT",
                 "title": "Ascendance of Spirit",
-                "description": "Cannot die. Replaces HEALTH and MANA with ENLIGHTENMENT. Replaces DAMAGE MODIFIERS with SPIRITUAL ORDINANCES. Converts PHYSICAL DAMAGE, PIERCING DAMAGE, TRUE DAMAGE, and LUNIC DAMAGE taken into PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION, respectively. Effects that ignore DEFENSE ignore FORTITUDE instead. Replaces all ACTIONS with CHASTEN, SUPPLICATE, DISCERN, and ATONE. Enables the use of EDICTS. Effects that replenish HEALTH or MANA directly will instead taint TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 1.25% into TAINTED SOUL for every HEALTH or MANA replenished. When TARNISHED SIN is higher than EMPYREAN VIRTUE, raises MALEDICTION and DISGRACE by half the difference. When EMPYREAN VIRTUE is higher than TARNISHED SIN, raises BENEDICTION and GRACE by half the difference. Raises BENEDICTION and DISGRACE by the entity's TAINTED SOUL. Upon exiting this state, exits the HEAVENLY CHOIRS and IMMACULATE, sets REVELATION and FORTITUDE to 0, and consumes all RESOURCES, then sets MAX HEALTH to MAX ENLIGHTENMENT and MAX ENLIGHTENMENT to 0, restores RESOURCES equal to the ENLIGHTENMENT consumed, gains SACRED FLAMES equal to the other RESOURCES consumed, raises STRENGTH by the REVELATION lowered this way and DEFENSE by the FORTITUDE lowered this way, then, finally, enters CUTOFF WINGS.",
+                "description": "Cannot die. Replaces HEALTH and MANA with ENLIGHTENMENT. Replaces DAMAGE MODIFIERS with SPIRITUAL ORDINANCES. Converts PHYSICAL DAMAGE, PIERCING DAMAGE, TRUE DAMAGE, and LUNIC DAMAGE taken into PHYSICAL TRIBULATION, MENTAL TRIBULATION, SPIRITUAL TRIBULATION, and CELESTIAL TRIBULATION, respectively. Effects that ignore DEFENSE ignore FORTITUDE instead. Replaces all ACTIONS with CHASTEN, SUPPLICATE, DISCERN, and ATONE. Enables the use of EDICTS. Effects that replenish HEALTH or MANA directly will instead taint TARNISHED SIN and EMPYREAN VIRTUE in proportion to their current values, converting a total of 1.25% into TAINTED SOUL for every HEALTH or MANA replenished. When TARNISHED SIN is higher than EMPYREAN VIRTUE, raises MALEDICTION and DISGRACE by half the difference. When EMPYREAN VIRTUE is higher than TARNISHED SIN, raises BENEDICTION and GRACE by half the difference. Raises BENEDICTION and DISGRACE by the entity's TAINTED SOUL. Upon exiting this state, exits the HEAVENLY CHOIRS and IMMACULATE, sets REVELATION and FORTITUDE to 0, and consumes all RESOURCES, then sets MAX HEALTH to MAX ENLIGHTENMENT and MAX ENLIGHTENMENT to 0, restores RESOURCES equal to the ENLIGHTENMENT consumed, gains SACRED FLAMES equal to the other RESOURCES consumed, raises STRENGTH by the REVELATION lowered this way and DEFENSE by the FORTITUDE lowered this way, then, finally, enters SEVERED WINGS.",
                 "interaction": "While active, the player's panel changes. The ENLIGHTENMENT bar replaces the ones of HEALTH and MANA, and REVELATION and FORTITUDE replace STRENGTH and DEFENSE. Below them is the name of the current one of the HEAVENLY CHOIRS. Beside the bar, a column of nine symbols shows the EDICTS, from EDICT OF ANGELS at the top to EDICT OF SERAPHIM at the bottom. Locked symbols are faded, unlocked ones are dark gold, and enabled ones glow in white. The bar of EMPYREAN VIRTUE, TARNISHED SIN, and TAINTED SOUL appears at the bottom of both players' panels."
             },
             "cutoffWings": {
-                "name": "CUTOFF WINGS",
-                "title": "Cutoff Wings",
+                "name": "SEVERED WINGS",
+                "title": "Severed Wings",
                 "description": "Cannot use AEGIS. Cannot exit this state."
             },
             "tribulationType": {

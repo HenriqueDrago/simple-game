@@ -824,14 +824,6 @@ export function commitTurn(prev, currActorKey, nextActorKey) {
         };
     }
 
-    // Accretion
-    if (draftCurrActor[effectKeys.ACCRETION] > 0) {
-        draftCurrActor = {
-            ...draftCurrActor,
-            [effectKeys.ACCRETION]: 0,
-        };
-    }
-
     // Stargate
     if (draftCurrActor[effectKeys.STARGATE] > 0) {
         draftCurrActor = {

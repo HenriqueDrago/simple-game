@@ -256,7 +256,6 @@ export const effectKeys = Object.freeze({
     PROPHECY_OF_DOOM: "prophecyOfDoom",
 
     EVENT_HORIZON: "eventHorizon",
-    ACCRETION: "accretion",
 
     SIMPLE_GAME: "simpleGame",
     CONTROLLER: "controller",

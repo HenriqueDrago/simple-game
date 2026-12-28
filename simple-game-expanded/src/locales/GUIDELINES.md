@@ -68,7 +68,7 @@ Use the verb pair that matches the kind of value being changed (increase / decre
 | DAMAGE MODIFIERS, SPIRITUAL ORDINANCES | raises / lowers |
 | ATTRIBUTES | raises / lowers |
 
-- Good: "Restores RESOURCES.", "Replenishes ENLIGHTENMENT.", "Gains MOONSHINE.", "Raises DYNAMO by 10%.", "Raises STARBREACH rank by I.", "Lowers WEAKNESS by 10%.", "Raises STRENGTH by 1."
+- Good: "Restores RESOURCES.", "Replenishes ENLIGHTENMENT.", "Gains MOONSHINE.", "Raises DYNAMO by 10%.", "Raises ACCRETION rank by I.", "Lowers WEAKNESS by 10%.", "Raises STRENGTH by 1."
 
 Exceptions:
 
@@ -83,7 +83,7 @@ Exceptions:
 - In SHADOW SORCERER entries, use "burns" for removing resources, unless the resource cannot be burned, or it is part of a list that includes a resource that cannot be burned; in those cases, use "extinguishes".
   - Example: "Burns RESOURCES on all entities.", "Extinguishes all SHADOWFLAME on self."
 - When several ranked resources share one operation, list them and write "ranks" once at the end instead of repeating "rank" after each.
-  - Example: "Sets STARBREACH, CONSTELLATION, AZURE CONSTELLATION, and CRIMSON CONSTELLATION ranks to 0."
+  - Example: "Sets ACCRETION, CONSTELLATION, AZURE CONSTELLATION, and CRIMSON CONSTELLATION ranks to 0."
 - Use "grants" where "gains" would apply, but the receiver is an entity other than self.
   - Example: "Grants DISSONANCE to the opponent."
 - Likewise, use "depletes" where "loses" would apply, but the loss is inflicted by an effect on a named entity rather than simply happening to self.
@@ -174,7 +174,7 @@ When referring to amounts of a LIMITED RESOURCE:
 - Use "missing" for the gap between its max and its current amount.
   - Example: "Replenishes missing MANA by 30% of the user's MAX MANA."
 - Use "current" for the filled amount, explicitly excluding its OVERFLOW RESOURCES.
-  - Example: "Converts current MANA equal to 30% of MAX MANA into PAST MEMORIES." (RUNE OF URD)
+  - Example: "Converts current MANA equal to 30% of MAX MANA into ESSENCE OF YORE." (RUNE OF URD)
 - Use "total" to include its OVERFLOW RESOURCES, only where leaving it out would be ambiguous, such as effects that halve or compare it.
   - Example: "Halves the user's total HEALTH." (SACRIFICE, LUNAR SHED)
   - Example: "Halves the entity's total ENLIGHTENMENT." (EDICT OF ANGELS)
@@ -265,8 +265,8 @@ When one effect converts several resources at once, split in proportion to their
 
 RANKED RESOURCES use Roman numerals wherever an integer would be written for their rank. A rank of 0 stays "0", since Roman numerals have no zero. For every other rule, ranks are treated as integers.
 
-- Bad: "Raises STARBREACH rank by 1.", "Raises BURDEN OF STIGMA rank by 3."
-- Good: "Raises STARBREACH rank by I.", "Raises BURDEN OF STIGMA rank by III.", "Sets STARBREACH rank to 0."
+- Bad: "Raises ACCRETION rank by 1.", "Raises BURDEN OF STIGMA rank by 3."
+- Good: "Raises ACCRETION rank by I.", "Raises BURDEN OF STIGMA rank by III.", "Sets ACCRETION rank to 0."
 
 ## Rule 19
 

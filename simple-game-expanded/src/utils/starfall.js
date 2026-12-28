@@ -355,13 +355,8 @@ export function processYellowStar(
         totalRaise,
         constants.MAX_GRAVITATION - draftMaster[effectKeys.GRAVITATION],
     );
-    const accretionRaised = Math.min(
-        totalRaise - gravRaised,
-        constants.MAX_ACCRETION - draftMaster[effectKeys.ACCRETION],
-    );
     const starblightRaised = Math.floor(
-        (totalRaise - gravRaised - accretionRaised) /
-            constants.ACC_STARBLIGHT_CONVERSION,
+        (totalRaise - gravRaised) / constants.STARBLIGHT_CONVERSION,
     );
 
     draftMaster = {
@@ -369,10 +364,6 @@ export function processYellowStar(
         [effectKeys.GRAVITATION]: Math.max(
             0,
             draftMaster[effectKeys.GRAVITATION] + gravRaised,
-        ),
-        [effectKeys.ACCRETION]: Math.max(
-            0,
-            draftMaster[effectKeys.ACCRETION] + accretionRaised,
         ),
         [effectKeys.STARGATE]: Math.max(
             0,

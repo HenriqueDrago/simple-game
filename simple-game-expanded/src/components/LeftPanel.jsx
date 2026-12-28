@@ -27,13 +27,6 @@ const FIXED_BARS_CONFIG = {
             backgroundImage: `linear-gradient(90deg, #311b92 0%, #512da8 25%, #673ab7 50%, #512da8 75%, #311b92 100%)`,
         },
     },
-    [effectKeys.ACCRETION]: {
-        label: DESCRIPTIONS[effectKeys.ACCRETION].title,
-        maxResource: constants.MAX_ACCRETION,
-        trackStyle: {
-            backgroundImage: `linear-gradient(90deg, #3e2723 0%, #d84315 35%, #ffb300 50%, #d84315 65%, #3e2723 100%)`,
-        },
-    },
     [effectKeys.RECOLLECTION]: {
         label: DESCRIPTIONS[effectKeys.RECOLLECTION].title,
         maxResource: constants.MAX_RECOLLECTION,

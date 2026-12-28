@@ -2021,9 +2021,6 @@ export async function voyagerAI(context) {
     // === Kill Scenarios Pipeline ===
     const starsForMaxGrav =
         constants.MAX_GRAVITATION / constants.GRAVITATION_GAIN; // 40
-    const starsForMaxAcc =
-        (constants.MAX_GRAVITATION + constants.MAX_ACCRETION) /
-        constants.GRAVITATION_GAIN; // 80
 
     const scenarioGenerators = [
         // 1. Normal Red Star
@@ -2138,7 +2135,7 @@ export async function voyagerAI(context) {
                 ignorableDef -
                     Math.max(0, sim.entities[agentKey][effectKeys.STARGATE]),
             ) *
-                constants.ACC_STARBLIGHT_CONVERSION) /
+                constants.STARBLIGHT_CONVERSION) /
                 constants.GRAVITATION_GAIN,
         );
     };
@@ -2149,7 +2146,7 @@ export async function voyagerAI(context) {
             // Variant A: Max Stargate then Constellation
             (actionSim) => {
                 const normalYellow = Math.min(
-                    starsForMaxAcc + calcMaxStarblight(actionSim),
+                    starsForMaxGrav + calcMaxStarblight(actionSim),
                     remainingWhite,
                 );
                 const augmentedYellow = Math.ceil(
@@ -2177,15 +2174,13 @@ export async function voyagerAI(context) {
                 };
             },
 
-            // Variant C: Singularity + Half Constellation / Half Accretion + Stargate
+            // Variant C: Singularity + Half Constellation / Half Stargate
             (actionSim) => {
                 const normalYellow = Math.min(
                     starsForMaxGrav +
                         Math.min(
                             Math.floor((remainingWhite - starsForMaxGrav) / 2),
-                            starsForMaxAcc -
-                                starsForMaxGrav +
-                                calcMaxStarblight(actionSim),
+                            calcMaxStarblight(actionSim),
                         ),
                     remainingWhite,
                 );
@@ -2211,7 +2206,7 @@ export async function voyagerAI(context) {
                 };
             },
 
-            // Variant A + Mana: Raw Green for SP ATK + Max Accretion then Constellation
+            // Variant A + Mana: Raw Green for SP ATK + Max Stargate then Constellation
             (actionSim) => {
                 const agentEnt = actionSim.entities[agentKey];
                 const missingHp = Math.max(
@@ -2230,7 +2225,10 @@ export async function voyagerAI(context) {
                     return null;
                 }
 
-                const normalYellow = Math.min(starsForMaxAcc, budget);
+                const normalYellow = Math.min(
+                    starsForMaxGrav + calcMaxStarblight(actionSim),
+                    budget,
+                );
                 const augmentedYellow = Math.ceil((budget - normalYellow) / 2);
                 const violet = Math.floor((budget - normalYellow) / 2);
 
@@ -2271,7 +2269,7 @@ export async function voyagerAI(context) {
                 };
             },
 
-            // Variant C + Mana: Raw Green for SP ATK + Singularity + Half Constellation / Half Accretion
+            // Variant C + Mana: Raw Green for SP ATK + Singularity + Half Constellation / Half Stargate
             (actionSim) => {
                 const agentEnt = actionSim.entities[agentKey];
                 const missingHp = Math.max(
@@ -2294,7 +2292,7 @@ export async function voyagerAI(context) {
                     starsForMaxGrav +
                         Math.min(
                             Math.floor((budget - starsForMaxGrav) / 2),
-                            starsForMaxAcc - starsForMaxGrav,
+                            calcMaxStarblight(actionSim),
                         ),
                     budget,
                 );

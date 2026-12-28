@@ -269,7 +269,6 @@ export function createBaseEntity() {
         [effectKeys.GRAVITATION]: 0,
         [effectKeys.BAD_OMEN]: 0,
         [effectKeys.RECOLLECTION]: 0,
-        [effectKeys.ACCRETION]: 0,
         [effectKeys.IRRADIATION]: 0,
         [effectKeys.HALLOWED_ECHOES]: 0,
         [effectKeys.TARNISHED_SIN]: 0,
@@ -3462,9 +3461,6 @@ export function getEntityDamageBonus(prev, entityKey) {
     if (entity[effectKeys.GRAVITATION] > 0) {
         dmgBonus *= 1 + entity[effectKeys.GRAVITATION] / 100;
     }
-    if (entity[effectKeys.ACCRETION] > 0) {
-        dmgBonus *= 1 + entity[effectKeys.ACCRETION] / 100;
-    }
     if (entity[effectKeys.SONORITY] > 0) {
         dmgBonus *= 1 + entity[effectKeys.SONORITY] / 100;
     }
@@ -5249,7 +5245,7 @@ export function createInitialGameState() {
         redoPile: [],
         aiQueue: [],
         newcomer: true,
-        ivn: "2.3.2",
+        ivn: "2.4.0",
         simSpecs: null,
 
         speed: speedKeys.ONE,

@@ -124,13 +124,13 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
     - Na ordem entre dois nomes, e não entre dois efeitos, use "depois": "para esgotar sua PRECOGNIÇÃO, depois sua MANA".
 - Depois de "então", o pronome vem antes do verbo: "então se torna CRESCENTE", e não "então torna-se CRESCENTE".
 - Una preposição e artigo normalmente: "igual à FORÇA do usuário", "igual ao dobro da DEFESA do usuário".
-- Quando o nome é plural, use "no valor de" em vez de "igual a": "Ganha LABAREDAS no valor da quantia total queimada."
+- Quando o nome é plural, use "no valor de" em vez de "igual a": "Ganha ESTRELAS CINZA no valor da quantia total de RECURSOS consumidos."
 - Quando o valor é uma contagem de ESTRELAS, escreva "igual à quantia de": "Ganha DOMO FRATURADO igual à quantia de ESTRELAS AZUIS normais convertidas."
 - Não deixe "causado" ou "sofrido" logo antes de "pelo" ou "pela", porque parece indicar quem causou o dano: "amplia o dano causado em valor igual ao DÍNAMO gasto", e não "pelo DÍNAMO gasto".
 - Quando o sujeito é a própria entrada, concorde com a categoria dela, e não com o nome: ação e fase no feminino, estado e recurso no masculino.
     - Bom: "Não pode ser usada com 0 de DEFESA." (AEGIS, uma ação)
     - Bom: "Não pode ser queimado." (CHAMA SOMBRIA, um recurso)
-- "Rank" é "grau": "Aumenta o grau de FENDA ESTELAR em I." Com vários nomes, escreva "os graus de" uma vez só.
+- "Rank" é "grau": "Aumenta o grau de ACREÇÃO em I." Com vários nomes, escreva "os graus de" uma vez só.
 
 ## 6. Marcadores e números
 
@@ -316,13 +316,13 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | SHADOW SORCERER         | FEITICEIRO DAS SOMBRAS      |
 | SHADOW PACT             | PACTO DAS SOMBRAS           |
 | UMBRAL CORE             | NÚCLEO UMBRAL               |
-| BLEAK DECEPTION         | DECEPÇÃO AMARGA             |
+| BLEAK DISAPPOINTMENT    | DECEPÇÃO AMARGA             |
 | SHADOWFLAME             | CHAMA SOMBRIA               |
 | LINGERING EMBER         | BRASA REMANESCENTE          |
 | UNRELENTING SHADOWS     | SOMBRAS IMPLACÁVEIS         |
 | MAX UNRELENTING SHADOWS | SOMBRAS IMPLACÁVEIS MÁXIMAS |
 | BLACK MAYHEM            | CAOS NEGRO                  |
-| CINDERS                 | LABAREDAS                   |
+| CINDERS                 | RESCALDO                    |
 | SHADOW MANTLE           | MANTO DAS SOMBRAS           |
 | DARK EMBRACE            | ABRAÇO SOMBRIO              |
 | RITUAL OF ASH           | RITUAL DAS CINZAS           |
@@ -371,7 +371,7 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | RUNE OF URD      | RUNA DE URD          |
 | RECOLLECTION     | RECORDAÇÃO           |
 | PRECOGNITION     | PRECOGNIÇÃO          |
-| PAST MEMORIES    | MEMÓRIAS DO PASSADO  |
+| ESSENCE OF YORE  | ESSÊNCIA DE OUTRORA  |
 | RUNE OF VERDANDI | RUNA DE VERDANDI     |
 | CONJECTURE       | CONJECTURA           |
 | RUNE OF SKULD    | RUNA DE SKULD        |
@@ -404,7 +404,6 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | EVENT HORIZON         | HORIZONTE DE EVENTOS    |
 | SINGULARITY           | SINGULARIDADE           |
 | ACCRETION             | ACREÇÃO                 |
-| STARBREACH            | FENDA ESTELAR           |
 | CONSTELLATION         | CONSTELAÇÃO             |
 | AZURE CONSTELLATION   | CONSTELAÇÃO CERÚLEA     |
 | CRIMSON CONSTELLATION | CONSTELAÇÃO CARMESIM    |
@@ -464,7 +463,7 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | SHATTER            | RUPTURA             |
 | SHATTERED          | ESTILHAÇADO         |
 | CHALK              | GIZ                 |
-| LUNIC DAMAGE       | DANO SELÊNICO       |
+| LUNIC DAMAGE       | DANO LÚNICO         |
 
 ### Serafim
 
@@ -492,7 +491,7 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | PROSECUTION                 | ACUSAÇÃO               |
 | JUDGEMENT                   | JULGAMENTO             |
 | ASCENDANCE OF SPIRIT        | ELEVAÇÃO DO ESPÍRITO   |
-| CUTOFF WINGS                | ASAS CORTADAS          |
+| SEVERED WINGS               | ASAS CORTADAS          |
 | TRIBULATION TYPES           | TIPOS DE TRIBULAÇÃO    |
 | PHYSICAL TRIBULATION        | TRIBULAÇÃO FÍSICA      |
 | MENTAL TRIBULATION          | TRIBULAÇÃO MENTAL      |

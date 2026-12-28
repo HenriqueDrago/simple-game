@@ -59,7 +59,7 @@
             "deathmatch": {
                 "name": "MORTE SÚBITA",
                 "title": "Morte Súbita",
-                "description": "Impede que uma PARTIDA se prolongue demais. A partir de uma RODADA escolhida, todos os jogadores sofrem penalidades em todo COMEÇO DA RODADA, que podem ficar mais fortes ao longo da PARTIDA. As penalidades podem causar DANO SELÊNICO e DANO VERDADEIRO, aumentar FRAGILIDADE, diminuir REDUÇÃO DE DANO e tirar tempo do CRONÔMETRO. Enquanto em ELEVAÇÃO DO ESPÍRITO, aumenta DESGRAÇA e diminui GRAÇA em vez disso. Indisponível no MODO PROGRESSÃO.",
+                "description": "Impede que uma PARTIDA se prolongue demais. A partir de uma RODADA escolhida, todos os jogadores sofrem penalidades em todo COMEÇO DA RODADA, que podem ficar mais fortes ao longo da PARTIDA. As penalidades podem causar DANO LÚNICO e DANO VERDADEIRO, aumentar FRAGILIDADE, diminuir REDUÇÃO DE DANO e tirar tempo do CRONÔMETRO. Enquanto em ELEVAÇÃO DO ESPÍRITO, aumenta DESGRAÇA e diminui GRAÇA em vez disso. Indisponível no MODO PROGRESSÃO.",
                 "interaction": "Durante a PREPARAÇÃO, clicar no botão de caveira na parte superior da tela abre as configurações, e clicar nele com o botão direito liga ou desliga a MORTE SÚBITA. Durante uma PARTIDA, clicar no botão de caveira mostra as penalidades. O número nele é a contagem até a RODADA em que a primeira começa, e ele fica vermelho quando alguma está ativa. No teclado, D a liga ou desliga durante a PREPARAÇÃO e mostra as penalidades durante uma PARTIDA, e Shift + D abre as configurações."
             }
         },
@@ -188,7 +188,7 @@
             "turnEnd": {
                 "name": "FINAL DO TURNO",
                 "title": "Final do Turno",
-                "description": "Uma subfase do TURNO em que certos efeitos são aplicados. Nesta subfase, os efeitos de combate são aplicados na seguinte ordem: CHAMAS SAGRADAS, INSPIRAÇÃO, MARTÍRIO, SACRILÉGIO, PENITÊNCIA, FRAGMENTOS DA RUÍNA, MAU PRESSÁGIO, PERMAFROST, SANGUE GÉLIDO, ESTILHAÇADO, MANA TRANSBORDANTE, DISSONÂNCIA, RADIÂNCIA, BRILHO LUNAR, GRAVITAÇÃO, ACREÇÃO, FENDA ESTELAR, CONSTELAÇÃO, CONSTELAÇÃO CERÚLEA e CONSTELAÇÃO CARMESIM."
+                "description": "Uma subfase do TURNO em que certos efeitos são aplicados. Nesta subfase, os efeitos de combate são aplicados na seguinte ordem: CHAMAS SAGRADAS, INSPIRAÇÃO, MARTÍRIO, SACRILÉGIO, PENITÊNCIA, FRAGMENTOS DA RUÍNA, MAU PRESSÁGIO, PERMAFROST, SANGUE GÉLIDO, ESTILHAÇADO, MANA TRANSBORDANTE, DISSONÂNCIA, RADIÂNCIA, BRILHO LUNAR, GRAVITAÇÃO, ACREÇÃO, CONSTELAÇÃO, CONSTELAÇÃO CERÚLEA e CONSTELAÇÃO CARMESIM."
             },
             "extraTurn": {
                 "name": "TURNO EXTRA",
@@ -234,7 +234,7 @@
             "limitedResource": {
                 "name": "RECURSOS LIMITADOS",
                 "title": "Recursos Limitados",
-                "description": "Um subconjunto de RECURSOS formado por cada {preenchimento} e pelo {limite} que o restringe. Inclui VIDA, PERMAFROST, SANGUE GÉLIDO e SACRIFÍCIO DE SANGUE, limitados pela VIDA MÁXIMA; SOMBRAS IMPLACÁVEIS, limitadas pelas SOMBRAS IMPLACÁVEIS MÁXIMAS; MEMÓRIAS DO PASSADO e MANA, limitadas pela MANA MÁXIMA; e ILUMINAÇÃO, limitada pela ILUMINAÇÃO MÁXIMA. Quando RECURSOS LIMITADOS são restaurados, cada {preenchimento} é restaurado nesta ordem. Quando são consumidos, cada {preenchimento} é consumido na ordem inversa. Ao consumir RECURSOS LIMITADOS, consome primeiro os RECURSOS TRANSBORDANTES correspondentes. Ao restaurar RECURSOS LIMITADOS acima do limite, se eles tiverem uma regra de excesso, segue essa regra; caso contrário, continua para os RECURSOS seguintes da lista. Quando RECURSOS LIMITADOS estão limitados a 0, não os restaura; em vez disso, continua para os RECURSOS seguintes da lista. Quando um {limite} fica abaixo da quantia que contém, o excesso é perdido, começando por VIDA ou MANA e depois por cada um que {obstrui} a barra.",
+                "description": "Um subconjunto de RECURSOS formado por cada {preenchimento} e pelo {limite} que o restringe. Inclui VIDA, PERMAFROST, SANGUE GÉLIDO e SACRIFÍCIO DE SANGUE, limitados pela VIDA MÁXIMA; SOMBRAS IMPLACÁVEIS, limitadas pelas SOMBRAS IMPLACÁVEIS MÁXIMAS; ESSÊNCIA DE OUTRORA e MANA, limitadas pela MANA MÁXIMA; e ILUMINAÇÃO, limitada pela ILUMINAÇÃO MÁXIMA. Quando RECURSOS LIMITADOS são restaurados, cada {preenchimento} é restaurado nesta ordem. Quando são consumidos, cada {preenchimento} é consumido na ordem inversa. Ao consumir RECURSOS LIMITADOS, consome primeiro os RECURSOS TRANSBORDANTES correspondentes. Ao restaurar RECURSOS LIMITADOS acima do limite, se eles tiverem uma regra de excesso, segue essa regra; caso contrário, continua para os RECURSOS seguintes da lista. Quando RECURSOS LIMITADOS estão limitados a 0, não os restaura; em vez disso, continua para os RECURSOS seguintes da lista. Quando um {limite} fica abaixo da quantia que contém, o excesso é perdido, começando por VIDA ou MANA e depois por cada um que {obstrui} a barra.",
                 "interaction": "Aparecem como barras no painel do jogador, uma para cada {limite}. O comprimento da barra é o seu {limite}, a parte colorida é a quantia {atual} do seu {preenchimento}, e a parte vazia é a quantia {faltante}. Os números acima da barra mostram a quantia que o jogador tem e o {limite}. Quando mais de um {preenchimento} tem o mesmo {limite}, eles dividem a barra, um depois do outro, cada um com sua cor, na ordem em que são perdidos quando o {limite} diminui. Cada um dos adicionados {obstrui} a barra e deixa menos dela {faltante}."
             },
             "currHp": {
@@ -272,13 +272,13 @@
             "freeResource": {
                 "name": "RECURSOS LIVRES",
                 "title": "Recursos Livres",
-                "description": "Um subconjunto de RECURSOS que não têm limite superior. Inclui CHAMAS SAGRADAS, FRAGMENTOS DA CRIAÇÃO, FRAGMENTOS DA RUÍNA, INSPIRAÇÃO, PENITÊNCIA, MARTÍRIO, SACRILÉGIO, RADIÂNCIA, GELO FINO, BRILHO LUNAR, LÁGRIMAS ENLUARADAS, POEIRA ESTELAR, PROFECIA DA PERDIÇÃO, PRECOGNIÇÃO, DISSONÂNCIA, LABAREDAS e CHAMA SOMBRIA. Ao restaurar RECURSOS LIVRES, restaura-os nesta ordem. Ao consumir RECURSOS LIVRES, consome-os na ordem inversa.",
+                "description": "Um subconjunto de RECURSOS que não têm limite superior. Inclui CHAMAS SAGRADAS, FRAGMENTOS DA CRIAÇÃO, FRAGMENTOS DA RUÍNA, INSPIRAÇÃO, PENITÊNCIA, MARTÍRIO, SACRILÉGIO, RADIÂNCIA, GELO FINO, BRILHO LUNAR, LÁGRIMAS ENLUARADAS, POEIRA ESTELAR, PROFECIA DA PERDIÇÃO, PRECOGNIÇÃO, DISSONÂNCIA, RESCALDO e CHAMA SOMBRIA. Ao restaurar RECURSOS LIVRES, restaura-os nesta ordem. Ao consumir RECURSOS LIVRES, consome-os na ordem inversa.",
                 "interaction": "Cada um que o jogador tem aparece em uma lista ao lado das barras de VIDA e MANA, com sua quantia."
             },
             "fixedResource": {
                 "name": "RECURSOS FIXOS",
                 "title": "Recursos Fixos",
-                "description": "Um subconjunto de RECURSOS que variam dentro de um intervalo fixo e são exibidos como porcentagens. Inclui CENTELHA DIVINA, CHAMA DA DIVINDADE, CALOR, DÍNAMO, SONORIDADE, MAU PRESSÁGIO, RECORDAÇÃO, GRAVITAÇÃO, ACREÇÃO, RADIAÇÃO, LOUCURA e ECOS SACROS.",
+                "description": "Um subconjunto de RECURSOS que variam dentro de um intervalo fixo e são exibidos como porcentagens. Inclui CENTELHA DIVINA, CHAMA DA DIVINDADE, CALOR, DÍNAMO, SONORIDADE, MAU PRESSÁGIO, RECORDAÇÃO, GRAVITAÇÃO, RADIAÇÃO, LOUCURA e ECOS SACROS.",
                 "interaction": "Cada um que o jogador tem aparece em uma lista ao lado das barras de VIDA e MANA, como uma barra com sua porcentagem."
             },
             "mitigationResource": {
@@ -290,7 +290,7 @@
             "rankedResource": {
                 "name": "RECURSOS GRADUADOS",
                 "title": "Recursos Graduados",
-                "description": "Um subconjunto de RECURSOS que se baseiam em graus e são exibidos como algarismos romanos. Inclui FENDA ESTELAR, CONSTELAÇÃO, CONSTELAÇÃO CERÚLEA, CONSTELAÇÃO CARMESIM e FARDO DO ESTIGMA.",
+                "description": "Um subconjunto de RECURSOS que se baseiam em graus e são exibidos como algarismos romanos. Inclui ACREÇÃO, CONSTELAÇÃO, CONSTELAÇÃO CERÚLEA, CONSTELAÇÃO CARMESIM e FARDO DO ESTIGMA.",
                 "interaction": "Cada um que o jogador tem aparece em uma lista ao lado das barras de VIDA e MANA, com seu grau."
             },
             "jointResource": {
@@ -336,7 +336,7 @@
             "damageType": {
                 "name": "TIPOS DE DANO",
                 "title": "Tipos de Dano",
-                "description": "Uma propriedade que define como o dano resultante será calculado. Inclui DANO FÍSICO, DANO PERFURANTE, DANO VERDADEIRO e DANO SELÊNICO. Todo dano sofrido tem um mínimo de 1, independentemente de TIPOS DE DANO, DEFESA ou MODIFICADORES DE DANO."
+                "description": "Uma propriedade que define como o dano resultante será calculado. Inclui DANO FÍSICO, DANO PERFURANTE, DANO VERDADEIRO e DANO LÚNICO. Todo dano sofrido tem um mínimo de 1, independentemente de TIPOS DE DANO, DEFESA ou MODIFICADORES DE DANO."
             },
             "phys": {
                 "name": "DANO FÍSICO",
@@ -598,7 +598,7 @@
             "umbralCore": {
                 "name": "NÚCLEO UMBRAL",
                 "title": "Núcleo Umbral",
-                "description": "Substitui todas as AÇÕES por CAOS NEGRO, MANTO DAS SOMBRAS, RITUAL DAS CINZAS e PROMESSA SOMBRIA. Ao sair deste estado, consome todas as SOMBRAS IMPLACÁVEIS em si, extingue toda a CHAMA SOMBRIA, a BRASA REMANESCENTE e as LABAREDAS, define SOMBRAS IMPLACÁVEIS MÁXIMAS como 0, então restaura RECURSOS em si no valor das SOMBRAS IMPLACÁVEIS consumidas mais a CHAMA SOMBRIA e ⌊metade⌋ da BRASA REMANESCENTE extintas. Ao perder toda a CHAMA SOMBRIA e a BRASA REMANESCENTE por efeitos externos, sai deste estado e entra em DECEPÇÃO AMARGA."
+                "description": "Substitui todas as AÇÕES por CAOS NEGRO, MANTO DAS SOMBRAS, RITUAL DAS CINZAS e PROMESSA SOMBRIA. Ao sair deste estado, consome todas as SOMBRAS IMPLACÁVEIS em si, extingue toda a CHAMA SOMBRIA, a BRASA REMANESCENTE e o RESCALDO, define SOMBRAS IMPLACÁVEIS MÁXIMAS como 0, então restaura RECURSOS em si no valor das SOMBRAS IMPLACÁVEIS consumidas mais a CHAMA SOMBRIA e ⌊metade⌋ da BRASA REMANESCENTE extintas. Ao perder toda a CHAMA SOMBRIA e a BRASA REMANESCENTE por efeitos externos, sai deste estado e entra em DECEPÇÃO AMARGA."
             },
             "bleakDeception": {
                 "name": "DECEPÇÃO AMARGA",
@@ -629,11 +629,11 @@
             "blackMayhem": {
                 "name": "CAOS NEGRO",
                 "title": "Caos Negro",
-                "description": "Queima RECURSOS em todas as entidades no valor da CHAMA SOMBRIA do usuário. Ganha LABAREDAS no valor da quantia total queimada. Ao queimar LABAREDAS, não ganha LABAREDAS."
+                "description": "Queima RECURSOS em todas as entidades no valor da CHAMA SOMBRIA do usuário. Ganha RESCALDO igual à quantia total queimada. Ao queimar RESCALDO, não ganha RESCALDO."
             },
             "cinders": {
-                "name": "LABAREDAS",
-                "title": "Labaredas",
+                "name": "RESCALDO",
+                "title": "Rescaldo",
                 "description": "Nenhum efeito."
             },
             "shadowMantle": {
@@ -784,7 +784,7 @@
             "visionary": {
                 "name": "VISIONÁRIO",
                 "title": "Visionário",
-                "description": "Ativa o ARRANJO RÚNICO. Depois de usar GUARDA, CURA ou ATAQUE ESPECIAL, adiciona RUNA DE URD, RUNA DE VERDANDI ou RUNA DE SKULD ao ARRANJO RÚNICO, respectivamente. Ao usar GUARDA, ganha PRECOGNIÇÃO igual a 30% da MANA MÁXIMA em vez de repor MANA {faltante}. Ao sair deste estado, detona todas as RUNAS, começando pela mais antiga, então converte todas as MEMÓRIAS DO PASSADO em MANA.",
+                "description": "Ativa o ARRANJO RÚNICO. Depois de usar GUARDA, CURA ou ATAQUE ESPECIAL, adiciona RUNA DE URD, RUNA DE VERDANDI ou RUNA DE SKULD ao ARRANJO RÚNICO, respectivamente. Ao usar GUARDA, ganha PRECOGNIÇÃO igual a 30% da MANA MÁXIMA em vez de repor MANA {faltante}. Ao sair deste estado, detona todas as RUNAS, começando pela mais antiga, então converte toda a ESSÊNCIA DE OUTRORA em MANA.",
                 "interaction": "Enquanto ativo, o ARRANJO RÚNICO aparece no painel do jogador como três espaços. Novas RUNAS são adicionadas à esquerda, e a mais antiga fica à direita. GUARDA, CURA e ATAQUE ESPECIAL assumem a cor das RUNAS que adicionam."
             },
             "runicArray": {
@@ -800,7 +800,7 @@
             "urd": {
                 "name": "RUNA DE URD",
                 "title": "Runa de Urd",
-                "description": "Obtida ao usar GUARDA. Ao ser adquirida: Aumenta RECORDAÇÃO em 50%. Enquanto no ARRANJO RÚNICO: ⌊Diminui⌋ DEFESA em 30% de si mesma. Ao ser detonada: Converte MANA {atual} igual a 30% da MANA MÁXIMA em MEMÓRIAS DO PASSADO.",
+                "description": "Obtida ao usar GUARDA. Ao ser adquirida: Aumenta RECORDAÇÃO em 50%. Enquanto no ARRANJO RÚNICO: ⌊Diminui⌋ DEFESA em 30% de si mesma. Ao ser detonada: Converte MANA {atual} igual a 30% da MANA MÁXIMA em ESSÊNCIA DE OUTRORA.",
                 "interaction": "Enquanto no ARRANJO RÚNICO, colore DEFESA de ciano."
             },
             "recollection": {
@@ -814,9 +814,9 @@
                 "description": "Quando a MANA fica abaixo da MANA MÁXIMA, gasta PRECOGNIÇÃO para repor a MANA {faltante} da entidade. Ao usar ATAQUE ESPECIAL ou CURA, PRECOGNIÇÃO conta como MANA e é gasta primeiro."
             },
             "pastMemories": {
-                "name": "MEMÓRIAS DO PASSADO",
-                "title": "Memórias do Passado",
-                "description": "Limitado pela MANA MÁXIMA. Não pode ser reposto. {Obstrui} a barra de MANA. Conta como MANA. Ao consumir MANA, consome MEMÓRIAS DO PASSADO por último. Aumenta FORÇA pelas MEMÓRIAS DO PASSADO da entidade.",
+                "name": "ESSÊNCIA DE OUTRORA",
+                "title": "Essência de Outrora",
+                "description": "Limitado pela MANA MÁXIMA. Não pode ser reposto. {Obstrui} a barra de MANA. Conta como MANA. Ao consumir MANA, consome ESSÊNCIA DE OUTRORA por último. Aumenta FORÇA pela ESSÊNCIA DE OUTRORA da entidade.",
                 "interaction": "Preenche parte da barra de MANA em roxo, depois da MANA, e sua quantia aparece entre parênteses. Colore FORÇA de roxo."
             },
             "verdandi": {
@@ -866,7 +866,7 @@
             "stargazer": {
                 "name": "OBSERVADOR DAS ESTRELAS",
                 "title": "Observador das Estrelas",
-                "description": "Adiciona CHUVA ESTELAR ao ciclo da RODADA atual depois do TURNO da entidade. Ativa a atribuição de ESTRELAS. Ao sair deste estado, perde todas as ESTRELAS e define os graus de FENDA ESTELAR, CONSTELAÇÃO, CONSTELAÇÃO CERÚLEA e CONSTELAÇÃO CARMESIM como 0.",
+                "description": "Adiciona CHUVA ESTELAR ao ciclo da RODADA atual depois do TURNO da entidade. Ativa a atribuição de ESTRELAS. Ao sair deste estado, perde todas as ESTRELAS e define os graus de ACREÇÃO, CONSTELAÇÃO, CONSTELAÇÃO CERÚLEA e CONSTELAÇÃO CARMESIM como 0.",
                 "interaction": "Enquanto ativo, um painel extra aparece dentro do painel do jogador, ao lado das barras de VIDA e MANA. A parte superior mostra quantas ESTRELAS CINZA e ESTRELAS BRANCAS o jogador tem. Abaixo, cada cor tem sua própria linha, com um botão de menos, a quantia atribuída e um botão de mais. Os pequenos números ao lado de cada estrela mostram quantas são normais, em cima, e quantas são {aprimoradas}, embaixo."
             },
             "star": {
@@ -944,7 +944,7 @@
             "gravitation": {
                 "name": "GRAVITAÇÃO",
                 "title": "Gravitação",
-                "description": "Limitado a 100%. Aumenta BÔNUS DE DANO pela GRAVITAÇÃO da entidade. Ao aumentar GRAVITAÇÃO acima de 100%, aumenta a ACREÇÃO da entidade em vez disso. Com 100% de GRAVITAÇÃO, gasta toda a GRAVITAÇÃO para entrar em HORIZONTE DE EVENTOS. No FINAL DO TURNO, define GRAVITAÇÃO como 0%."
+                "description": "Limitado a 100%. Aumenta BÔNUS DE DANO pela GRAVITAÇÃO da entidade. Ao aumentar GRAVITAÇÃO acima de 100%, aumenta o grau de ACREÇÃO em si para cada 2,5% de excesso. Com 100% de GRAVITAÇÃO, gasta toda a GRAVITAÇÃO para entrar em HORIZONTE DE EVENTOS. No FINAL DO TURNO, define GRAVITAÇÃO como 0%."
             },
             "eventHorizon": {
                 "name": "HORIZONTE DE EVENTOS",
@@ -956,15 +956,10 @@
                 "title": "Singularidade",
                 "description": "Conta como um TURNO EXTRA. Adicionada ao ciclo da RODADA atual depois da CHUVA ESTELAR da entidade correspondente. Não é possível atribuir ESTRELAS durante esta fase."
             },
-            "accretion": {
+            "starblight": {
                 "name": "ACREÇÃO",
                 "title": "Acreção",
-                "description": "Limitado a 100%. Aumenta BÔNUS DE DANO pela ACREÇÃO da entidade. Ao aumentar ACREÇÃO acima de 100%, aumenta o grau de FENDA ESTELAR em si para cada 2,5% de excesso. No FINAL DO TURNO, define ACREÇÃO como 0%."
-            },
-            "starblight": {
-                "name": "FENDA ESTELAR",
-                "title": "Fenda Estelar",
-                "description": "Ao causar DANO FÍSICO, ignora uma parte da DEFESA do alvo igual ao grau de FENDA ESTELAR da entidade. No FINAL DO TURNO, define o grau de FENDA ESTELAR como 0."
+                "description": "Ao causar DANO FÍSICO, ignora uma parte da DEFESA do alvo igual ao grau de ACREÇÃO da entidade. No FINAL DO TURNO, define o grau de ACREÇÃO como 0."
             },
             "constellation": {
                 "name": "CONSTELAÇÃO",
@@ -1040,7 +1035,7 @@
             "selenian": {
                 "name": "SELENITA",
                 "title": "Selenita",
-                "description": "Ativa os CRISTAIS ELEMENTAIS e a LUA ESPELHADA. Adiciona FASE DA LUA ao ciclo da RODADA atual antes do FINAL DA RODADA. No COMEÇO DO TURNO, converte todo o SACRIFÍCIO DE SANGUE em si de volta em VIDA, então aumenta LOUCURA em 2,5% para cada SACRIFÍCIO DE SANGUE convertido. Substitui REFRAÇÃO por REFLEXÃO. Ao sair deste estado, sofre DANO SELÊNICO igual ao LUAR, então define LUAR como 0 e LOUCURA como 0%, além de definir LUA ESPELHADA como OCULTA e o elemento dos CRISTAIS ELEMENTAIS como OPACO, e desativa ambos. Quando a VIDA MÁXIMA fica abaixo da VIDA {atual}, converte o excesso de VIDA em SANGUE PRATEADO. Esta conversão não aciona efeitos que são acionados ao perder VIDA ou ao ganhar SANGUE PRATEADO. Ao diminuir a VIDA MÁXIMA base para menos de 0, diminui LUAR em vez disso.",
+                "description": "Ativa os CRISTAIS ELEMENTAIS e a LUA ESPELHADA. Adiciona FASE DA LUA ao ciclo da RODADA atual antes do FINAL DA RODADA. No COMEÇO DO TURNO, converte todo o SACRIFÍCIO DE SANGUE em si de volta em VIDA, então aumenta LOUCURA em 2,5% para cada SACRIFÍCIO DE SANGUE convertido. Substitui REFRAÇÃO por REFLEXÃO. Ao sair deste estado, sofre DANO LÚNICO igual ao LUAR, então define LUAR como 0 e LOUCURA como 0%, além de definir LUA ESPELHADA como OCULTA e o elemento dos CRISTAIS ELEMENTAIS como OPACO, e desativa ambos. Quando a VIDA MÁXIMA fica abaixo da VIDA {atual}, converte o excesso de VIDA em SANGUE PRATEADO. Esta conversão não aciona efeitos que são acionados ao perder VIDA ou ao ganhar SANGUE PRATEADO. Ao diminuir a VIDA MÁXIMA base para menos de 0, diminui LUAR em vez disso.",
                 "interaction": "Enquanto ativo, duas linhas aparecem na parte superior do painel do jogador. A primeira mostra a LUA ESPELHADA, com seu estado atual e a quantia de LUAR, o número à direita. A segunda mostra os CRISTAIS ELEMENTAIS, verde para NATUREZA, ciano para GEADA e laranja-avermelhado para ARDOR, com o nome do elemento atual."
             },
             "mirror": {
@@ -1249,18 +1244,18 @@
             "shattered": {
                 "name": "ESTILHAÇADO",
                 "title": "Estilhaçado",
-                "description": "Não é possível trocar de elemento. No FINAL DO TURNO, sofre DANO SELÊNICO igual ao LUAR. Ativa os efeitos de GEADA, NATUREZA, ARDOR, OCEANO, DEFINHAMENTO, CINZAS e ALBEDO. Substitui RUPTURA por GIZ.",
+                "description": "Não é possível trocar de elemento. No FINAL DO TURNO, sofre DANO LÚNICO igual ao LUAR. Ativa os efeitos de GEADA, NATUREZA, ARDOR, OCEANO, DEFINHAMENTO, CINZAS e ALBEDO. Substitui RUPTURA por GIZ.",
                 "interaction": "Os cristais aparecem quebrados e não podem ser clicados."
             },
             "chalk": {
                 "name": "GIZ",
                 "title": "Giz",
-                "description": "Gasta toda a LOUCURA. Causa DANO SELÊNICO para cada 5% de LOUCURA gasta. Não pode ser usada com menos de 5% de LOUCURA.",
+                "description": "Gasta toda a LOUCURA. Causa DANO LÚNICO para cada 5% de LOUCURA gasta. Não pode ser usada com menos de 5% de LOUCURA.",
                 "interaction": "O botão de GIZ é cinza-claro, a cor de ESTILHAÇADO."
             },
             "lunic": {
-                "name": "DANO SELÊNICO",
-                "title": "Dano Selênico",
+                "name": "DANO LÚNICO",
+                "title": "Dano Lúnico",
                 "description": "Reduz a VIDA MÁXIMA do alvo. Não pode ser bloqueado por DEFESA, afetado por MODIFICADORES DE DANO nem mitigado por RECURSOS DE MITIGAÇÃO."
             }
         },
@@ -1380,7 +1375,7 @@
             "ascendanceOfSpirit": {
                 "name": "ELEVAÇÃO DO ESPÍRITO",
                 "title": "Elevação do Espírito",
-                "description": "Não pode morrer. Substitui VIDA e MANA por ILUMINAÇÃO. Substitui MODIFICADORES DE DANO por PRECEITOS ESPIRITUAIS. Converte DANO FÍSICO, DANO PERFURANTE, DANO VERDADEIRO e DANO SELÊNICO sofridos em TRIBULAÇÃO FÍSICA, TRIBULAÇÃO MENTAL, TRIBULAÇÃO ESPIRITUAL e TRIBULAÇÃO CELESTIAL, respectivamente. Efeitos que ignoram DEFESA ignoram FORTALEZA em vez disso. Substitui todas as AÇÕES por CASTIGO, SÚPLICA, DISCERNIMENTO e EXPIAÇÃO. Ativa o uso de ÉDITOS. Efeitos que repõem VIDA ou MANA diretamente, em vez disso, corrompem PECADO MACULADO e VIRTUDE EMPÍREA na proporção dos seus valores atuais, convertendo um total de 1,25% em ALMA CORROMPIDA para cada VIDA ou MANA reposta. Quando o PECADO MACULADO é maior que a VIRTUDE EMPÍREA, aumenta MALDIÇÃO e DESGRAÇA pela metade da diferença. Quando a VIRTUDE EMPÍREA é maior que o PECADO MACULADO, aumenta BENDIÇÃO e GRAÇA pela metade da diferença. Aumenta BENDIÇÃO e DESGRAÇA pela ALMA CORROMPIDA da entidade. Ao sair deste estado, sai dos COROS CELESTES e de IMACULADO, define REVELAÇÃO e FORTALEZA como 0 e consome todos os RECURSOS, então define VIDA MÁXIMA como a ILUMINAÇÃO MÁXIMA e ILUMINAÇÃO MÁXIMA como 0, restaura RECURSOS no valor da ILUMINAÇÃO consumida, ganha CHAMAS SAGRADAS no valor dos outros RECURSOS consumidos, aumenta FORÇA pela REVELAÇÃO diminuída dessa forma e DEFESA pela FORTALEZA diminuída dessa forma e, por fim, entra em ASAS CORTADAS.",
+                "description": "Não pode morrer. Substitui VIDA e MANA por ILUMINAÇÃO. Substitui MODIFICADORES DE DANO por PRECEITOS ESPIRITUAIS. Converte DANO FÍSICO, DANO PERFURANTE, DANO VERDADEIRO e DANO LÚNICO sofridos em TRIBULAÇÃO FÍSICA, TRIBULAÇÃO MENTAL, TRIBULAÇÃO ESPIRITUAL e TRIBULAÇÃO CELESTIAL, respectivamente. Efeitos que ignoram DEFESA ignoram FORTALEZA em vez disso. Substitui todas as AÇÕES por CASTIGO, SÚPLICA, DISCERNIMENTO e EXPIAÇÃO. Ativa o uso de ÉDITOS. Efeitos que repõem VIDA ou MANA diretamente, em vez disso, corrompem PECADO MACULADO e VIRTUDE EMPÍREA na proporção dos seus valores atuais, convertendo um total de 1,25% em ALMA CORROMPIDA para cada VIDA ou MANA reposta. Quando o PECADO MACULADO é maior que a VIRTUDE EMPÍREA, aumenta MALDIÇÃO e DESGRAÇA pela metade da diferença. Quando a VIRTUDE EMPÍREA é maior que o PECADO MACULADO, aumenta BENDIÇÃO e GRAÇA pela metade da diferença. Aumenta BENDIÇÃO e DESGRAÇA pela ALMA CORROMPIDA da entidade. Ao sair deste estado, sai dos COROS CELESTES e de IMACULADO, define REVELAÇÃO e FORTALEZA como 0 e consome todos os RECURSOS, então define VIDA MÁXIMA como a ILUMINAÇÃO MÁXIMA e ILUMINAÇÃO MÁXIMA como 0, restaura RECURSOS no valor da ILUMINAÇÃO consumida, ganha CHAMAS SAGRADAS no valor dos outros RECURSOS consumidos, aumenta FORÇA pela REVELAÇÃO diminuída dessa forma e DEFESA pela FORTALEZA diminuída dessa forma e, por fim, entra em ASAS CORTADAS.",
                 "interaction": "Enquanto ativo, o painel do jogador muda. A barra de ILUMINAÇÃO substitui as de VIDA e MANA, e REVELAÇÃO e FORTALEZA substituem FORÇA e DEFESA. Abaixo delas fica o nome do atual entre os COROS CELESTES. Ao lado da barra, uma coluna de nove símbolos mostra os ÉDITOS, do ÉDITO DOS ANJOS, no topo, ao ÉDITO DOS SERAFINS, na base. Os símbolos bloqueados ficam esmaecidos, os desbloqueados, em dourado-escuro, e os ativados brilham em branco. A barra de VIRTUDE EMPÍREA, PECADO MACULADO e ALMA CORROMPIDA aparece na parte inferior dos painéis dos dois jogadores."
             },
             "cutoffWings": {
@@ -1411,7 +1406,7 @@
             "lunicTarnishment": {
                 "name": "TRIBULAÇÃO CELESTIAL",
                 "title": "Tribulação Celestial",
-                "description": "Convertido de DANO SELÊNICO. Reduz a ILUMINAÇÃO MÁXIMA do alvo. Não pode ser bloqueado por FORTALEZA, afetado por PRECEITOS ESPIRITUAIS nem mitigado por RECURSOS DE MITIGAÇÃO."
+                "description": "Convertido de DANO LÚNICO. Reduz a ILUMINAÇÃO MÁXIMA do alvo. Não pode ser bloqueado por FORTALEZA, afetado por PRECEITOS ESPIRITUAIS nem mitigado por RECURSOS DE MITIGAÇÃO."
             },
             "spiritualOrdinance": {
                 "name": "PRECEITOS ESPIRITUAIS",
@@ -1805,7 +1800,7 @@
             "changesInMany": "Muda em {rounds} rodadas",
             "startsInOne": "Começa em {rounds} rodada",
             "startsInMany": "Começa em {rounds} rodadas",
-            "maxHealthDesc": "Dano Selênico, % da Vida Máxima atual (Iluminação Máxima durante a ascensão)",
+            "maxHealthDesc": "Dano Lúnico, % da Vida Máxima atual (Iluminação Máxima durante a ascensão)",
             "trueDmgDesc": "Causado aos dois jogadores",
             "fragilityDesc": "Aumentada (Desgraça durante a ascensão)",
             "damageReductionDesc": "Diminuída (Graça durante a ascensão)",
