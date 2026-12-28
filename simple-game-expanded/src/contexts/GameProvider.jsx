@@ -45,8 +45,8 @@ import {
     MAX_UNDO_DEPTH,
     playerMap,
     presetAi,
-    interfaceText,
 } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 import {
     getActionInfo,
     simulatePreview,

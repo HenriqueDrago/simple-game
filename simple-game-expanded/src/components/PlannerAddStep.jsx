@@ -1,7 +1,8 @@
 import "./PlannerAddStep.css";
 import { useState } from "react";
 import { useGame } from "../contexts/GameContext";
-import { presetAi, interfaceText } from "../utils/constants";
+import { presetAi } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 import { extractEntity, getEntityLabel } from "../utils/entities";
 import { aiKeys } from "../utils/enums";
 import { getCellLabel } from "../utils/dictionary";

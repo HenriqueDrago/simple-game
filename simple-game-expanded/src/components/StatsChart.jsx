@@ -6,7 +6,7 @@ import {
     getTurnRuns,
 } from "../utils/planner";
 import "./StatsChart.css";
-import { interfaceText } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 
 const WIDTH = 640;
 const HEIGHT = 220;

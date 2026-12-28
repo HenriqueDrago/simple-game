@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import Backdrop from "./Backdrop";
 import MenuKeyHint from "./MenuKeyHint";
 import "./Modal.css";
-import { interfaceText } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 
 function Modal({
     isConfirmOnly = true,

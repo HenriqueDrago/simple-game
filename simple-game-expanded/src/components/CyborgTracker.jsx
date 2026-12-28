@@ -1,9 +1,6 @@
 import { useGame } from "../contexts/GameContext";
-import {
-    constants,
-    OVERHEAT_GRADIENT,
-    interfaceText,
-} from "../utils/constants";
+import { constants, OVERHEAT_GRADIENT } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 import { effectKeys } from "../utils/enums";
 import "./CyborgTracker.css";
 import GradientBar from "./GradientBar";

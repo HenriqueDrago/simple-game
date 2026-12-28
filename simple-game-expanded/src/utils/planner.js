@@ -74,8 +74,8 @@ import {
     SETUP_CODE_PENALTIES,
     SETUP_CODE_STARTS,
     SETUP_CODE_TIMER,
-    interfaceText,
 } from "./constants.js";
+import { interfaceText } from "./language.js";
 import { getFileStamp, isSaveCompatible, formatText } from "./general.js";
 import {
     DESCRIPTIONS,

@@ -1,7 +1,8 @@
 import { useGame } from "../contexts/GameContext";
 import { entryTypes } from "../utils/enums";
 import "./ChoirTracker.css";
-import { choirMap, interfaceText } from "../utils/constants";
+import { choirMap } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 import { formatText } from "../utils/general";
 
 export default function ChoirTracker({ entityKey }) {

@@ -16,7 +16,7 @@ import {
 import Backdrop from "./Backdrop";
 import MatchStatsTimeline from "./MatchStatsTimeline";
 import "./MatchStatsModal.css";
-import { interfaceText } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 
 const PLAYERS = [
     {

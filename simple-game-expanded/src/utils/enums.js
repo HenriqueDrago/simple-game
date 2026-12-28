@@ -379,7 +379,7 @@ export const entryTypes = Object.freeze({
     FIXED_RESOURCE: "fixedResource",
     STAR: "star",
     RANKED_RESOURCE: "rankedResource",
-    OVERFLOWN_RESOURCE: "overflownResource",
+    OVERFLOW_RESOURCE: "overflowResource",
     DAMAGE_MODIFIERS: "damageModifiers",
     OFFENSIVE_ACTION: "offensiveActions",
     DEFENSIVE_ACTION: "defensiveActions",

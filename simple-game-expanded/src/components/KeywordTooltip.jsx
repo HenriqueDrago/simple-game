@@ -24,7 +24,7 @@ const entryTypeClassMap = {
     [entryTypes.LIMITED_RESOURCE]: "type-limited-resource",
     [entryTypes.FIXED_RESOURCE]: "type-fixed-resource",
     [entryTypes.RANKED_RESOURCE]: "type-ranked-resource",
-    [entryTypes.OVERFLOWN_RESOURCE]: "type-overflown-resource",
+    [entryTypes.OVERFLOW_RESOURCE]: "type-overflow-resource",
     [entryTypes.ATTRIBUTES]: "type-stat",
     [entryTypes.BASE_ATTRIBUTES]: "type-base-stats",
     [entryTypes.SPECIAL_ATTRIBUTES]: "type-alternate-stats",

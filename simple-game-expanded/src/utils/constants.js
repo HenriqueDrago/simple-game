@@ -27,45 +27,8 @@ import {
     moonKeys,
     turnStatus,
     glossaryGroupKeys,
-    languageKeys,
-    storageKeys,
 } from "./enums.js";
-import en from "../locales/en.json";
-import ptBR from "../locales/pt-BR.json";
-
-const LOCALES = {
-    [languageKeys.EN]: en,
-    [languageKeys.PT_BR]: ptBR,
-};
-
-// Each language with its own name
-export const LANGUAGE_OPTIONS = Object.entries(LOCALES).map(
-    ([key, locale]) => ({
-        key,
-        label: locale.interface.settings.languageName,
-    }),
-);
-
-// Workers and the command line have no storage, and use English
-function loadLanguage() {
-    try {
-        const saved = localStorage.getItem(storageKeys.LANGUAGE);
-        return LOCALES[saved] ? saved : languageKeys.EN;
-    } catch {
-        return languageKeys.EN;
-    }
-}
-
-// Chosen when the page loads
-export const language = loadLanguage();
-
-export const interfaceText = LOCALES[language].interface;
-
-// Text of every Glossary entry, without the groups
-export const entryTexts = Object.assign(
-    {},
-    ...Object.values(LOCALES[language].entries),
-);
+import { entryTexts, interfaceText } from "./language.js";
 
 export const ATTRIBUTE_NAMES = [effectKeys.STR, effectKeys.DEF];
 
@@ -306,8 +269,8 @@ export const GENERAL_GROUPS = {
         [effectKeys.MAX_HEALTH]: entryTypes.LIMITED_RESOURCE,
         [effectKeys.MANA]: entryTypes.LIMITED_RESOURCE,
         [effectKeys.MAX_MANA]: entryTypes.LIMITED_RESOURCE,
-        [entryTypes.OVERFLOWN_RESOURCE]: entryTypes.CATEGORY,
-        [effectKeys.MANA_OVERFLOW]: entryTypes.OVERFLOWN_RESOURCE,
+        [entryTypes.OVERFLOW_RESOURCE]: entryTypes.CATEGORY,
+        [effectKeys.MANA_OVERFLOW]: entryTypes.OVERFLOW_RESOURCE,
         [entryTypes.FREE_RESOURCE]: entryTypes.CATEGORY,
         [entryTypes.FIXED_RESOURCE]: entryTypes.CATEGORY,
         [entryTypes.MITIGATION_RESOURCE]: entryTypes.CATEGORY,
@@ -507,7 +470,7 @@ export const LUNATIC_ENTRIES = {
     [effectKeys.MOONSHINE]: entryTypes.FREE_RESOURCE,
     [effectKeys.LUNACY]: entryTypes.FIXED_RESOURCE,
     [elementalKeys.NATURE]: entryTypes.MECHANIC,
-    [effectKeys.SILVER_BLOOD]: entryTypes.OVERFLOWN_RESOURCE,
+    [effectKeys.SILVER_BLOOD]: entryTypes.OVERFLOW_RESOURCE,
     [effectKeys.MOONLIT_TEARS]: entryTypes.FREE_RESOURCE,
     [actionKeys.LUNAR_GROWTH]: entryTypes.DEFENSIVE_ACTION,
     [effectKeys.MOON_DEW]: entryTypes.STATE,
@@ -542,7 +505,7 @@ export const SERAPH_ENTRIES = {
     [effectKeys.DEFILEMENT]: entryTypes.JOINT_RESOURCE,
     [effectKeys.ENLIGHTENMENT]: entryTypes.LIMITED_RESOURCE,
     [effectKeys.MAX_ENLIGHTENMENT]: entryTypes.LIMITED_RESOURCE,
-    [effectKeys.INSIGHT]: entryTypes.OVERFLOWN_RESOURCE,
+    [effectKeys.INSIGHT]: entryTypes.OVERFLOW_RESOURCE,
     [effectKeys.TARNISHED_SIN]: entryTypes.JOINT_RESOURCE,
     [effectKeys.EMPYREAN_VIRTUE]: entryTypes.JOINT_RESOURCE,
     [effectKeys.TAINTED_SOUL]: entryTypes.JOINT_RESOURCE,
@@ -1060,6 +1023,7 @@ export const shortcutList = Object.freeze(
         "importMatch",
         "planFile",
         "screenButton",
+        "switchLanguage",
         "playCustom",
         "whoStarts",
         "switchPlayer",

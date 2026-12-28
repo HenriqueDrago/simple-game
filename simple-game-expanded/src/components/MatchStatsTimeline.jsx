@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { coloredStars, interfaceText } from "../utils/constants";
+import { coloredStars } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 import { effectKeys } from "../utils/enums";
 import {
     getStatTitle,

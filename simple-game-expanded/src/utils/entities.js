@@ -16,8 +16,8 @@ import {
     CELESTIAL_KEYS,
     actionClassMap,
     OVERHEAT_GRADIENT,
-    interfaceText,
 } from "./constants.js";
+import { interfaceText } from "./language.js";
 import {
     sdmKeys,
     actionKeys,
@@ -311,7 +311,7 @@ export function createBaseEntity() {
         [effectKeys.STARS_OF_APOCALYPSE]: 0,
 
         resources: {
-            // Overflown
+            // Overflow
             [effectKeys.MANA_OVERFLOW]: 0,
             [effectKeys.SILVER_BLOOD]: 0,
             [effectKeys.INSIGHT]: 0,
@@ -5249,7 +5249,7 @@ export function createInitialGameState() {
         redoPile: [],
         aiQueue: [],
         newcomer: true,
-        ivn: "2.3.1",
+        ivn: "2.3.2",
         simSpecs: null,
 
         speed: speedKeys.ONE,

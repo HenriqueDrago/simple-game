@@ -1,11 +1,10 @@
 import {
     ENTRY_GROUPS,
     coloredStars,
-    entryTexts,
     roundPhasesMap,
     subphaseDescKeys,
-    interfaceText,
 } from "./constants.js";
+import { entryTexts, interfaceText } from "./language.js";
 import { commandKeys, effectKeys, eventKeys, starfallPhases } from "./enums.js";
 import { formatText } from "./general.js";
 

@@ -1,5 +1,6 @@
 import { useGame } from "../contexts/GameContext";
-import { DEATHMATCH_PENALTIES, interfaceText } from "../utils/constants";
+import { DEATHMATCH_PENALTIES } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 import { deathmatchKeys } from "../utils/enums";
 import { formatPenalty, formatText } from "../utils/general";
 import { getPenaltyOutlook, isPenaltyEnabled } from "../utils/entities";

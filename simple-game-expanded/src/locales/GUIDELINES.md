@@ -60,7 +60,7 @@ Use the verb pair that matches the kind of value being changed (increase / decre
 | Resource categories (RESOURCES, LIMITED RESOURCES, etc.) | restores / consumes |
 | LIMITED RESOURCES, each {fill} (HEALTH, MANA, etc.) | replenishes / loses |
 | LIMITED RESOURCES, each {cap} (MAX HEALTH, MAX MANA, etc.) | raises / lowers |
-| OVERFLOWN RESOURCES, FREE RESOURCES, MITIGATION RESOURCES | gains / loses |
+| OVERFLOW RESOURCES, FREE RESOURCES, MITIGATION RESOURCES | gains / loses |
 | STARS | gains / loses |
 | Fixed resources | raises / lowers |
 | Ranked resources | raises / lowers, followed by "rank" |
@@ -173,9 +173,9 @@ When referring to amounts of a LIMITED RESOURCE:
 
 - Use "missing" for the gap between its max and its current amount.
   - Example: "Replenishes missing MANA by 30% of the user's MAX MANA."
-- Use "current" for the filled amount, explicitly excluding its OVERFLOWN RESOURCES.
+- Use "current" for the filled amount, explicitly excluding its OVERFLOW RESOURCES.
   - Example: "Converts current MANA equal to 30% of MAX MANA into PAST MEMORIES." (RUNE OF URD)
-- Use "total" to include its OVERFLOWN RESOURCES, only where leaving it out would be ambiguous, such as effects that halve or compare it.
+- Use "total" to include its OVERFLOW RESOURCES, only where leaving it out would be ambiguous, such as effects that halve or compare it.
   - Example: "Halves the user's total HEALTH." (SACRIFICE, LUNAR SHED)
   - Example: "Halves the entity's total ENLIGHTENMENT." (EDICT OF ANGELS)
 

@@ -373,7 +373,6 @@ export function processUpkeep(prev, targetKey, nonTargetKey) {
     ) {
         const bsConverted = draftTarget[effectKeys.BLOOD_SACRIFICE];
 
-        // Unclog the Health bar first
         draftTarget = {
             ...draftTarget,
             [effectKeys.BLOOD_SACRIFICE]: 0,

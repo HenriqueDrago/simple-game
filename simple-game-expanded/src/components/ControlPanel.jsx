@@ -1,6 +1,7 @@
 import "./ControlPanel.css";
 import MenuKeyHint from "./MenuKeyHint";
-import { presetAi, interfaceText } from "../utils/constants";
+import { presetAi } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 import {
     effectKeys,
     entryTypes,

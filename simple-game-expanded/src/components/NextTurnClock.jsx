@@ -8,7 +8,7 @@ import {
 } from "../utils/entities";
 import { formatClock, formatNumber } from "../utils/general";
 import "./NextTurnClock.css";
-import { interfaceText } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 
 export default function NextTurnClock({ entityKey }) {
     const { game, realGame, timerLimits } = useGame();

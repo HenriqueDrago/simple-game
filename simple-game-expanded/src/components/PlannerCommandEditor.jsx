@@ -4,8 +4,8 @@ import {
     CELESTIAL_KEYS,
     coloredStars,
     COMMAND_KIND_LABELS,
-    interfaceText,
 } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 import {
     canUseAction,
     extractEntity,

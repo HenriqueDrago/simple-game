@@ -14,6 +14,7 @@
 
 /* Modal Main Container */
 .newcomer-modal-container {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -27,6 +28,13 @@
     box-sizing: border-box;
     text-align: center;
     color: #ffffff;
+}
+
+/* Top right corner */
+.newcomer-language {
+    position: absolute;
+    top: 12px;
+    right: 12px;
 }
 
 /* Header Typography */

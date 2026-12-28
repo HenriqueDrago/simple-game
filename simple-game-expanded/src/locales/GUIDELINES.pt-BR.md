@@ -226,7 +226,7 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | MAX HEALTH           | VIDA MÁXIMA             |
 | MANA                 | MANA                    |
 | MAX MANA             | MANA MÁXIMA             |
-| OVERFLOWN RESOURCES  | RECURSOS TRANSBORDANTES |
+| OVERFLOW RESOURCES   | RECURSOS TRANSBORDANTES |
 | MANA OVERFLOW        | MANA TRANSBORDANTE      |
 | FREE RESOURCES       | RECURSOS LIVRES         |
 | FIXED RESOURCES      | RECURSOS FIXOS          |

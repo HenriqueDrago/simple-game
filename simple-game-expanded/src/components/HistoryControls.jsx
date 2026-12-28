@@ -10,7 +10,7 @@ import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import MenuKeyHint from "./MenuKeyHint";
 import "./HistoryControls.css";
-import { interfaceText } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 
 // Playback of the History steps
 export default function HistoryControls() {

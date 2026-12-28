@@ -7,7 +7,7 @@ import {
     replaceEntity,
 } from "../utils/entities";
 import "./AngelAttr.css";
-import { interfaceText } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 
 const WHITE = [255, 255, 255];
 const TARNISHED = [255, 77, 94];

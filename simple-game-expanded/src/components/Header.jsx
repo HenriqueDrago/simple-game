@@ -29,11 +29,8 @@ import {
 } from "../utils/enums";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
-import {
-    gameSpeeds,
-    INITIAL_GLOSSARY_SPECS,
-    interfaceText,
-} from "../utils/constants";
+import { gameSpeeds, INITIAL_GLOSSARY_SPECS } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 import {
     isDeathmatchOn,
     isMatchOver,

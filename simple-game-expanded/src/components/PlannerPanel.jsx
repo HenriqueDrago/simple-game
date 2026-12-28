@@ -11,7 +11,7 @@ import PlannerAddStep from "./PlannerAddStep";
 import PlannerAutoPhase from "./PlannerAutoPhase";
 import PlannerStep from "./PlannerStep";
 import TurnGroup from "./TurnGroup";
-import { interfaceText } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 import { formatText } from "../utils/general";
 
 export default function PlannerPanel({ handlePlanImport }) {

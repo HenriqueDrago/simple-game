@@ -9,11 +9,8 @@ import {
     roundPhases,
     turnStatus,
 } from "../utils/enums";
-import {
-    FREE_ACTIONS,
-    actionClassMap,
-    interfaceText,
-} from "../utils/constants";
+import { FREE_ACTIONS, actionClassMap } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 import {
     getActionStyle,
     getActions,

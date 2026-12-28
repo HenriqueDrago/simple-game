@@ -7,9 +7,14 @@ import OptionSwitch from "./OptionSwitch";
 import Switch from "./Switch";
 import { releaseKeys } from "../utils/cells";
 import { createInitialGameState } from "../utils/entities";
-import { keyHintKeys, effectKeys, storageKeys } from "../utils/enums";
+import { keyHintKeys, effectKeys } from "../utils/enums";
 import "./SettingsPanel.css";
-import { LANGUAGE_OPTIONS, interfaceText, language } from "../utils/constants";
+import {
+    LANGUAGE_OPTIONS,
+    changeLanguage,
+    interfaceText,
+    language,
+} from "../utils/language";
 import { DESCRIPTIONS } from "../utils/dictionary";
 import { formatText } from "../utils/general";
 
@@ -18,19 +23,6 @@ const KEY_HINT_OPTIONS = [
     { key: keyHintKeys.CTRL, label: interfaceText.settings.onCtrl },
     { key: keyHintKeys.MODE, label: interfaceText.settings.onMode },
 ];
-
-// The texts are read when the page loads
-function handleLanguage(key) {
-    if (key === language) {
-        return;
-    }
-    try {
-        localStorage.setItem(storageKeys.LANGUAGE, key);
-        window.location.reload();
-    } catch (error) {
-        console.error("Failed to save language:", error);
-    }
-}
 
 export default function SettingsPanel() {
     const { UIElements, setUIElements, persistentUI, setPersistentUI } =
@@ -272,7 +264,7 @@ export default function SettingsPanel() {
                     desc: interfaceText.settings.language.desc,
                     value: language,
                     options: LANGUAGE_OPTIONS,
-                    select: handleLanguage,
+                    select: changeLanguage,
                 },
                 {
                     label: interfaceText.settings.hoverNames.label,

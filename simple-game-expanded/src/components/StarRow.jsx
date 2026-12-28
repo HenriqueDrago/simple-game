@@ -7,7 +7,7 @@ import { effectKeys, keyHintKeys, numberModeKeys } from "../utils/enums";
 import { getNumberMode } from "../utils/entities";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
-import { interfaceText } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 import { formatText } from "../utils/general";
 
 function StarRow({

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useUI } from "../contexts/UIContext";
 import { DESCRIPTIONS } from "../utils/dictionary";
 import "./HoverName.css";
-import { interfaceText } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 
 const DELAY = 400;
 const GAP = 8;

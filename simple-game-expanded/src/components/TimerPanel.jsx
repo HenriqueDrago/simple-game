@@ -5,11 +5,8 @@ import { useUI } from "../contexts/UIContext";
 import Backdrop from "./Backdrop";
 import ChronomancerSettings from "./ChronomancerSettings";
 import Switch from "./Switch";
-import {
-    INITIAL_CHRONOMANCER,
-    INITIAL_TURN_TIMER,
-    interfaceText,
-} from "../utils/constants";
+import { INITIAL_CHRONOMANCER, INITIAL_TURN_TIMER } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 import { isChronomancerOn, isTimeImmemorialAvailable } from "../utils/entities";
 import { chronoModeKeys, effectKeys } from "../utils/enums";
 import "./TimerPanel.css";

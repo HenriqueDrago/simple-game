@@ -1,6 +1,7 @@
 import "./PlannerStep.css";
 import { useState } from "react";
-import { presetAi, interfaceText } from "../utils/constants";
+import { presetAi } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 import { extractEntity, getEntityLabel } from "../utils/entities";
 import { effectKeys } from "../utils/enums";
 import { describeCommand } from "../utils/dictionary";

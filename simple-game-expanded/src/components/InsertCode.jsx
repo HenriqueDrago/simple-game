@@ -10,8 +10,8 @@ import {
     CHRONOMANCER_CODE,
     presetAi,
     progressUnlockMap,
-    interfaceText,
 } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 import { DESCRIPTIONS } from "../utils/dictionary";
 import { progKeys } from "../utils/enums";
 import { createSetupCode, isSetupCode } from "../utils/planner";

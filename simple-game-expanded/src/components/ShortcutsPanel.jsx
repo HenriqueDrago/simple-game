@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useUI } from "../contexts/UIContext";
-import { shortcutList, interfaceText } from "../utils/constants";
+import { shortcutList } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 import Backdrop from "./Backdrop";
 import "./ShortcutsPanel.css";
 import { DESCRIPTIONS } from "../utils/dictionary";

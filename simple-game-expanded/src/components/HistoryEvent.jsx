@@ -15,8 +15,8 @@ import {
     actionsClass,
     coloredStars,
     DEATHMATCH_PENALTIES,
-    interfaceText,
 } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 import { formatNumber, formatPenalty, formatText } from "../utils/general";
 import { DESCRIPTIONS } from "../utils/dictionary";
 

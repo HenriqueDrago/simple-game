@@ -172,7 +172,7 @@
             "turnStart": {
                 "name": "COMEÇO DO TURNO",
                 "title": "Começo do Turno",
-                "description": "Uma subfase do TURNO em que certos efeitos são aplicados. Nesta subfase, os efeitos de combate são aplicados na seguinte ordem: ECOS SACROS, RADIAÇÃO, URNA FUNERÁRIA, HARMONIA, BARREIRA DE CARGA, POEIRA ESTELAR, MICÉLIO, FIRMAMENTO FISSURADO, DOMO FRATURADO, GELO FINO, CONJECTURA, CHAMA SOMBRIA, BRASA REMANESCENTE, ARMAMENTO BLINDADO, DIVINDADE REFRATADA, SELENITA, HALO, SANTUÁRIO, CLAREZA, FRAGMENTOS DA CRIAÇÃO, COROS CELESTES, FARDO DO ESTIGMA e, por fim, a remoção de EM GUARDA, RADIANTE, ABRAÇO SOMBRIO, PENUMBRA, PRISMÁTICO, HORIZONTE DE EVENTOS, IMACULADO, CERIMONIAL, ORVALHO LUNAR e GIBOSA."
+                "description": "Uma subfase do TURNO em que certos efeitos são aplicados. Nesta subfase, os efeitos de combate são aplicados na seguinte ordem: ECOS SACROS, RADIAÇÃO, URNA FUNERÁRIA, HARMONIA, BARREIRA DE CARGA, POEIRA ESTELAR, MICÉLIO, FIRMAMENTO FISSURADO, DOMO FRATURADO, GELO FINO, CONJECTURA, CHAMA SOMBRIA, BRASA REMANESCENTE, ARMAMENTO BLINDADO, DIVINDADE REFRATADA, SELENITA, HALO, SANTUÁRIO, CLAREZA, ILUMINAÇÃO, FRAGMENTOS DA CRIAÇÃO, COROS CELESTES, FARDO DO ESTIGMA e, por fim, a remoção de EM GUARDA, RADIANTE, ABRAÇO SOMBRIO, PENUMBRA, PRISMÁTICO, HORIZONTE DE EVENTOS, IMACULADO, CERIMONIAL, ORVALHO LUNAR e GIBOSA."
             },
             "activePhase": {
                 "name": "FASE ATIVA",
@@ -257,7 +257,7 @@
                 "title": "Mana Máxima",
                 "description": "Começa em 10. Limita quanta MANA um jogador pode ter."
             },
-            "overflownResource": {
+            "overflowResource": {
                 "name": "RECURSOS TRANSBORDANTES",
                 "title": "Recursos Transbordantes",
                 "description": "Um subconjunto de RECURSOS que podem ser ganhos ao restaurar RECURSOS LIMITADOS acima do {limite}. Inclui CLAREZA, SANGUE PRATEADO e MANA TRANSBORDANTE. Ao consumir RECURSOS LIMITADOS, consome primeiro os RECURSOS TRANSBORDANTES correspondentes.",
@@ -1934,6 +1934,7 @@
                 "desc": "Ações que abandonam ou corrompem quem as usa ficam vermelhas ou roxas"
             },
             "languageName": "Português",
+            "languageShort": "PT",
             "language": {
                 "label": "Idioma",
                 "desc": "Mudar o idioma recarrega a página"
@@ -2136,6 +2137,10 @@
                     "keys": "Space (telas)",
                     "description": "Apertar o botão principal das telas de boas-vindas, de continuação e de conclusão"
                 },
+                "switchLanguage": {
+                    "keys": "L (boas-vindas)",
+                    "description": "Mudar o idioma"
+                },
                 "playCustom": {
                     "keys": "M (boas-vindas)",
                     "description": "Jogar personalizado"
@@ -2219,7 +2224,7 @@
             "fixedResource": "RECURSO FIXO",
             "star": "ESTRELA",
             "rankedResource": "RECURSO GRADUADO",
-            "overflownResource": "RECURSO TRANSBORDANTE",
+            "overflowResource": "RECURSO TRANSBORDANTE",
             "damageModifiers": "MODIFICADOR DE DANO",
             "offensiveActions": "AÇÃO OFENSIVA",
             "defensiveActions": "AÇÃO DEFENSIVA",

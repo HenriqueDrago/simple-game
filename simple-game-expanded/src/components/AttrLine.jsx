@@ -15,11 +15,8 @@ import {
     isElementActive,
 } from "../utils/entities";
 
-import {
-    constants,
-    OVERHEAT_GRADIENT,
-    interfaceText,
-} from "../utils/constants";
+import { constants, OVERHEAT_GRADIENT } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 import { sampleGradient, formatText } from "../utils/general";
 import { useUI } from "../contexts/UIContext";
 import { useGame } from "../contexts/GameContext";

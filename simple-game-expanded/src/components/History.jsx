@@ -8,7 +8,7 @@ import { entityKeys } from "../utils/enums";
 import HistoryControls from "./HistoryControls";
 import HistoryBlock from "./HistoryBlock";
 import TurnGroup from "./TurnGroup";
-import { interfaceText } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 
 export default function History() {
     const {

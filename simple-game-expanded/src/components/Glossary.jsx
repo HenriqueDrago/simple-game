@@ -16,8 +16,8 @@ import {
     CHRONOMANCER_ENTRIES,
     GENERAL_GROUPS,
     INITIAL_GLOSSARY_SPECS,
-    interfaceText,
 } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 import {
     DESCRIPTIONS,
     entryGroupMap,

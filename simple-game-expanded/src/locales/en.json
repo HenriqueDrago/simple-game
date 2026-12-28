@@ -172,7 +172,7 @@
             "turnStart": {
                 "name": "TURN START",
                 "title": "Turn Start",
-                "description": "A TURN subphase where certain effects are applied. In this subphase, combat effects are applied in the following order: HALLOWED ECHOES, IRRADIATION, FUNERARY URN, HARMONY, CHARGE BARRIER, STARDUST, MYCELIUM, FAULTY FIRMAMENT, FRACTURED DOME, THIN ICE, CONJECTURE, SHADOWFLAME, LINGERING EMBER, ARMORED DEPLOYMENT, REFRACTED DIVINITY, SELENIAN, HALO, SANCTUARY, INSIGHT, MOTES OF CREATION, HEAVENLY CHOIRS, BURDEN OF STIGMA, and finally, GUARDING, RADIANT, DARK EMBRACE, DIMMING DARKNESS, PRISMATIC, EVENT HORIZON, IMMACULATE, CEREMONIAL, MOON DEW, and GIBBOUS clearance."
+                "description": "A TURN subphase where certain effects are applied. In this subphase, combat effects are applied in the following order: HALLOWED ECHOES, IRRADIATION, FUNERARY URN, HARMONY, CHARGE BARRIER, STARDUST, MYCELIUM, FAULTY FIRMAMENT, FRACTURED DOME, THIN ICE, CONJECTURE, SHADOWFLAME, LINGERING EMBER, ARMORED DEPLOYMENT, REFRACTED DIVINITY, SELENIAN, HALO, SANCTUARY, INSIGHT, ENLIGHTENMENT, MOTES OF CREATION, HEAVENLY CHOIRS, BURDEN OF STIGMA, and finally, GUARDING, RADIANT, DARK EMBRACE, DIMMING DARKNESS, PRISMATIC, EVENT HORIZON, IMMACULATE, CEREMONIAL, MOON DEW, and GIBBOUS clearance."
             },
             "activePhase": {
                 "name": "ACTION PHASE",
@@ -229,12 +229,12 @@
             "resource": {
                 "name": "RESOURCES",
                 "title": "Resources",
-                "description": "Can be subdivided into FREE RESOURCES, LIMITED RESOURCES, OVERFLOWN RESOURCES, MITIGATION RESOURCES, RANKED RESOURCES, FIXED RESOURCES, and JOINT RESOURCES. Abilities that restore RESOURCES restore LIMITED RESOURCES, FREE RESOURCES, and MITIGATION RESOURCES in this order. Abilities that consume RESOURCES follow the reverse order. Abilities that extinguish or burn RESOURCES follow the same rules as consumption."
+                "description": "Can be subdivided into FREE RESOURCES, LIMITED RESOURCES, OVERFLOW RESOURCES, MITIGATION RESOURCES, RANKED RESOURCES, FIXED RESOURCES, and JOINT RESOURCES. Abilities that restore RESOURCES restore LIMITED RESOURCES, FREE RESOURCES, and MITIGATION RESOURCES in this order. Abilities that consume RESOURCES follow the reverse order. Abilities that extinguish or burn RESOURCES follow the same rules as consumption."
             },
             "limitedResource": {
                 "name": "LIMITED RESOURCES",
                 "title": "Limited Resources",
-                "description": "A subset of RESOURCES made up of each {fill} and the {cap} that limits it. Includes HEALTH, PERMAFROST, FRIGID BLOOD, and BLOOD SACRIFICE, capped by MAX HEALTH; UNRELENTING SHADOWS, capped by MAX UNRELENTING SHADOWS; PAST MEMORIES and MANA, capped by MAX MANA; and ENLIGHTENMENT, capped by MAX ENLIGHTENMENT. When LIMITED RESOURCES are restored, each {fill} is restored in this order. When they are consumed, each {fill} is consumed in reverse order. When consuming LIMITED RESOURCES, consumes their corresponding OVERFLOWN RESOURCES first. When restoring LIMITED RESOURCES above the limit, if they have an overflow rule, follows that rule; otherwise, continues to the following RESOURCES on the list. When LIMITED RESOURCES are capped at 0, does not restore them; instead, continues to the following RESOURCES on the list. When a {cap} falls below the amount it holds, the excess is lost, starting with HEALTH or MANA, then the ones {clogging} their bar.",
+                "description": "A subset of RESOURCES made up of each {fill} and the {cap} that limits it. Includes HEALTH, PERMAFROST, FRIGID BLOOD, and BLOOD SACRIFICE, capped by MAX HEALTH; UNRELENTING SHADOWS, capped by MAX UNRELENTING SHADOWS; PAST MEMORIES and MANA, capped by MAX MANA; and ENLIGHTENMENT, capped by MAX ENLIGHTENMENT. When LIMITED RESOURCES are restored, each {fill} is restored in this order. When they are consumed, each {fill} is consumed in reverse order. When consuming LIMITED RESOURCES, consumes their corresponding OVERFLOW RESOURCES first. When restoring LIMITED RESOURCES above the limit, if they have an overflow rule, follows that rule; otherwise, continues to the following RESOURCES on the list. When LIMITED RESOURCES are capped at 0, does not restore them; instead, continues to the following RESOURCES on the list. When a {cap} falls below the amount it holds, the excess is lost, starting with HEALTH or MANA, then the ones {clogging} their bar.",
                 "interaction": "Appear as bars on the player's panel, one for each {cap}. The length of a bar is its {cap}, the colored part is the {current} amount of its {fill}, and the empty part is what is {missing}. The numbers above the bar show the amount held and the {cap}. When more than one {fill} has the same {cap}, they share the bar, one after the other, each in its own color, in the order they are lost when the {cap} falls. The added ones are {clogging} it, so they leave less of it {missing}."
             },
             "currHp": {
@@ -257,10 +257,10 @@
                 "title": "Max Mana",
                 "description": "Starts at 10. Limits how much MANA a player can hold."
             },
-            "overflownResource": {
-                "name": "OVERFLOWN RESOURCES",
-                "title": "Overflown Resources",
-                "description": "A subset of RESOURCES that can be gained when restoring LIMITED RESOURCES above their {cap}. Includes INSIGHT, SILVER BLOOD, and MANA OVERFLOW. When consuming LIMITED RESOURCES, consumes the corresponding OVERFLOWN RESOURCES first.",
+            "overflowResource": {
+                "name": "OVERFLOW RESOURCES",
+                "title": "Overflow Resources",
+                "description": "A subset of RESOURCES that can be gained when restoring LIMITED RESOURCES above their {cap}. Includes INSIGHT, SILVER BLOOD, and MANA OVERFLOW. When consuming LIMITED RESOURCES, consumes the corresponding OVERFLOW RESOURCES first.",
                 "interaction": "Each one shares the bar of the LIMITED RESOURCES it overflows from, filling it from the start again, over the other colors. It is added to the amount held, so that number can be higher than the {cap}."
             },
             "manaOverflow": {
@@ -430,13 +430,13 @@
                 "name": "CURRENT",
                 "title": "Current",
                 "terms": ["current"],
-                "description": "The amount of a {fill} held in its bar, excluding its OVERFLOWN RESOURCES."
+                "description": "The amount of a {fill} held in its bar, excluding its OVERFLOW RESOURCES."
             },
             "totalAmount": {
                 "name": "TOTAL",
                 "title": "Total",
                 "terms": ["total"],
-                "description": "The amount of a {fill} held, including its OVERFLOWN RESOURCES and some other special resources."
+                "description": "The amount of a {fill} held, including its OVERFLOW RESOURCES and some other special resources."
             },
             "baseAmount": {
                 "name": "BASE",
@@ -1928,6 +1928,7 @@
                 "desc": "Actions that abandon or taint their user are red or purple"
             },
             "languageName": "English",
+            "languageShort": "EN",
             "language": {
                 "label": "Language",
                 "desc": "Changing it reloads the page"
@@ -2130,6 +2131,10 @@
                     "keys": "Space (screens)",
                     "description": "Press the main button of the welcome, continue and completion screens"
                 },
+                "switchLanguage": {
+                    "keys": "L (welcome)",
+                    "description": "Switch the language"
+                },
                 "playCustom": {
                     "keys": "M (welcome)",
                     "description": "Play Custom"
@@ -2213,7 +2218,7 @@
             "fixedResource": "FIXED RESOURCE",
             "star": "STAR",
             "rankedResource": "RANKED RESOURCE",
-            "overflownResource": "OVERFLOWN RESOURCE",
+            "overflowResource": "OVERFLOW RESOURCE",
             "damageModifiers": "DAMAGE MODIFIER",
             "offensiveActions": "OFFENSIVE ACTION",
             "defensiveActions": "DEFENSIVE ACTION",

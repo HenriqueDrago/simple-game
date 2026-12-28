@@ -1,5 +1,6 @@
 import { useGame } from "../contexts/GameContext";
-import { CHRONO_TYPES, interfaceText } from "../utils/constants";
+import { CHRONO_TYPES } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 import { DESCRIPTIONS } from "../utils/dictionary";
 import { isTimeImmemorialAvailable } from "../utils/entities";
 import { chronoModeKeys, effectKeys } from "../utils/enums";

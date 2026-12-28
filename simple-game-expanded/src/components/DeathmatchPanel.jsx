@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
-import { DEATHMATCH_PENALTIES, interfaceText } from "../utils/constants";
+import { DEATHMATCH_PENALTIES } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 import { getDeathmatchLimit } from "../utils/entities";
 import { turnStatus, effectKeys } from "../utils/enums";
 import Backdrop from "./Backdrop";

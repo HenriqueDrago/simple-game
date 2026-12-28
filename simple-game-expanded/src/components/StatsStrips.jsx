@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { getRoundLabelIndices, getRoundStartIndices } from "../utils/planner";
 import "./StatsStrips.css";
-import { interfaceText } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 import { formatText } from "../utils/general";
 
 const WIDTH = 640;

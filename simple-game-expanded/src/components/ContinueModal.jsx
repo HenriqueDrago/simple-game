@@ -3,7 +3,7 @@ import MenuKeyHint from "./MenuKeyHint";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import "./ContinueModal.css";
-import { interfaceText } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 
 export default function ContinueModal() {
     const { handleResetGame, handleHardResetGame, setGame } = useGame();

@@ -24,8 +24,8 @@ import {
     coloredStars,
     presetAi,
     ATTRIBUTE_NAMES,
-    interfaceText,
 } from "./utils/constants.js";
+import { interfaceText } from "./utils/language.js";
 import {
     actionKeys,
     effectKeys,

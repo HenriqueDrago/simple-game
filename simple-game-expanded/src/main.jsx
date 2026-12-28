@@ -4,7 +4,7 @@ import "./index.css";
 import App from "./App.jsx";
 import GameProvider from "./contexts/GameProvider.jsx";
 import UIProvider from "./contexts/UIProvider.jsx";
-import { language } from "./utils/constants";
+import { language } from "./utils/language";
 
 document.documentElement.lang = language;
 

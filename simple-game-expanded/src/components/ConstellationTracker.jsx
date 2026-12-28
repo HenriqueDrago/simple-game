@@ -4,7 +4,7 @@ import { effectKeys, numberModeKeys } from "../utils/enums";
 import { toRoman, formatText } from "../utils/general";
 import KeyHint from "./KeyHint";
 import "./ConstellationTracker.css";
-import { interfaceText } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 
 export default function ConstellationTracker({ entityKey }) {
     const { game, handleConstellation } = useGame();

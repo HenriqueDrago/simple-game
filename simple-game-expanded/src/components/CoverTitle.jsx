@@ -1,5 +1,5 @@
 import "./CoverTitle.css";
-import { interfaceText } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 
 export default function CoverTitle() {
     return (

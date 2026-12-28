@@ -1,5 +1,5 @@
-import { language } from "./constants.js";
 import { STORAGE_PREFIX } from "./enums.js";
+import { language } from "./language.js";
 
 // Roman numerals helper
 export function toRoman(num) {

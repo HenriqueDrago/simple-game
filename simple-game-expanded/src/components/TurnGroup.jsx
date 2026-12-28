@@ -1,6 +1,6 @@
 import "./TurnGroup.css";
 import { getCellLabel } from "../utils/dictionary";
-import { interfaceText } from "../utils/constants";
+import { interfaceText } from "../utils/language";
 
 export default function TurnGroup({ cell, children }) {
     return (

@@ -1,11 +1,27 @@
 import { useEffect } from "react";
 import MenuKeyHint from "./MenuKeyHint";
+import OptionSwitch from "./OptionSwitch";
 import { useGame } from "../contexts/GameContext";
 import { useUI } from "../contexts/UIContext";
 import "./NewcomerModal.css";
-import { interfaceText } from "../utils/constants";
+import {
+    LANGUAGE_OPTIONS,
+    changeLanguage,
+    interfaceText,
+    language,
+} from "../utils/language";
 import { DESCRIPTIONS } from "../utils/dictionary";
 import { effectKeys } from "../utils/enums";
+
+const SHORT_LANGUAGE_OPTIONS = LANGUAGE_OPTIONS.map(({ key, shortLabel }) => ({
+    key,
+    label: shortLabel,
+}));
+
+function handleNextLanguage() {
+    const index = LANGUAGE_OPTIONS.findIndex(({ key }) => key === language);
+    changeLanguage(LANGUAGE_OPTIONS[(index + 1) % LANGUAGE_OPTIONS.length].key);
+}
 
 export default function NewcomerModal() {
     const { handleSetupProgression, setGame } = useGame();
@@ -52,6 +68,10 @@ export default function NewcomerModal() {
                 e.preventDefault();
                 e.stopImmediatePropagation();
                 handlePlayCustom();
+            } else if (!e.altKey && e.key.toLowerCase() === "l") {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                handleNextLanguage();
             }
         }
 
@@ -62,6 +82,15 @@ export default function NewcomerModal() {
     return (
         <div className="newcomer-modal-overlay">
             <div className="newcomer-modal-container">
+                <div className="newcomer-language">
+                    <OptionSwitch
+                        value={language}
+                        options={SHORT_LANGUAGE_OPTIONS}
+                        handleSelect={changeLanguage}
+                    />
+                    <MenuKeyHint label="L" />
+                </div>
+
                 <div className="newcomer-header">
                     <span className="newcomer-subtitle">
                         {interfaceText.screens.welcome.title}
