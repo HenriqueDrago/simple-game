@@ -172,7 +172,7 @@
             "turnStart": {
                 "name": "TURN START",
                 "title": "Turn Start",
-                "description": "A TURN subphase where certain effects are applied. In this subphase, combat effects are applied in the following order: HALLOWED ECHOES, IRRADIATION, FUNERARY URN, HARMONY, CHARGE BARRIER, STARDUST, MYCELIUM, FAULTY FIRMAMENT, FRACTURED DOME, THIN ICE, CONJECTURE, SHADOWFLAME, LINGERING EMBER, ARMORED DEPLOYMENT, REFRACTED DIVINITY, SELENIAN, HALO, SANCTUARY, INSIGHT, ENLIGHTENMENT, MOTES OF CREATION, HEAVENLY CHOIRS, BURDEN OF STIGMA, INTUITION, and finally, GUARDING, RADIANT, DARK EMBRACE, DIMMING DARKNESS, PRISMATIC, EVENT HORIZON, IMMACULATE, CEREMONIAL, MOON DEW, and GIBBOUS clearance."
+                "description": "A TURN subphase where certain effects are applied. In this subphase, combat effects are applied in the following order: HALLOWED ECHOES, IRRADIATION, FUNERARY URN, HARMONY, CHARGE BARRIER, STARDUST, MYCELIUM, FAULTY FIRMAMENT, FRACTURED DOME, THIN ICE, CONJECTURE, SHADOWFLAME, LINGERING EMBER, ARMORED DEPLOYMENT, REFRACTED DIVINITY, SELENIAN, HALO, SANCTUARY, INSIGHT, ENLIGHTENMENT, MOTES OF CREATION, HEAVENLY CHOIRS, BURDEN OF STIGMA, EPIPHANY, and finally, GUARDING, DEVOUT, DARK EMBRACE, DIMMING DARKNESS, PRISMATIC, EVENT HORIZON, IMMACULATE, CEREMONIAL, MOON DEW, and GIBBOUS clearance."
             },
             "activePhase": {
                 "name": "ACTION PHASE",
@@ -278,7 +278,7 @@
             "fixedResource": {
                 "name": "FIXED RESOURCES",
                 "title": "Fixed Resources",
-                "description": "A subset of RESOURCES that vary within a fixed range and are displayed as percentages. Includes DIVINE SPARK, FLAME OF DIVINITY, OVERHEAT, DYNAMO, SONORITY, BAD OMEN, RECOLLECTION, INTUITION, GRAVITATION, IRRADIATION, LUNACY, and HALLOWED ECHOES.",
+                "description": "A subset of RESOURCES that vary within a fixed range and are displayed as percentages. Includes DIVINE SPARK, FLAME OF DIVINITY, OVERHEAT, DYNAMO, SONORITY, BAD OMEN, RECOLLECTION, EPIPHANY, GRAVITATION, IRRADIATION, LUNACY, and HALLOWED ECHOES.",
                 "interaction": "Each one the player has appears in a list beside their HEALTH and MANA bars, as a bar with its percentage."
             },
             "mitigationResource": {
@@ -382,8 +382,8 @@
             "state": {
                 "name": "STATES",
                 "title": "States",
-                "description": "A persistent effect that applies only to a single entity. Includes GUARDING, TUTORIAL, CEREMONIAL, RADIANT, UMBRAL CORE, BLEAK DISAPPOINTMENT, DARK EMBRACE, DIMMING DARKNESS, ARMORED DEPLOYMENT, WEAPONS DEPLOYED, THERMAL OVERLOAD, RESONANT, VISIONARY, STARGAZER, EVENT HORIZON, SELENIAN, PRISMATIC, MOON DEW, GIBBOUS, ABANDONED BY GRACE, ANOINTED PROXY, ASCENDANCE OF SPIRIT, BOUNDARY OF SELF, SEVERED WINGS, and IMMACULATE. When exiting all STATES, resolves their exit effects in the following order: VISIONARY, STARGAZER, RESONANT, SELENIAN, UMBRAL CORE, ASCENDANCE OF SPIRIT, and WEAPONS DEPLOYED.",
-                "unlockedDescription": "A persistent effect that applies only to a single entity. Includes GUARDING, TUTORIAL, TIME IMMEMORIAL, CEREMONIAL, RADIANT, UMBRAL CORE, BLEAK DISAPPOINTMENT, DARK EMBRACE, DIMMING DARKNESS, ARMORED DEPLOYMENT, WEAPONS DEPLOYED, THERMAL OVERLOAD, RESONANT, VISIONARY, STARGAZER, EVENT HORIZON, SELENIAN, PRISMATIC, MOON DEW, GIBBOUS, ABANDONED BY GRACE, ANOINTED PROXY, ASCENDANCE OF SPIRIT, BOUNDARY OF SELF, SEVERED WINGS, and IMMACULATE. When exiting all STATES, resolves their exit effects in the following order: VISIONARY, STARGAZER, RESONANT, SELENIAN, UMBRAL CORE, ASCENDANCE OF SPIRIT, and WEAPONS DEPLOYED.",
+                "description": "A persistent effect that applies only to a single entity. Includes GUARDING, TUTORIAL, CEREMONIAL, DEVOUT, UMBRAL CORE, BLEAK DISAPPOINTMENT, DARK EMBRACE, DIMMING DARKNESS, ARMORED DEPLOYMENT, WEAPONS DEPLOYED, THERMAL OVERLOAD, RESONANT, VISIONARY, STARGAZER, EVENT HORIZON, SELENIAN, PRISMATIC, MOON DEW, GIBBOUS, ABANDONED BY GRACE, ANOINTED PROXY, ASCENDANCE OF SPIRIT, BOUNDARY OF SELF, SEVERED WINGS, and IMMACULATE. When exiting all STATES, resolves their exit effects in the following order: VISIONARY, STARGAZER, RESONANT, SELENIAN, UMBRAL CORE, ASCENDANCE OF SPIRIT, and WEAPONS DEPLOYED.",
+                "unlockedDescription": "A persistent effect that applies only to a single entity. Includes GUARDING, TUTORIAL, TIME IMMEMORIAL, CEREMONIAL, DEVOUT, UMBRAL CORE, BLEAK DISAPPOINTMENT, DARK EMBRACE, DIMMING DARKNESS, ARMORED DEPLOYMENT, WEAPONS DEPLOYED, THERMAL OVERLOAD, RESONANT, VISIONARY, STARGAZER, EVENT HORIZON, SELENIAN, PRISMATIC, MOON DEW, GIBBOUS, ABANDONED BY GRACE, ANOINTED PROXY, ASCENDANCE OF SPIRIT, BOUNDARY OF SELF, SEVERED WINGS, and IMMACULATE. When exiting all STATES, resolves their exit effects in the following order: VISIONARY, STARGAZER, RESONANT, SELENIAN, UMBRAL CORE, ASCENDANCE OF SPIRIT, and WEAPONS DEPLOYED.",
                 "interaction": "The name of each one the player is on appears above their bars. Some also change the color of the panel's border."
             },
             "condition": {
@@ -553,11 +553,11 @@
             "aegis": {
                 "name": "AEGIS",
                 "title": "Aegis",
-                "description": "Gains HALO equal to twice the user's DEFENSE. Enters RADIANT. Cannot be used at 0 DEFENSE."
+                "description": "Gains HALO equal to twice the user's DEFENSE. Enters DEVOUT. Cannot be used at 0 DEFENSE."
             },
             "radiant": {
-                "name": "RADIANT",
-                "title": "Radiant",
+                "name": "DEVOUT",
+                "title": "Devout",
                 "description": "Sets DEFENSE to 0. At TURN START, exits this state.",
                 "interaction": "Colors DEFENSE in yellow."
             },
@@ -816,7 +816,7 @@
             "verdandi": {
                 "name": "RUNE OF VERDANDI",
                 "title": "Rune of Verdandi",
-                "description": "Gained from HEAL. Upon acquisition: Gains CONJECTURE equal to STRENGTH. While on the RUNIC ARRAY: ⌊Lowers⌋ STRENGTH by 30% of itself. Upon detonation: Raises INTUITION by 30%.",
+                "description": "Gained from HEAL. Upon acquisition: Gains CONJECTURE equal to STRENGTH. While on the RUNIC ARRAY: ⌊Lowers⌋ STRENGTH by 30% of itself. Upon detonation: Raises EPIPHANY by 30%.",
                 "interaction": "While on the RUNIC ARRAY, colors STRENGTH in green."
             },
             "conjecture": {
@@ -825,9 +825,9 @@
                 "description": "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends CONJECTURE to reduce the damage taken. At TURN START, converts all CONJECTURE on self into PRECOGNITION."
             },
             "intuition": {
-                "name": "INTUITION",
-                "title": "Intuition",
-                "description": "Capped at 100%. Raises DAMAGE REDUCTION by the entity's INTUITION. When raising INTUITION above 100%, gains PRECOGNITION for every 10% excess. At TURN START, sets INTUITION to 0%."
+                "name": "EPIPHANY",
+                "title": "Epiphany",
+                "description": "Capped at 100%. Raises DAMAGE REDUCTION by the entity's EPIPHANY. When raising EPIPHANY above 100%, gains PRECOGNITION for every 10% excess. At TURN START, sets EPIPHANY to 0%."
             },
             "skuld": {
                 "name": "RUNE OF SKULD",
@@ -879,6 +879,16 @@
                 "description": "Includes WHITE STARS, GRAY STARS, RED STARS, ORANGE STARS, YELLOW STARS, GREEN STARS, BLUE STARS, INDIGO STARS, and VIOLET STARS. The latter seven are labeled colored STARS and have two forms: normal and {augmented}. The master of the STARS is the one who holds them.",
                 "interaction": "While on STARGAZER, clicking the plus button of a color converts one of the WHITE STARS into it, and clicking the minus button converts it back. Right-clicking either button, or clicking it while holding Ctrl or Alt, converts up to 10 at once. On the keyboard, in Stars mode, 1 to 7 select a color, - and = remove and add one, and holding Alt changes up to 10 at once."
             },
+            "white": {
+                "name": "WHITE STARS",
+                "title": "White Stars",
+                "description": "Can be assigned a color to become RED STARS, ORANGE STARS, YELLOW STARS, GREEN STARS, BLUE STARS, INDIGO STARS, or VIOLET STARS."
+            },
+            "gray": {
+                "name": "GRAY STARS",
+                "title": "Gray Stars",
+                "description": "Cannot be assigned a color."
+            },
             "starfall": {
                 "name": "STARFALL",
                 "title": "Starfall",
@@ -890,55 +900,25 @@
                 "title": "Red Starfall",
                 "description": "The first subphase of STARFALL, when RED STARS act."
             },
-            "orangeStarfall": {
-                "name": "ORANGE STARFALL",
-                "title": "Orange Starfall",
-                "description": "The second subphase of STARFALL, when ORANGE STARS act."
-            },
-            "yellowStarfall": {
-                "name": "YELLOW STARFALL",
-                "title": "Yellow Starfall",
-                "description": "The third subphase of STARFALL, when YELLOW STARS act."
-            },
-            "greenStarfall": {
-                "name": "GREEN STARFALL",
-                "title": "Green Starfall",
-                "description": "The fourth subphase of STARFALL, when GREEN STARS act."
-            },
-            "blueStarfall": {
-                "name": "BLUE STARFALL",
-                "title": "Blue Starfall",
-                "description": "The fifth subphase of STARFALL, when BLUE STARS act."
-            },
-            "indigoStarfall": {
-                "name": "INDIGO STARFALL",
-                "title": "Indigo Starfall",
-                "description": "The sixth subphase of STARFALL, when INDIGO STARS act."
-            },
-            "violetStarfall": {
-                "name": "VIOLET STARFALL",
-                "title": "Violet Starfall",
-                "description": "The seventh and final subphase of STARFALL, when VIOLET STARS act."
-            },
-            "white": {
-                "name": "WHITE STARS",
-                "title": "White Stars",
-                "description": "Can be assigned a color to become RED STARS, ORANGE STARS, YELLOW STARS, GREEN STARS, BLUE STARS, INDIGO STARS, or VIOLET STARS."
-            },
             "red": {
                 "name": "RED STARS",
                 "title": "Red Stars",
                 "description": "At RED STARFALL, converts all RED STARS into WHITE STARS. All entities take PHYSICAL DAMAGE equal to normal RED STARS converted. All entities take PIERCING DAMAGE equal to {augmented} RED STARS converted. These are considered two separate instances of damage, dealt by the STARS rather than by the star's master, so the master's effects on damage dealt do not apply."
+            },
+            "orangeStarfall": {
+                "name": "ORANGE STARFALL",
+                "title": "Orange Starfall",
+                "description": "The second subphase of STARFALL, when ORANGE STARS act."
             },
             "orange": {
                 "name": "ORANGE STARS",
                 "title": "Orange Stars",
                 "description": "At ORANGE STARFALL, converts all ORANGE STARS into WHITE STARS. Consumes the master's RESOURCES equal to normal ORANGE STARS converted. Consumes RESOURCES on all entities equal to {augmented} ORANGE STARS converted. Gains GRAY STARS equal to the total amount of RESOURCES consumed."
             },
-            "gray": {
-                "name": "GRAY STARS",
-                "title": "Gray Stars",
-                "description": "Cannot be assigned a color."
+            "yellowStarfall": {
+                "name": "YELLOW STARFALL",
+                "title": "Yellow Starfall",
+                "description": "The third subphase of STARFALL, when YELLOW STARS act."
             },
             "yellow": {
                 "name": "YELLOW STARS",
@@ -950,6 +930,11 @@
                 "title": "Gravitation",
                 "description": "Capped at 100%. Raises DAMAGE BONUS by the entity's GRAVITATION. When raising GRAVITATION above 100%, raises ACCRETION rank on self for every 2.5% excess. At 100% GRAVITATION, spends all GRAVITATION to enter EVENT HORIZON. At TURN END, sets GRAVITATION to 0%."
             },
+            "starblight": {
+                "name": "ACCRETION",
+                "title": "Accretion",
+                "description": "When dealing PHYSICAL DAMAGE, ignores a portion of the target's DEFENSE equal to the entity's ACCRETION rank. At TURN END, sets ACCRETION rank to 0."
+            },
             "eventHorizon": {
                 "name": "EVENT HORIZON",
                 "title": "Event Horizon",
@@ -959,11 +944,6 @@
                 "name": "SINGULARITY",
                 "title": "Singularity",
                 "description": "Counts as an EXTRA TURN. Added to the current ROUND cycle after the corresponding entity's STARFALL. Cannot assign STARS during this phase."
-            },
-            "starblight": {
-                "name": "ACCRETION",
-                "title": "Accretion",
-                "description": "When dealing PHYSICAL DAMAGE, ignores a portion of the target's DEFENSE equal to the entity's ACCRETION rank. At TURN END, sets ACCRETION rank to 0."
             },
             "constellation": {
                 "name": "CONSTELLATION",
@@ -983,10 +963,20 @@
                 "description": "Raises STRENGTH by the entity's CRIMSON CONSTELLATION rank. When raising CONSTELLATION rank, raises CRIMSON CONSTELLATION rank on self instead. At TURN END, sets CRIMSON CONSTELLATION rank to 0.",
                 "interaction": "Colors STRENGTH in crimson."
             },
+            "greenStarfall": {
+                "name": "GREEN STARFALL",
+                "title": "Green Starfall",
+                "description": "The fourth subphase of STARFALL, when GREEN STARS act."
+            },
             "green": {
                 "name": "GREEN STARS",
                 "title": "Green Stars",
                 "description": "At GREEN STARFALL, converts all GREEN STARS into WHITE STARS. Spends WHITE STARS to restore the master's RESOURCES equal to normal GREEN STARS converted. Converts WHITE STARS into GRAY STARS and restores the master's RESOURCES equal to {augmented} GREEN STARS converted."
+            },
+            "blueStarfall": {
+                "name": "BLUE STARFALL",
+                "title": "Blue Starfall",
+                "description": "The fifth subphase of STARFALL, when BLUE STARS act."
             },
             "blue": {
                 "name": "BLUE STARS",
@@ -1009,6 +999,11 @@
                 "description": "Capped at 100%. ⌊Lowers⌋ STRENGTH and DEFENSE by a percentage of themselves equivalent to the entity's IRRADIATION. Raises WEAKNESS and FRAGILITY by the entity's IRRADIATION. When raising IRRADIATION above 100%, takes TRUE DAMAGE for every 10% excess. At TURN START, sets IRRADIATION to 0%.",
                 "interaction": "Colors STRENGTH and DEFENSE in blue."
             },
+            "indigoStarfall": {
+                "name": "INDIGO STARFALL",
+                "title": "Indigo Starfall",
+                "description": "The sixth subphase of STARFALL, when INDIGO STARS act."
+            },
             "indigo": {
                 "name": "INDIGO STARS",
                 "title": "Indigo Stars",
@@ -1018,6 +1013,11 @@
                 "name": "STARDUST",
                 "title": "Stardust",
                 "description": "At TURN START, converts STARDUST into WHITE STARS for every 3 STARDUST on self."
+            },
+            "violetStarfall": {
+                "name": "VIOLET STARFALL",
+                "title": "Violet Starfall",
+                "description": "The seventh and final subphase of STARFALL, when VIOLET STARS act."
             },
             "violet": {
                 "name": "VIOLET STARS",
@@ -1052,10 +1052,31 @@
                 "title": "Moonlight",
                 "description": "Scales certain ACTIONS and effects."
             },
+            "lunacy": {
+                "name": "LUNACY",
+                "title": "Lunacy",
+                "description": "Capped at 100%. Raises DAMAGE BONUS and FRAGILITY by the entity's LUNACY. At 100% LUNACY, sets ELEMENTAL CRYSTALS to SHATTERED. When raising LUNACY above 100%, gains MOONLIT TEARS for every 1.25% excess."
+            },
+            "moonlitTears": {
+                "name": "MOONLIT TEARS",
+                "title": "Moonlit Tears",
+                "description": "At MOON PHASE, converts MOONLIT TEARS into MOONLIGHT for every 5 MOONLIT TEARS on self."
+            },
+            "silverBlood": {
+                "name": "SILVER BLOOD",
+                "title": "Silver Blood",
+                "description": "When losing HEALTH, loses SILVER BLOOD on self first. When losing SILVER BLOOD, raises LUNACY by 2.5% for every SILVER BLOOD lost. When MAX HEALTH rises past {current} HEALTH, spends SILVER BLOOD to replenish {missing} HEALTH. This does not trigger effects that trigger when losing SILVER BLOOD or gaining HEALTH.",
+                "interaction": "Fills the HEALTH bar in silver, over the HEALTH, and is added to the amount shown. The number beside the bar's name shows how many times SILVER BLOOD fills it completely."
+            },
             "mirrorMoon": {
                 "name": "MIRRORED MOON",
                 "title": "Mirrored Moon",
                 "description": "Has five states: HIDDEN, WAXING, BLOODSTAINED, WANING, and CORONAL. Starts at HIDDEN."
+            },
+            "moonPhase": {
+                "name": "MOON PHASE",
+                "title": "Moon Phase",
+                "description": "A special phase where the MIRRORED MOON changes. Added to the current ROUND cycle before ROUND END."
             },
             "hidden": {
                 "name": "HIDDEN",
@@ -1067,30 +1088,25 @@
                 "title": "Waxing",
                 "description": "After using OFFENSIVE ACTIONS, becomes BLOODSTAINED. At MOON PHASE, becomes WANING."
             },
-            "waning": {
-                "name": "WANING",
-                "title": "Waning",
-                "description": "After using DEFENSIVE ACTIONS, becomes CORONAL. At MOON PHASE, becomes WAXING."
-            },
             "bloodstained": {
                 "name": "BLOODSTAINED",
                 "title": "Bloodstained",
                 "description": "At MOON PHASE, raises MOONLIGHT by 1, then becomes WANING."
+            },
+            "waning": {
+                "name": "WANING",
+                "title": "Waning",
+                "description": "After using DEFENSIVE ACTIONS, becomes CORONAL. At MOON PHASE, becomes WAXING."
             },
             "coronal": {
                 "name": "CORONAL",
                 "title": "Coronal",
                 "description": "At MOON PHASE, raises MOONLIGHT by 1, then becomes WAXING."
             },
-            "moonPhase": {
-                "name": "MOON PHASE",
-                "title": "Moon Phase",
-                "description": "A special phase where the MIRRORED MOON changes. Added to the current ROUND cycle before ROUND END."
-            },
             "elementalCrystals": {
                 "name": "ELEMENTAL CRYSTALS",
                 "title": "Elemental Crystals",
-                "description": "Has three main crystals: FROST, NATURE, and SCORCH. When no crystals are active, the current element is set to DULLED. When a single crystal is active, the current element is set to that crystal's element, that is: FROST, NATURE, or SCORCH. When two crystals are active, sets the current element to one of the combination elements, which includes: ASH, the combination of NATURE and SCORCH, WITHER, the combination of FROST and NATURE, and OCEAN, the combination of FROST and SCORCH. When all three crystals are active, sets the current element to ALBEDO. Combination elements do not inherit the effects of their components.",
+                "description": "Has three main crystals: FROST, NATURE, and SCORCH. When no crystals are active, the current element is set to DULLED. When a single crystal is active, the current element is set to that crystal's element, that is: FROST, NATURE, or SCORCH. When two crystals are active, sets the current element to one of the combination elements, which includes: WITHER, the combination of FROST and NATURE, OCEAN, the combination of FROST and SCORCH, and ASH, the combination of NATURE and SCORCH. When all three crystals are active, sets the current element to ALBEDO. Combination elements do not inherit the effects of their components.",
                 "interaction": "While on SELENIAN, clicking a crystal activates it, and clicking it again deactivates it. On the keyboard, in Elements mode, 1 is FROST, 2 is NATURE, and 3 is SCORCH."
             },
             "dull": {
@@ -1141,27 +1157,11 @@
                 "title": "Moonshine",
                 "description": "When using MIRROR, spends all MOONSHINE to raise the entity's LUNACY by 2.5% for every MOONSHINE spent. At TURN END, loses all MOONSHINE on self, then takes TRUE DAMAGE equal to the amount lost."
             },
-            "lunacy": {
-                "name": "LUNACY",
-                "title": "Lunacy",
-                "description": "Capped at 100%. Raises DAMAGE BONUS and FRAGILITY by the entity's LUNACY. At 100% LUNACY, sets ELEMENTAL CRYSTALS to SHATTERED. When raising LUNACY above 100%, gains MOONLIT TEARS for every 1.25% excess."
-            },
             "nature": {
                 "name": "NATURE",
                 "title": "Nature",
                 "description": "While active, raises MAX HEALTH by MOONLIGHT. Replaces GUARD with LUNAR GROWTH.",
                 "interaction": "While active, the amount of MAX HEALTH turns green."
-            },
-            "silverBlood": {
-                "name": "SILVER BLOOD",
-                "title": "Silver Blood",
-                "description": "When losing HEALTH, loses SILVER BLOOD on self first. When losing SILVER BLOOD, raises LUNACY by 2.5% for every SILVER BLOOD lost. When MAX HEALTH rises past {current} HEALTH, spends SILVER BLOOD to replenish {missing} HEALTH. This does not trigger effects that trigger when losing SILVER BLOOD or gaining HEALTH.",
-                "interaction": "Fills the HEALTH bar in silver, over the HEALTH, and is added to the amount shown. The number beside the bar's name shows how many times SILVER BLOOD fills it completely."
-            },
-            "moonlitTears": {
-                "name": "MOONLIT TEARS",
-                "title": "Moonlit Tears",
-                "description": "At MOON PHASE, converts MOONLIT TEARS into MOONLIGHT for every 5 MOONLIT TEARS on self."
             },
             "lunarGrowth": {
                 "name": "LUNAR GROWTH",
@@ -1186,17 +1186,6 @@
                 "description": "Deals TRUE DAMAGE equal to ⌊half the average⌋ of the user's STRENGTH and DEFENSE.",
                 "interaction": "The LUNAR STRIKE button is orange-red, the color of SCORCH."
             },
-            "ocean": {
-                "name": "OCEAN",
-                "title": "Ocean",
-                "description": "Combination of FROST and SCORCH. While active, when replenishing HEALTH above the limit, gains SILVER BLOOD instead. Replaces HEAL with LUNAR TIDE."
-            },
-            "lunarTide": {
-                "name": "LUNAR TIDE",
-                "title": "Lunar Tide",
-                "description": "Consumes RESOURCES on self equal to twice the user's MOONLIGHT. Then, restores RESOURCES on self equal to the amount consumed.",
-                "interaction": "The LUNAR TIDE button is blue, the color of OCEAN."
-            },
             "wither": {
                 "name": "WITHER",
                 "title": "Wither",
@@ -1217,6 +1206,17 @@
                 "name": "MYCELIUM",
                 "title": "Mycelium",
                 "description": "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends MYCELIUM to reduce the damage taken. At TURN START, loses all MYCELIUM on self, then restores RESOURCES on self equal to the amount lost."
+            },
+            "ocean": {
+                "name": "OCEAN",
+                "title": "Ocean",
+                "description": "Combination of FROST and SCORCH. While active, when replenishing HEALTH above the limit, gains SILVER BLOOD instead. Replaces HEAL with LUNAR TIDE."
+            },
+            "lunarTide": {
+                "name": "LUNAR TIDE",
+                "title": "Lunar Tide",
+                "description": "Consumes RESOURCES on self equal to twice the user's MOONLIGHT. Then, restores RESOURCES on self equal to the amount consumed.",
+                "interaction": "The LUNAR TIDE button is blue, the color of OCEAN."
             },
             "ash": {
                 "name": "ASH",
@@ -1248,7 +1248,7 @@
             "shattered": {
                 "name": "SHATTERED",
                 "title": "Shattered",
-                "description": "Cannot change elements. At TURN END, takes LUNIC DAMAGE equal to MOONLIGHT. Enables the effects of FROST, NATURE, SCORCH, OCEAN, WITHER, ASH, and ALBEDO. Replaces SHATTER with CHALK.",
+                "description": "Cannot change elements. At TURN END, takes LUNIC DAMAGE equal to MOONLIGHT. Enables the effects of FROST, NATURE, SCORCH, WITHER, OCEAN, ASH, and ALBEDO. Replaces SHATTER with CHALK.",
                 "interaction": "The crystals appear broken and cannot be clicked."
             },
             "chalk": {
@@ -1305,18 +1305,6 @@
                 "title": "Fortitude",
                 "description": "Reduces PHYSICAL TRIBULATION received by its amount, before GRACE and DISGRACE."
             },
-            "providence": {
-                "name": "PROVIDENCE",
-                "title": "Providence",
-                "description": "Starts at 100%. Belongs to the BATTLEFIELD. Capped at 100%. {Suppressed} by the BATTLEFIELD's DEFILEMENT. When defiled, becomes DEFILEMENT.",
-                "interaction": "Shares the BATTLEFIELD's bar with DEFILEMENT, filling it from the left, in gold."
-            },
-            "defilement": {
-                "name": "DEFILEMENT",
-                "title": "Defilement",
-                "description": "Starts at 0%. Belongs to the BATTLEFIELD. Capped at 100%. {Suppressed} by the BATTLEFIELD's PROVIDENCE. When consecrated, becomes PROVIDENCE.",
-                "interaction": "Shares the BATTLEFIELD's bar with PROVIDENCE, filling it from the right, in red."
-            },
             "currEnlightenment": {
                 "name": "ENLIGHTENMENT",
                 "title": "Enlightenment",
@@ -1332,6 +1320,18 @@
                 "title": "Insight",
                 "description": "When losing ENLIGHTENMENT, loses INSIGHT on self first. When MAX ENLIGHTENMENT rises past {current} ENLIGHTENMENT, spends INSIGHT to replenish {missing} ENLIGHTENMENT. At TURN START, loses all INSIGHT on self, then tarnishes 0.25% of the entity's EMPYREAN VIRTUE and consecrates 2.5% of the BATTLEFIELD's DEFILEMENT for every INSIGHT lost.",
                 "interaction": "Fills the ENLIGHTENMENT bar in orange, over the ENLIGHTENMENT, and is added to the amount shown. The number beside the bar's name shows how many times INSIGHT fills it completely."
+            },
+            "providence": {
+                "name": "PROVIDENCE",
+                "title": "Providence",
+                "description": "Starts at 100%. Belongs to the BATTLEFIELD. Capped at 100%. {Suppressed} by the BATTLEFIELD's DEFILEMENT. When defiled, becomes DEFILEMENT.",
+                "interaction": "Shares the BATTLEFIELD's bar with DEFILEMENT, filling it from the left, in gold."
+            },
+            "defilement": {
+                "name": "DEFILEMENT",
+                "title": "Defilement",
+                "description": "Starts at 0%. Belongs to the BATTLEFIELD. Capped at 100%. {Suppressed} by the BATTLEFIELD's PROVIDENCE. When consecrated, becomes PROVIDENCE.",
+                "interaction": "Shares the BATTLEFIELD's bar with PROVIDENCE, filling it from the right, in red."
             },
             "tarnishedSin": {
                 "name": "TARNISHED SIN",
@@ -1438,11 +1438,6 @@
                 "title": "Disgrace",
                 "description": "Defaults to 0%. ⌊Increases⌋ PHYSICAL TRIBULATION and MENTAL TRIBULATION received by the percentage. While on ASCENDANCE OF SPIRIT, effects that raise FRAGILITY raise DISGRACE instead."
             },
-            "heavenlyChoir": {
-                "name": "HEAVENLY CHOIRS",
-                "title": "Heavenly Choirs",
-                "description": "Includes HEAVENLY CHOIR: THE FIRST, HEAVENLY CHOIR: THE SECOND, HEAVENLY CHOIR: THE THIRD, HEAVENLY CHOIR: THE FOURTH, HEAVENLY CHOIR: THE FIFTH, HEAVENLY CHOIR: THE SIXTH, HEAVENLY CHOIR: THE SEVENTH, HEAVENLY CHOIR: THE EIGHTH, and HEAVENLY CHOIR: THE NINTH. Each of the HEAVENLY CHOIRS inherits the effects of all previous HEAVENLY CHOIRS. Upon initiating the HEAVENLY CHOIRS, enters HEAVENLY CHOIR: THE FIRST. Upon exiting the HEAVENLY CHOIRS, disables all EDICTS. Effects that trigger upon exiting the HEAVENLY CHOIRS are resolved in HEAVENLY CHOIRS order."
-            },
             "chasten": {
                 "name": "CHASTEN",
                 "title": "Chasten",
@@ -1485,6 +1480,11 @@
                 "name": "BURDEN OF STIGMA",
                 "title": "Burden of Stigma",
                 "description": "Cannot die. At TURN START, lowers BURDEN OF STIGMA rank by I."
+            },
+            "heavenlyChoir": {
+                "name": "HEAVENLY CHOIRS",
+                "title": "Heavenly Choirs",
+                "description": "Includes HEAVENLY CHOIR: THE FIRST, HEAVENLY CHOIR: THE SECOND, HEAVENLY CHOIR: THE THIRD, HEAVENLY CHOIR: THE FOURTH, HEAVENLY CHOIR: THE FIFTH, HEAVENLY CHOIR: THE SIXTH, HEAVENLY CHOIR: THE SEVENTH, HEAVENLY CHOIR: THE EIGHTH, and HEAVENLY CHOIR: THE NINTH. Each of the HEAVENLY CHOIRS inherits the effects of all previous HEAVENLY CHOIRS. Upon initiating the HEAVENLY CHOIRS, enters HEAVENLY CHOIR: THE FIRST. Upon exiting the HEAVENLY CHOIRS, disables all EDICTS. Effects that trigger upon exiting the HEAVENLY CHOIRS are resolved in HEAVENLY CHOIRS order."
             },
             "edict": {
                 "name": "EDICTS",

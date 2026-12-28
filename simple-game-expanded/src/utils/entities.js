@@ -5274,7 +5274,7 @@ export function createInitialGameState() {
         redoPile: [],
         aiQueue: [],
         newcomer: true,
-        ivn: "2.5.0",
+        ivn: "2.5.1",
         simSpecs: null,
 
         speed: speedKeys.ONE,

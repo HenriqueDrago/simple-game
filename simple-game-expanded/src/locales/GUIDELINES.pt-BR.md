@@ -304,7 +304,7 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | ------------ | --------------- |
 | PALADIN      | PALADINO        |
 | AEGIS        | AEGIS           |
-| RADIANT      | RADIANTE        |
+| DEVOUT       | DEVOTO          |
 | HALO         | HALO            |
 | RADIANCE     | RADIÂNCIA       |
 | DIVINE SPARK | CENTELHA DIVINA |
@@ -374,7 +374,7 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | ESSENCE OF YORE  | ESSÊNCIA DE OUTRORA  |
 | RUNE OF VERDANDI | RUNA DE VERDANDI     |
 | CONJECTURE       | CONJECTURA           |
-| INTUITION        | INTUIÇÃO             |
+| EPIPHANY         | EPIFANIA             |
 | RUNE OF SKULD    | RUNA DE SKULD        |
 | PREMONITION      | PREMONIÇÃO           |
 | BAD OMEN         | MAU PRESSÁGIO        |
@@ -389,33 +389,33 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | CHART                 | NAVEGAÇÃO               |
 | STARGAZER             | OBSERVADOR DAS ESTRELAS |
 | STARS                 | ESTRELAS                |
+| WHITE STARS           | ESTRELAS BRANCAS        |
+| GRAY STARS            | ESTRELAS CINZA          |
 | STARFALL              | CHUVA ESTELAR           |
 | RED STARFALL          | CHUVA ESTELAR VERMELHA  |
-| ORANGE STARFALL       | CHUVA ESTELAR LARANJA   |
-| YELLOW STARFALL       | CHUVA ESTELAR AMARELA   |
-| GREEN STARFALL        | CHUVA ESTELAR VERDE     |
-| BLUE STARFALL         | CHUVA ESTELAR AZUL      |
-| INDIGO STARFALL       | CHUVA ESTELAR ÍNDIGO    |
-| VIOLET STARFALL       | CHUVA ESTELAR VIOLETA   |
-| WHITE STARS           | ESTRELAS BRANCAS        |
 | RED STARS             | ESTRELAS VERMELHAS      |
+| ORANGE STARFALL       | CHUVA ESTELAR LARANJA   |
 | ORANGE STARS          | ESTRELAS LARANJA        |
-| GRAY STARS            | ESTRELAS CINZA          |
+| YELLOW STARFALL       | CHUVA ESTELAR AMARELA   |
 | YELLOW STARS          | ESTRELAS AMARELAS       |
 | GRAVITATION           | GRAVITAÇÃO              |
+| ACCRETION             | ACREÇÃO                 |
 | EVENT HORIZON         | HORIZONTE DE EVENTOS    |
 | SINGULARITY           | SINGULARIDADE           |
-| ACCRETION             | ACREÇÃO                 |
 | CONSTELLATION         | CONSTELAÇÃO             |
 | AZURE CONSTELLATION   | CONSTELAÇÃO CERÚLEA     |
 | CRIMSON CONSTELLATION | CONSTELAÇÃO CARMESIM    |
+| GREEN STARFALL        | CHUVA ESTELAR VERDE     |
 | GREEN STARS           | ESTRELAS VERDES         |
+| BLUE STARFALL         | CHUVA ESTELAR AZUL      |
 | BLUE STARS            | ESTRELAS AZUIS          |
 | FRACTURED DOME        | DOMO FRATURADO          |
 | FAULTY FIRMAMENT      | FIRMAMENTO FISSURADO    |
 | IRRADIATION           | RADIAÇÃO                |
+| INDIGO STARFALL       | CHUVA ESTELAR ÍNDIGO    |
 | INDIGO STARS          | ESTRELAS ÍNDIGO         |
 | STARDUST              | POEIRA ESTELAR          |
+| VIOLET STARFALL       | CHUVA ESTELAR VIOLETA   |
 | VIOLET STARS          | ESTRELAS VIOLETA        |
 
 ### Lunático
@@ -427,13 +427,16 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | SELENIAN           | SELENITA            |
 | MIRROR             | REFLEXÃO            |
 | MOONLIGHT          | LUAR                |
+| LUNACY             | LOUCURA             |
+| MOONLIT TEARS      | LÁGRIMAS ENLUARADAS |
+| SILVER BLOOD       | SANGUE PRATEADO     |
 | MIRRORED MOON      | LUA ESPELHADA       |
+| MOON PHASE         | FASE DA LUA         |
 | HIDDEN             | OCULTA              |
 | WAXING             | CRESCENTE           |
-| WANING             | MINGUANTE           |
 | BLOODSTAINED       | ENSANGUENTADA       |
+| WANING             | MINGUANTE           |
 | CORONAL            | CORONAL             |
-| MOON PHASE         | FASE DA LUA         |
 | ELEMENTAL CRYSTALS | CRISTAIS ELEMENTAIS |
 | DULLED             | OPACO               |
 | FROST              | GEADA               |
@@ -444,20 +447,17 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | PRISMATIC          | PRISMÁTICO          |
 | REFRACTED DIVINITY | DIVINDADE REFRATADA |
 | MOONSHINE          | BRILHO LUNAR        |
-| LUNACY             | LOUCURA             |
 | NATURE             | NATUREZA            |
-| SILVER BLOOD       | SANGUE PRATEADO     |
-| MOONLIT TEARS      | LÁGRIMAS ENLUARADAS |
 | LUNAR GROWTH       | FLORAÇÃO LUNAR      |
 | MOON DEW           | ORVALHO LUNAR       |
 | SCORCH             | ARDOR               |
 | LUNAR STRIKE       | GOLPE LUNAR         |
-| OCEAN              | OCEANO              |
-| LUNAR TIDE         | MARÉ LUNAR          |
 | WITHER             | DEFINHAMENTO        |
 | LUNAR SHED         | SANGRIA LUNAR       |
 | GIBBOUS            | GIBOSA              |
 | MYCELIUM           | MICÉLIO             |
+| OCEAN              | OCEANO              |
+| LUNAR TIDE         | MARÉ LUNAR          |
 | ASH                | CINZAS              |
 | FUNERARY URN       | URNA FUNERÁRIA      |
 | LUNAR SMITE        | IMPACTO LUNAR       |
@@ -479,11 +479,11 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | ATTAIN                      | APOTEOSE               |
 | REVELATION                  | REVELAÇÃO              |
 | FORTITUDE                   | FORTALEZA              |
-| PROVIDENCE                  | PROVIDÊNCIA            |
-| DEFILEMENT                  | PROFANAÇÃO             |
 | ENLIGHTENMENT               | ILUMINAÇÃO             |
 | MAX ENLIGHTENMENT           | ILUMINAÇÃO MÁXIMA      |
 | INSIGHT                     | CLAREZA                |
+| PROVIDENCE                  | PROVIDÊNCIA            |
+| DEFILEMENT                  | PROFANAÇÃO             |
 | TARNISHED SIN               | PECADO MACULADO        |
 | EMPYREAN VIRTUE             | VIRTUDE EMPÍREA        |
 | TAINTED SOUL                | ALMA CORROMPIDA        |
@@ -504,7 +504,6 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | BENEDICTION                 | BENDIÇÃO               |
 | GRACE                       | GRAÇA                  |
 | DISGRACE                    | DESGRAÇA               |
-| HEAVENLY CHOIRS             | COROS CELESTES         |
 | CHASTEN                     | CASTIGO                |
 | PENITENCE                   | PENITÊNCIA             |
 | SUPPLICATE                  | SÚPLICA                |
@@ -513,6 +512,7 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | INSPIRATION                 | INSPIRAÇÃO             |
 | ATONE                       | EXPIAÇÃO               |
 | BURDEN OF STIGMA            | FARDO DO ESTIGMA       |
+| HEAVENLY CHOIRS             | COROS CELESTES         |
 | EDICTS                      | ÉDITOS                 |
 | HEAVENLY CHOIR: THE FIRST   | CORO CELESTE: PRIMEIRO |
 | EDICT OF ANGELS             | ÉDITO DOS ANJOS        |

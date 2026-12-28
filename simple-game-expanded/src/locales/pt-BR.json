@@ -172,7 +172,7 @@
             "turnStart": {
                 "name": "COMEÇO DO TURNO",
                 "title": "Começo do Turno",
-                "description": "Uma subfase do TURNO em que certos efeitos são aplicados. Nesta subfase, os efeitos de combate são aplicados na seguinte ordem: ECOS SACROS, RADIAÇÃO, URNA FUNERÁRIA, HARMONIA, BARREIRA DE CARGA, POEIRA ESTELAR, MICÉLIO, FIRMAMENTO FISSURADO, DOMO FRATURADO, GELO FINO, CONJECTURA, CHAMA SOMBRIA, BRASA REMANESCENTE, ARMAMENTO BLINDADO, DIVINDADE REFRATADA, SELENITA, HALO, SANTUÁRIO, CLAREZA, ILUMINAÇÃO, FRAGMENTOS DA CRIAÇÃO, COROS CELESTES, FARDO DO ESTIGMA, INTUIÇÃO e, por fim, a remoção de EM GUARDA, RADIANTE, ABRAÇO SOMBRIO, PENUMBRA, PRISMÁTICO, HORIZONTE DE EVENTOS, IMACULADO, CERIMONIAL, ORVALHO LUNAR e GIBOSA."
+                "description": "Uma subfase do TURNO em que certos efeitos são aplicados. Nesta subfase, os efeitos de combate são aplicados na seguinte ordem: ECOS SACROS, RADIAÇÃO, URNA FUNERÁRIA, HARMONIA, BARREIRA DE CARGA, POEIRA ESTELAR, MICÉLIO, FIRMAMENTO FISSURADO, DOMO FRATURADO, GELO FINO, CONJECTURA, CHAMA SOMBRIA, BRASA REMANESCENTE, ARMAMENTO BLINDADO, DIVINDADE REFRATADA, SELENITA, HALO, SANTUÁRIO, CLAREZA, ILUMINAÇÃO, FRAGMENTOS DA CRIAÇÃO, COROS CELESTES, FARDO DO ESTIGMA, EPIFANIA e, por fim, a remoção de EM GUARDA, DEVOTO, ABRAÇO SOMBRIO, PENUMBRA, PRISMÁTICO, HORIZONTE DE EVENTOS, IMACULADO, CERIMONIAL, ORVALHO LUNAR e GIBOSA."
             },
             "activePhase": {
                 "name": "FASE ATIVA",
@@ -278,7 +278,7 @@
             "fixedResource": {
                 "name": "RECURSOS FIXOS",
                 "title": "Recursos Fixos",
-                "description": "Um subconjunto de RECURSOS que variam dentro de um intervalo fixo e são exibidos como porcentagens. Inclui CENTELHA DIVINA, CHAMA DA DIVINDADE, CALOR, DÍNAMO, SONORIDADE, MAU PRESSÁGIO, RECORDAÇÃO, INTUIÇÃO, GRAVITAÇÃO, RADIAÇÃO, LOUCURA e ECOS SACROS.",
+                "description": "Um subconjunto de RECURSOS que variam dentro de um intervalo fixo e são exibidos como porcentagens. Inclui CENTELHA DIVINA, CHAMA DA DIVINDADE, CALOR, DÍNAMO, SONORIDADE, MAU PRESSÁGIO, RECORDAÇÃO, EPIFANIA, GRAVITAÇÃO, RADIAÇÃO, LOUCURA e ECOS SACROS.",
                 "interaction": "Cada um que o jogador tem aparece em uma lista ao lado das barras de VIDA e MANA, como uma barra com sua porcentagem."
             },
             "mitigationResource": {
@@ -382,8 +382,8 @@
             "state": {
                 "name": "ESTADOS",
                 "title": "Estados",
-                "description": "Um efeito persistente que se aplica apenas a uma única entidade. Inclui EM GUARDA, TUTORIAL, CERIMONIAL, RADIANTE, NÚCLEO UMBRAL, DECEPÇÃO AMARGA, ABRAÇO SOMBRIO, PENUMBRA, ARMAMENTO BLINDADO, ARMAS A POSTOS, SOBRECARGA TÉRMICA, RESSONANTE, VISIONÁRIO, OBSERVADOR DAS ESTRELAS, HORIZONTE DE EVENTOS, SELENITA, PRISMÁTICO, ORVALHO LUNAR, GIBOSA, ABANDONADO PELA GRAÇA, EMISSÁRIO UNGIDO, ELEVAÇÃO DO ESPÍRITO, LIMIAR DO EU, ASAS CORTADAS e IMACULADO. Ao sair de todos os ESTADOS, resolve seus efeitos de saída na seguinte ordem: VISIONÁRIO, OBSERVADOR DAS ESTRELAS, RESSONANTE, SELENITA, NÚCLEO UMBRAL, ELEVAÇÃO DO ESPÍRITO e ARMAS A POSTOS.",
-                "unlockedDescription": "Um efeito persistente que se aplica apenas a uma única entidade. Inclui EM GUARDA, TUTORIAL, TEMPO IMEMORIAL, CERIMONIAL, RADIANTE, NÚCLEO UMBRAL, DECEPÇÃO AMARGA, ABRAÇO SOMBRIO, PENUMBRA, ARMAMENTO BLINDADO, ARMAS A POSTOS, SOBRECARGA TÉRMICA, RESSONANTE, VISIONÁRIO, OBSERVADOR DAS ESTRELAS, HORIZONTE DE EVENTOS, SELENITA, PRISMÁTICO, ORVALHO LUNAR, GIBOSA, ABANDONADO PELA GRAÇA, EMISSÁRIO UNGIDO, ELEVAÇÃO DO ESPÍRITO, LIMIAR DO EU, ASAS CORTADAS e IMACULADO. Ao sair de todos os ESTADOS, resolve seus efeitos de saída na seguinte ordem: VISIONÁRIO, OBSERVADOR DAS ESTRELAS, RESSONANTE, SELENITA, NÚCLEO UMBRAL, ELEVAÇÃO DO ESPÍRITO e ARMAS A POSTOS.",
+                "description": "Um efeito persistente que se aplica apenas a uma única entidade. Inclui EM GUARDA, TUTORIAL, CERIMONIAL, DEVOTO, NÚCLEO UMBRAL, DECEPÇÃO AMARGA, ABRAÇO SOMBRIO, PENUMBRA, ARMAMENTO BLINDADO, ARMAS A POSTOS, SOBRECARGA TÉRMICA, RESSONANTE, VISIONÁRIO, OBSERVADOR DAS ESTRELAS, HORIZONTE DE EVENTOS, SELENITA, PRISMÁTICO, ORVALHO LUNAR, GIBOSA, ABANDONADO PELA GRAÇA, EMISSÁRIO UNGIDO, ELEVAÇÃO DO ESPÍRITO, LIMIAR DO EU, ASAS CORTADAS e IMACULADO. Ao sair de todos os ESTADOS, resolve seus efeitos de saída na seguinte ordem: VISIONÁRIO, OBSERVADOR DAS ESTRELAS, RESSONANTE, SELENITA, NÚCLEO UMBRAL, ELEVAÇÃO DO ESPÍRITO e ARMAS A POSTOS.",
+                "unlockedDescription": "Um efeito persistente que se aplica apenas a uma única entidade. Inclui EM GUARDA, TUTORIAL, TEMPO IMEMORIAL, CERIMONIAL, DEVOTO, NÚCLEO UMBRAL, DECEPÇÃO AMARGA, ABRAÇO SOMBRIO, PENUMBRA, ARMAMENTO BLINDADO, ARMAS A POSTOS, SOBRECARGA TÉRMICA, RESSONANTE, VISIONÁRIO, OBSERVADOR DAS ESTRELAS, HORIZONTE DE EVENTOS, SELENITA, PRISMÁTICO, ORVALHO LUNAR, GIBOSA, ABANDONADO PELA GRAÇA, EMISSÁRIO UNGIDO, ELEVAÇÃO DO ESPÍRITO, LIMIAR DO EU, ASAS CORTADAS e IMACULADO. Ao sair de todos os ESTADOS, resolve seus efeitos de saída na seguinte ordem: VISIONÁRIO, OBSERVADOR DAS ESTRELAS, RESSONANTE, SELENITA, NÚCLEO UMBRAL, ELEVAÇÃO DO ESPÍRITO e ARMAS A POSTOS.",
                 "interaction": "O nome de cada um em que o jogador está aparece acima das suas barras. Alguns também mudam a cor da borda do painel."
             },
             "condition": {
@@ -559,11 +559,11 @@
             "aegis": {
                 "name": "AEGIS",
                 "title": "Aegis",
-                "description": "Ganha HALO igual ao dobro da DEFESA do usuário. Entra em RADIANTE. Não pode ser usada com 0 de DEFESA."
+                "description": "Ganha HALO igual ao dobro da DEFESA do usuário. Entra em DEVOTO. Não pode ser usada com 0 de DEFESA."
             },
             "radiant": {
-                "name": "RADIANTE",
-                "title": "Radiante",
+                "name": "DEVOTO",
+                "title": "Devoto",
                 "description": "Define DEFESA como 0. No COMEÇO DO TURNO, sai deste estado.",
                 "interaction": "Colore DEFESA de amarelo."
             },
@@ -822,7 +822,7 @@
             "verdandi": {
                 "name": "RUNA DE VERDANDI",
                 "title": "Runa de Verdandi",
-                "description": "Obtida ao usar CURA. Ao ser adquirida: Ganha CONJECTURA igual à FORÇA. Enquanto no ARRANJO RÚNICO: ⌊Diminui⌋ FORÇA em 30% de si mesma. Ao ser detonada: Aumenta INTUIÇÃO em 30%.",
+                "description": "Obtida ao usar CURA. Ao ser adquirida: Ganha CONJECTURA igual à FORÇA. Enquanto no ARRANJO RÚNICO: ⌊Diminui⌋ FORÇA em 30% de si mesma. Ao ser detonada: Aumenta EPIFANIA em 30%.",
                 "interaction": "Enquanto no ARRANJO RÚNICO, colore FORÇA de verde."
             },
             "conjecture": {
@@ -831,9 +831,9 @@
                 "description": "Ao sofrer DANO FÍSICO ou DANO PERFURANTE, gasta CONJECTURA para reduzir o dano sofrido. No COMEÇO DO TURNO, converte toda a CONJECTURA em si em PRECOGNIÇÃO."
             },
             "intuition": {
-                "name": "INTUIÇÃO",
-                "title": "Intuição",
-                "description": "Limitado a 100%. Aumenta REDUÇÃO DE DANO pela INTUIÇÃO da entidade. Ao aumentar INTUIÇÃO acima de 100%, ganha PRECOGNIÇÃO para cada 10% de excesso. No COMEÇO DO TURNO, define INTUIÇÃO como 0%."
+                "name": "EPIFANIA",
+                "title": "Epifania",
+                "description": "Limitado a 100%. Aumenta REDUÇÃO DE DANO pela EPIFANIA da entidade. Ao aumentar EPIFANIA acima de 100%, ganha PRECOGNIÇÃO para cada 10% de excesso. No COMEÇO DO TURNO, define EPIFANIA como 0%."
             },
             "skuld": {
                 "name": "RUNA DE SKULD",
@@ -885,6 +885,16 @@
                 "description": "Inclui ESTRELAS BRANCAS, ESTRELAS CINZA, ESTRELAS VERMELHAS, ESTRELAS LARANJA, ESTRELAS AMARELAS, ESTRELAS VERDES, ESTRELAS AZUIS, ESTRELAS ÍNDIGO e ESTRELAS VIOLETA. As sete últimas são chamadas de ESTRELAS coloridas e têm duas formas: normal e {aprimorada}. O mestre das ESTRELAS é quem as possui.",
                 "interaction": "Enquanto em OBSERVADOR DAS ESTRELAS, clicar no botão de mais de uma cor converte uma das ESTRELAS BRANCAS nela, e clicar no de menos a converte de volta. Clicar com o botão direito em qualquer um dos dois, ou clicar neles segurando Ctrl ou Alt, converte até 10 de uma vez. No teclado, no modo Estrelas, 1 a 7 selecionam uma cor, - e = removem e adicionam uma, e segurar Alt altera até 10 de uma vez."
             },
+            "white": {
+                "name": "ESTRELAS BRANCAS",
+                "title": "Estrelas Brancas",
+                "description": "Podem receber uma cor para se tornarem ESTRELAS VERMELHAS, ESTRELAS LARANJA, ESTRELAS AMARELAS, ESTRELAS VERDES, ESTRELAS AZUIS, ESTRELAS ÍNDIGO ou ESTRELAS VIOLETA."
+            },
+            "gray": {
+                "name": "ESTRELAS CINZA",
+                "title": "Estrelas Cinza",
+                "description": "Não podem receber uma cor."
+            },
             "starfall": {
                 "name": "CHUVA ESTELAR",
                 "title": "Chuva Estelar",
@@ -896,55 +906,25 @@
                 "title": "Chuva Estelar Vermelha",
                 "description": "A primeira subfase da CHUVA ESTELAR, quando as ESTRELAS VERMELHAS agem."
             },
-            "orangeStarfall": {
-                "name": "CHUVA ESTELAR LARANJA",
-                "title": "Chuva Estelar Laranja",
-                "description": "A segunda subfase da CHUVA ESTELAR, quando as ESTRELAS LARANJA agem."
-            },
-            "yellowStarfall": {
-                "name": "CHUVA ESTELAR AMARELA",
-                "title": "Chuva Estelar Amarela",
-                "description": "A terceira subfase da CHUVA ESTELAR, quando as ESTRELAS AMARELAS agem."
-            },
-            "greenStarfall": {
-                "name": "CHUVA ESTELAR VERDE",
-                "title": "Chuva Estelar Verde",
-                "description": "A quarta subfase da CHUVA ESTELAR, quando as ESTRELAS VERDES agem."
-            },
-            "blueStarfall": {
-                "name": "CHUVA ESTELAR AZUL",
-                "title": "Chuva Estelar Azul",
-                "description": "A quinta subfase da CHUVA ESTELAR, quando as ESTRELAS AZUIS agem."
-            },
-            "indigoStarfall": {
-                "name": "CHUVA ESTELAR ÍNDIGO",
-                "title": "Chuva Estelar Índigo",
-                "description": "A sexta subfase da CHUVA ESTELAR, quando as ESTRELAS ÍNDIGO agem."
-            },
-            "violetStarfall": {
-                "name": "CHUVA ESTELAR VIOLETA",
-                "title": "Chuva Estelar Violeta",
-                "description": "A sétima e última subfase da CHUVA ESTELAR, quando as ESTRELAS VIOLETA agem."
-            },
-            "white": {
-                "name": "ESTRELAS BRANCAS",
-                "title": "Estrelas Brancas",
-                "description": "Podem receber uma cor para se tornarem ESTRELAS VERMELHAS, ESTRELAS LARANJA, ESTRELAS AMARELAS, ESTRELAS VERDES, ESTRELAS AZUIS, ESTRELAS ÍNDIGO ou ESTRELAS VIOLETA."
-            },
             "red": {
                 "name": "ESTRELAS VERMELHAS",
                 "title": "Estrelas Vermelhas",
                 "description": "Na CHUVA ESTELAR VERMELHA, converte todas as ESTRELAS VERMELHAS em ESTRELAS BRANCAS. Todas as entidades sofrem DANO FÍSICO igual à quantia de ESTRELAS VERMELHAS normais convertidas. Todas as entidades sofrem DANO PERFURANTE igual à quantia de ESTRELAS VERMELHAS {aprimoradas} convertidas. São consideradas duas instâncias separadas de dano, causadas pelas ESTRELAS e não pelo mestre das estrelas, portanto os efeitos do mestre sobre o dano causado não se aplicam."
+            },
+            "orangeStarfall": {
+                "name": "CHUVA ESTELAR LARANJA",
+                "title": "Chuva Estelar Laranja",
+                "description": "A segunda subfase da CHUVA ESTELAR, quando as ESTRELAS LARANJA agem."
             },
             "orange": {
                 "name": "ESTRELAS LARANJA",
                 "title": "Estrelas Laranja",
                 "description": "Na CHUVA ESTELAR LARANJA, converte todas as ESTRELAS LARANJA em ESTRELAS BRANCAS. Consome os RECURSOS do mestre no valor das ESTRELAS LARANJA normais convertidas. Consome RECURSOS em todas as entidades no valor das ESTRELAS LARANJA {aprimoradas} convertidas. Ganha ESTRELAS CINZA no valor da quantia total de RECURSOS consumidos."
             },
-            "gray": {
-                "name": "ESTRELAS CINZA",
-                "title": "Estrelas Cinza",
-                "description": "Não podem receber uma cor."
+            "yellowStarfall": {
+                "name": "CHUVA ESTELAR AMARELA",
+                "title": "Chuva Estelar Amarela",
+                "description": "A terceira subfase da CHUVA ESTELAR, quando as ESTRELAS AMARELAS agem."
             },
             "yellow": {
                 "name": "ESTRELAS AMARELAS",
@@ -956,6 +936,11 @@
                 "title": "Gravitação",
                 "description": "Limitado a 100%. Aumenta BÔNUS DE DANO pela GRAVITAÇÃO da entidade. Ao aumentar GRAVITAÇÃO acima de 100%, aumenta o grau de ACREÇÃO em si para cada 2,5% de excesso. Com 100% de GRAVITAÇÃO, gasta toda a GRAVITAÇÃO para entrar em HORIZONTE DE EVENTOS. No FINAL DO TURNO, define GRAVITAÇÃO como 0%."
             },
+            "starblight": {
+                "name": "ACREÇÃO",
+                "title": "Acreção",
+                "description": "Ao causar DANO FÍSICO, ignora uma parte da DEFESA do alvo igual ao grau de ACREÇÃO da entidade. No FINAL DO TURNO, define o grau de ACREÇÃO como 0."
+            },
             "eventHorizon": {
                 "name": "HORIZONTE DE EVENTOS",
                 "title": "Horizonte de Eventos",
@@ -965,11 +950,6 @@
                 "name": "SINGULARIDADE",
                 "title": "Singularidade",
                 "description": "Conta como um TURNO EXTRA. Adicionada ao ciclo da RODADA atual depois da CHUVA ESTELAR da entidade correspondente. Não é possível atribuir ESTRELAS durante esta fase."
-            },
-            "starblight": {
-                "name": "ACREÇÃO",
-                "title": "Acreção",
-                "description": "Ao causar DANO FÍSICO, ignora uma parte da DEFESA do alvo igual ao grau de ACREÇÃO da entidade. No FINAL DO TURNO, define o grau de ACREÇÃO como 0."
             },
             "constellation": {
                 "name": "CONSTELAÇÃO",
@@ -989,10 +969,20 @@
                 "description": "Aumenta FORÇA pelo grau de CONSTELAÇÃO CARMESIM da entidade. Ao aumentar o grau de CONSTELAÇÃO, aumenta o grau de CONSTELAÇÃO CARMESIM em si em vez disso. No FINAL DO TURNO, define o grau de CONSTELAÇÃO CARMESIM como 0.",
                 "interaction": "Colore FORÇA de carmesim."
             },
+            "greenStarfall": {
+                "name": "CHUVA ESTELAR VERDE",
+                "title": "Chuva Estelar Verde",
+                "description": "A quarta subfase da CHUVA ESTELAR, quando as ESTRELAS VERDES agem."
+            },
             "green": {
                 "name": "ESTRELAS VERDES",
                 "title": "Estrelas Verdes",
                 "description": "Na CHUVA ESTELAR VERDE, converte todas as ESTRELAS VERDES em ESTRELAS BRANCAS. Gasta ESTRELAS BRANCAS para restaurar os RECURSOS do mestre no valor das ESTRELAS VERDES normais convertidas. Converte ESTRELAS BRANCAS em ESTRELAS CINZA e restaura os RECURSOS do mestre no valor das ESTRELAS VERDES {aprimoradas} convertidas."
+            },
+            "blueStarfall": {
+                "name": "CHUVA ESTELAR AZUL",
+                "title": "Chuva Estelar Azul",
+                "description": "A quinta subfase da CHUVA ESTELAR, quando as ESTRELAS AZUIS agem."
             },
             "blue": {
                 "name": "ESTRELAS AZUIS",
@@ -1015,6 +1005,11 @@
                 "description": "Limitado a 100%. ⌊Diminui⌋ FORÇA e DEFESA em uma porcentagem de si mesmas equivalente à RADIAÇÃO da entidade. Aumenta FRAQUEZA e FRAGILIDADE pela RADIAÇÃO da entidade. Ao aumentar RADIAÇÃO acima de 100%, sofre DANO VERDADEIRO para cada 10% de excesso. No COMEÇO DO TURNO, define RADIAÇÃO como 0%.",
                 "interaction": "Colore FORÇA e DEFESA de azul."
             },
+            "indigoStarfall": {
+                "name": "CHUVA ESTELAR ÍNDIGO",
+                "title": "Chuva Estelar Índigo",
+                "description": "A sexta subfase da CHUVA ESTELAR, quando as ESTRELAS ÍNDIGO agem."
+            },
             "indigo": {
                 "name": "ESTRELAS ÍNDIGO",
                 "title": "Estrelas Índigo",
@@ -1024,6 +1019,11 @@
                 "name": "POEIRA ESTELAR",
                 "title": "Poeira Estelar",
                 "description": "No COMEÇO DO TURNO, converte POEIRA ESTELAR em ESTRELAS BRANCAS para cada 3 de POEIRA ESTELAR em si."
+            },
+            "violetStarfall": {
+                "name": "CHUVA ESTELAR VIOLETA",
+                "title": "Chuva Estelar Violeta",
+                "description": "A sétima e última subfase da CHUVA ESTELAR, quando as ESTRELAS VIOLETA agem."
             },
             "violet": {
                 "name": "ESTRELAS VIOLETA",
@@ -1058,10 +1058,31 @@
                 "title": "Luar",
                 "description": "Escala certas AÇÕES e efeitos."
             },
+            "lunacy": {
+                "name": "LOUCURA",
+                "title": "Loucura",
+                "description": "Limitado a 100%. Aumenta BÔNUS DE DANO e FRAGILIDADE pela LOUCURA da entidade. Com 100% de LOUCURA, define o elemento dos CRISTAIS ELEMENTAIS como ESTILHAÇADO. Ao aumentar LOUCURA acima de 100%, ganha LÁGRIMAS ENLUARADAS para cada 1,25% de excesso."
+            },
+            "moonlitTears": {
+                "name": "LÁGRIMAS ENLUARADAS",
+                "title": "Lágrimas Enluaradas",
+                "description": "Na FASE DA LUA, converte LÁGRIMAS ENLUARADAS em LUAR para cada 5 LÁGRIMAS ENLUARADAS em si."
+            },
+            "silverBlood": {
+                "name": "SANGUE PRATEADO",
+                "title": "Sangue Prateado",
+                "description": "Ao perder VIDA, perde primeiro o SANGUE PRATEADO em si. Ao perder SANGUE PRATEADO, aumenta LOUCURA em 2,5% para cada SANGUE PRATEADO perdido. Quando a VIDA MÁXIMA ultrapassa a VIDA {atual}, gasta SANGUE PRATEADO para repor VIDA {faltante}. Isso não aciona efeitos que são acionados ao perder SANGUE PRATEADO ou ao ganhar VIDA.",
+                "interaction": "Preenche a barra de VIDA em prateado, por cima da VIDA, e é somado à quantia exibida. O número ao lado do nome da barra mostra quantas vezes o SANGUE PRATEADO a preenche por completo."
+            },
             "mirrorMoon": {
                 "name": "LUA ESPELHADA",
                 "title": "Lua Espelhada",
                 "description": "Tem cinco estados: OCULTA, CRESCENTE, ENSANGUENTADA, MINGUANTE e CORONAL. Começa em OCULTA."
+            },
+            "moonPhase": {
+                "name": "FASE DA LUA",
+                "title": "Fase da Lua",
+                "description": "Uma fase especial em que a LUA ESPELHADA muda. Adicionada ao ciclo da RODADA atual antes do FINAL DA RODADA."
             },
             "hidden": {
                 "name": "OCULTA",
@@ -1073,30 +1094,25 @@
                 "title": "Crescente",
                 "description": "Depois de usar AÇÕES OFENSIVAS, torna-se ENSANGUENTADA. Na FASE DA LUA, torna-se MINGUANTE."
             },
-            "waning": {
-                "name": "MINGUANTE",
-                "title": "Minguante",
-                "description": "Depois de usar AÇÕES DEFENSIVAS, torna-se CORONAL. Na FASE DA LUA, torna-se CRESCENTE."
-            },
             "bloodstained": {
                 "name": "ENSANGUENTADA",
                 "title": "Ensanguentada",
                 "description": "Na FASE DA LUA, aumenta LUAR em 1, então se torna MINGUANTE."
+            },
+            "waning": {
+                "name": "MINGUANTE",
+                "title": "Minguante",
+                "description": "Depois de usar AÇÕES DEFENSIVAS, torna-se CORONAL. Na FASE DA LUA, torna-se CRESCENTE."
             },
             "coronal": {
                 "name": "CORONAL",
                 "title": "Coronal",
                 "description": "Na FASE DA LUA, aumenta LUAR em 1, então se torna CRESCENTE."
             },
-            "moonPhase": {
-                "name": "FASE DA LUA",
-                "title": "Fase da Lua",
-                "description": "Uma fase especial em que a LUA ESPELHADA muda. Adicionada ao ciclo da RODADA atual antes do FINAL DA RODADA."
-            },
             "elementalCrystals": {
                 "name": "CRISTAIS ELEMENTAIS",
                 "title": "Cristais Elementais",
-                "description": "Tem três cristais principais: GEADA, NATUREZA e ARDOR. Quando nenhum cristal está ativo, o elemento atual é definido como OPACO. Quando um único cristal está ativo, o elemento atual é definido como o elemento desse cristal, ou seja: GEADA, NATUREZA ou ARDOR. Quando dois cristais estão ativos, define o elemento atual como um dos elementos de combinação, que incluem: CINZAS, a combinação de NATUREZA e ARDOR, DEFINHAMENTO, a combinação de GEADA e NATUREZA, e OCEANO, a combinação de GEADA e ARDOR. Quando os três cristais estão ativos, define o elemento atual como ALBEDO. Os elementos de combinação não herdam os efeitos dos seus componentes.",
+                "description": "Tem três cristais principais: GEADA, NATUREZA e ARDOR. Quando nenhum cristal está ativo, o elemento atual é definido como OPACO. Quando um único cristal está ativo, o elemento atual é definido como o elemento desse cristal, ou seja: GEADA, NATUREZA ou ARDOR. Quando dois cristais estão ativos, define o elemento atual como um dos elementos de combinação, que incluem: DEFINHAMENTO, a combinação de GEADA e NATUREZA, OCEANO, a combinação de GEADA e ARDOR, e CINZAS, a combinação de NATUREZA e ARDOR. Quando os três cristais estão ativos, define o elemento atual como ALBEDO. Os elementos de combinação não herdam os efeitos dos seus componentes.",
                 "interaction": "Enquanto em SELENITA, clicar em um cristal o ativa, e clicar nele de novo o desativa. No teclado, no modo Elementos, 1 é GEADA, 2 é NATUREZA e 3 é ARDOR."
             },
             "dull": {
@@ -1147,27 +1163,11 @@
                 "title": "Brilho Lunar",
                 "description": "Ao usar REFLEXÃO, gasta todo o BRILHO LUNAR para aumentar a LOUCURA da entidade em 2,5% para cada BRILHO LUNAR gasto. No FINAL DO TURNO, perde todo o BRILHO LUNAR em si, então sofre DANO VERDADEIRO igual à quantia perdida."
             },
-            "lunacy": {
-                "name": "LOUCURA",
-                "title": "Loucura",
-                "description": "Limitado a 100%. Aumenta BÔNUS DE DANO e FRAGILIDADE pela LOUCURA da entidade. Com 100% de LOUCURA, define o elemento dos CRISTAIS ELEMENTAIS como ESTILHAÇADO. Ao aumentar LOUCURA acima de 100%, ganha LÁGRIMAS ENLUARADAS para cada 1,25% de excesso."
-            },
             "nature": {
                 "name": "NATUREZA",
                 "title": "Natureza",
                 "description": "Enquanto ativo, aumenta VIDA MÁXIMA pelo LUAR. Substitui GUARDA por FLORAÇÃO LUNAR.",
                 "interaction": "Enquanto ativo, a quantia de VIDA MÁXIMA aparece em verde."
-            },
-            "silverBlood": {
-                "name": "SANGUE PRATEADO",
-                "title": "Sangue Prateado",
-                "description": "Ao perder VIDA, perde primeiro o SANGUE PRATEADO em si. Ao perder SANGUE PRATEADO, aumenta LOUCURA em 2,5% para cada SANGUE PRATEADO perdido. Quando a VIDA MÁXIMA ultrapassa a VIDA {atual}, gasta SANGUE PRATEADO para repor VIDA {faltante}. Isso não aciona efeitos que são acionados ao perder SANGUE PRATEADO ou ao ganhar VIDA.",
-                "interaction": "Preenche a barra de VIDA em prateado, por cima da VIDA, e é somado à quantia exibida. O número ao lado do nome da barra mostra quantas vezes o SANGUE PRATEADO a preenche por completo."
-            },
-            "moonlitTears": {
-                "name": "LÁGRIMAS ENLUARADAS",
-                "title": "Lágrimas Enluaradas",
-                "description": "Na FASE DA LUA, converte LÁGRIMAS ENLUARADAS em LUAR para cada 5 LÁGRIMAS ENLUARADAS em si."
             },
             "lunarGrowth": {
                 "name": "FLORAÇÃO LUNAR",
@@ -1192,17 +1192,6 @@
                 "description": "Causa DANO VERDADEIRO igual a ⌊metade da média⌋ entre a FORÇA e a DEFESA do usuário.",
                 "interaction": "O botão de GOLPE LUNAR é laranja-avermelhado, a cor de ARDOR."
             },
-            "ocean": {
-                "name": "OCEANO",
-                "title": "Oceano",
-                "description": "Combinação de GEADA e ARDOR. Enquanto ativo, ao repor VIDA acima do limite, ganha SANGUE PRATEADO em vez disso. Substitui CURA por MARÉ LUNAR."
-            },
-            "lunarTide": {
-                "name": "MARÉ LUNAR",
-                "title": "Maré Lunar",
-                "description": "Consome RECURSOS em si no valor do dobro do LUAR do usuário. Em seguida, restaura RECURSOS em si no valor da quantia consumida.",
-                "interaction": "O botão de MARÉ LUNAR é azul, a cor de OCEANO."
-            },
             "wither": {
                 "name": "DEFINHAMENTO",
                 "title": "Definhamento",
@@ -1223,6 +1212,17 @@
                 "name": "MICÉLIO",
                 "title": "Micélio",
                 "description": "Ao sofrer DANO FÍSICO ou DANO PERFURANTE, gasta MICÉLIO para reduzir o dano sofrido. No COMEÇO DO TURNO, perde todo o MICÉLIO em si, então restaura RECURSOS em si no valor da quantia perdida."
+            },
+            "ocean": {
+                "name": "OCEANO",
+                "title": "Oceano",
+                "description": "Combinação de GEADA e ARDOR. Enquanto ativo, ao repor VIDA acima do limite, ganha SANGUE PRATEADO em vez disso. Substitui CURA por MARÉ LUNAR."
+            },
+            "lunarTide": {
+                "name": "MARÉ LUNAR",
+                "title": "Maré Lunar",
+                "description": "Consome RECURSOS em si no valor do dobro do LUAR do usuário. Em seguida, restaura RECURSOS em si no valor da quantia consumida.",
+                "interaction": "O botão de MARÉ LUNAR é azul, a cor de OCEANO."
             },
             "ash": {
                 "name": "CINZAS",
@@ -1254,7 +1254,7 @@
             "shattered": {
                 "name": "ESTILHAÇADO",
                 "title": "Estilhaçado",
-                "description": "Não é possível trocar de elemento. No FINAL DO TURNO, sofre DANO LÚNICO igual ao LUAR. Ativa os efeitos de GEADA, NATUREZA, ARDOR, OCEANO, DEFINHAMENTO, CINZAS e ALBEDO. Substitui RUPTURA por GIZ.",
+                "description": "Não é possível trocar de elemento. No FINAL DO TURNO, sofre DANO LÚNICO igual ao LUAR. Ativa os efeitos de GEADA, NATUREZA, ARDOR, DEFINHAMENTO, OCEANO, CINZAS e ALBEDO. Substitui RUPTURA por GIZ.",
                 "interaction": "Os cristais aparecem quebrados e não podem ser clicados."
             },
             "chalk": {
@@ -1311,18 +1311,6 @@
                 "title": "Fortaleza",
                 "description": "Reduz a TRIBULAÇÃO FÍSICA recebida em seu valor, antes de GRAÇA e DESGRAÇA."
             },
-            "providence": {
-                "name": "PROVIDÊNCIA",
-                "title": "Providência",
-                "description": "Começa em 100%. Pertence ao CAMPO DE BATALHA. Limitado a 100%. {Suprimido} pela PROFANAÇÃO do CAMPO DE BATALHA. Ao ser profanado, torna-se PROFANAÇÃO.",
-                "interaction": "Divide a barra do CAMPO DE BATALHA com a PROFANAÇÃO, preenchendo-a a partir da esquerda, em dourado."
-            },
-            "defilement": {
-                "name": "PROFANAÇÃO",
-                "title": "Profanação",
-                "description": "Começa em 0%. Pertence ao CAMPO DE BATALHA. Limitado a 100%. {Suprimido} pela PROVIDÊNCIA do CAMPO DE BATALHA. Ao ser consagrado, torna-se PROVIDÊNCIA.",
-                "interaction": "Divide a barra do CAMPO DE BATALHA com a PROVIDÊNCIA, preenchendo-a a partir da direita, em vermelho."
-            },
             "currEnlightenment": {
                 "name": "ILUMINAÇÃO",
                 "title": "Iluminação",
@@ -1338,6 +1326,18 @@
                 "title": "Clareza",
                 "description": "Ao perder ILUMINAÇÃO, perde primeiro a CLAREZA em si. Quando a ILUMINAÇÃO MÁXIMA ultrapassa a ILUMINAÇÃO {atual}, gasta CLAREZA para repor ILUMINAÇÃO {faltante}. No COMEÇO DO TURNO, perde toda a CLAREZA em si, então macula 0,25% da VIRTUDE EMPÍREA da entidade e consagra 2,5% da PROFANAÇÃO do CAMPO DE BATALHA para cada CLAREZA perdida.",
                 "interaction": "Preenche a barra de ILUMINAÇÃO em laranja, por cima da ILUMINAÇÃO, e é somada à quantia exibida. O número ao lado do nome da barra mostra quantas vezes a CLAREZA a preenche por completo."
+            },
+            "providence": {
+                "name": "PROVIDÊNCIA",
+                "title": "Providência",
+                "description": "Começa em 100%. Pertence ao CAMPO DE BATALHA. Limitado a 100%. {Suprimido} pela PROFANAÇÃO do CAMPO DE BATALHA. Ao ser profanado, torna-se PROFANAÇÃO.",
+                "interaction": "Divide a barra do CAMPO DE BATALHA com a PROFANAÇÃO, preenchendo-a a partir da esquerda, em dourado."
+            },
+            "defilement": {
+                "name": "PROFANAÇÃO",
+                "title": "Profanação",
+                "description": "Começa em 0%. Pertence ao CAMPO DE BATALHA. Limitado a 100%. {Suprimido} pela PROVIDÊNCIA do CAMPO DE BATALHA. Ao ser consagrado, torna-se PROVIDÊNCIA.",
+                "interaction": "Divide a barra do CAMPO DE BATALHA com a PROVIDÊNCIA, preenchendo-a a partir da direita, em vermelho."
             },
             "tarnishedSin": {
                 "name": "PECADO MACULADO",
@@ -1444,11 +1444,6 @@
                 "title": "Desgraça",
                 "description": "O padrão é 0%. ⌊Amplia⌋ nessa porcentagem a TRIBULAÇÃO FÍSICA e a TRIBULAÇÃO MENTAL recebidas. Enquanto em ELEVAÇÃO DO ESPÍRITO, efeitos que aumentam FRAGILIDADE aumentam DESGRAÇA em vez disso."
             },
-            "heavenlyChoir": {
-                "name": "COROS CELESTES",
-                "title": "Coros Celestes",
-                "description": "Inclui CORO CELESTE: PRIMEIRO, CORO CELESTE: SEGUNDO, CORO CELESTE: TERCEIRO, CORO CELESTE: QUARTO, CORO CELESTE: QUINTO, CORO CELESTE: SEXTO, CORO CELESTE: SÉTIMO, CORO CELESTE: OITAVO e CORO CELESTE: NONO. Cada um dos COROS CELESTES herda os efeitos de todos os COROS CELESTES anteriores. Ao iniciar os COROS CELESTES, entra em CORO CELESTE: PRIMEIRO. Ao sair dos COROS CELESTES, desativa todos os ÉDITOS. Os efeitos acionados ao sair dos COROS CELESTES são resolvidos na ordem dos COROS CELESTES."
-            },
             "chasten": {
                 "name": "CASTIGO",
                 "title": "Castigo",
@@ -1491,6 +1486,11 @@
                 "name": "FARDO DO ESTIGMA",
                 "title": "Fardo do Estigma",
                 "description": "Não pode morrer. No COMEÇO DO TURNO, diminui o grau de FARDO DO ESTIGMA em I."
+            },
+            "heavenlyChoir": {
+                "name": "COROS CELESTES",
+                "title": "Coros Celestes",
+                "description": "Inclui CORO CELESTE: PRIMEIRO, CORO CELESTE: SEGUNDO, CORO CELESTE: TERCEIRO, CORO CELESTE: QUARTO, CORO CELESTE: QUINTO, CORO CELESTE: SEXTO, CORO CELESTE: SÉTIMO, CORO CELESTE: OITAVO e CORO CELESTE: NONO. Cada um dos COROS CELESTES herda os efeitos de todos os COROS CELESTES anteriores. Ao iniciar os COROS CELESTES, entra em CORO CELESTE: PRIMEIRO. Ao sair dos COROS CELESTES, desativa todos os ÉDITOS. Os efeitos acionados ao sair dos COROS CELESTES são resolvidos na ordem dos COROS CELESTES."
             },
             "edict": {
                 "name": "ÉDITOS",
