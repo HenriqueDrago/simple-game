@@ -172,7 +172,7 @@
             "turnStart": {
                 "name": "TURN START",
                 "title": "Turn Start",
-                "description": "A TURN subphase where certain effects are applied. In this subphase, combat effects are applied in the following order: HALLOWED ECHOES, IRRADIATION, FUNERARY URN, HARMONY, CHARGE BARRIER, STARDUST, MYCELIUM, FAULTY FIRMAMENT, FRACTURED DOME, THIN ICE, CONJECTURE, SHADOWFLAME, LINGERING EMBER, ARMORED DEPLOYMENT, REFRACTED DIVINITY, SELENIAN, HALO, SANCTUARY, INSIGHT, ENLIGHTENMENT, MOTES OF CREATION, HEAVENLY CHOIRS, BURDEN OF STIGMA, and finally, GUARDING, RADIANT, DARK EMBRACE, DIMMING DARKNESS, PRISMATIC, EVENT HORIZON, IMMACULATE, CEREMONIAL, MOON DEW, and GIBBOUS clearance."
+                "description": "A TURN subphase where certain effects are applied. In this subphase, combat effects are applied in the following order: HALLOWED ECHOES, IRRADIATION, FUNERARY URN, HARMONY, CHARGE BARRIER, STARDUST, MYCELIUM, FAULTY FIRMAMENT, FRACTURED DOME, THIN ICE, CONJECTURE, SHADOWFLAME, LINGERING EMBER, ARMORED DEPLOYMENT, REFRACTED DIVINITY, SELENIAN, HALO, SANCTUARY, INSIGHT, ENLIGHTENMENT, MOTES OF CREATION, HEAVENLY CHOIRS, BURDEN OF STIGMA, INTUITION, and finally, GUARDING, RADIANT, DARK EMBRACE, DIMMING DARKNESS, PRISMATIC, EVENT HORIZON, IMMACULATE, CEREMONIAL, MOON DEW, and GIBBOUS clearance."
             },
             "activePhase": {
                 "name": "ACTION PHASE",
@@ -278,7 +278,7 @@
             "fixedResource": {
                 "name": "FIXED RESOURCES",
                 "title": "Fixed Resources",
-                "description": "A subset of RESOURCES that vary within a fixed range and are displayed as percentages. Includes DIVINE SPARK, FLAME OF DIVINITY, OVERHEAT, DYNAMO, SONORITY, BAD OMEN, RECOLLECTION, GRAVITATION, IRRADIATION, LUNACY, and HALLOWED ECHOES.",
+                "description": "A subset of RESOURCES that vary within a fixed range and are displayed as percentages. Includes DIVINE SPARK, FLAME OF DIVINITY, OVERHEAT, DYNAMO, SONORITY, BAD OMEN, RECOLLECTION, INTUITION, GRAVITATION, IRRADIATION, LUNACY, and HALLOWED ECHOES.",
                 "interaction": "Each one the player has appears in a list beside their HEALTH and MANA bars, as a bar with its percentage."
             },
             "mitigationResource": {
@@ -290,7 +290,7 @@
             "rankedResource": {
                 "name": "RANKED RESOURCES",
                 "title": "Ranked Resources",
-                "description": "A subset of RESOURCES that are rank-based and displayed as Roman numerals. Includes ACCRETION, CONSTELLATION, AZURE CONSTELLATION, CRIMSON CONSTELLATION, and BURDEN OF STIGMA.",
+                "description": "A subset of RESOURCES that are rank-based and displayed as Roman numerals. Includes PREMONITION, ACCRETION, CONSTELLATION, AZURE CONSTELLATION, CRIMSON CONSTELLATION, and BURDEN OF STIGMA.",
                 "interaction": "Each one the player has appears in a list beside their HEALTH and MANA bars, with its rank."
             },
             "jointResource": {
@@ -816,7 +816,7 @@
             "verdandi": {
                 "name": "RUNE OF VERDANDI",
                 "title": "Rune of Verdandi",
-                "description": "Gained from HEAL. Upon acquisition: Gains CONJECTURE equal to STRENGTH. While on the RUNIC ARRAY: ⌊Lowers⌋ STRENGTH by 30% of itself. Upon detonation: Replenishes HEALTH by ⌊15%⌋ of MAX HEALTH.",
+                "description": "Gained from HEAL. Upon acquisition: Gains CONJECTURE equal to STRENGTH. While on the RUNIC ARRAY: ⌊Lowers⌋ STRENGTH by 30% of itself. Upon detonation: Raises INTUITION by 30%.",
                 "interaction": "While on the RUNIC ARRAY, colors STRENGTH in green."
             },
             "conjecture": {
@@ -824,10 +824,20 @@
                 "title": "Conjecture",
                 "description": "When taking PHYSICAL DAMAGE or PIERCING DAMAGE, spends CONJECTURE to reduce the damage taken. At TURN START, converts all CONJECTURE on self into PRECOGNITION."
             },
+            "intuition": {
+                "name": "INTUITION",
+                "title": "Intuition",
+                "description": "Capped at 100%. Raises DAMAGE REDUCTION by the entity's INTUITION. When raising INTUITION above 100%, gains PRECOGNITION for every 10% excess. At TURN START, sets INTUITION to 0%."
+            },
             "skuld": {
                 "name": "RUNE OF SKULD",
                 "title": "Rune of Skuld",
-                "description": "Gained from SPECIAL ATTACK. Upon acquisition: Replenishes all {missing} MANA. While on the RUNIC ARRAY: Raises WEAKNESS and DAMAGE REDUCTION by 30%. Upon detonation: Raises the opponent's BAD OMEN by 30%."
+                "description": "Gained from SPECIAL ATTACK. Upon acquisition: Raises PREMONITION rank by I. While on the RUNIC ARRAY: Raises WEAKNESS by 30%. Upon detonation: Raises the opponent's BAD OMEN by 30%."
+            },
+            "premonition": {
+                "name": "PREMONITION",
+                "title": "Premonition",
+                "description": "When using SPECIAL ATTACK, reduces the MANA spent by the entity's PREMONITION rank. Cannot reduce it below 0. After using DEFENSIVE ACTIONS, sets PREMONITION rank to 0."
             },
             "badOmen": {
                 "name": "BAD OMEN",

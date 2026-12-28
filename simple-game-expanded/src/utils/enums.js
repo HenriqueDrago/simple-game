@@ -255,6 +255,8 @@ export const effectKeys = Object.freeze({
     BAD_OMEN: "badOmen",
     PROPHECY_OF_DOOM: "prophecyOfDoom",
 
+    PREMONITION: "premonition",
+
     EVENT_HORIZON: "eventHorizon",
 
     SIMPLE_GAME: "simpleGame",

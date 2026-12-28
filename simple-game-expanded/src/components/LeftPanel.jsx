@@ -34,6 +34,13 @@ const FIXED_BARS_CONFIG = {
             backgroundImage: `linear-gradient(90deg, #00838f 0%, #00f0ff 35%, #80deea 50%, #00f0ff 65%, #00838f 100%)`,
         },
     },
+    [effectKeys.INTUITION]: {
+        label: DESCRIPTIONS[effectKeys.INTUITION].title,
+        maxResource: constants.MAX_INTUITION,
+        trackStyle: {
+            backgroundImage: `linear-gradient(90deg, #1b5e20 0%, #43a047 35%, #a5d6a7 50%, #43a047 65%, #1b5e20 100%)`,
+        },
+    },
     [effectKeys.BAD_OMEN]: {
         label: DESCRIPTIONS[effectKeys.BAD_OMEN].title,
         maxResource: constants.MAX_BAD_OMEN,
@@ -51,6 +58,14 @@ const FIXED_BARS_CONFIG = {
 };
 
 const RANKED_COUNTERS_CONFIG = {
+    [effectKeys.PREMONITION]: {
+        label: DESCRIPTIONS[effectKeys.PREMONITION].title,
+        style: {
+            color: "#c084fc",
+            borderColor: "#9333ea",
+        },
+        rankStyle: { backgroundColor: "rgba(147, 51, 234, 0.3)" },
+    },
     [effectKeys.STARGATE]: {
         label: DESCRIPTIONS[effectKeys.STARGATE].title,
         style: {

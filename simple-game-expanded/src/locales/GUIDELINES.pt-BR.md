@@ -374,7 +374,9 @@ Se aparecer um verbo de efeito que não está na tabela, escolha uma tradução 
 | ESSENCE OF YORE  | ESSÊNCIA DE OUTRORA  |
 | RUNE OF VERDANDI | RUNA DE VERDANDI     |
 | CONJECTURE       | CONJECTURA           |
+| INTUITION        | INTUIÇÃO             |
 | RUNE OF SKULD    | RUNA DE SKULD        |
+| PREMONITION      | PREMONIÇÃO           |
 | BAD OMEN         | MAU PRESSÁGIO        |
 | PROPHECY OF DOOM | PROFECIA DA PERDIÇÃO |
 | CURSE            | AZARAÇÃO             |

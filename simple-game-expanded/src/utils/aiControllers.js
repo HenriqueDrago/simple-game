@@ -1650,11 +1650,20 @@ export function augurAI(context) {
         return null;
     };
 
+    // Mana the next Special Attack saves
+    const getPremonitionSavings = (entity) => {
+        return (
+            getSpAtkCost({ ...entity, [effectKeys.PREMONITION]: 0 }) -
+            getSpAtkCost(entity)
+        );
+    };
+
     const getAugurMana = (entity) => {
         return (
             entity.resources[effectKeys.PRECOGNITION] +
             entity.resources[effectKeys.CONJECTURE] +
-            getEntityTotalMana(entity)
+            getEntityTotalMana(entity) +
+            getPremonitionSavings(entity)
         );
     };
 

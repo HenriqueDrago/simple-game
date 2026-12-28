@@ -144,11 +144,14 @@ export const constants = Object.freeze({
 
     // === Augur ===
     // Verdandi
-    VERDANDI_HEALTH_REGEN: 0.15,
+    INTUITION_GAIN: 30,
+    MAX_INTUITION: 100,
+    INTUITION_EXCESS_RATE: 10,
     VERDANDI_STR_LOSS: 0.3,
 
     // Skuld
     SKULD_WEAK: 0.3,
+    PREMONITION_GAIN: 1,
     BAD_OMEN_EXCESS_CONVERT_RATE: 5,
     VERDANDI_OMEN_GAIN: 30,
     MAX_BAD_OMEN: 100,
@@ -402,7 +405,9 @@ export const AUGUR_ENTRIES = {
     [effectKeys.PAST_MEMORIES]: entryTypes.LIMITED_RESOURCE,
     [runeKeys.VERDANDI]: entryTypes.RUNES,
     [effectKeys.CONJECTURE]: entryTypes.MITIGATION_RESOURCE,
+    [effectKeys.INTUITION]: entryTypes.FIXED_RESOURCE,
     [runeKeys.SKULD]: entryTypes.RUNES,
+    [effectKeys.PREMONITION]: entryTypes.RANKED_RESOURCE,
     [effectKeys.BAD_OMEN]: entryTypes.FIXED_RESOURCE,
     [effectKeys.PROPHECY_OF_DOOM]: entryTypes.FREE_RESOURCE,
     [actionKeys.CURSE]: entryTypes.TRANSFORMATIVE_ACTION,
@@ -917,6 +922,7 @@ export const FIXED_RESOURCES = [
     effectKeys.SONORITY,
     effectKeys.BAD_OMEN,
     effectKeys.RECOLLECTION,
+    effectKeys.INTUITION,
     effectKeys.GRAVITATION,
     effectKeys.IRRADIATION,
     effectKeys.LUNACY,
@@ -924,6 +930,7 @@ export const FIXED_RESOURCES = [
 ];
 
 export const RANKED_RESOURCES = [
+    effectKeys.PREMONITION,
     effectKeys.STARGATE,
     effectKeys.CONSTELLATION,
     effectKeys.AZURE_CONSTELLATION,

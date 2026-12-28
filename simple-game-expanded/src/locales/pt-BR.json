@@ -172,7 +172,7 @@
             "turnStart": {
                 "name": "COMEÇO DO TURNO",
                 "title": "Começo do Turno",
-                "description": "Uma subfase do TURNO em que certos efeitos são aplicados. Nesta subfase, os efeitos de combate são aplicados na seguinte ordem: ECOS SACROS, RADIAÇÃO, URNA FUNERÁRIA, HARMONIA, BARREIRA DE CARGA, POEIRA ESTELAR, MICÉLIO, FIRMAMENTO FISSURADO, DOMO FRATURADO, GELO FINO, CONJECTURA, CHAMA SOMBRIA, BRASA REMANESCENTE, ARMAMENTO BLINDADO, DIVINDADE REFRATADA, SELENITA, HALO, SANTUÁRIO, CLAREZA, ILUMINAÇÃO, FRAGMENTOS DA CRIAÇÃO, COROS CELESTES, FARDO DO ESTIGMA e, por fim, a remoção de EM GUARDA, RADIANTE, ABRAÇO SOMBRIO, PENUMBRA, PRISMÁTICO, HORIZONTE DE EVENTOS, IMACULADO, CERIMONIAL, ORVALHO LUNAR e GIBOSA."
+                "description": "Uma subfase do TURNO em que certos efeitos são aplicados. Nesta subfase, os efeitos de combate são aplicados na seguinte ordem: ECOS SACROS, RADIAÇÃO, URNA FUNERÁRIA, HARMONIA, BARREIRA DE CARGA, POEIRA ESTELAR, MICÉLIO, FIRMAMENTO FISSURADO, DOMO FRATURADO, GELO FINO, CONJECTURA, CHAMA SOMBRIA, BRASA REMANESCENTE, ARMAMENTO BLINDADO, DIVINDADE REFRATADA, SELENITA, HALO, SANTUÁRIO, CLAREZA, ILUMINAÇÃO, FRAGMENTOS DA CRIAÇÃO, COROS CELESTES, FARDO DO ESTIGMA, INTUIÇÃO e, por fim, a remoção de EM GUARDA, RADIANTE, ABRAÇO SOMBRIO, PENUMBRA, PRISMÁTICO, HORIZONTE DE EVENTOS, IMACULADO, CERIMONIAL, ORVALHO LUNAR e GIBOSA."
             },
             "activePhase": {
                 "name": "FASE ATIVA",
@@ -278,7 +278,7 @@
             "fixedResource": {
                 "name": "RECURSOS FIXOS",
                 "title": "Recursos Fixos",
-                "description": "Um subconjunto de RECURSOS que variam dentro de um intervalo fixo e são exibidos como porcentagens. Inclui CENTELHA DIVINA, CHAMA DA DIVINDADE, CALOR, DÍNAMO, SONORIDADE, MAU PRESSÁGIO, RECORDAÇÃO, GRAVITAÇÃO, RADIAÇÃO, LOUCURA e ECOS SACROS.",
+                "description": "Um subconjunto de RECURSOS que variam dentro de um intervalo fixo e são exibidos como porcentagens. Inclui CENTELHA DIVINA, CHAMA DA DIVINDADE, CALOR, DÍNAMO, SONORIDADE, MAU PRESSÁGIO, RECORDAÇÃO, INTUIÇÃO, GRAVITAÇÃO, RADIAÇÃO, LOUCURA e ECOS SACROS.",
                 "interaction": "Cada um que o jogador tem aparece em uma lista ao lado das barras de VIDA e MANA, como uma barra com sua porcentagem."
             },
             "mitigationResource": {
@@ -290,7 +290,7 @@
             "rankedResource": {
                 "name": "RECURSOS GRADUADOS",
                 "title": "Recursos Graduados",
-                "description": "Um subconjunto de RECURSOS que se baseiam em graus e são exibidos como algarismos romanos. Inclui ACREÇÃO, CONSTELAÇÃO, CONSTELAÇÃO CERÚLEA, CONSTELAÇÃO CARMESIM e FARDO DO ESTIGMA.",
+                "description": "Um subconjunto de RECURSOS que se baseiam em graus e são exibidos como algarismos romanos. Inclui PREMONIÇÃO, ACREÇÃO, CONSTELAÇÃO, CONSTELAÇÃO CERÚLEA, CONSTELAÇÃO CARMESIM e FARDO DO ESTIGMA.",
                 "interaction": "Cada um que o jogador tem aparece em uma lista ao lado das barras de VIDA e MANA, com seu grau."
             },
             "jointResource": {
@@ -822,7 +822,7 @@
             "verdandi": {
                 "name": "RUNA DE VERDANDI",
                 "title": "Runa de Verdandi",
-                "description": "Obtida ao usar CURA. Ao ser adquirida: Ganha CONJECTURA igual à FORÇA. Enquanto no ARRANJO RÚNICO: ⌊Diminui⌋ FORÇA em 30% de si mesma. Ao ser detonada: Repõe VIDA no valor de ⌊15%⌋ da VIDA MÁXIMA.",
+                "description": "Obtida ao usar CURA. Ao ser adquirida: Ganha CONJECTURA igual à FORÇA. Enquanto no ARRANJO RÚNICO: ⌊Diminui⌋ FORÇA em 30% de si mesma. Ao ser detonada: Aumenta INTUIÇÃO em 30%.",
                 "interaction": "Enquanto no ARRANJO RÚNICO, colore FORÇA de verde."
             },
             "conjecture": {
@@ -830,10 +830,20 @@
                 "title": "Conjectura",
                 "description": "Ao sofrer DANO FÍSICO ou DANO PERFURANTE, gasta CONJECTURA para reduzir o dano sofrido. No COMEÇO DO TURNO, converte toda a CONJECTURA em si em PRECOGNIÇÃO."
             },
+            "intuition": {
+                "name": "INTUIÇÃO",
+                "title": "Intuição",
+                "description": "Limitado a 100%. Aumenta REDUÇÃO DE DANO pela INTUIÇÃO da entidade. Ao aumentar INTUIÇÃO acima de 100%, ganha PRECOGNIÇÃO para cada 10% de excesso. No COMEÇO DO TURNO, define INTUIÇÃO como 0%."
+            },
             "skuld": {
                 "name": "RUNA DE SKULD",
                 "title": "Runa de Skuld",
-                "description": "Obtida ao usar ATAQUE ESPECIAL. Ao ser adquirida: Repõe toda a MANA {faltante}. Enquanto no ARRANJO RÚNICO: Aumenta FRAQUEZA e REDUÇÃO DE DANO em 30%. Ao ser detonada: Aumenta o MAU PRESSÁGIO do oponente em 30%."
+                "description": "Obtida ao usar ATAQUE ESPECIAL. Ao ser adquirida: Aumenta o grau de PREMONIÇÃO em I. Enquanto no ARRANJO RÚNICO: Aumenta FRAQUEZA em 30%. Ao ser detonada: Aumenta o MAU PRESSÁGIO do oponente em 30%."
+            },
+            "premonition": {
+                "name": "PREMONIÇÃO",
+                "title": "Premonição",
+                "description": "Ao usar ATAQUE ESPECIAL, reduz a MANA gasta em valor igual ao grau de PREMONIÇÃO da entidade. Não pode reduzi-la para menos de 0. Depois de usar AÇÕES DEFENSIVAS, define o grau de PREMONIÇÃO como 0."
             },
             "badOmen": {
                 "name": "MAU PRESSÁGIO",

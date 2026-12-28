@@ -496,6 +496,14 @@ export function processUpkeep(prev, targetKey, nonTargetKey) {
         virtuesUsedThisTurn: 0,
     };
 
+    // Intuition
+    if (draftTarget[effectKeys.INTUITION] > 0) {
+        draftTarget = {
+            ...draftTarget,
+            [effectKeys.INTUITION]: 0,
+        };
+    }
+
     // States cleared at turn start
     draftTarget = {
         ...draftTarget,

@@ -269,6 +269,8 @@ export function createBaseEntity() {
         [effectKeys.GRAVITATION]: 0,
         [effectKeys.BAD_OMEN]: 0,
         [effectKeys.RECOLLECTION]: 0,
+        [effectKeys.INTUITION]: 0,
+        [effectKeys.PREMONITION]: 0,
         [effectKeys.IRRADIATION]: 0,
         [effectKeys.HALLOWED_ECHOES]: 0,
         [effectKeys.TARNISHED_SIN]: 0,
@@ -909,6 +911,14 @@ export function processActionTypeUsed(prev, agentKey, nonAgentKey, action) {
     const isOffensive = actionsClass.offensiveActions.includes(action);
 
     if (isDefensive) {
+        // Premonition
+        if (draftAgent[effectKeys.PREMONITION] > 0) {
+            draftAgent = {
+                ...draftAgent,
+                [effectKeys.PREMONITION]: 0,
+            };
+        }
+
         // Sonority
         if (draftAgent.states[effectKeys.RESONANT]) {
             const sonority = Math.min(
@@ -2955,8 +2965,13 @@ export function addRune(prev, targetKey, nonTargetKey, newRune) {
             break;
         }
         case runeKeys.SKULD: {
-            // Replenish missing Mana
-            draftTarget = gainMana(draftTarget, getMissingMana(draftTarget));
+            // Raise Premonition
+            draftTarget = {
+                ...draftTarget,
+                [effectKeys.PREMONITION]:
+                    draftTarget[effectKeys.PREMONITION] +
+                    constants.PREMONITION_GAIN,
+            };
 
             break;
         }
@@ -3044,12 +3059,25 @@ export function detonateVerdandi(prev, targetKey, nonTargetKey) {
         ...prev.entities[nonTargetKey],
     };
 
-    draftTarget = gainHp(
-        draftTarget,
-        Math.floor(
-            getEntityMaxHealth(draftTarget) * constants.VERDANDI_HEALTH_REGEN,
-        ),
+    const totalIntuition =
+        draftTarget[effectKeys.INTUITION] + constants.INTUITION_GAIN;
+    const excessIntuition = Math.max(
+        0,
+        totalIntuition - constants.MAX_INTUITION,
     );
+    const precogGain = Math.floor(
+        excessIntuition / constants.INTUITION_EXCESS_RATE,
+    );
+
+    draftTarget = {
+        ...draftTarget,
+        [effectKeys.INTUITION]: totalIntuition - excessIntuition,
+        resources: {
+            ...draftTarget.resources,
+            [effectKeys.PRECOGNITION]:
+                draftTarget.resources[effectKeys.PRECOGNITION] + precogGain,
+        },
+    };
 
     return {
         ...prev,
@@ -3433,11 +3461,8 @@ export function getEntityDR(prev, entityKey) {
         drMult *= Math.max(0, 1 + entity[effectKeys.SONORITY] / 100);
     }
 
-    if (entity.states[effectKeys.VISIONARY]) {
-        drMult *=
-            1 -
-            countRunes(entity[effectKeys.RUNIC_ARRAY], runeKeys.SKULD) *
-                constants.SKULD_WEAK;
+    if (entity[effectKeys.INTUITION] > 0) {
+        drMult *= Math.max(0, 1 - entity[effectKeys.INTUITION] / 100);
     }
 
     drMult = Math.min(1, Math.max(0, drMult));
@@ -4779,7 +4804,11 @@ export function getSpAtkCost(entity) {
     const totalMult = constants.SP_ATTACK_COST;
 
     return (entity?.[effectKeys.MAX_MANA] ?? 0) > 0
-        ? entity?.[effectKeys.MAX_MANA] * totalMult
+        ? Math.max(
+              0,
+              entity[effectKeys.MAX_MANA] * totalMult -
+                  entity[effectKeys.PREMONITION],
+          )
         : Infinity;
 }
 
@@ -5245,7 +5274,7 @@ export function createInitialGameState() {
         redoPile: [],
         aiQueue: [],
         newcomer: true,
-        ivn: "2.4.0",
+        ivn: "2.5.0",
         simSpecs: null,
 
         speed: speedKeys.ONE,
